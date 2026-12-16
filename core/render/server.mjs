@@ -4,6 +4,7 @@
  * Zero-dependency static HTTP server for deterministic headless rendering & local live preview.
  */
 
+import { pathToFileURL } from "node:url";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -105,7 +106,7 @@ export function startStaticServer({ rootDir = REPO_ROOT, extraMount = null, port
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
   const portIdx = args.indexOf("--port");
   const port = portIdx >= 0 ? Number(args[portIdx + 1]) : 4173;

@@ -7,6 +7,7 @@
  * 3. Verifies frame motion variance (catches blank/black renders and frozen slideshows).
  */
 
+import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -151,11 +152,11 @@ stds = [float(a.std()) for a in arrs]
 diffs = [float(np.abs(arrs[i+1] - arrs[i]).mean()) for i in range(len(arrs)-1)] if len(arrs) > 1 else [10.0]
 print(json.dumps({"minStd": min(stds) if stds else 0.0, "maxDiff": max(diffs) if diffs else 0.0}))
 `;
-  const out = execFileSync("python3", ["-c", py, ...paths], { encoding: "utf-8" });
+  const out = execFileSync(process.env.PYTHON || "python3", ["-c", py, ...paths], { encoding: "utf-8" });
   return JSON.parse(out.trim());
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
   if (!args.length) {
     console.error("Usage: node core/render/readcheck.mjs <style-or-html> [--aspect 16:9|9:16|both]");

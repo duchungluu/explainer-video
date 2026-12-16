@@ -1,0 +1,252 @@
+[
+ {
+  "q": "Why do big ships float but a coin sinks?",
+  "gist": "A ship's hollow shape pushes aside lots of water, and the water pushes up with enough force to hold it up.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why can airplanes fly?",
+  "gist": "Wings are shaped and tilted to push air downward, and the air pushes the wing up with lift.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do airplanes leave white lines in the sky?",
+  "gist": "Hot, wet engine exhaust freezes into tiny ice crystals in the cold high air, making a cloud trail.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do my ears pop when a plane goes up?",
+  "gist": "Air pressure changes as the plane climbs, and your ears pop to even out the air pressure on both sides of the eardrum.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do rockets need to go so fast?",
+  "gist": "To stay in orbit around Earth, a rocket must travel about 28,000 kilometers per hour sideways, or it falls back down.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why do rockets shoot fire out of the bottom?",
+  "gist": "Pushing hot gas down fast makes the rocket get pushed up in return, like a balloon letting go.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do rockets come in sections that fall off?",
+  "gist": "Dropping empty fuel tanks makes the rocket lighter so the rest can go faster with less fuel.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why does a car need wheels?",
+  "gist": "Wheels roll instead of dragging, so there is much less rubbing against the ground and the car moves easily.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do cars need gas?",
+  "gist": "Fuel burns in the engine and makes energy that turns the wheels.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do electric cars not make noise?",
+  "gist": "They use quiet electric motors with no burning fuel or exploding engine parts to make loud sounds.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do car tires have bumpy patterns?",
+  "gist": "The grooves grip the road and push water out of the way so the tire doesn't slip on wet roads.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do cars have seat belts?",
+  "gist": "If a car stops suddenly, your body wants to keep moving, and the belt holds you safely in your seat.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do brakes make a car stop?",
+  "gist": "Brake pads squeeze the spinning wheel and rub against it, turning movement into heat.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do bikes stay up when they move?",
+  "gist": "Spinning wheels and small steering corrections by the rider keep a moving bike balanced.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do bikes have gears?",
+  "gist": "Gears change how hard and how fast you pedal, making hills easy and flat roads fast.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why does a bike bell go ding?",
+  "gist": "Striking the metal bell makes it vibrate, and the vibration travels through air as a ringing sound.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do trains run on tracks?",
+  "gist": "Steel wheels on steel rails roll with very little rubbing, and the rails guide the train around bends.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do trains take so long to stop?",
+  "gist": "A train is so heavy and has so little rubbing on its smooth rails that it needs a long way to slow down.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do boats leave a wake behind them?",
+  "gist": "A moving boat pushes the water aside and the water forms waves that spread out in a V shape.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why can't submarines just float at the top?",
+  "gist": "A submarine fills tanks with water to sink and pushes the water out with air to rise.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do sailboats move without an engine?",
+  "gist": "Wind fills the curved sail and pushes the boat, and a sail can even use wind to angle sideways.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do helicopters have a propeller on the tail?",
+  "gist": "The spinning top blades twist the body the opposite way, and the tail rotor pushes back to keep it straight.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why can helicopters hover in the air?",
+  "gist": "Their spinning blades act as wings that push air down hard enough to hold up the helicopter.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do hot air balloons go up?",
+  "gist": "The air inside is heated and becomes lighter than the cool air outside, so the balloon floats up.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do airplanes have flaps on their wings?",
+  "gist": "Flaps change the wing shape so the plane makes more lift at slow speeds when taking off and landing.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why does a plane need a long runway?",
+  "gist": "It needs to build up enough speed for the wings to make lift strong enough to lift the heavy plane.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why are airplanes so light but so strong?",
+  "gist": "They use light metals and clever structure that keep strength where it's needed.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why do astronauts float in space stations?",
+  "gist": "The station and everyone inside are constantly falling around Earth together, so they feel weightless.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why does a spaceship get hot when it comes back to Earth?",
+  "gist": "It hits air at huge speed, squeezing the air in front so hard that the air gets extremely hot.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why does a digger have a long arm?",
+  "gist": "The arm works like a lever, and pushing fluid through pistons gives it great power to dig.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why can a crane lift heavy things?",
+  "gist": "Counterweights balance the load and pulleys multiply force, so a small motor can lift a big weight.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do bulldozers have tracks instead of wheels?",
+  "gist": "Tracks spread the weight over a bigger area, so the machine doesn't sink into soft ground and grips better.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do fire trucks have sirens?",
+  "gist": "The loud, easy-to-notice sound warns everyone to move aside so the fire truck can get through quickly.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why does a siren sound different as it drives past?",
+  "gist": "As it passes, sound waves squash together coming towards you and stretch out going away, changing the pitch.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why do cars have headlights and taillights?",
+  "gist": "Headlights let the driver see in the dark, and red taillights let others see the car.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do cars have windshield wipers?",
+  "gist": "Wipers sweep rain off the glass so the driver can see clearly.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why does a car engine get hot?",
+  "gist": "Burning fuel makes heat, and a lot of it isn't used for moving, so the car needs a cooling system.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do planes fly so high up?",
+  "gist": "The air is thinner high up, so there is less drag and the plane uses less fuel.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why do ships have big anchors?",
+  "gist": "A heavy anchor digs into the sea floor and holds the ship in place against wind and waves.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do lighthouses shine a beam?",
+  "gist": "A lens focuses the lamp's light into a strong beam that sweeps around to warn ships of rocks.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do escalators have moving stairs?",
+  "gist": "A chain pulls the steps around in a loop, flattening them at each end so people can step on and off.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why can an elevator go up and down?",
+  "gist": "A motor pulls strong cables over a wheel, and a counterweight on the other end helps balance the load.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why do skateboards roll so well?",
+  "gist": "Smooth round wheels on bearings turn easily and roll instead of scraping over the ground.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do roller coasters not need an engine for the whole ride?",
+  "gist": "A motor lifts the train to the top, then gravity turns that height into speed for the rest of the ride.",
+  "age": "6-8"
+ },
+ {
+  "q": "Why does a motorcycle lean when it turns?",
+  "gist": "Leaning lets gravity and the turn balance each other, so the bike doesn't fall over or slide outward.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why do tractors have giant back wheels?",
+  "gist": "Big wheels spread weight over soft fields and grip the ground to pull heavy loads.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why does a magnet train float?",
+  "gist": "Magnets on the train and track push against each other and lift it so nothing rubs on the ground.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why do paper airplanes glide?",
+  "gist": "The folded wings push air down as the plane moves forward, giving it some lift for a gentle glide.",
+  "age": "4-6"
+ },
+ {
+  "q": "Why do speedboats go up on top of the water?",
+  "gist": "At speed, the flat hull rides up and skims across the surface, so there is less water dragging it.",
+  "age": "8-10"
+ },
+ {
+  "q": "Why do parachutes slow people down?",
+  "gist": "The wide canopy catches lots of air, and the air pushing up on it makes the faller drift down slowly.",
+  "age": "4-6"
+ }
+]

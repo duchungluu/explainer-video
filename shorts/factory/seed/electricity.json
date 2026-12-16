@@ -1,0 +1,252 @@
+[
+{
+"q": "Why does a balloon stick to your hair?",
+"gist": "Rubbing moves tiny charges onto the balloon, and the charged balloon pulls on your hair.",
+"age": "4-6"
+},
+{
+"q": "Why does lightning happen?",
+"gist": "Clouds build up lots of electric charge, and lightning is a giant spark jumping to the ground or another cloud.",
+"age": "6-8"
+},
+{
+"q": "Why do batteries make things work?",
+"gist": "A battery stores energy that pushes electricity round a circuit to power things like toys and torches.",
+"age": "4-6"
+},
+{
+"q": "Why does a light bulb turn on when I flip the switch?",
+"gist": "The switch closes a loop so electricity can flow through the bulb and make it glow.",
+"age": "4-6"
+},
+{
+"q": "Why do magnets stick to the fridge?",
+"gist": "The fridge door has iron in it, and a magnet pulls on iron.",
+"age": "4-6"
+},
+{
+"q": "Why does a magnet pick up pins but not wood?",
+"gist": "Magnets only pull on a few materials like iron and steel, and wood is not one of them.",
+"age": "4-6"
+},
+{
+"q": "Why does a compass always point north?",
+"gist": "The Earth is like a giant magnet, and the compass needle lines up with it.",
+"age": "6-8"
+},
+{
+"q": "Why do I get a little zap from a door handle?",
+"gist": "Charge builds up on you from rubbing, then jumps as a tiny spark when you touch metal.",
+"age": "6-8"
+},
+{
+"q": "Why can I see sparks when I take off a woolly jumper in the dark?",
+"gist": "Rubbing builds up static charge, which jumps across the gap as tiny sparks.",
+"age": "6-8"
+},
+{
+"q": "Why are electric wires covered in plastic?",
+"gist": "Plastic does not let electricity through, so it keeps the electricity inside the wire.",
+"age": "4-6"
+},
+{
+"q": "Why can birds sit on a power line and not get zapped?",
+"gist": "Electricity needs a path to the ground, and a bird on one wire does not give it one.",
+"age": "8-10"
+},
+{
+"q": "Why do batteries run out?",
+"gist": "A battery has a limited store of energy, and every time it powers something that store gets used up.",
+"age": "4-6"
+},
+{
+"q": "Why do two magnets push each other away?",
+"gist": "Magnets have two ends, and matching ends push apart while opposite ends pull together.",
+"age": "4-6"
+},
+{
+"q": "Why can a comb pick up tiny pieces of paper after rubbing?",
+"gist": "Rubbing charges the comb, and its charge pulls on the light bits of paper.",
+"age": "6-8"
+},
+{
+"q": "Why does my hair stand up after a plastic slide?",
+"gist": "Sliding charges you, and the hairs all have the same charge, so they push away from each other.",
+"age": "4-6"
+},
+{
+"q": "Why does a torch need its batteries the right way round?",
+"gist": "Electricity flows one way round the circuit, so the batteries need to be pointing the right way.",
+"age": "6-8"
+},
+{
+"q": "Why can a lemon power a tiny clock?",
+"gist": "Two different metals in the lemon's juice react and push electricity through a wire.",
+"age": "8-10"
+},
+{
+"q": "Why does a toaster glow red?",
+"gist": "Electricity struggles through thin wires, which makes them so hot that they glow.",
+"age": "6-8"
+},
+{
+"q": "Why does a wind turbine make electricity?",
+"gist": "Spinning blades turn a magnet near a coil of wire, which pushes electricity through the wire.",
+"age": "8-10"
+},
+{
+"q": "Why do solar panels make electricity from sunlight?",
+"gist": "Sunlight hits special material in the panel and knocks tiny charges loose, making an electric flow.",
+"age": "8-10"
+},
+{
+"q": "Why does a remote control stop working without batteries?",
+"gist": "Without batteries there is no energy to push electricity through the circuit.",
+"age": "4-6"
+},
+{
+"q": "Why does a metal spoon carry electricity but a wooden one does not?",
+"gist": "Metals have charges that move easily, but wood holds them tightly in place.",
+"age": "6-8"
+},
+{
+"q": "Why do we need a complete loop for electricity to flow?",
+"gist": "Electricity can only keep flowing if it has a full path from the battery and back again.",
+"age": "6-8"
+},
+{
+"q": "Why does the Earth act like a magnet?",
+"gist": "Moving melted metal deep inside the Earth creates a magnetic field around the whole planet.",
+"age": "8-10"
+},
+{
+"q": "Why does a magnet stick to some coins but not others?",
+"gist": "Only coins that contain iron or similar metals are pulled by a magnet.",
+"age": "6-8"
+},
+{
+"q": "Why can a giant electromagnet lift cars?",
+"gist": "Electricity running through a coil turns it into a magnet, and you can switch it on and off.",
+"age": "8-10"
+},
+{
+"q": "Why do some trains float above their track?",
+"gist": "Strong magnets push the train up, so it hovers and glides without wheels rubbing.",
+"age": "8-10"
+},
+{
+"q": "Why do clothes cling together after the dryer?",
+"gist": "Tumbling rubs the clothes together, and they build up opposite charges that attract.",
+"age": "6-8"
+},
+{
+"q": "Why does my cat's fur crackle when I stroke it?",
+"gist": "Stroking rubs charge onto the fur, and tiny sparks and pulling make the crackle.",
+"age": "4-6"
+},
+{
+"q": "Why does an LED light stay cool but a bulb gets hot?",
+"gist": "An LED turns electricity straight into light, while an old bulb wastes most of it as heat.",
+"age": "8-10"
+},
+{
+"q": "Why do batteries have a plus and a minus end?",
+"gist": "Charges are pushed out of one end and pulled into the other, which sets the direction of flow.",
+"age": "6-8"
+},
+{
+"q": "Why can a magnet pull through paper?",
+"gist": "A magnet's pull reaches through the air and things like paper, because they do not block it.",
+"age": "4-6"
+},
+{
+"q": "Why does everything go dark in a power cut?",
+"gist": "The electricity coming from outside stops flowing, so nothing at home gets power.",
+"age": "4-6"
+},
+{
+"q": "Why does a rubbed balloon stick to a wall?",
+"gist": "The charged balloon makes the wall's surface slightly charged the opposite way, so they attract.",
+"age": "4-6"
+},
+{
+"q": "Why does the whole string of old fairy lights go out when one bulb breaks?",
+"gist": "The bulbs sit in one single loop, so a break in the loop stops electricity for all of them.",
+"age": "8-10"
+},
+{
+"q": "Why do plugs have plastic on the outside?",
+"gist": "The plastic does not let electricity through, so it keeps us safe from the metal inside.",
+"age": "4-6"
+},
+{
+"q": "Why does a wire need a battery to make a bulb light?",
+"gist": "A wire alone has no push, and a battery gives the push that makes electricity move.",
+"age": "4-6"
+},
+{
+"q": "Why do magnets have a north and a south?",
+"gist": "Every magnet has two ends, called poles, where the pull is strongest.",
+"age": "6-8"
+},
+{
+"q": "Why does a magnet work if I cut it in half?",
+"gist": "Each half becomes a smaller magnet with its own north and south end.",
+"age": "6-8"
+},
+{
+"q": "Why does a phone get warm when it charges?",
+"gist": "Electricity moving through wires and parts always makes a little heat.",
+"age": "6-8"
+},
+{
+"q": "Why do electric cars not need petrol?",
+"gist": "They run on a big battery that powers a motor instead of burning fuel.",
+"age": "4-6"
+},
+{
+"q": "Why does a motor spin when electricity flows through it?",
+"gist": "Electricity makes coils into magnets that push and pull on other magnets, which keeps it spinning.",
+"age": "8-10"
+},
+{
+"q": "Why can a magnet make iron filings look like lines?",
+"gist": "Each filing becomes a tiny magnet and lines up along the invisible magnetic field around the magnet.",
+"age": "8-10"
+},
+{
+"q": "Why does a doorbell ring when I press the button?",
+"gist": "Pressing the button completes the circuit, so electricity flows and makes the bell ring.",
+"age": "4-6"
+},
+{
+"q": "Why is lightning so bright and zig-zaggy?",
+"gist": "The spark heats the air so much that it glows, and it jumps along the easiest path in jagged steps.",
+"age": "8-10"
+},
+{
+"q": "Why does a rubbed plastic ruler bend a thin stream of water?",
+"gist": "The charged ruler pulls on the water, which is slightly attracted to charge, so the stream bends.",
+"age": "8-10"
+},
+{
+"q": "Why do magnets not stick to aluminium cans?",
+"gist": "Aluminium does not have the kind of atoms that a magnet can pull on.",
+"age": "6-8"
+},
+{
+"q": "Why does my phone screen react when I touch it?",
+"gist": "Your finger carries a tiny charge, and the screen can sense it changing the electricity at that spot.",
+"age": "8-10"
+},
+{
+"q": "Why do some toys need a battery and some do not?",
+"gist": "Toys with lights or motors need electricity, while wind-up and push toys use your own muscle energy.",
+"age": "4-6"
+},
+{
+"q": "Why does a spark appear when a plug is pulled out?",
+"gist": "Electricity can leap a tiny gap as the metal pins separate, making a small spark.",
+"age": "8-10"
+}
+]

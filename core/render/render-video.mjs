@@ -4,6 +4,7 @@
  * Deterministic frame-by-frame headless renderer -> H.264 MP4, Animated WebP preview, and WebP poster.
  */
 
+import { pathToFileURL } from "node:url";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -215,7 +216,7 @@ if tw > 0 and im.width != tw:
     im = im.resize((tw, th), Image.Resampling.LANCZOS)
 im.save(sys.argv[2], format="WEBP", quality=88, method=4)
 `;
-  execFileSync("python3", ["-c", py, inPng, outWebp, String(targetWidth)]);
+  execFileSync(process.env.PYTHON || "python3", ["-c", py, inPng, outWebp, String(targetWidth)]);
 }
 
 function assembleAnimatedWebp(framesDir, outWebp, fps, targetWidth) {
@@ -243,11 +244,11 @@ frames[0].save(
     method=3,
 )
 `;
-  execFileSync("python3", ["-c", py, framesDir, outWebp, String(fps), String(targetWidth)]);
+  execFileSync(process.env.PYTHON || "python3", ["-c", py, framesDir, outWebp, String(fps), String(targetWidth)]);
 }
 
 // CLI entrypoint
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
   if (!args.length || args.includes("--help") || args.includes("-h")) {
     console.log(`Usage: node core/render/render-video.mjs <style-or-html> [options]

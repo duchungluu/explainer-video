@@ -1,0 +1,27 @@
+[
+{
+"q": "Why does a straw look broken in a glass of water?",
+"gist": "Light bends when it passes from water into air, so the straw's underwater part appears shifted.",
+"age": "6-8"
+},
+{
+"q": "Why can cats' eyes glow in the dark?",
+"gist": "A shiny layer behind their eyes bounces light back out, helping them see in dim light.",
+"age": "4-6"
+},
+{
+"q": "Why do we see lightning before we hear thunder?",
+"gist": "Light travels about a million times faster than sound, so the flash reaches us first.",
+"age": "6-8"
+},
+{
+"q": "Why does a magnifying glass make things look bigger?",
+"gist": "Its curved glass bends light rays so they spread out, making things look larger to your eye.",
+"age": "6-8"
+},
+{
+"q": "Why do soap bubbles show swirly colors?",
+"gist": "Light bounces off the bubble's thin inside and outside skins, and the reflections mix into colors.",
+"age": "8-10"
+}
+]

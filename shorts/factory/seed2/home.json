@@ -1,0 +1,22 @@
+[
+{
+"q": "Why does the bathroom mirror fog up?",
+"gist": "Warm steamy air touches the cool mirror and turns back into tiny water drops.",
+"age": "4-6"
+},
+{
+"q": "Why do bubbles in a fizzy drink rise to the top?",
+"gist": "The gas bubbles are much lighter than the drink around them, so they float up.",
+"age": "4-6"
+},
+{
+"q": "Why does the toast pop up?",
+"gist": "A timer or heat sensor turns off the heater and a spring pushes the toast up.",
+"age": "4-6"
+},
+{
+"q": "Why do socks get static and stick together in the dryer?",
+"gist": "Tumbling clothes rub tiny electric charges off each other, and opposite charges cling.",
+"age": "6-8"
+}
+]

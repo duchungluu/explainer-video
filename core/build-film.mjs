@@ -9,6 +9,7 @@
  * 4. Renders deterministic H.264 MP4 + optional animated WebP + static poster.
  */
 
+import { pathToFileURL } from "node:url";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -68,7 +69,7 @@ export async function buildCompleteFilm({
         voiceWav = path.join(tmpWork, "voice.wav");
         const outSrt = outMp4 ? outMp4.replace(/\.mp4$/i, ".srt") : path.join(tmpWork, "captions.srt");
         execFileSync(
-          "python3",
+          process.env.PYTHON || "python3",
           [
             path.join(REPO_ROOT, "core/audio/tts_align.py"),
             "--text",
@@ -79,6 +80,9 @@ export async function buildCompleteFilm({
             voiceWav,
             "--out-srt",
             outSrt,
+            // Scenes may pin a voice/rate so the rendered narration matches the caption timings baked into the HTML.
+            ...(meta.voice ? ["--voice", meta.voice] : []),
+            ...(meta.rate ? [`--rate=${meta.rate}`] : []),
           ],
           { stdio: "pipe" }
         );
@@ -102,7 +106,7 @@ export async function buildCompleteFilm({
         if (voiceWav && fs.existsSync(voiceWav)) {
           mixArgs.push("--voice", voiceWav);
         }
-        execFileSync("python3", mixArgs, { stdio: "pipe" });
+        execFileSync(process.env.PYTHON || "python3", mixArgs, { stdio: "pipe" });
       }
 
       const res = await renderExplainer({
@@ -126,7 +130,7 @@ export async function buildCompleteFilm({
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
   if (!args.length || args.includes("--help")) {
     console.log(`Usage: node core/build-film.mjs <style-or-html> --out <film.mp4> [--aspect 16:9|9:16] [--fps 30] [--no-voice] [--webp <preview.webp>] [--poster <poster.webp>]`);
