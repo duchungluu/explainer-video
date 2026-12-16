@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why can birds fly but we can't? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, abs } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { clamp, lerp, smoothstep, Easing, withAlpha } = K;
+
+  const st = K.createEpisode({ id: "0201-birds-fly-but-we-cant", title: "Why can birds fly but we can't?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("flapped"), "pop"], [at("bird"), "pop"], [at("nope"), "stamp"],
+      [at("first") - 0.05, "whoosh"], [at("hollow"), "pop"], [at("straws"), "pop"], [at("our"), "pop"], [at("heavy"), "sub_drop"],
+      [at("next") - 0.05, "whoosh"], [at("curved"), "pop"], [at("tilted"), "click"], [at("as") - 0.05, "whoosh"],
+      [at("pushes"), "riser"], [at("up"), "pop"], [at("lift"), "chime"],
+      [at("last") - 0.05, "whoosh"], [at("chest"), "pop"], [at("our", 2) - 0.05, "whoosh"],
+      [at("light", 2) - 0.05, "whoosh"], [at("light", 2), "pop"], [at("big"), "pop"], [at("strong"), "pop"],
+      [at("whoosh"), "whoosh"], [at("whoosh") + 0.2, "chime"],
+    ] });
+
+  const T = {
+    hook: 0, nope: at("nope"), light: at("first"), bones: at("many"), ours: at("our"), heavy: at("heavy"),
+    wings: at("next"), curved: at("curved"), tilted: at("tilted"), flow: at("as"), down: at("down"), up: at("up"), lift: at("lift"),
+    muscles: at("last"), chest: at("chest"), weak: at("our", 2), finale: at("light", 2), big: at("big"), strong: at("strong"),
+    whoosh: at("whoosh"), end: st.meta.duration,
+  };
+
+  const BLUE = "#4FB8FF", BLUE_RIM = "#226FB8", WING = "#2F8FE0", BELLY = "#FFF3D6", BEAK = "#FFB13C";
+  const SKIN = "#FFCFA3", SKIN_RIM = "#C98A5E", SHIRT = "#FF5770", HAIR = "#5A3A2A";
+  const sc = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => ts.reduce((b, t0) => max(b, K.bump(t, t0, 0.18)), 0);
+
+  // ── Local characters ───────────────────────────────────────────────────────
+  // Bird hero (front view). flap = wing angle (-1 down … +1 up), chest = muscle glow 0..1.
+  function wingShape(x, y, R, side, ang, spread = 1) {
+    const g = st.ctx;
+    g.save();
+    g.translate(x, y);
+    g.scale(side, 1);
+    g.rotate(-ang);
+    const L = R * 1.35 * spread, w = R * 0.42;
+    for (let i = 0; i < 4; i++) K.ellipse(L * (0.72 + i * 0.09), w * (0.15 + i * 0.22), L * 0.26, w * 0.32, "#1E6FB8", 0.25 + i * 0.12);
+    K.ellipse(L * 0.48, 0, L * 0.52, w, WING);
+    K.ellipse(L * 0.4, -w * 0.25, L * 0.32, w * 0.4, withAlpha("#FFFFFF", 0.18));
+    g.lineWidth = max(2, R * 0.035);
+    g.strokeStyle = BLUE_RIM;
+    g.beginPath();
+    g.ellipse(L * 0.48, 0, L * 0.52, w, 0, 0, PI * 2);
+    g.stroke();
+    g.restore();
+  }
+  function bird(x, y, R, o = {}) {
+    const { flap = 0, mouth = "smile", blink = 0, look = 0, lookY = 0, chest = 0, legs = true, spread = 1 } = o;
+    const g = st.ctx;
+    if (!(R > 1)) return;
+    const ang = flap * 0.75;
+    // tail
+    for (const k of [-1, 0, 1]) K.ellipse(x + k * R * 0.22, y + R * 0.98, R * 0.16, R * 0.34, WING, k * 0.35);
+    if (legs) {
+      g.save();
+      g.strokeStyle = BEAK;
+      g.lineWidth = R * 0.07;
+      g.lineCap = "round";
+      for (const k of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(x + k * R * 0.3, y + R * 0.9);
+        g.lineTo(x + k * R * 0.32, y + R * 1.18);
+        g.lineTo(x + k * R * 0.45, y + R * 1.24);
+        g.stroke();
+      }
+      g.restore();
+    }
+    wingShape(x - R * 0.72, y + R * 0.05, R, -1, ang, spread);
+    wingShape(x + R * 0.72, y + R * 0.05, R, 1, ang, spread);
+    // crest
+    for (const [dx, a] of [[-0.12, -0.4], [0, 0], [0.12, 0.4]]) K.ellipse(x + dx * R, y - R * 1.0, R * 0.08, R * 0.2, WING, a);
+    K.body(x, y, R, { fill: BLUE, rim: BLUE_RIM });
+    K.ellipse(x, y + R * 0.42, R * 0.6, R * 0.48, BELLY);
+    if (chest > 0.01) {
+      for (const k of [-1, 1]) K.glow(x + k * R * 0.5, y + R * 0.55, R * 0.45, C2.MUSCLE, 0.5 * chest);
+      for (const k of [-1, 1]) { K.ellipse(x + k * R * 0.5, y + R * 0.56, R * 0.2 * (1 + 0.08 * chest), R * 0.27, withAlpha(C2.MUSCLE, 0.9 * chest), k * -0.5); K.ellipse(x + k * R * 0.46, y + R * 0.47, R * 0.06, R * 0.1, withAlpha("#FFFFFF", 0.6 * chest), k * -0.5); }
+    }
+    const s = R / 200;
+    K.face(x, y + R * 0.02, s, { mouth, blink, look, lookY });
+    // beak (acts like a nose between the eyes)
+    g.save();
+    g.fillStyle = BEAK;
+    g.strokeStyle = "#D9781C";
+    g.lineWidth = 5 * s;
+    g.lineJoin = "round";
+    g.beginPath();
+    g.moveTo(x - 24 * s, y - 2 * s);
+    g.lineTo(x + 24 * s, y - 2 * s);
+    g.lineTo(x, y + 30 * s);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
+  const C2 = { MUSCLE: "#FF4F6D", MARROW: "#F2A5A0", BONE: "#FFF1D2", BONE_RIM: "#C9A777", AIR: "#BFEFFF" };
+
+  // A kid (feet at y). s = scale. arms = arm angle from straight-down (radians), wiggle adds flapping.
+  function kid(x, y, s, o = {}) {
+    const { arms = 0.3, mouth = "smile", blink = 0, look = 0, lookY = 0, sweat = 0, t = 0 } = o;
+    const g = st.ctx;
+    g.save();
+    g.lineCap = "round";
+    // legs
+    g.strokeStyle = "#3D4C8C";
+    g.lineWidth = 46 * s;
+    for (const k of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(x + k * 40 * s, y - 130 * s);
+      g.lineTo(x + k * 46 * s, y - 20 * s);
+      g.stroke();
+      K.ellipse(x + k * 56 * s, y - 10 * s, 40 * s, 20 * s, K.C.INK);
+    }
+    // arms (behind body sides)
+    for (const k of [-1, 1]) {
+      const a = arms;
+      const sx = x + k * 82 * s, sy = y - 270 * s;
+      const ex = sx + k * sin(a) * 150 * s, ey = sy + cos(a) * 150 * s;
+      g.strokeStyle = SHIRT;
+      g.lineWidth = 44 * s;
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo((sx + ex) / 2, (sy + ey) / 2); g.stroke();
+      g.strokeStyle = SKIN;
+      g.lineWidth = 36 * s;
+      g.beginPath(); g.moveTo((sx + ex) / 2, (sy + ey) / 2); g.lineTo(ex, ey); g.stroke();
+      K.disc(ex, ey, 24 * s, SKIN);
+    }
+    // body
+    K.roundRect(x - 92 * s, y - 300 * s, 184 * s, 190 * s, 60 * s, SHIRT, "#C93A55", 6 * s);
+    K.sparkle(x, y - 210 * s, 34 * s, K.C.GOLD);
+    // head
+    const hy = y - 410 * s, hr = 112 * s;
+    K.disc(x, hy, hr, SKIN);
+    g.strokeStyle = SKIN_RIM;
+    g.lineWidth = 6 * s;
+    g.beginPath(); g.arc(x, hy, hr, 0, PI * 2); g.stroke();
+    // hair
+    g.fillStyle = HAIR;
+    g.beginPath();
+    g.arc(x, hy - 6 * s, hr * 1.02, PI * 1.05, PI * 1.95);
+    g.quadraticCurveTo(x + 30 * s, hy - 60 * s, x - 20 * s, hy - 70 * s);
+    g.quadraticCurveTo(x - 70 * s, hy - 60 * s, x - hr * 1.0, hy - 25 * s);
+    g.closePath();
+    g.fill();
+    K.face(x, hy + 22 * s, 0.56 * s,{ mouth, blink, look, lookY });
+    if (sweat > 0.01) {
+      for (const [dx, ph] of [[-1, 0], [1, 0.5]]) {
+        const q = (t * 1.6 + ph) % 1;
+        g.globalAlpha = sweat * (1 - q);
+        const px = x + dx * (hr + 20 * s + q * 30 * s), py = hy - 40 * s + q * 60 * s;
+        K.ellipse(px, py, 11 * s, 16 * s, "#7FD8FF");
+      }
+      g.globalAlpha = 1;
+    }
+    g.restore();
+  }
+
+  // Cartoon bone (horizontal) with knobby ends.
+  function boneShape(x, y, L, r, fill, rim, rot = 0) {
+    const g = st.ctx;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    const ends = [[-L / 2, -r * 0.9], [-L / 2, r * 0.9], [L / 2, -r * 0.9], [L / 2, r * 0.9]];
+    g.fillStyle = rim;
+    for (const [ex, ey] of ends) { g.beginPath(); g.arc(ex, ey, r * 1.05 + 5 * K.u, 0, PI * 2); g.fill(); }
+    g.fillRect(-L / 2, -r * 0.75 - 5 * K.u, L, r * 1.5 + 10 * K.u);
+    g.fillStyle = fill;
+    for (const [ex, ey] of ends) { g.beginPath(); g.arc(ex, ey, r * 1.05, 0, PI * 2); g.fill(); }
+    g.fillRect(-L / 2, -r * 0.75, L, r * 1.5);
+    g.restore();
+  }
+  // Bone cut open (end view). hollow=1 → bird (thin wall, air + struts); 0 → ours (thick wall, filled).
+  function boneSlice(x, y, R, hollow, t) {
+    const g = st.ctx;
+    const wall = lerp(0.36, 0.11, hollow);
+    K.disc(x, y, R + 6 * K.u, C2.BONE_RIM);
+    K.disc(x, y, R, C2.BONE);
+    const ri = R * (1 - wall);
+    if (hollow > 0.5) {
+      K.disc(x, y, ri, C2.AIR);
+      g.save();
+      g.beginPath(); g.arc(x, y, ri, 0, PI * 2); g.clip();
+      g.strokeStyle = C2.BONE;
+      g.lineWidth = R * 0.07;
+      for (const [a, b] of [[0.3, 2.4], [1.4, 4.2], [2.9, 5.6], [4.6, 0.9]]) {
+        g.beginPath(); g.moveTo(x + cos(a) * ri, y + sin(a) * ri); g.lineTo(x + cos(b) * ri, y + sin(b) * ri); g.stroke();
+      }
+      // drifting air bubbles
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.1 + t * 0.6, d = ri * (0.25 + 0.12 * (i % 4));
+        g.globalAlpha = 0.8;
+        K.disc(x + cos(a) * d, y + sin(a) * d, R * 0.06, "#FFFFFF");
+        g.globalAlpha = 1;
+      }
+      g.restore();
+    } else {
+      K.disc(x, y, ri, C2.MARROW);
+      for (let i = 0; i < 7; i++) {
+        const a = i * 0.9, d = ri * (0.2 + 0.1 * (i % 5));
+        K.disc(x + cos(a) * d, y + sin(a) * d, R * 0.07, "#E07F7A");
+      }
+    }
+    g.strokeStyle = C2.BONE_RIM;
+    g.lineWidth = 4 * K.u;
+    g.beginPath(); g.arc(x, y, ri, 0, PI * 2); g.stroke();
+  }
+  function straw(x, y, Lh, w, k) {
+    if (k <= 0.01) return;
+    const g = st.ctx;
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    K.roundRect(-w / 2, -Lh / 2, w, Lh, w * 0.3, "#FFFFFF", K.C.INK, 5 * K.u);
+    g.save();
+    g.beginPath(); g.roundRect(-w / 2, -Lh / 2, w, Lh, w * 0.3); g.clip();
+    g.fillStyle = K.C.CORAL;
+    for (let i = -6; i < 8; i++) {
+      g.beginPath();
+      g.moveTo(-w, i * w * 0.9);
+      g.lineTo(w, i * w * 0.9 - w * 0.8);
+      g.lineTo(w, i * w * 0.9 - w * 0.45);
+      g.lineTo(-w, i * w * 0.9 + w * 0.35);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+    K.ellipse(0, -Lh / 2 + 4 * K.u, w * 0.42, w * 0.16, C2.AIR);
+    g.restore();
+  }
+  // Wing cross-section (airfoil): curved top, flatter bottom; leading edge on the left.
+  function airfoilPath(L) {
+    const g = st.ctx;
+    g.beginPath();
+    g.moveTo(-L / 2, 0);
+    g.bezierCurveTo(-L / 2, -0.24 * L, 0.05 * L, -0.2 * L, L / 2, 0.02 * L);
+    g.bezierCurveTo(0.1 * L, -0.03 * L, -0.3 * L, 0.07 * L, -L / 2, 0);
+    g.closePath();
+  }
+  function airfoil(x, y, L, tilt, o = {}) {
+    const g = st.ctx;
+    g.save();
+    g.translate(x, y);
+    g.rotate(tilt);
+    airfoilPath(L);
+    g.fillStyle = WING;
+    g.fill();
+    g.lineWidth = 8 * K.u;
+    g.strokeStyle = BLUE_RIM;
+    g.stroke();
+    g.save();
+    airfoilPath(L);
+    g.clip();
+    K.ellipse(-0.05 * L, -0.12 * L, 0.4 * L, 0.05 * L, withAlpha("#FFFFFF", 0.25));
+    g.restore();
+    g.restore();
+    if (o.face) { const fx = -0.2 * L, fy = -0.065 * L; K.face(x + fx * cos(tilt) - fy * sin(tilt), y + fx * sin(tilt) + fy * cos(tilt), L / 950, { ...o.face, cheeks: true }); }
+  }
+  // A height of the airfoil's top/bottom at local x (approx, for flow lines).
+  function feather(x, y, r, rot, col = "#FFFFFF") {
+    const g = st.ctx;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    K.ellipse(0, 0, r * 0.32, r, col);
+    g.strokeStyle = "#BFD8EA";
+    g.lineWidth = r * 0.06;
+    g.beginPath(); g.moveTo(0, -r); g.lineTo(0, r * 1.3); g.stroke();
+    g.restore();
+  }
+  function badge(x, y, R, k, icon) {
+    if (k <= 0.01) return;
+    const g = st.ctx;
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    K.disc(0, 0, R + 8 * K.u, K.C.INK);
+    K.disc(0, 0, R, "#FFF6D8");
+    icon(R);
+    g.restore();
+  }
+
+  // Flight path for the hook bird (top right, looping).
+  const hookBird = (t) => {
+    const x = K.cx + (K.P ? 260 : 520) * K.u * K.S + cos(t * 0.9) * 90 * sc();
+    const y = K.cy - (K.P ? 330 : 250) * sc() + sin(t * 1.8) * 40 * sc();
+    return [x, y];
+  };
+  const kidFeet = () => K.H * 0.68 + 12 * K.u;
+
+  const SCENES = [
+    // 1 · Hook: a kid flaps like crazy, a bird flies by easily.
+    { start: 0, end: T.light, draw: (t) => {
+        const s = sc() * 0.95;
+        const nope = t >= T.nope;
+        const hop = nope ? max(0, sin(PI * clamp((t - T.nope) / 0.55))) * 60 * s : abs(sin(t * 7)) * 18 * s * smoothstep(0.4, 1, t);
+        const squash = nope ? 1 - 0.12 * K.bump(t, T.nope + 0.55, 0.3) : 1;
+        const flapA = nope ? lerp(1.5 + 0.9 * sin(t * 22), 0.25, smoothstep(T.nope + 0.4, T.nope + 0.9, t)) : 1.5 + 0.9 * sin(t * 22);
+        const kx = K.cx - (K.P ? 60 : 200) * K.u * K.S;
+        const g = st.ctx;
+        g.save();
+        g.translate(kx, kidFeet());
+        g.scale(1 / squash * (2 - 1 / squash) || 1, squash);
+        g.translate(-kx, -kidFeet());
+        K.ellipse(kx, kidFeet(), 120 * s, 22 * s, "rgba(20,60,30,0.25)");
+        kid(kx, kidFeet() - hop, s, { arms: flapA, mouth: nope ? "worry" : t > 2.3 ? "wow" : "grin", blink: blinkAt(t, 1.9), sweat: smoothstep(1.2, 2, t), t, look: 0.6, lookY: -0.8 });
+        g.restore();
+        const [bx, by] = hookBird(t);
+        bird(bx, by, 95 * sc() * K.pop(t, at("bird") - 0.6, 0.5), { flap: sin(t * 9), mouth: nope ? "grin" : "smile", legs: false, blink: blinkAt(t, 3.1), look: -0.8 });
+        if (!nope) for (let i = 0; i < 3; i++) K.flowLine([[kx - 220 * s + i * 30 * s, kidFeet() - 470 * s - i * 50 * s], [kx - 280 * s + i * 30 * s, kidFeet() - 420 * s - i * 50 * s]], t, "#FFFFFF", 0.7 * smoothstep(0.5, 1, t), 8);
+      },
+      ui: (t) => { K.headline("CAN WE FLY?", t, 0.3, T.nope - 0.05); K.headline("NOPE!", t, T.nope, T.light, K.C.CORAL); } },
+
+    // 2 · Birds are really light: bird floats like a feather.
+    { start: T.light, end: T.bones, draw: (t) => {
+        const R = 190 * sc();
+        const bob = sin((t - T.light) * 2.6) * 30 * sc();
+        for (let i = 0; i < 5; i++) {
+          const q = ((t - T.light) * 0.25 + i * 0.2) % 1;
+          feather(K.cx + (i - 2) * 170 * sc() + sin(t * 1.5 + i) * 40 * sc(), K.cy - 380 * sc() + q * 760 * sc(), 34 * sc(), sin(t * 2 + i) * 0.8);
+        }
+        bird(K.cx, K.cy + bob - 30 * sc(), R, { flap: sin((t - T.light) * 5) * 0.6, mouth: "grin", blink: blinkAt(t, T.light + 1.1), legs: false });
+        K.sparkle(K.cx + R * 1.5, K.cy - R * 1.1 + bob, 26 * sc() * K.bump(t, at("light"), 0.6));
+        K.sparkle(K.cx - R * 1.4, K.cy - R * 0.9 + bob, 20 * sc() * K.bump(t, at("light") + 0.15, 0.6));
+      },
+      ui: (t) => K.headline("SUPER LIGHT", t, T.light + 0.1, T.bones) },
+
+    // 3 · Hollow bird bones vs our thick bones.
+    { start: T.bones, end: T.wings, draw: (t) => {
+        const R = 150 * sc();
+        const dx = (K.P ? 240 : 330) * sc();
+        const kOur = K.pop(t, T.ours, 0.45);
+        const drop = Easing.easeInCubic(clamp((t - T.heavy) / 0.3)) * 70 * sc();
+        const float = smoothstep(T.heavy, T.heavy + 0.6, t) * -40 * sc() + sin(t * 2.2) * 8 * sc();
+        const bx = lerp(K.cx, K.cx - dx, smoothstep(T.ours - 0.2, T.ours + 0.3, t));
+        const kB = K.pop(t, T.bones, 0.45);
+        // bird bone
+        const g = st.ctx;
+        g.save();
+        g.translate(bx, K.cy + float);
+        g.scale(kB, kB);
+        boneShape(0, R * 1.35, R * 1.3, R * 0.32, C2.BONE, C2.BONE_RIM, -0.12);
+        boneSlice(0, -R * 0.2, R, 1, t);
+        g.restore();
+        straw(bx + R * 1.25, K.cy - R * 0.2 + float, R * 1.5, R * 0.3, K.pop(t, at("straws"), 0.4) * (1 - smoothstep(T.ours - 0.3, T.ours, t)));
+        // small bird pointing at its bone
+        if (t < T.ours) bird(bx - R * 1.35, K.cy - R * 1.4, 60 * sc() * K.pop(t, T.bones + 0.2), { flap: sin(t * 7) * 0.5, mouth: "smile", legs: false, look: 1, lookY: 1 });
+        // our bone
+        if (kOur > 0.01) {
+          g.save();
+          g.translate(K.cx + dx, K.cy + drop);
+          g.scale(kOur, kOur);
+          boneShape(0, R * 1.35, R * 1.3, R * 0.42, C2.BONE, C2.BONE_RIM, 0.08);
+          boneSlice(0, -R * 0.2, R, 0, t);
+          g.restore();
+          if (t > T.heavy + 0.25) {
+            for (let i = 0; i < 3; i++) K.flowLine([[K.cx + dx - R + i * R, K.cy + R * 2.1 + drop], [K.cx + dx - R * 1.15 + i * R * 1.15, K.cy + R * 2.25 + drop]], t, K.C.WHITE, 0.6 * (1 - smoothstep(T.heavy + 0.5, T.wings, t)), 7);
+          }
+        }
+      },
+      ui: (t) => {
+        K.headline("HOLLOW BONES", t, T.bones + 0.1, T.wings);
+        const R = 150 * K.u * K.S, dx = (K.P ? 240 : 330) * K.u * K.S;
+        const bx = lerp(K.cx, K.cx - dx, smoothstep(T.ours - 0.2, T.ours + 0.3, t));
+        K.label("BIRD", bx, K.cy - R * 1.55, t, T.ours, T.wings, { size: 58, color: K.C.CYAN });
+        K.label("US", K.cx + dx, K.cy - R * 1.55, t, T.ours + 0.1, T.wings, { size: 58, color: K.C.CORAL });
+        K.label("AIR", bx, K.cy - R * 0.2, t, at("full"), T.ours, { size: 50, color: K.C.WHITE });
+      } },
+
+    // 4 · Wings! Bird spreads them; zoom to a curved, tilted wing.
+    { start: T.wings, end: T.flow, draw: (t) => {
+        const zoom = smoothstep(T.curved - 0.4, T.curved + 0.2, t);
+        const R = 170 * sc();
+        if (zoom < 0.99) {
+          const g = st.ctx;
+          g.save();
+          g.globalAlpha = 1 - zoom;
+          bird(K.cx, K.cy, R * (1 + zoom * 0.6), { flap: lerp(0.9, 0.1, smoothstep(T.wings, T.wings + 0.6, t)), spread: lerp(1, 1.25, smoothstep(T.wings, T.wings + 0.6, t)), mouth: "wow", legs: false, blink: blinkAt(t, T.wings + 0.9) });
+          g.restore();
+          K.burst(K.cx, K.cy, t, at("wings"), R * 1.6);
+        }
+        if (zoom > 0.01) {
+          const L = (K.P ? 620 : 760) * sc();
+          const tilt = 0.2 * smoothstep(T.tilted - 0.1, T.tilted + 0.4, t);
+          const g = st.ctx;
+          g.save();
+          g.globalAlpha = zoom;
+          airfoil(K.cx, K.cy, L * (0.7 + 0.3 * zoom), tilt);
+          g.restore();
+          // curve hint along the top
+          if (t > T.curved) {
+            g.save();
+            g.translate(K.cx, K.cy);
+            g.rotate(tilt);
+            g.setLineDash([16 * K.u, 14 * K.u]);
+            g.strokeStyle = K.C.GOLD;
+            g.lineWidth = 8 * K.u;
+            g.globalAlpha = fade(t, T.curved, T.flow);
+            g.beginPath();
+            g.moveTo(-L / 2, -0.06 * L);
+            g.bezierCurveTo(-L / 2, -0.32 * L, 0.05 * L, -0.28 * L, L / 2, -0.06 * L);
+            g.stroke();
+            g.restore();
+          }
+          if (t > T.tilted) {
+            // tilt angle wedge
+            const ox = K.cx - L * 0.5 * cos(tilt), oy = K.cy - L * 0.5 * sin(tilt) + 0 * K.u;
+            g.save();
+            g.strokeStyle = K.C.WHITE;
+            g.lineWidth = 6 * K.u;
+            g.setLineDash([12 * K.u, 10 * K.u]);
+            g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + L * 1.05, oy); g.stroke();
+            g.restore();
+          }
+        }
+      },
+      ui: (t) => {
+        K.headline("WINGS!", t, T.wings, T.flow);
+        const L = (K.P ? 620 : 760) * K.u * K.S;
+        K.label("CURVED", K.cx, K.cy - L * 0.32, t, T.curved, T.flow, { size: 56, color: K.C.GOLD });
+        K.label("TILTED", K.cx + L * 0.3, K.cy + L * 0.2, t, T.tilted, T.down, { size: 56, color: K.C.WHITE });
+      } },
+
+    // 5 · Air flows past, the wing pushes air DOWN, air pushes the wing UP = lift.
+    { start: T.flow, end: T.muscles, cut: false, draw: (t) => {
+        const L = (K.P ? 620 : 760) * sc();
+        const tilt = 0.2;
+        const deflect = smoothstep(T.down - 0.6, T.down + 0.2, t);
+        const rise = Easing.easeOutBack(clamp((t - T.up) / 0.6)) * 50 * sc() + (t > T.up ? sin((t - T.up) * 3) * 8 * sc() : 0);
+        const wy = K.cy - rise;
+        const g = st.ctx;
+        // air streams (move left → right relative to the wing)
+        const span = (K.P ? 0.62 : 0.5) * K.W;
+        const flowIn = smoothstep(T.flow, T.flow + 0.5, t);
+        for (let i = 0; i < 6; i++) {
+          const y0 = K.cy + (i - 2.5) * 0.17 * L;
+          const pts = [];
+          for (let j = 0; j <= 30; j++) {
+            const x = K.cx - span + (j / 30) * span * 2;
+            const lx = (x - K.cx) / (L / 2);
+            const near = Math.exp(-(((y0 - K.cy) / (0.35 * L)) ** 2));
+            const over = (y0 < K.cy ? -1 : 0.4) * 0.08 * L * Math.exp(-(lx * lx) * 1.4) * near;
+            const down = deflect * 0.32 * L * smoothstep(-0.3, 1.8, lx) * (0.4 + 0.6 * near);
+            pts.push([x, y0 + over + down - (abs(y0 - K.cy) < 0.12 * L ? 0 : 0)]);
+          }
+          if (abs(y0 - K.cy) < 0.1 * L) continue; // don't draw through the wing
+          K.flowLine(pts, t, "#FFFFFF", 0.85 * flowIn, 8);
+        }
+        airfoil(K.cx, wy, L, tilt, { face: { mouth: t > T.lift ? "grin" : t > T.up ? "wow" : "smile", blink: blinkAt(t, T.flow + 1.2), look: -0.5 } });
+        // air pushed down (behind the wing)
+        K.arrow(K.cx + L * 0.52, K.cy + 0.08 * L, K.cx + L * 0.58, K.cy + 0.45 * L, 26 * K.u, K.C.CYAN, smoothstep(T.down - 0.3, T.down + 0.1, t));
+        // wing pushed up
+        const ua = smoothstep(T.up - 0.2, T.up + 0.15, t);
+        const ar = 1 + 0.12 * K.bump(t, T.lift, 0.4);
+        K.arrow(K.cx, wy - 0.12 * L, K.cx, wy - 0.12 * L - 0.36 * L * ua * ar, 34 * K.u, K.C.GOLD, ua);
+        if (t > T.lift) K.burst(K.cx, wy - 0.4 * L, t, T.lift, 120 * sc(), K.C.GOLD);
+      },
+      ui: (t) => {
+        const L = (K.P ? 620 : 760) * K.u * K.S;
+        K.headline("LIFT!", t, T.lift, T.muscles, K.C.GOLD, K.P ? 120 : 100);
+        K.label("AIR", K.cx - (K.P ? 0.4 : 0.36) * K.W, K.cy - 0.3 * L, t, T.flow + 0.3, T.muscles, { size: 56, color: K.C.WHITE });
+        K.label("DOWN", K.cx + L * (K.P ? 0.42 : 0.56), K.cy + 0.6 * L, t, T.down, T.muscles, { size: 54, color: K.C.CYAN });
+        K.label("UP", K.cx + 0.17 * L, K.cy - 0.42 * L, t, T.up, T.lift, { size: 54, color: K.C.GOLD });
+        K.label("TILTED", K.cx + L * 0.3, K.cy + L * 0.2, t, T.tilted, T.down, { size: 56, color: K.C.WHITE });
+      } },
+
+    // 6 · Huge chest muscles flap the wings; our arms are too weak.
+    { start: T.muscles, end: T.weak, draw: (t) => {
+        const R = 175 * sc();
+        const f = sin((t - T.muscles) * 11);
+        const chest = smoothstep(T.chest - 0.2, T.chest + 0.3, t) * (0.75 + 0.25 * abs(f));
+        const y = K.cy - 20 * sc() - f * 18 * sc();
+        bird(K.cx, y, R, { flap: f, chest, mouth: t > T.chest ? "grin" : "smile", legs: false, blink: blinkAt(t, T.muscles + 0.4) });
+      },
+      ui: (t) => {
+        K.headline("STRONG MUSCLES", t, T.muscles + 0.1, T.weak, K.C.GOLD, K.P ? 84 : 76);
+        K.label("CHEST", K.cx, K.cy + 175 * K.u * K.S * 1.5, t, T.chest, T.weak, { size: 56, color: C2.MUSCLE });
+      } },
+
+    // 7 · Kid flaps and flaps... stays on the ground.
+    { start: T.weak, end: T.finale, draw: (t) => {
+        const s = sc() * 0.95;
+        const tt = t - T.weak;
+        const flapA = 1.3 + 0.8 * sin(tt * 18) * (1 - smoothstep(1.2, 1.8, tt));
+        const kx = K.cx;
+        K.ellipse(kx, kidFeet(), 120 * s, 22 * s, "rgba(20,60,30,0.25)");
+        const hop = abs(sin(tt * 9)) * 10 * s * (1 - smoothstep(1.2, 1.8, tt));
+        kid(kx, kidFeet() - hop, s, { arms: max(0.25, flapA), mouth: tt > 1.3 ? "worry" : "flat", blink: blinkAt(t, T.weak + 1.5), sweat: 1, t, lookY: -0.5 });
+        // a tiny weight icon pulling down
+        K.arrow(kx + 230 * s, kidFeet() - 520 * s, kx + 230 * s, kidFeet() - 300 * s, 24 * K.u, K.C.CORAL, smoothstep(T.weak + 0.3, T.weak + 0.6, t));
+        const [bx, by] = [K.cx - 280 * s + sin(t * 1.3) * 30 * s, kidFeet() - 690 * s];
+        bird(bx, by, 70 * s, { flap: sin(t * 10), mouth: "smile", legs: false, look: 0.8, lookY: 1 });
+      },
+      ui: (t) => K.headline("TOO WEAK!", t, T.weak + 0.1, T.finale, K.C.CORAL) },
+
+    // 8 · Recap badges, then the bird whooshes away and the kid waves.
+    { start: T.finale, end: T.end + 1, draw: (t) => {
+        const R = 150 * sc();
+        const sw = Easing.easeInCubic(clamp((t - T.whoosh) / 0.9));
+        const bx = K.cx + sw * K.W * 0.7, by = K.cy - 160 * sc() - sw * K.H * 0.35 + sin(t * 2.4) * 18 * sc();
+        if (sw > 0) K.flowLine([[K.cx - 200 * sc(), K.cy - 120 * sc()], [lerp(K.cx, bx, 0.5), lerp(K.cy - 160 * sc(), by, 0.4) + 40 * sc()], [bx - 60 * sc(), by + 30 * sc()]], t, "#FFFFFF", 0.8 * (1 - smoothstep(T.whoosh + 1.4, T.whoosh + 2, t)), 10);
+        bird(bx, by, R, { flap: sin(t * (sw > 0 ? 14 : 7)), mouth: "grin", legs: false, blink: blinkAt(t, T.finale + 0.9, T.end - 0.8), chest: smoothstep(T.strong - 0.2, T.strong + 0.2, t) * (1 - sw) });
+        const by2 = K.cy + (K.P ? 260 : 200) * sc();
+        const gap = (K.P ? 300 : 340) * sc();
+        const br = (K.P ? 100 : 90) * sc();
+        const g = st.ctx;
+        badge(K.cx - gap, by2, br, K.pop(t, T.finale) * (1 - smoothstep(T.whoosh, T.whoosh + 0.4, t)), (r) => feather(0, 0, r * 0.62, 0.5, "#7CC8FF"));
+        badge(K.cx, by2, br, K.pop(t, T.big) * (1 - smoothstep(T.whoosh + 0.1, T.whoosh + 0.5, t)), (r) => {
+          g.save(); g.translate(0, 0); g.rotate(0.2); airfoilPath(r * 1.5); g.fillStyle = WING; g.fill(); g.restore();
+          K.arrow(0, -r * 0.1, 0, -r * 0.75, 12 * K.u, K.C.GOLD);
+        });
+        badge(K.cx + gap, by2, br, K.pop(t, T.strong) * (1 - smoothstep(T.whoosh + 0.2, T.whoosh + 0.6, t)), (r) => {
+          K.ellipse(-r * 0.22, 0, r * 0.3, r * 0.45, C2.MUSCLE, -0.25);
+          K.ellipse(r * 0.22, 0, r * 0.3, r * 0.45, C2.MUSCLE, 0.25);
+        });
+        // kid waving after the whoosh
+        const kk = smoothstep(T.whoosh + 0.1, T.whoosh + 0.6, t);
+        if (kk > 0.01) {
+          const s = sc() * 0.8;
+          const kx = K.cx - (K.P ? 0 : 0) * s;
+          g.save();
+          g.globalAlpha = kk;
+          kid(kx, kidFeet() + (1 - kk) * 80 * s, s, { arms: 2.6 + 0.3 * sin(t * 10), mouth: "grin", look: 0.8, lookY: -1, blink: blinkAt(t, T.end - 0.5) });
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        const by2 = K.cy + (K.P ? 260 : 200) * K.u * K.S, gap = (K.P ? 300 : 340) * K.u * K.S, br = (K.P ? 100 : 90) * K.u * K.S;
+        const end = T.whoosh;
+        K.label("LIGHT", K.cx - gap, by2 + br + 50 * K.u, t, T.finale, end, { size: 50 });
+        K.label("WINGS", K.cx, by2 + br + 50 * K.u, t, T.big, end, { size: 50 });
+        K.label("MUSCLES", K.cx + gap, by2 + br + 50 * K.u, t, T.strong, end, { size: 50 });
+        K.headline("BIRD POWER!", t, T.finale + 0.1, T.end);
+      } },
+  ];
+  function fade(t, a, b) { return smoothstep(a, a + 0.3, t) * (1 - smoothstep(b - 0.3, b, t)); }
+
+  K.run(st, SCENES, { background: (t) => {
+    const i = SCENES.findIndex((s) => t >= s.start && t < s.end);
+    const groundScenes = [0, 6, 7];
+    if (groundScenes.includes(i < 0 ? 7 : i)) K.skyBackground(t);
+    else K.skyBackground(t, { ground: 1.2 });
+  } });
+</script></body></html>

@@ -205,6 +205,7 @@ export function shapePath(x, y, R, n, lump, seed, rot = 0) {
 
 // Cartoon face. s = scale (1 ≈ a 200px-radius character). mouth: smile | grin | wow | worry | flat | tongue
 export function face(x, y, s, o = {}) {
+  if (!(s > 0.005)) return; // nothing to draw (and arc() throws on negative radii)
   const { mouth = "smile", blink = 0, look = 0, lookY = 0, cheeks = true } = o;
   const ex = 64 * s, ey = -18 * s, er = 30 * s;
   for (const side of [-1, 1]) {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Upload a rendered episode to DaddyButWhy? using <episode>/meta.json, or update the metadata of an
-// already-uploaded one (--meta-only). Always marked Made for Kids (required for kid-directed content).
+// already-uploaded one (--meta-only). Audience: NOT made for kids by default (owner's choice, 2026-12-16);
+// set "madeForKids": true in meta.json or pass --made-for-kids to change it per video.
 //   node shorts/factory/upload.mjs <id> [--privacy private|unlisted|public] [--publish-at 2027-01-01T09:00:00Z] [--meta-only]
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +26,7 @@ const snippet = {
 const status = {
   privacyStatus: publishAt ? "private" : privacy,
   ...(publishAt ? { publishAt } : {}),
-  selfDeclaredMadeForKids: true,
+  selfDeclaredMadeForKids: has("--made-for-kids") || meta.madeForKids === true,
   embeddable: true,
   license: "youtube",
 };
@@ -33,6 +34,7 @@ const status = {
 if (has("--meta-only")) {
   if (!q.videoId) throw new Error("no videoId recorded for this question - upload it first");
   const v = await yt("PUT", "videos", { query: { part: "snippet,status" }, body: { id: q.videoId, snippet, status } });
+  updateQuestion(q.id, { privacy: v.status.privacyStatus });
   console.log(`updated https://youtu.be/${v.id}: "${v.snippet.title}" (${v.status.privacyStatus})`);
   process.exit(0);
 }

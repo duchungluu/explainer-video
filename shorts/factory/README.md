@@ -5,7 +5,7 @@ The factory turns one question from the bank into a published YouTube Short:
 ```
 questions.json ──► make.mjs (Claude Code writes script → voice → animation → QA → meta.json)
                ──► render.mjs (readcheck + 1080×1920 MP4, -14 LUFS)
-               ──► upload.mjs (YouTube, Made for Kids, Education category)
+               ──► upload.mjs (YouTube, Education category)
 next.mjs runs all three for the next question. daily.sh + launchd run it every day.
 ```
 
@@ -43,7 +43,7 @@ the whole bank. `--import <dir>` merges hand-written `<category>.json` files ins
   Rendering takes a few minutes on Apple Silicon, and the upload about 15 MB.
 - **YouTube API quota:** the default project quota is 10,000 units/day and an upload costs about 1,600, so it's **at most ~6 uploads a day**.
   Two a day is a healthy pace.
-- **Made for Kids** is always set. That's required by law (COPPA) for content aimed at children. Comments and personalised ads are off on those videos.
+- **Audience:** uploads are set to *not* made for kids (owner's decision). YouTube/FTC judge "made for kids" by the content, so YouTube may reclassify videos; pass `--made-for-kids` to upload.mjs to opt a video in.
 - **Review:** YouTube demonetises "mass-produced, repetitive" channels. The episodes are individually written, but skim the first
   dozen (private uploads) before you switch the schedule to public, and keep an eye on `notes` in each `meta.json`.
 - The Mac must be awake at the scheduled time (`setup-mac.sh --schedule` prints a `pmset` command for that).

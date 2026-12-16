@@ -42,7 +42,7 @@ if [ ! -f "$HOME/.youtube/client_secret.json" ]; then
   echo "Copy client_secret.json (Google OAuth desktop client) to ~/.youtube/client_secret.json, then re-run."
   echo "(On the Windows PC it is C:\\Users\\<you>\\.youtube\\client_secret.json.)"; exit 1
 fi
-if ! node tools/youtube/whoami.mjs 2>/dev/null | grep -qi daddyexplainkid; then
+if ! node tools/youtube/whoami.mjs 2>/dev/null | grep -q UCD72gXNgAV4sJuSBZf_uwhg; then
   echo "A browser opens: choose the DaddyButWhy? channel and allow access."
   node tools/youtube/auth.mjs
 fi

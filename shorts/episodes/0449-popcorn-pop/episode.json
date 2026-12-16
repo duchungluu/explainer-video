@@ -1,0 +1,10 @@
+{
+  "id": "0449-popcorn-pop",
+  "question": "Why does popcorn pop?",
+  "gist": "A drop of water inside each kernel turns to steam, and the pressure bursts the hard shell open.",
+  "age": "4-6",
+  "category": "food",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.472
+}

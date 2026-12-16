@@ -12,9 +12,9 @@
    "folder": "shorts/why-earth-round",
    "video": "shorts/why-earth-round/out/why-earth-round-9x16.mp4",
    "videoId": "TuhnnWxT99Q",
-   "privacy": "private",
+   "privacy": "public",
    "uploadedTo": "@daddyexplainkid",
-   "updated": "2026-12-16T05:55:51.673Z"
+   "updated": "2026-12-16T06:38:23.438Z"
   },
   {
    "n": 1,
@@ -923,7 +923,13 @@
    "gist": "Cloud droplets are so tiny and light that rising air keeps them floating.",
    "age": "4-6",
    "category": "weather",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0101-clouds-fall-out-of-the-sky",
+   "updated": "2026-12-16T06:45:46.549Z",
+   "video": "shorts/episodes/0101-clouds-fall-out-of-the-sky/out/0101-clouds-fall-out-of-the-sky-9x16.mp4",
+   "videoId": "FsSoEB3NrPE",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 102,
@@ -1364,7 +1370,13 @@
    "gist": "Cats have very flexible spines and a quick reflex that twists their bodies so their feet point down.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0150-cats-always-land-on-their-feet",
+   "updated": "2026-12-16T06:39:25.486Z",
+   "video": "shorts/episodes/0150-cats-always-land-on-their-feet/out/0150-cats-always-land-on-their-feet-9x16.mp4",
+   "videoId": "2f8wvZwsfhk",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 151,
@@ -1823,7 +1835,13 @@
    "gist": "Birds have light bodies and wings shaped to lift them as air flows over, plus strong chest muscles.",
    "age": "4-6",
    "category": "birds",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0201-birds-fly-but-we-cant",
+   "updated": "2026-12-16T06:53:08.598Z",
+   "video": "shorts/episodes/0201-birds-fly-but-we-cant/out/0201-birds-fly-but-we-cant-9x16.mp4",
+   "videoId": "Z2ljb32QuQ8",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 202,
@@ -2264,7 +2282,13 @@
    "gist": "Rain slowly washes minerals from rocks into rivers, rivers carry them to the sea, and when water evaporates the salt stays behind.",
    "age": "4-6",
    "category": "ocean",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0250-the-sea-salty",
+   "updated": "2026-12-16T06:38:25.477Z",
+   "video": "shorts/episodes/0250-the-sea-salty/out/0250-the-sea-salty-9x16.mp4",
+   "videoId": "_ag1ag4oDYQ",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 251,
@@ -4055,7 +4079,13 @@
    "gist": "A drop of water inside each kernel turns to steam, and the pressure bursts the hard shell open.",
    "age": "4-6",
    "category": "food",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0449-popcorn-pop",
+   "updated": "2026-12-16T06:38:28.022Z",
+   "video": "shorts/episodes/0449-popcorn-pop/out/0449-popcorn-pop-9x16.mp4",
+   "videoId": "hpWtThOUFHo",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 450,

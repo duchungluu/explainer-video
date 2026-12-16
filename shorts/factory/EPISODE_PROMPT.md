@@ -1,4 +1,4 @@
-You are making one episode of **DaddyButWhy?**, a YouTube Shorts channel for kids aged 4–10. A curious kid asks "why?" and a 30–45 second flat-vector cartoon answers it: clear, true and fun. You work in the repository you are running in. Do every step below yourself and don't stop to ask questions.
+You are making one episode of **DaddyButWhy?**, a YouTube Shorts channel for curious kids and teens aged 4–18. A curious kid asks "why?" and a 30–45 second flat-vector cartoon answers it: clear, true and fun. You work in the repository you are running in. Do every step below yourself and don't stop to ask questions.
 
 Episode id: `{{ID}}`
 Question: **{{QUESTION}}**
@@ -13,7 +13,7 @@ Episode folder: `{{DIR}}` (it already contains `episode.json`)
   effects (`arrow`, `flowLine`, `glow`, `sparkle`, `burst`), lettering (`headline`, `label`) and the caption system.
 
 ## 1. Write the narration → `{{DIR}}/narration.txt`
-- 75–100 words (about 30–42 s spoken), one paragraph, short sentences a 5-year-old follows. Use American English.
+- 75–100 words (about 30–42 s spoken), one paragraph. Use American English. The audience is 4–18: keep the core answer in short sentences a young kid follows, and add ONE "bonus" fact or real term near the end that older kids and teens find cool (e.g. "scientists call this hydrostatic equilibrium"). Never talk down; no baby talk. Pitch the depth to the question's target age ({{AGE}}).
 - **0–3 s hook:** a surprising "what if" or a funny wrong idea that the video then fixes (like "What if the Earth was a giant cube? It can't be. Here's why!"). Never "Hi kids" or "Today we'll learn".
 - One idea, explained as cause → effect with something kids can picture. Each sentence should be something you can draw.
 - End on a satisfying one-line takeaway (≤ 6 words is ideal) or a tiny bonus fact.
@@ -63,15 +63,21 @@ Rules:
    You can pass specific times: `node shorts/factory/stills.mjs {{ID}} 2.5 10 18`.
 3. Fix what you see and repeat.
 
-## 5. Write `{{DIR}}/meta.json`
+## 5. Write `{{DIR}}/meta.json` (search-optimised)
+First write the 3 searches this video should win, exactly as a kid, teen or parent would type them, including common variants (ocean/sea, how/why/what makes). Then write the title and the first two description lines so they contain those words. If they don't fit, fix the title.
 ```json
 {
-  "title": "Why …? 🤔 #shorts",
-  "description": "2–3 friendly sentences restating the answer for parents/kids, then a blank line, then 'Daddy, why…? New kid-sized science answers every day!' then a blank line, then 3–5 hashtags like #kidsscience #whyquestions #shorts",
-  "tags": ["kids science", "why questions", "science for kids", "…6–10 topic tags"],
+  "queries": ["why is the ocean salty", "why is the sea salty", "where does ocean salt come from"],
+  "title": "Why Is the Ocean Salty? Where Sea Salt Comes From 🌊",
+  "description": "LINE 1: the question in search wording + the plain answer in one sentence.\nLINE 2: the bonus fact for older kids (a real term or a surprising detail).\n\n🤔 A new \"why\" question answered every day. Subscribe to DaddyWhy?\n\n#topic1 #topic2 #topic3 #scienceforkids #shorts",
+  "tags": ["why is the ocean salty", "why is the sea salty", "…exact query variants and topic terms…", "science shorts", "daddywhy"],
   "notes": "anything a human reviewer should double-check (optional)"
 }
 ```
-The title must be ≤ 70 characters and keep the question wording. Use no clickbait and no ALL CAPS words except the question word if needed.
+Rules (see `shorts/why-earth-round/meta.json` and `shorts/episodes/0250-the-sea-salty/meta.json` for live examples):
+- **Title:** the question as people type it, in Title Case, then a short payoff and ONE topic emoji. 60 characters or fewer. No hashtags and no #shorts in the title. No clickbait or ALL CAPS.
+- **Description:** only the first two lines show above "…more", and they are the search snippet. They must contain the queries. Then the subscribe line, then 5 hashtags: three **specific to the topic** (e.g. #ocean #watercycle #earthscience, #popcorn #kitchenscience #foodscience), then `#scienceforkids #shorts`. Never use generic filler hashtags (#kidsscience #whyquestions #fun #viral).
+- **Tags:** 12 or fewer. Exact query variants, US/UK spellings and the key topic terms, plus "science shorts" and "daddywhy". Nothing unrelated.
+- Never invent numbers or sources. A number goes in only if the narration or the gist supports it.
 
 Don't render the MP4 or upload. The factory does that after you finish. Finish by replying with one line: `DONE {{ID}} <duration>s`.

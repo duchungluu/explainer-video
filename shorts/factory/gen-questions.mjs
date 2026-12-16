@@ -61,11 +61,11 @@ function runClaude(prompt) {
 }
 
 function promptFor([key, desc], need, existing) {
-  return `You are writing the question list for "DaddyButWhy?", a YouTube Shorts channel where a curious kid asks "why?" and a 30-40 second cartoon answers it for children aged 4-10.
+  return `You are writing the question list for "DaddyButWhy?", a YouTube Shorts channel where a curious kid asks "why?" and a 30-40 second cartoon answers it for curious kids and teens aged 4-18.
 
 Category: ${desc}
 Write exactly ${need} NEW questions for this category. Rules:
-- Every question starts with "Why" and is something a real 4-10 year old would ask.
+- Every question starts with "Why" and is something a real 4-18 year old would ask. Mix simple questions for young kids with deeper ones that teens find fascinating.
 - Answerable correctly and simply in about 80 spoken words with one clear visual idea (no long lists, no "it's complicated").
 - Prefer surprising, intriguing questions with a satisfying "aha" (e.g. "Why don't birds fall off branches when they sleep?").
 - No scary, violent, medical-advice, religious or political topics. Nothing about specific brands or people.
@@ -73,7 +73,7 @@ Write exactly ${need} NEW questions for this category. Rules:
 ${existing.map((q) => "  - " + q).join("\n") || "  (none yet)"}
 
 For each, give a one-sentence answer gist that is scientifically correct (this guides the script writer).
-Output ONLY a JSON array, no prose, no code fence: [{"q":"Why ...?","gist":"...","age":"4-6|6-8|8-10"}]`;
+Output ONLY a JSON array, no prose, no code fence: [{"q":"Why ...?","gist":"...","age":"4-6|6-8|8-10|10-14|14-18"}]`;
 }
 
 function parseArray(text) {

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why is the sea salty? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, floor } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    nope: at("nope"), meet: at("meet"), salty: at("salty"), used: at("used"),
+    rain: at("rain"), washes: at("washes"),
+    rivers: at("rivers"), sea1: at("sea", 2), river: at("river"), little: at("little"), fresh: at("fresh"),
+    then: at("then"), sun: at("sun"), warms: at("warms"), floats: at("floats"),
+    but: at("but"), cant: at("can't"), stays: at("stays"),
+    this: at("this"), again: at("again"), millions: at("millions"),
+    so2: at("so", 2), built: at("built"), thanks: at("thanks"),
+  };
+
+  const st = K.createEpisode({
+    id: "0250-the-sea-salty", title: "Why is the sea salty?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.35, "pop"], [T.nope, "stamp"],
+      [T.meet, "whoosh"], [T.meet + 0.1, "pop"], [T.used + 0.2, "pop"],
+      [T.rain, "whoosh"], [T.washes, "pop"],
+      [T.rivers, "whoosh"], [T.sea1 + 0.3, "pop"],
+      [T.river, "whoosh"], [T.little, "pop"], [T.fresh, "chime"],
+      [T.then, "whoosh"], [T.sun, "pop"], [T.but - 0.5, "riser"], [T.stays, "chime"],
+      [T.this, "whoosh"], [T.millions, "riser"],
+      [T.so2, "whoosh"], [T.built, "pop"], [T.thanks, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers (unit space ≈ ±400 vertically, ±450 horizontally) ──────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+
+  const rng = K.createRng("salty-sea-0250");
+  const SHAKE = Array.from({ length: 28 }, () => [rng(), rng(), rng()]);
+  const ROCK_BITS = Array.from({ length: 9 }, () => [rng() * K.TAU, 0.25 + rng() * 0.55, rng() * K.TAU]);
+  const WASH = Array.from({ length: 7 }, (_, i) => [-0.3 + i * 0.22 + rng() * 0.1, rng() * 0.6, rng() * K.TAU]);
+  const RAIN = Array.from({ length: 34 }, () => [rng(), rng(), rng()]);
+  const SEA_GRAINS = Array.from({ length: 70 }, () => [rng(), rng(), rng(), rng()]);
+  const VAPOR = Array.from({ length: 12 }, () => [rng(), rng()]);
+
+  // ── Local characters & props ──────────────────────────────────────────────
+  // Salty: a rounded-cube salt grain with a face.
+  function salty(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, rot = 0, sq = 0, alpha = 1 } = o;
+    R = max(R, 100 * K.u);
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(1 + sq, 1 - sq);
+    K.glow(0, 0, R * 1.7, "#FFFFFF", 0.25 * alpha);
+    K.body(0, 0, R, { n: 5, fill: "#FDFEFF", rim: "#6F8FBF", alpha, faceOn: true, faceOpts: { mouth, blink, look, lookY } });
+    g.globalAlpha *= alpha;
+    K.sparkle(R * 0.62, -R * 0.62, R * 0.28, "#FFFFFF");
+    K.sparkle(-R * 0.75, R * 0.55, R * 0.14, "#DDF3FF");
+    g.restore();
+  }
+  // A tiny faceless salt grain.
+  function grain(x, y, r, rot = 0, alpha = 1) {
+    if (alpha <= 0.01 || r <= 0.3) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.rotate(rot);
+    K.roundRect(-r, -r, 2 * r, 2 * r, r * 0.35, "#FFFFFF", "#6F8FBF", max(1.5, r * 0.22));
+    g.restore();
+  }
+  function drop(x, y, r, alpha = 1, col = "#7FD0FF") {
+    if (alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.beginPath();
+    g.moveTo(x, y - r * 2.1);
+    g.bezierCurveTo(x + r * 0.3, y - r * 1.2, x + r, y - r * 0.6, x + r, y);
+    g.arc(x, y, r, 0, PI);
+    g.bezierCurveTo(x - r, y - r * 0.6, x - r * 0.3, y - r * 1.2, x, y - r * 2.1);
+    g.closePath();
+    g.fillStyle = col;
+    g.fill();
+    g.lineWidth = max(2, r * 0.16);
+    g.strokeStyle = "#2A79B8";
+    g.stroke();
+    K.disc(x - r * 0.35, y - r * 0.25, r * 0.22, "rgba(255,255,255,0.7)");
+    g.restore();
+  }
+  function bigRock(x, y, R, t, mouth = "smile") {
+    K.body(x, y, R, { rock: 1, lump: 0.09, seed: 3, faceOn: true, faceOpts: { mouth, blink: blinkAt(t, 1.2) } });
+  }
+  // Salt specks sitting in the rock.
+  function rockBits(x, y, R, alpha = 1) {
+    for (const [a, d, r] of ROCK_BITS) {
+      const px = x + cos(a) * R * d, py = y + sin(a) * R * d;
+      if (py > y - R * 0.05 && Math.abs(px - x) < R * 0.6) continue; // keep the face clear
+      grain(px, py, L(13), r, alpha);
+    }
+  }
+  function shaker(x, y, s, rot) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    // giant arm + fist
+    g.strokeStyle = K.C.INK;
+    g.lineWidth = 128 * s;
+    g.beginPath(); g.moveTo(0, 150 * s); g.lineTo(0, 1400 * s); g.stroke();
+    g.strokeStyle = "#F6B48A";
+    g.lineWidth = 112 * s;
+    g.stroke();
+    K.roundRect(-74 * s, 260 * s, 148 * s, 1200 * s, 20 * s, "#7B4FC9", K.C.INK, 8 * s); // sleeve
+    K.roundRect(-88 * s, 40 * s, 176 * s, 130 * s, 50 * s, "#F6B48A", K.C.INK, 8 * s);
+    // glass body + salt
+    K.roundRect(-72 * s, -70 * s, 144 * s, 200 * s, 30 * s, "rgba(225,242,255,0.95)", K.C.INK, 7 * s);
+    K.roundRect(-60 * s, 10 * s, 120 * s, 110 * s, 24 * s, "#FFFFFF");
+    // cap with holes
+    K.roundRect(-80 * s, -120 * s, 160 * s, 62 * s, 24 * s, "#B7C2D8", K.C.INK, 7 * s);
+    for (const hx of [-36, 0, 36]) K.disc(hx * s, -100 * s, 8 * s, K.C.INK);
+    // fingers over the glass
+    for (const fy of [60, 100, 140]) K.roundRect(-96 * s, fy * s - 16 * s, 70 * s, 32 * s, 16 * s, "#F6B48A", K.C.INK, 6 * s);
+    g.restore();
+    const a = rot;
+    return [x + 140 * s * sin(a), y - 140 * s * cos(a)]; // mouth of the shaker
+  }
+  function bigX(x, y, r, k) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    g.lineCap = "round";
+    for (const [w, c] of [[r * 0.34, K.C.INK], [r * 0.24, K.C.CORAL]]) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.beginPath(); g.moveTo(-r, -r); g.lineTo(r, r); g.moveTo(r, -r); g.lineTo(-r, r); g.stroke();
+    }
+    g.restore();
+  }
+
+  // ── Backgrounds ───────────────────────────────────────────────────────────
+  function skyGrad(top, bottom) {
+    const g = K.g;
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, top);
+    grd.addColorStop(1, bottom);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, K.W, K.H);
+  }
+  function seaBand(t, sy, warm = 0) {
+    const g = K.g;
+    const grd = g.createLinearGradient(0, sy, 0, K.H);
+    grd.addColorStop(0, K.lerpColor("#35B6F0", "#5FC7E8", warm));
+    grd.addColorStop(1, "#0E4A92");
+    g.fillStyle = grd;
+    g.beginPath();
+    g.moveTo(-0.1 * K.W, K.H * 1.1);
+    for (let i = 0; i <= 40; i++) g.lineTo((-0.1 + 1.2 * i / 40) * K.W, sy + sin(i * 0.8 + t * 2.2) * 10 * K.u);
+    g.lineTo(K.W * 1.1, K.H * 1.1);
+    g.closePath();
+    g.fill();
+    g.save();
+    g.strokeStyle = "rgba(255,255,255,0.55)";
+    g.lineWidth = 7 * K.u;
+    g.beginPath();
+    for (let i = 0; i <= 40; i++) g.lineTo((-0.1 + 1.2 * i / 40) * K.W, sy + sin(i * 0.8 + t * 2.2) * 10 * K.u);
+    g.stroke();
+    g.restore();
+    if (warm > 0.01) K.glow(K.W * 0.7, sy, K.W * 0.6, K.C.ORANGE, 0.28 * warm);
+  }
+  function hill(x, y, rx, ry, col = "#5CD67A") {
+    K.ellipse(x, y, rx, ry, "#3FB463");
+    K.ellipse(x, y + ry * 0.12, rx * 0.96, ry * 0.9, col);
+  }
+  const bgHook = (t) => { skyGrad("#5FD3F5", "#C9F3FF"); K.cloud(X(-330), Y(-330), L(55)); K.cloud(X(360), Y(-250), L(45)); seaBand(t, Y(170)); };
+  const bgSunny = (t) => { skyGrad("#6FD8F7", "#D7F7FF"); K.cloud(((t * 0.015 + 0.1) % 1.2 - 0.1) * K.W, Y(-340), L(50)); };
+  const bgRainy = (t) => skyGrad("#7E9CC4", "#CFDDEE");
+  const bgRiver = (t) => { skyGrad("#6FD8F7", "#D7F7FF"); };
+  const bgCream = (t) => { skyGrad("#FFE9B8", "#FFC9A8"); K.glow(K.cx, Y(0), K.W * 0.7, "#FFFFFF", 0.35); };
+  const bgSeaside = (t) => {
+    const warm = K.smoothstep(T.warms, T.warms + 1, t);
+    skyGrad(K.lerpColor("#5FD3F5", "#FFB86B", warm * 0.45), K.lerpColor("#C9F3FF", "#FFE6B0", warm * 0.6));
+    seaBand(t, Y(110), warm);
+  };
+  const bgCycle = (t) => { skyGrad("#2C2468", "#4A3C9A"); K.stars(t, 0.6); };
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: a giant salt shaker over the sea? Nope!
+    {
+      start: 0, end: T.meet, bg: bgHook,
+      draw: (t) => {
+        const gone = 1 - K.smoothstep(T.nope + 0.25, T.nope + 0.7, t);
+        const shakeA = 0.14 * sin(t * 15) * (t < T.nope ? 1 : 0);
+        const s = L(1.05) * K.pop(t, 0.1, 0.5) * gone;
+        const sx = X(40), sy = Y(-150);
+        let mouth = [sx, sy];
+        if (s > 0.01) mouth = shaker(sx, sy, s, PI * 0.8 + shakeA);
+        // falling salt
+        if (t < T.nope + 0.4) {
+          const seaY = Y(170);
+          for (const [a, b, c] of SHAKE) {
+            const ph = (t * 1.4 + a) % 1;
+            if (t < 0.4 + a * 0.6) continue;
+            const px = mouth[0] + (b - 0.5) * L(90) + ph * L(30);
+            const py = mouth[1] + ph * (seaY - mouth[1]);
+            grain(px, py, L(9 + 5 * c), t * 4 + c * 6, gone);
+          }
+        }
+        // the sea, surprised
+        const sk = 0.9 * K.S;
+        K.face(K.cx, Y(320), sk, { mouth: t < T.nope ? "wow" : "grin", blink: blinkAt(t), lookY: t < T.nope ? -1 : 0 });
+        bigX(sx, sy + L(40), L(150), K.pop(t, T.nope, 0.35) * (1 - K.smoothstep(T.meet - 0.3, T.meet, t)));
+        K.burst(sx, sy + L(40), t, T.nope, L(170), K.C.CORAL);
+      },
+      ui: (t) => { K.headline("A GIANT SHAKER?", t, 0.3, T.nope); K.headline("NOPE!", t, T.nope, T.meet, K.C.CORAL); },
+    },
+    // 2 · Meet Salty, who lived inside a rock
+    {
+      start: T.meet, end: T.rain, bg: bgSunny,
+      draw: (t) => {
+        const k = ease(t, T.used, 0.7);
+        const rk = K.pop(t, T.used, 0.5);
+        hill(K.cx, Y(330), L(620), L(110));
+        if (rk > 0.01) {
+          bigRock(X(0), Y(80), L(260) * rk, t);
+          rockBits(X(0), Y(80), L(260), rk);
+
+        }
+        const p = K.pop(t, T.meet, 0.5);
+        const x = K.lerp(X(0), X(160), k), y = K.lerp(Y(-20), Y(-100), k);
+        const R = K.lerp(L(175), L(100), k) * p;
+        const wave = K.bump(t, T.salty, 0.6);
+        salty(x, y + sin(t * 3) * L(8) * (1 - k), R, { mouth: t < T.used ? "grin" : "smile", blink: blinkAt(t, 0.4), rot: 0.15 * wave, sq: 0.06 * wave, look: k * -0.6 });
+        if (k < 0.5) K.burst(X(0), Y(-20), t, T.meet + 0.1, L(220), "#FFFFFF");
+      },
+      ui: (t) => { K.headline("MEET SALTY!", t, T.meet + 0.1, T.used); K.headline("SALTY'S ROCK HOME", t, T.used, T.rain); },
+    },
+    // 3 · Rain washes tiny bits of salt out of the rock
+    {
+      start: T.rain, end: T.rivers, cut: false, bg: bgRainy,
+      draw: (t) => {
+        hill(K.cx, Y(330), L(620), L(110));
+        const ck = K.pop(t, T.rain, 0.5);
+        // rain (behind the rock)
+        const rainOn = K.smoothstep(T.rain + 0.1, T.rain + 0.5, t);
+        for (const [a, b, c] of RAIN) {
+          const ph = (t * (1.1 + 0.4 * c) + b) % 1;
+          drop(X(-300 + a * 600), K.lerp(Y(-270), Y(300), ph), L(11), rainOn * 0.95);
+        }
+        bigRock(X(0), Y(80), L(260), t, t < T.washes ? "smile" : "wow");
+        // water running down the rock
+        const run = K.smoothstep(T.washes - 0.3, T.washes + 0.3, t);
+        if (run > 0.01) for (const side of [-1, 1]) {
+          const pts = [];
+          for (let i = 0; i <= 14; i++) { const a = -PI / 2 + side * (0.25 + i * 0.1); pts.push([X(0) + cos(a) * L(275), Y(80) + sin(a) * L(275)]); }
+          K.flowLine(pts, t, "#BDEBFF", 0.9 * run, 9);
+        }
+        // salt specks washing out
+        for (const [off, del, r] of WASH) {
+          const q = ease(t, T.washes + del, 1.4);
+          const a0 = -PI / 2 + off, a1 = off > 0 ? 0.9 : PI - 0.9;
+          const a = K.lerp(a0, a1, q), d = K.lerp(0.75, 1.12, q);
+          grain(X(0) + cos(a) * L(260) * d, Y(80) + sin(a) * L(260) * d, L(13), r + q * 4, 1 - K.smoothstep(0.9, 1, q) * 0.3);
+        }
+        // Salty slides out
+
+        const q = ease(t, T.washes + 0.2, 1.5);
+        const a = K.lerp(-0.78, 0.55, q), d = K.lerp(1.06, 1.5, q);
+        const sx = X(0) + cos(a) * L(195) * d * (q > 0 ? 1 : 1), sy = Y(80) + sin(a) * L(195) * d;
+        salty(q > 0 ? sx : X(160), q > 0 ? sy : Y(-100), L(100), { mouth: q > 0 && q < 1 ? "wow" : (q >= 1 ? "grin" : "worry"), blink: blinkAt(t, 0.9), rot: q * 0.5, lookY: q > 0 ? 0 : -1 });
+        // rain cloud on top
+        const g = K.g;
+        g.save();
+        g.translate(K.cx, Y(-310));
+        g.scale(ck, ck);
+        K.cloud(-L(110), 0, L(75), "#E7EEF7");
+        K.cloud(L(110), L(10), L(70), "#DCE5F0");
+        K.face(0, L(20), 0.55 * K.S, { mouth: "smile", blink: blinkAt(t, 2) });
+        g.restore();
+      },
+      ui: (t) => K.headline("RAIN WASHES ROCKS", t, T.rain + 0.1, T.rivers),
+    },
+    // 4 · Rivers carry the salt to the sea
+    {
+      start: T.rivers, end: T.river, bg: bgRiver,
+      draw: (t) => {
+        const g = K.g;
+        hill(X(-260), Y(-130), L(360), L(160));
+        K.ellipse(K.cx, Y(420), K.W, L(300), "#5CD67A");
+        seaBand(t, Y(260));
+        const P0 = [-300, -170], P1 = [60, -140], P2 = [-300, 200], P3 = [200, 280];
+        const bez = (k) => {
+          const m = 1 - k;
+          const f = (i) => m * m * m * P0[i] + 3 * m * m * k * P1[i] + 3 * m * k * k * P2[i] + k * k * k * P3[i];
+          return [X(f(0)), Y(f(1))];
+        };
+        const pts = Array.from({ length: 41 }, (_, i) => bez(i / 40));
+        const grow = ease(t, T.rivers, 0.6);
+        const vis = pts.slice(0, max(2, floor(41 * grow)));
+        g.save();
+        g.lineCap = "round"; g.lineJoin = "round";
+        g.strokeStyle = "#1A6BAE"; g.lineWidth = L(86);
+        g.beginPath(); vis.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+        g.strokeStyle = "#4FC1F2"; g.lineWidth = L(70); g.stroke();
+        g.restore();
+        K.flowLine(vis, t, "#D8F6FF", 0.9, 8);
+        bigRock(X(-330), Y(-210), L(110), t);
+        // little salt friends along the river
+        for (let i = 0; i < 6; i++) {
+          const k = (t * 0.22 + i / 6) % 1;
+          const [x, y] = bez(k);
+          grain(x + sin(i * 2 + t * 3) * L(14), y, L(11), t * 2 + i, grow);
+        }
+        // Salty rides the river
+        const q = ease(t, T.rivers + 0.3, T.sea1 + 0.3 - T.rivers - 0.3);
+        const [x, y] = bez(K.lerp(0.06, 0.98, q));
+        const splash = K.bump(t, T.sea1 + 0.3, 0.5);
+        salty(x, y - L(30) + sin(t * 6) * L(6), L(100), { mouth: q < 1 ? "grin" : "wow", blink: blinkAt(t, 0.2), rot: 0.2 * sin(t * 4), sq: 0.12 * splash });
+        K.burst(x, y, t, T.sea1 + 0.3, L(140), "#D8F6FF");
+        K.arrow(X(40), Y(-60), X(10), Y(80), L(18), K.C.GOLD, grow);
+      },
+      ui: (t) => {
+        K.headline("RIVERS CARRY SALT", t, T.rivers + 0.1, T.river);
+        K.label("RIVER", X(160), Y(-20), t, T.rivers + 0.5, T.river, { size: 72 * K.S });
+        K.label("SEA", X(330), Y(345), t, T.sea1, T.river, { size: 72 * K.S });
+      },
+    },
+    // 5 · River water has so little salt it tastes fresh
+    {
+      start: T.river, end: T.then, bg: bgCream,
+      draw: (t) => {
+        const g = K.g;
+        const k = K.pop(t, T.river, 0.5);
+        g.save();
+        g.translate(K.cx, Y(40));
+        g.scale(k, k);
+        const top = L(-250), bot = L(260), wt = L(210), wb = L(165);
+        const glass = () => { g.beginPath(); g.moveTo(-wt, top); g.lineTo(wt, top); g.lineTo(wb, bot); g.quadraticCurveTo(wb, bot + L(30), wb - L(30), bot + L(30)); g.lineTo(-wb + L(30), bot + L(30)); g.quadraticCurveTo(-wb, bot + L(30), -wb, bot); g.closePath(); };
+        glass();
+        g.fillStyle = "rgba(235,248,255,0.85)"; g.fill();
+        g.save(); glass(); g.clip();
+        const wl = top + L(80) + sin(t * 3) * L(6);
+        const grd = g.createLinearGradient(0, wl, 0, bot);
+        grd.addColorStop(0, "#7FD6FF"); grd.addColorStop(1, "#3BA4E6");
+        g.fillStyle = grd;
+        g.beginPath(); g.moveTo(-wt * 2, wl);
+        for (let i = 0; i <= 20; i++) g.lineTo(-wt + (i / 20) * wt * 2, wl + sin(i + t * 4) * L(6));
+        g.lineTo(wt * 2, bot + L(60)); g.lineTo(-wt * 2, bot + L(60)); g.closePath(); g.fill();
+        g.restore();
+        glass();
+        g.lineWidth = L(10); g.strokeStyle = K.C.INK; g.stroke();
+        K.roundRect(-wt * 0.78, top + L(110), L(26), L(200), L(13), "rgba(255,255,255,0.6)");
+        // face
+        const fresh = t >= T.fresh;
+        K.face(0, L(60), 0.85 * K.S, { mouth: fresh ? "tongue" : "smile", blink: blinkAt(t, 1.6) });
+        // only a few tiny grains
+        const gp = K.pop(t, T.little, 0.4);
+        for (const [dx, dy, r] of [[-110, 190, 0.3], [95, 175, 1.1], [20, -110, 2.0]]) grain(L(dx) + sin(t * 2 + r) * L(6), L(dy) + cos(t * 2 + r) * L(6), L(12) * gp, r + t);
+        g.restore();
+        if (fresh) for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * K.TAU + t * 0.6;
+          K.sparkle(K.cx + cos(a) * L(330), Y(40) + sin(a) * L(300), L(20) * K.pop(t, T.fresh + i * 0.05, 0.3), "#FFFFFF");
+        }
+        // a magnifier ring pointing at one tiny grain
+        const mg = K.pop(t, T.little, 0.4) * (1 - K.smoothstep(T.fresh - 0.2, T.fresh, t));
+        if (mg > 0.01) {
+          g.save();
+          g.globalAlpha *= mg;
+          g.lineWidth = L(12); g.strokeStyle = K.C.INK;
+          g.beginPath(); g.arc(X(95), Y(40) + L(175), L(48), 0, K.TAU); g.stroke();
+          g.strokeStyle = K.C.GOLD; g.lineWidth = L(7); g.stroke();
+          g.lineWidth = L(18); g.strokeStyle = K.C.INK;
+          g.beginPath(); g.moveTo(X(130), Y(40) + L(210)); g.lineTo(X(200), Y(40) + L(280)); g.stroke();
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("SO LITTLE SALT", t, T.river + 0.1, T.fresh);
+        K.headline("TASTES FRESH!", t, T.fresh, T.then, K.C.MINT);
+      },
+    },
+    // 6 · The sun lifts the water up, but salt stays behind
+    {
+      start: T.then, end: T.this, bg: bgSeaside,
+      draw: (t) => {
+        const sk = K.pop(t, T.sun, 0.5);
+        K.sun(X(290), Y(-260), L(90), t, sk, { mouth: "smile", blink: blinkAt(t, 0.7) });
+        // vapor rising to a new cloud
+        const vOn = K.smoothstep(T.floats - 0.2, T.floats + 0.3, t);
+        for (const [a, b] of VAPOR) {
+          const ph = ((t - T.floats) * 0.45 + b + 2) % 1;
+          const x = K.lerp(X(-380 + a * 520), X(-230 + (a - 0.5) * 120), ph);
+          const y = K.lerp(Y(110), Y(-250), ph);
+          K.disc(x + sin(t * 3 + a * 9) * L(10), y, L(14 + 10 * ph), K.withAlpha("#FFFFFF", 0.75 * vOn * K.smoothstep(0, 0.15, ph) * (1 - K.smoothstep(0.85, 1, ph))));
+        }
+        K.arrow(X(-160), Y(60), X(-190), Y(-150), L(20), "#FFFFFF", vOn);
+        const ck = K.smoothstep(T.floats, T.floats + 2.5, t);
+        if (ck > 0.01) { K.cloud(X(-230), Y(-290), L(75) * ck); K.face(X(-230), Y(-270), 0.42 * K.S * ck, { mouth: "smile", blink: blinkAt(t, 1) }); }
+        // Salty in the sea tries to float up too
+        const jq = K.clamp((t - T.but) / 1.25);
+        const jump = sin(PI * jq) * L(190);
+        const land = K.bump(t, T.but + 1.25, 0.35);
+        const mouth = t < T.but ? "smile" : t < T.stays ? "worry" : "grin";
+        salty(X(80), Y(250) - jump, L(110), { mouth, blink: blinkAt(t, 2.1), lookY: t < T.stays ? -1 : 0, look: t < T.stays ? -0.7 : 0, sq: 0.14 * land - 0.06 * K.bump(t, T.but, 0.3) });
+        if (t > T.but + 1.25) K.burst(X(80), Y(250), t, T.but + 1.25, L(150), "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("SUN WARMS THE SEA", t, T.then + 0.1, T.floats);
+        K.headline("WATER GOES UP", t, T.floats, T.stays, "#FFFFFF");
+        K.headline("SALT STAYS!", t, T.stays, T.this);
+        K.label("WATER", X(-60), Y(-40), t, T.floats + 0.4, T.stays, { size: 56 * K.S });
+      },
+    },
+    // 7 · Again and again, for millions of years
+    {
+      start: T.this, end: T.so2, bg: bgCycle,
+      draw: (t) => {
+        const c = [K.cx, Y(20)], R = L(270);
+        const ptA = (a) => [c[0] + cos(a) * R, c[1] + sin(a) * R];
+        const k = K.pop(t, T.this, 0.5);
+        // loop ring
+        const ring = Array.from({ length: 61 }, (_, i) => ptA((i / 60) * K.TAU));
+        K.flowLine(ring.map(([x, y]) => [x, y]), -t * 2, "#BDEBFF", 0.6 * k, 10);
+        // arrows (direction: cloud → rock → sea → cloud, i.e. decreasing angle)
+        for (const a0 of [-PI * 0.85 - 0.1, PI * 0.5, -PI * 0.08]) {
+          const [x0, y0] = ptA(a0 + 0.14), [x1, y1] = ptA(a0 - 0.14);
+          K.arrow(x0, y0, x1, y1, L(16), K.C.GOLD, k);
+        }
+        // nodes
+        const gp = K.g;
+        gp.save(); gp.translate(...ptA(-PI / 2)); gp.scale(k, k);
+        K.cloud(0, 0, L(70)); gp.restore();
+        bigRock(...ptA(PI * 0.82), L(100) * k, t);
+        const [sx, sy] = ptA(PI * 0.18);
+        K.body(sx, sy, L(115) * k, { fill: "#2FA8E8", rim: "#1A6BAE", faceOn: true, faceOpts: { mouth: "grin", blink: blinkAt(t, 0.5) } });
+        // a speeding drop going round and round
+        const spd = 1.4 + 2.2 * K.smoothstep(T.again, T.millions + 1, t);
+        const tt = t - T.this;
+        const ang = -PI / 2 - (tt * spd + 1.6 * K.smoothstep(T.again, T.millions + 1, t) * tt);
+        drop(...ptA(ang), L(18), k);
+        // the sea gets more salt each lap
+        const laps = max(0, (-PI / 2 - ang - (PI / 2 + PI * 0.18) + K.TAU) / K.TAU);
+        const n = min(16, 2 + floor(laps * 3));
+        for (let i = 0; i < n; i++) {
+          const a = i * 2.4, d = 0.35 + 0.5 * ((i * 0.37) % 1);
+          const gx = sx + cos(a) * L(115) * d, gy = sy + sin(a) * L(115) * d * 0.8;
+          if (gy > sy - L(30) && Math.abs(gx - sx) < L(70)) continue;
+          grain(gx, gy, L(9), a + t, k);
+        }
+      },
+      ui: (t) => {
+        K.headline("AGAIN AND AGAIN", t, T.this + 0.1, T.millions);
+        K.headline("MILLIONS OF YEARS", t, T.millions, T.so2, K.C.CYAN);
+      },
+    },
+    // 8 · Salt built up in the sea. Thanks, rocks!
+    {
+      start: T.so2, end: T.end + 1, bg: (t) => K.seaBackground(t),
+      draw: (t) => {
+        // sandy seabed
+        K.ellipse(K.cx, Y(470), K.W * 0.9, L(180), "#E9C98B");
+        K.ellipse(K.cx, Y(480), K.W * 0.85, L(160), "#F3D9A1");
+        const n = floor(K.lerp(14, SEA_GRAINS.length, ease(t, T.built - 0.2, 1.6)));
+        for (let i = 0; i < n; i++) {
+          const [a, b, c, d] = SEA_GRAINS[i];
+          const gx = a * K.W + sin(t * 0.8 + d * 9) * L(18);
+          const gy = Y(-380 + b * 700) + cos(t * 0.7 + c * 7) * L(12);
+          grain(gx, gy, L(8 + 6 * c), t * (0.5 + d) + c * 5, K.pop(t, T.so2 + i * 0.02, 0.3));
+        }
+        const wave = K.bump((t - T.thanks) % 0.8 + T.thanks, T.thanks, 0.8) * (t > T.thanks ? 1 : 0);
+        const rx = X(-280), ry = Y(250);
+        bigRock(rx, ry, L(120) * K.pop(t, T.so2 + 0.3, 0.4), t, t > T.thanks ? "grin" : "smile");
+        if (t > T.thanks) K.burst(rx, ry, t, T.thanks, L(160));
+        salty(X(60), Y(-60) + sin(t * 2) * L(10), L(160) * K.pop(t, T.so2, 0.45), { mouth: "grin", blink: blinkAt(t, 1.4), rot: 0.12 * sin(t * 2), sq: 0.05 * wave, look: t > T.thanks ? -0.8 : 0, lookY: t > T.thanks ? 0.6 : 0 });
+      },
+      ui: (t) => {
+        K.headline("SALTY SEA!", t, T.so2 + 0.1, T.thanks, "#FFFFFF");
+        K.headline("THANKS, ROCKS!", t, T.thanks, T.end + 1);
+      },
+    },
+  ];
+  K.run(st, SCENES, { background: bgSunny });
+</script></body></html>

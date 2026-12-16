@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why don't clouds fall out of the sky? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { lerp, clamp, smoothstep, Easing, TAU, withAlpha, C } = K;
+  const easeInQuad = (x) => clamp(x) ** 2, easeInOutSine = (x) => 0.5 - 0.5 * cos(PI * clamp(x));
+
+  // ── Beat words ──────────────────────────────────────────────────────────────
+  const W8 = {
+    clouds: at("clouds"), pillows: at("pillows"), fall: at("fall"), they: at("they"), wont: at("won't"), why: at("why"),
+    a: at("a"), billions: at("billions"), drops1: at("drops"),
+    each: at("each"), small: at("small"), you2: at("you", 2), see: at("see"), itself: at("itself"),
+    tiny2: at("tiny", 2), super: at("super"), feather: at("feather"),
+    and: at("and", 2), warm: at("warm"), air1: at("air"), up1: at("up", 1), up2: at("up", 2), up3: at("up", 3),
+    that: at("that", 2), pushes: at("pushes"), floating: at("floating"),
+    but: at("but"), bump: at("bump"), together: at("together"), big: at("big"), heavy: at("heavy"), cant2: at("can't", 2),
+    splash: at("splash"), rain: at("rain"), tiny4: at("tiny", 4), float: at("float"), fall2: at("fall", 2),
+  };
+
+  const st = K.createEpisode({
+    id: "0101-clouds-fall-out-of-the-sky", title: "Why don't clouds fall out of the sky?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [W8.clouds, "pop"], [W8.fall, "riser", 0.7], [W8.wont, "stamp"],
+      [W8.a, "whoosh"], [W8.billions, "pop"], [W8.drops1, "pop"],
+      [W8.each, "whoosh"], [W8.small, "pop"], [W8.see, "click"],
+      [W8.tiny2, "whoosh"], [W8.feather, "pop"],
+      [W8.and, "whoosh"], [W8.up1, "pop"], [W8.up2, "pop"], [W8.up3, "pop"], [W8.pushes, "marker"], [W8.floating, "chime"],
+      [W8.but, "whoosh"], [W8.bump, "pop"], [W8.big, "pop"], [W8.cant2, "sub_drop"],
+      [W8.splash, "whoosh"], [W8.splash + 0.05, "pop"], [W8.rain, "riser", 0.6], [W8.tiny4, "chime"],
+    ],
+  });
+  const T = { hook: 0, zoom: W8.a, small: W8.each, slow: W8.tiny2, air: W8.and, push: W8.that, merge: W8.but, rain: W8.splash, end: st.meta.duration };
+
+  // ── Layout helpers (live every frame) ───────────────────────────────────────
+  const U = () => K.u * K.S;
+  const groundY = () => K.cy + 330 * U();
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  // ── Local characters ───────────────────────────────────────────────────────
+  const PUFFS = [[-1.05, 0.18, 0.6], [-0.55, -0.28, 0.78], [0.2, -0.45, 0.86], [0.88, -0.05, 0.7], [0, 0.22, 0.82], [-0.95, 0.4, 0.5], [1.08, 0.4, 0.52]];
+  // Cloudy: the hero. r ≈ half its height.
+  function heroCloud(x, y, r, o = {}) {
+    const { faceOpts = { mouth: "smile" }, squash = 0, tint = "#FFFFFF", rim = "#8FC3E6" } = o;
+    if (r < 2) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(1 + squash, 1 - squash);
+    for (const [dx, dy, k] of PUFFS) K.disc(dx * r, dy * r, r * k + 8 * K.u, rim);
+    K.ellipse(0, r * 0.45, r * 1.62 + 8 * K.u, r * 0.42 + 8 * K.u, rim);
+    for (const [dx, dy, k] of PUFFS) K.disc(dx * r, dy * r, r * k, tint);
+    K.ellipse(0, r * 0.45, r * 1.62, r * 0.42, tint);
+    K.ellipse(r * 0.1, r * 0.6, r * 1.35, r * 0.22, "rgba(140,190,230,0.28)");
+    K.disc(-r * 0.6, -r * 0.5, r * 0.18, "rgba(255,255,255,0.9)");
+    if (faceOpts) K.face(0, r * 0.08, r / 150, faceOpts);
+    g.restore();
+  }
+  // A water-drop character (pointy top). r = radius of the round bottom.
+  function drop(x, y, r, o = {}) {
+    const { faceOpts = { mouth: "smile" }, fill = "#7FD6FF", rimCol = "#2B86C9", sx = 1, sy = 1, alpha = 1 } = o;
+    if (r < 0.5 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.scale(sx, sy);
+    g.beginPath();
+    g.moveTo(0, -1.6 * r);
+    g.bezierCurveTo(0.25 * r, -1.1 * r, r, -0.6 * r, r, 0);
+    g.arc(0, 0, r, 0, PI, false);
+    g.bezierCurveTo(-r, -0.6 * r, -0.25 * r, -1.1 * r, 0, -1.6 * r);
+    g.closePath();
+    const grd = g.createLinearGradient(0, -1.6 * r, 0, r);
+    grd.addColorStop(0, "#BDEBFF");
+    grd.addColorStop(1, fill);
+    g.fillStyle = grd;
+    g.fill();
+    g.lineWidth = max(2, r * 0.07);
+    g.strokeStyle = rimCol;
+    g.stroke();
+    K.ellipse(-r * 0.42, -r * 0.55, r * 0.14, r * 0.26, "rgba(255,255,255,0.85)", -0.4);
+    if (faceOpts && r > 14 * K.u) K.face(0, r * 0.08, r / 160, { cheeks: r > 30 * K.u, ...faceOpts });
+    g.restore();
+  }
+  // A kid looking up.
+  function kid(x, y, s, faceOpts = { mouth: "smile" }, armsUp = 0) {
+    const g = K.g;
+    const SK = "#FFCFA3", INK = C.INK;
+    g.save();
+    g.lineCap = "round";
+    // legs
+    g.strokeStyle = "#3B4A9C";
+    g.lineWidth = 26 * s;
+    for (const side of [-1, 1]) { g.beginPath(); g.moveTo(x + side * 24 * s, y + 90 * s); g.lineTo(x + side * 28 * s, y + 160 * s); g.stroke(); }
+    // arms
+    g.strokeStyle = SK;
+    g.lineWidth = 22 * s;
+    for (const side of [-1, 1]) {
+      const a = lerp(-0.9, 1.1, armsUp);
+      g.beginPath();
+      g.moveTo(x + side * 50 * s, y + 10 * s);
+      g.lineTo(x + side * (50 + 70 * cos(a)) * s, y + (10 - 70 * sin(a)) * s);
+      g.stroke();
+    }
+    K.roundRect(x - 58 * s, y - 20 * s, 116 * s, 125 * s, 42 * s, C.CORAL, INK, 5 * s);
+    K.disc(x, y - 92 * s, 76 * s, SK);
+    g.lineWidth = 5 * s; g.strokeStyle = "#D99A6C"; g.beginPath(); g.arc(x, y - 92 * s, 76 * s, 0, TAU); g.stroke();
+    g.fillStyle = "#5A3A2A";
+    g.beginPath(); g.arc(x, y - 100 * s, 79 * s, PI * 1.02, PI * 1.98); g.quadraticCurveTo(x + 10 * s, y - 140 * s, x - 76 * s, y - 106 * s); g.fill();
+    K.face(x, y - 82 * s, 0.5 * s, faceOpts);
+    g.restore();
+  }
+  function feather(x, y, L, rot) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.beginPath();
+    g.moveTo(0, -L / 2);
+    g.bezierCurveTo(L * 0.22, -L * 0.3, L * 0.2, L * 0.25, 0, L * 0.38);
+    g.bezierCurveTo(-L * 0.2, L * 0.25, -L * 0.22, -L * 0.3, 0, -L / 2);
+    g.fillStyle = "#FF9CC8";
+    g.fill();
+    g.lineWidth = 5 * K.u; g.strokeStyle = "#C2457E"; g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = 3 * K.u;
+    for (let i = 0; i < 5; i++) { const yy = -L * 0.3 + i * L * 0.13; g.beginPath(); g.moveTo(0, yy); g.lineTo(L * 0.14, yy - L * 0.08); g.moveTo(0, yy); g.lineTo(-L * 0.14, yy - L * 0.08); g.stroke(); }
+    g.strokeStyle = "#7A2E55"; g.lineWidth = 6 * K.u;
+    g.beginPath(); g.moveTo(0, -L / 2); g.lineTo(0, L / 2); g.stroke();
+    g.restore();
+  }
+  function lensRing(x, y, R, k = 1) {
+    const g = K.g;
+    g.save();
+    g.lineCap = "round";
+    const ha = PI * 0.25;
+    g.strokeStyle = C.INK; g.lineWidth = 40 * K.u * k;
+    g.beginPath(); g.moveTo(x + cos(ha) * R, y + sin(ha) * R); g.lineTo(x + cos(ha) * R * 1.5, y + sin(ha) * R * 1.5); g.stroke();
+    g.strokeStyle = "#8B5E3C"; g.lineWidth = 28 * K.u * k; g.stroke();
+    g.strokeStyle = C.INK; g.lineWidth = 26 * K.u * k;
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.strokeStyle = C.GOLD; g.lineWidth = 16 * K.u * k; g.stroke();
+    g.restore();
+  }
+  function withClipCircle(x, y, R, fn) {
+    const g = K.g;
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
+    fn();
+    g.restore();
+  }
+  // Rising warm air: columns of orange arrows drifting up.
+  function warmAir(t, xs, yBot, yTop, alpha, w = 18) {
+    if (alpha <= 0.01) return;
+    const pulse = max(K.bump(t, W8.up1, 0.4), K.bump(t, W8.up2, 0.4), K.bump(t, W8.up3, 0.4));
+    xs.forEach((x, c) => {
+      for (let k = 0; k < 2; k++) {
+        const ph = (t * 0.55 + k * 0.5 + c * 0.21) % 1;
+        const y = lerp(yBot, yTop, ph);
+        const a = alpha * sin(PI * ph);
+        const wob = sin(t * 3 + c) * 10 * K.u;
+        K.flowLine([[x + wob, y + 150 * U()], [x - wob, y + 75 * U()], [x + wob, y + 20 * U()]], t, "#FFD9A0", a * 0.5, 6);
+        K.arrow(x, y + 70 * U(), x, y - 20 * U() - pulse * 25 * U(), (w + pulse * 8) * K.u, C.ORANGE, a);
+      }
+    });
+  }
+
+  // ── Scatter (load time, deterministic) ─────────────────────────────────────
+  const rng = K.createRng("0101-clouds");
+  const LENS_DROPS = Array.from({ length: 30 }, (_, i) => {
+    const a = rng() * TAU, d = Math.sqrt((i + 0.5) / 30) * 0.82;
+    return { x: cos(a) * d, y: sin(a) * d, ph: rng() * TAU, k: 0.8 + 0.4 * rng() };
+  });
+  const RAIN = Array.from({ length: 46 }, () => ({ x: rng() * 2 - 1, ph: rng(), sp: 0.9 + 0.5 * rng() }));
+  const SPLASH = Array.from({ length: 9 }, (_, i) => ({ a: PI * (0.12 + 0.76 * (i / 8)), v: 0.7 + 0.5 * rng() }));
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  function hookCloudY(t) {
+    const y0 = K.cy - 200 * U(), y1 = K.cy - 135 * U() - (K.P ? 0 : 10 * K.u);
+    if (t < W8.fall) return y0 + sin(t * 2) * 10 * K.u;
+    if (t < W8.wont) return lerp(y0 + sin(W8.fall * 2) * 10 * K.u, y1, easeInQuad(clamp((t - W8.fall) / (W8.they - W8.fall))));
+    return lerp(y1, y0 - 20 * U(), Easing.easeOutBack(clamp((t - W8.wont) / 0.6))) + sin(t * 2) * 8 * K.u;
+  }
+
+  function airScene(t) {
+    const cyc = K.cy - 220 * U() + sin(t * 1.4) * 8 * K.u;
+    const r = 150 * U();
+    const sx = K.cx - (K.P ? 360 : 640) * U(), sy = K.cy - (K.P ? 20 : 120) * U();
+    K.sun(sx, sy, 58 * U(), t, K.pop(t, T.air - 0.1), { mouth: "smile", blink: blinkAt(t, 17.6) });
+    // warmed ground glow
+    K.glow(K.cx, groundY(), 420 * U(), C.ORANGE, 0.35 * smoothstep(W8.warm - 0.2, W8.warm + 0.4, t));
+    const fa = smoothstep(W8.warm - 0.3, W8.warm + 0.3, t);
+    warmAir(t, [-170, 0, 170].map((d) => K.cx + d * U()), groundY() - 40 * U(), cyc + 120 * U(), fa);
+    const floatK = K.pop(t, W8.floating, 0.5);
+    const pushK = smoothstep(W8.that, W8.that + 0.4, t);
+    const mouth = t >= W8.floating ? "grin" : t >= W8.pushes ? "smile" : "smile";
+    heroCloud(K.cx, cyc - floatK * 0 , r, { squash: 0.04 * K.bump(t, W8.floating, 0.5), faceOpts: { mouth, lookY: t < W8.pushes ? 1 : 0, blink: blinkAt(t, 18.2, 21.2) } });
+    // droplets hanging at the cloud's base: they sink slowly, rising air lifts them back
+    if (pushK > 0.01) {
+      [-160, -55, 55, 160].forEach((dx, i) => {
+        const ph = i * 1.3;
+        const cycle = ((t - W8.that) * 0.55 + i * 0.2) % 1; // sink … then pushed up
+        const dip = cycle < 0.7 ? easeInOutSine(cycle / 0.7) : 1 - Easing.easeOutBack((cycle - 0.7) / 0.3);
+        const x = K.cx + dx * U() + sin(t * 1.5 + ph) * 6 * K.u;
+        const y = cyc + r * 0.75 + (30 + 55 * dip) * U();
+        const k = K.pop(t, W8.that + i * 0.08);
+        drop(x, y, 34 * U() * k, { faceOpts: { mouth: dip > 0.6 ? "wow" : "smile", blink: blinkAt(t, 21 + i * 0.4) } });
+        if (cycle > 0.65) K.arrow(x, y + 95 * U(), x, y + 45 * U(), 12 * K.u, C.ORANGE, K.bump(cycle, 0.65, 0.35));
+      });
+    }
+    if (t >= W8.floating) K.burst(K.cx, cyc, t, W8.floating, r * 1.6, C.GOLD);
+  }
+
+  const SCENES = [
+    // 1 · Hook: a cloud falls toward a kid … nope!
+    { start: T.hook, end: T.zoom,
+      draw: (t) => {
+        const y = hookCloudY(t);
+        const r = 150 * U();
+        const falling = t >= W8.fall && t < W8.wont;
+        if (falling) {
+          const a = clamp((t - W8.fall) / 0.4);
+          for (let i = -2; i <= 2; i++) K.flowLine([[K.cx + i * 70 * U(), y - r * 1.6], [K.cx + i * 70 * U(), y - r * 2.4]], t, "#FFFFFF", 0.8 * a, 8);
+        }
+        if (t >= W8.wont) for (let i = -1; i <= 1; i++) K.arrow(K.cx + i * 130 * U(), y + r * 1.5, K.cx + i * 130 * U(), y + r * 0.95, 16 * K.u, C.CYAN, 1 - smoothstep(W8.wont + 0.5, W8.wont + 1.3, t));
+        const cm = t < W8.fall ? "smile" : t < W8.wont ? "worry" : "grin";
+        heroCloud(K.cx, y, r * K.pop(t, W8.clouds - 0.15, 0.5), { squash: 0.08 * K.bump(t, W8.wont, 0.4) - 0.05 * K.bump(t, W8.they - 0.15, 0.3), faceOpts: { mouth: cm, blink: blinkAt(t, 1.2, 5.4), lookY: falling ? 1 : 0 } });
+        const km = t < W8.fall ? "smile" : t < W8.wont ? "wow" : "grin";
+        const ks = 0.9 * U();
+        kid(K.cx, groundY() - 165 * ks, ks, { mouth: km, lookY: -1, blink: blinkAt(t, 2.0) }, t >= W8.fall && t < W8.wont ? 1 : 0);
+        K.burst(K.cx, y, t, W8.wont, r * 1.4, C.GOLD);
+      },
+      ui: (t) => { K.headline("CAN CLOUDS FALL?", t, 0.3, W8.wont); K.headline("NOPE!", t, W8.wont, T.zoom, C.CYAN); } },
+
+    // 2 · A cloud is billions of tiny water drops
+    { start: T.zoom, end: T.small,
+      draw: (t) => {
+        const P = K.P;
+        const cr = (P ? 125 : 150) * U();
+        const cxp = P ? K.cx : K.cx - 400 * U(), cyp = P ? K.cy - 250 * U() : K.cy;
+        const lx = P ? K.cx : K.cx + 260 * U(), ly = P ? K.cy + 140 * U() : K.cy;
+        const LR = (P ? 210 : 255) * U();
+        const k = K.pop(t, W8.a + 0.5, 0.5);
+        // zoom cone
+        if (k > 0.05) {
+          const g = K.g;
+          g.save();
+          g.globalAlpha = 0.35 * min(1, k);
+          g.fillStyle = "#FFFFFF";
+          g.beginPath();
+          if (P) { g.moveTo(cxp - 40 * U(), cyp + cr * 0.6); g.lineTo(cxp + 40 * U(), cyp + cr * 0.6); g.lineTo(lx + LR, ly); g.lineTo(lx - LR, ly); }
+          else { g.moveTo(cxp + cr * 0.9, cyp - 30 * U()); g.lineTo(cxp + cr * 0.9, cyp + 30 * U()); g.lineTo(lx, ly + LR); g.lineTo(lx, ly - LR); }
+          g.closePath(); g.fill();
+          g.restore();
+        }
+        heroCloud(cxp, cyp, cr, { faceOpts: { mouth: t < W8.billions ? "smile" : "wow", look: P ? 0 : 1, lookY: P ? 1 : 0, blink: blinkAt(t, 7.0) } });
+        if (k > 0.02) {
+          const g = K.g;
+          g.save();
+          g.translate(lx, ly); g.scale(k, k); g.translate(-lx, -ly);
+          K.disc(lx, ly, LR, "#E9F8FF");
+          const n = Math.floor(lerp(5, LENS_DROPS.length, clamp((t - W8.billions) / (W8.drops1 - W8.billions))));
+          withClipCircle(lx, ly, LR, () => {
+            LENS_DROPS.slice(0, n).forEach((d, i) => {
+              const born = K.pop(t, W8.billions + (i / LENS_DROPS.length) * (W8.drops1 - W8.billions));
+              drop(lx + d.x * LR + sin(t * 2 + d.ph) * 5 * K.u, ly + d.y * LR + cos(t * 1.7 + d.ph) * 5 * K.u, 27 * U() * d.k * born,
+                { faceOpts: { mouth: i % 3 ? "smile" : "grin", blink: K.bump((t + d.ph) % 3, 2.6, 0.2) } });
+            });
+          });
+          lensRing(lx, ly, LR);
+          g.restore();
+        }
+      },
+      ui: (t) => K.headline("BILLIONS OF DROPS", t, W8.billions - 0.1, T.small) },
+
+    // 3 · One drop on its own is too small to see
+    { start: T.small, end: T.slow,
+      draw: (t) => {
+        const dx = K.cx - (K.P ? 60 : 120) * U(), dy = K.cy - 40 * U();
+        const shrink = Easing.easeInOutCubic(clamp((t - W8.small) / 0.7));
+        const r = 115 * U() * K.pop(t, T.small, 0.5) * lerp(1, 0.035, shrink);
+        K.glow(dx, dy, 160 * U(), "#FFFFFF", 0.5 * (1 - shrink) + 0.25);
+        drop(dx, dy, r, { faceOpts: { mouth: "grin", blink: blinkAt(t, 10.4) } });
+        if (shrink > 0.95) {
+          const tw = 0.6 + 0.4 * sin(t * 6);
+          K.sparkle(dx + 22 * U(), dy - 26 * U(), 12 * U() * tw, "#FFFFFF");
+          K.disc(dx, dy, 4 * K.u, "#2B86C9");
+          // dashed "it's here!" ring around the invisible speck
+          const g = K.g;
+          const rr = (70 + 8 * sin(t * 5)) * U();
+          g.save();
+          g.setLineDash([16 * K.u, 14 * K.u]);
+          g.lineDashOffset = -t * 60 * K.u;
+          g.strokeStyle = C.INK; g.lineWidth = 12 * K.u;
+          g.beginPath(); g.arc(dx, dy, rr, 0, TAU); g.stroke();
+          g.strokeStyle = C.GOLD; g.lineWidth = 7 * K.u; g.stroke();
+          g.restore();
+        }
+        // the kid squints and can't spot it
+        const kk = smoothstep(W8.you2 - 0.3, W8.you2 + 0.3, t);
+        if (kk > 0.01) {
+          const s = 1.5 * U();
+          const kx = K.cx + (K.P ? 250 : 420) * U(), ky = K.cy + (K.P ? 250 : 210) * U() + (1 - kk) * 400 * U();
+          const g = K.g;
+          K.disc(kx, ky, 76 * s, "#FFCFA3");
+          g.save(); g.lineWidth = 5 * s; g.strokeStyle = "#D99A6C"; g.beginPath(); g.arc(kx, ky, 76 * s, 0, TAU); g.stroke();
+          g.fillStyle = "#5A3A2A"; g.beginPath(); g.arc(kx, ky - 8 * s, 79 * s, PI * 1.02, PI * 1.98); g.quadraticCurveTo(kx + 10 * s, ky - 48 * s, kx - 76 * s, ky - 14 * s); g.fill(); g.restore();
+          K.face(kx, ky + 10 * s, 0.5 * s, { mouth: t < W8.itself ? "worry" : "flat", look: -1, lookY: -1, blink: 0.45 + 0.4 * K.bump(t, W8.see, 0.5) });
+        }
+      },
+      ui: (t) => {
+        K.headline("TOO SMALL TO SEE", t, W8.small, T.slow);
+        const kx = K.cx + (K.P ? 250 : 420) * U(), ky = K.cy + (K.P ? 250 : 210) * U();
+        K.label("?", kx + 120 * U(), ky - 150 * U(), t, W8.see, T.slow, { size: 110, color: C.GOLD });
+      } },
+
+    // 4 · Tiny drops fall super slowly, like a feather
+    { start: T.slow, end: T.air,
+      draw: (t) => {
+        const p = clamp((t - T.slow) / (T.air - T.slow));
+        const y = lerp(K.cy - 230 * U(), K.cy + 200 * U(), p);
+        const dxp = K.cx - (K.P ? 180 : 260) * U() + sin(t * 2.2) * 25 * U();
+        const fxp = K.cx + (K.P ? 180 : 260) * U() + sin(t * 2.2 + 1) * 60 * U();
+        K.flowLine([[dxp, y - 150 * U()], [dxp - sin(t * 2.2) * 25 * U(), y - 320 * U()]], t, "#FFFFFF", 0.7, 7);
+        K.flowLine([[fxp, y - 130 * U()], [fxp - sin(t * 2.2 + 1) * 60 * U(), y - 320 * U()]], t, "#FFFFFF", 0.7, 7);
+        drop(dxp, y, 88 * U() * K.pop(t, T.slow), { faceOpts: { mouth: "smile", lookY: 0.6, blink: blinkAt(t, 14.6, 15.9) }, sx: 1 + 0.04 * sin(t * 4), sy: 1 - 0.04 * sin(t * 4) });
+        feather(fxp, y, 250 * U() * K.pop(t, T.slow + 0.25), 0.5 * sin(t * 2.2 + 1) + 0.3);
+      },
+      ui: (t) => K.headline("SUPER SLOW!", t, W8.super, T.air) },
+
+    // 5 · Warm air rises up, up, up
+    { start: T.air, end: T.push, draw: airScene,
+      ui: (t) => { K.headline("WARM AIR RISES", t, W8.warm, T.push, C.ORANGE); K.label("WARM AIR", K.cx, groundY() - 80 * U(), t, W8.air1, T.push, { size: K.P ? 58 : 50, color: "#FFE3B0" }); } },
+
+    // 6 · It pushes the drops back up → the cloud floats
+    { start: T.push, end: T.merge, cut: false, draw: airScene,
+      ui: (t) => { K.headline("PUSHED BACK UP!", t, W8.pushes, W8.floating); K.headline("IT FLOATS!", t, W8.floating, T.merge, C.CYAN); } },
+
+    // 7 · Drops bump together → big and heavy → the air can't hold it
+    { start: T.merge, end: T.rain,
+      draw: (t) => {
+        const cr = 135 * U();
+        const ccy = K.cy - 270 * U();
+        const P = K.P;
+        const merge = Easing.easeInCubic(clamp((t - W8.bump) / (W8.together + 0.45 - W8.bump)));
+        const grow = smoothstep(W8.big - 0.1, W8.big + 0.5, t);
+        const fall = easeInQuad(clamp((t - W8.cant2) / (T.rain - W8.cant2 + 0.1)));
+        const bx = K.cx, by = K.cy - 20 * U() + 18 * U() * smoothstep(W8.heavy, W8.heavy + 0.4, t) + fall * 260 * U();
+        heroCloud(K.cx, ccy + sin(t * 1.4) * 6 * K.u, cr, { faceOpts: { mouth: t > W8.cant2 ? "wow" : "smile", lookY: 1, blink: blinkAt(t, 25.0, 28.0) } });
+        // rising air tries to hold it (fades when it can't)
+        const airA = smoothstep(T.merge, T.merge + 0.4, t) * (1 - smoothstep(W8.cant2, W8.cant2 + 0.6, t));
+        warmAir(t, [-280, 280].map((d) => K.cx + d * U()), groundY() - 30 * U(), K.cy - 60 * U(), airA, 16);
+        if (merge < 1) {
+          [[-1, -0.4], [1, -0.5], [-0.6, 0.8], [0.7, 0.7], [0, -1]].forEach(([ux, uy], i) => {
+            const sp = (P ? 190 : 230) * U() * (1 - merge);
+            drop(bx + ux * sp + sin(t * 2 + i) * 6 * K.u * (1 - merge), K.cy - 20 * U() + uy * sp * 0.7, 30 * U() * K.pop(t, T.merge + i * 0.07),
+              { faceOpts: { mouth: merge > 0.5 ? "wow" : "smile", look: -ux * merge, blink: blinkAt(t, 24.8 + i * 0.2) } });
+          });
+        }
+        if (merge > 0.6) {
+          const r = lerp(48, 105, grow) * U() * K.pop(t, W8.together + 0.25, 0.4);
+          const sq = 0.06 * K.bump(t, W8.big, 0.4) + 0.05 * smoothstep(W8.heavy, W8.heavy + 0.4, t);
+          drop(bx, by, r, { sx: 1 + sq, sy: 1 - sq, faceOpts: { mouth: t < W8.big ? "smile" : t < W8.heavy ? "wow" : "worry", lookY: t > W8.cant2 ? 1 : 0, blink: blinkAt(t, 27.0) } });
+          K.burst(bx, by, t, W8.together + 0.3, 90 * U(), "#FFFFFF");
+          const da = smoothstep(W8.heavy, W8.heavy + 0.3, t);
+          if (da > 0.01) K.arrow(bx + 160 * U(), by - 70 * U(), bx + 160 * U(), by + 80 * U(), 20 * K.u, C.CORAL, da);
+        }
+      },
+      ui: (t) => K.headline("BIG AND HEAVY", t, W8.big, T.rain, C.CORAL) },
+
+    // 8 · Splash! Rain! Tiny drops float, big drops fall.
+    { start: T.rain, end: T.end,
+      draw: (t) => {
+        const cr = 150 * U();
+        const ccy = K.cy - 270 * U() + sin(t * 1.4) * 6 * K.u;
+        const gy = groundY();
+        const rainA = smoothstep(T.rain, T.rain + 0.3, t) * (1 - 0.9 * smoothstep(W8.tiny4 - 0.3, W8.tiny4 + 0.3, t));
+        // rain
+        const span = (K.P ? 420 : 560) * U();
+        for (const d of RAIN) {
+          const ph = (t * d.sp * 1.1 + d.ph) % 1;
+          const x = K.cx + d.x * span;
+          const y = lerp(ccy + cr * 0.6, gy, ph);
+          drop(x, y, 12 * U(), { faceOpts: null, alpha: rainA * min(1, (1 - ph) * 5) });
+        }
+        heroCloud(K.cx, ccy, cr, { tint: "#F1F6FC", faceOpts: { mouth: "grin", blink: blinkAt(t, 31.3, 34.6) } });
+        // the big drop lands: splash + happy puddle
+        const q = clamp((t - T.rain) / 0.8);
+        const pr = lerp(60, 185, Easing.easeOutCubic(q)) * U();
+        const px = K.cx, py = gy - 6 * U();
+        K.ellipse(px, py, pr, pr * 0.24, "#4FB8F0");
+        K.ellipse(px - pr * 0.25, py - pr * 0.06, pr * 0.4, pr * 0.07, "rgba(255,255,255,0.6)");
+        if (q < 1) for (const s of SPLASH) {
+          const d = q * 170 * U() * s.v;
+          drop(px - cos(s.a) * d, py - sin(s.a) * d * 1.3 + q * q * 120 * U(), 14 * U() * (1 - q), { faceOpts: null });
+        }
+        if (q > 0.3) K.face(px, py - 6 * U(), 0.42 * U(), { mouth: "grin", cheeks: true, blink: blinkAt(t, 33.0) });
+        // takeaway: tiny drops float up there, big drops fall
+        const ta = smoothstep(W8.tiny4 - 0.1, W8.tiny4 + 0.3, t);
+        if (ta > 0.01) {
+          const lx = K.cx - (K.P ? 230 : 380) * U(), rx = K.cx + (K.P ? 230 : 380) * U(), yy = K.cy;
+          [[-30, -20], [25, -35], [0, 25], [-40, 35], [40, 20]].forEach(([ox, oy], i) =>
+            drop(lx + ox * 1.6 * U(), yy + oy * 1.6 * U() + sin(t * 2 + i) * 8 * U(), 20 * U() * ta, { faceOpts: { mouth: "smile" } }));
+          K.arrow(lx, yy + 150 * U(), lx, yy + 70 * U(), 18 * K.u, C.CYAN, ta * K.pop(t, W8.float - 0.1));
+          const fk = smoothstep(at("big", 2) - 0.1, at("big", 2) + 0.2, t);
+          const fy = yy - 20 * U() + easeInQuad(clamp((t - W8.fall2) / 1.2)) * 90 * U();
+          drop(rx, fy, 65 * U() * fk, { faceOpts: { mouth: "wow" } });
+          K.arrow(rx + 100 * U(), yy - 60 * U(), rx + 100 * U(), yy + 80 * U(), 18 * K.u, C.CORAL, K.pop(t, W8.fall2 - 0.1) * fk);
+        }
+      },
+      ui: (t) => { K.headline("RAIN!", t, W8.rain, W8.tiny4, C.CYAN); K.headline("TINY FLOAT, BIG FALL", t, W8.tiny4, T.end); } },
+  ];
+
+  K.run(st, SCENES, { background: (t) => K.skyBackground(t, { ground: (K.cy + 330 * K.u * K.S) / K.H }) });
+</script></body></html>

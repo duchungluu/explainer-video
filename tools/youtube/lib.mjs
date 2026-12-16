@@ -8,7 +8,8 @@ import path from "node:path";
 export const YT_DIR = path.join(os.homedir(), ".youtube");
 export const CLIENT_FILE = process.env.YT_CLIENT_FILE || path.join(YT_DIR, "client_secret.json");
 export const TOKEN_FILE = process.env.YT_TOKEN_FILE || path.join(YT_DIR, "token-daddyexplainkid.json");
-export const EXPECTED_HANDLE = (process.env.YT_EXPECTED_HANDLE || "@daddyexplainkid").toLowerCase();
+// The channel's permanent ID (handles and titles can be renamed in Studio). DaddyWhy? = UCD72gXNgAV4sJuSBZf_uwhg
+export const EXPECTED_CHANNEL_ID = process.env.YT_EXPECTED_CHANNEL_ID || "UCD72gXNgAV4sJuSBZf_uwhg";
 export const SCOPES = ["https://www.googleapis.com/auth/youtube"];
 
 export function loadClient() {
@@ -56,9 +57,8 @@ export async function myChannel({ requireExpected = true } = {}) {
   const r = await yt("GET", "channels", { query: { part: "snippet,statistics,status,brandingSettings", mine: "true" } });
   const c = r.items?.[0];
   if (!c) throw new Error("signed in, but this Google identity has no YouTube channel");
-  const handle = (c.snippet.customUrl || "").toLowerCase();
-  if (requireExpected && handle !== EXPECTED_HANDLE) {
-    throw new Error(`token is for ${c.snippet.title} (${handle || c.id}), expected ${EXPECTED_HANDLE} - re-run auth.mjs and pick the right channel`);
+  if (requireExpected && c.id !== EXPECTED_CHANNEL_ID) {
+    throw new Error(`token is for ${c.snippet.title} (${c.snippet.customUrl || ""} ${c.id}), expected channel ${EXPECTED_CHANNEL_ID} - re-run auth.mjs and pick the right channel`);
   }
   return c;
 }
