@@ -103,9 +103,13 @@
    "privacy": "public",
    "uploadedTo": "@daddyexplainkiddos",
    "vi": {
-    "status": "made",
+    "status": "published",
     "folder": "shorts/episodes-vi/0004-stars-twinkle",
-    "updated": "2026-12-17T12:59:48.124Z"
+    "updated": "2026-12-17T14:59:01.155Z",
+    "video": "shorts/episodes-vi/0004-stars-twinkle/out/0004-stars-twinkle-9x16.mp4",
+    "videoId": "cwa7eNSgIaE",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
    }
   },
   {
@@ -115,14 +119,22 @@
    "gist": "Mars is covered in dust and rocks containing iron that has rusted, giving the planet a reddish color.",
    "age": "4-6",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "folder": "shorts/episodes/0005-mars-red",
-   "updated": "2026-12-17T12:11:26.540Z",
+   "updated": "2026-12-17T14:50:02.606Z",
    "vi": {
-    "status": "made",
+    "status": "published",
     "folder": "shorts/episodes-vi/0005-mars-red",
-    "updated": "2026-12-17T13:37:16.096Z"
-   }
+    "updated": "2026-12-17T16:08:16.579Z",
+    "video": "shorts/episodes-vi/0005-mars-red/out/0005-mars-red-9x16.mp4",
+    "videoId": "RroOR8xM784",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
+   },
+   "video": "shorts/episodes/0005-mars-red/out/0005-mars-red-9x16.mp4",
+   "videoId": "PPQP5mMxhM8",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 6,
@@ -139,9 +151,13 @@
    "privacy": "public",
    "uploadedTo": "@daddyexplainkiddos",
    "vi": {
-    "status": "made",
+    "status": "published",
     "folder": "shorts/episodes-vi/0006-astronauts-float-in-space",
-    "updated": "2026-12-17T13:38:42.180Z"
+    "updated": "2026-12-17T16:17:46.706Z",
+    "video": "shorts/episodes-vi/0006-astronauts-float-in-space/out/0006-astronauts-float-in-space-9x16.mp4",
+    "videoId": "V7iB0RfSYyQ",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
    }
   },
   {
@@ -168,9 +184,10 @@
    "privacy": "public",
    "uploadedTo": "@daddyexplainkiddos",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0008-saturn-have-rings",
-    "updated": "2026-12-17T13:45:43.601Z"
+    "updated": "2026-12-17T16:37:20.646Z",
+    "video": "shorts/episodes-vi/0008-saturn-have-rings/out/0008-saturn-have-rings-9x16.mp4"
    }
   },
   {
@@ -188,9 +205,13 @@
    "privacy": "public",
    "uploadedTo": "@daddyexplainkiddos",
    "vi": {
-    "status": "made",
+    "status": "published",
     "folder": "shorts/episodes-vi/0009-we-sometimes-see-the-moon-in-the",
-    "updated": "2026-12-17T13:25:55.778Z"
+    "updated": "2026-12-17T15:49:14.154Z",
+    "video": "shorts/episodes-vi/0009-we-sometimes-see-the-moon-in-the/out/0009-we-sometimes-see-the-moon-in-the-9x16.mp4",
+    "videoId": "NFPbtr9JaLw",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
    }
   },
   {
@@ -226,9 +247,13 @@
    "privacy": "public",
    "uploadedTo": "@daddyexplainkiddos",
    "vi": {
-    "status": "made",
+    "status": "published",
     "folder": "shorts/episodes-vi/0012-pluto-called-a-planet-anymore",
-    "updated": "2026-12-17T13:29:21.542Z"
+    "updated": "2026-12-17T15:59:22.191Z",
+    "video": "shorts/episodes-vi/0012-pluto-called-a-planet-anymore/out/0012-pluto-called-a-planet-anymore-9x16.mp4",
+    "videoId": "rFvZ9gRb-ok",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
    }
   },
   {
@@ -255,9 +280,13 @@
    "privacy": "public",
    "uploadedTo": "@daddyexplainkiddos",
    "vi": {
-    "status": "made",
+    "status": "published",
     "folder": "shorts/episodes-vi/0014-the-moon-have-so-many-craters",
-    "updated": "2026-12-17T13:45:42.794Z"
+    "updated": "2026-12-17T16:27:31.253Z",
+    "video": "shorts/episodes-vi/0014-the-moon-have-so-many-craters/out/0014-the-moon-have-so-many-craters-9x16.mp4",
+    "videoId": "nobOJiazwQ8",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
    }
   },
   {
@@ -271,9 +300,10 @@
    "folder": "shorts/episodes/0015-shooting-stars-streak-across-the-sky",
    "updated": "2026-12-17T14:05:49.881Z",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0015-shooting-stars-streak-across-the-sky",
-    "updated": "2026-12-17T13:59:34.225Z"
+    "updated": "2026-12-17T17:04:40.325Z",
+    "video": "shorts/episodes-vi/0015-shooting-stars-streak-across-the-sky/out/0015-shooting-stars-streak-across-the-sky-9x16.mp4"
    },
    "video": "shorts/episodes/0015-shooting-stars-streak-across-the-sky/out/0015-shooting-stars-streak-across-the-sky-9x16.mp4",
    "videoId": "L0XH6iUaYPE",
@@ -319,9 +349,10 @@
    "updated": "2026-12-17T13:55:26.159Z",
    "video": "shorts/episodes/0019-the-sun-disappear-in-an-eclipse/out/0019-the-sun-disappear-in-an-eclipse-9x16.mp4",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0019-the-sun-disappear-in-an-eclipse",
-    "updated": "2026-12-17T13:56:04.140Z"
+    "updated": "2026-12-17T16:46:43.615Z",
+    "video": "shorts/episodes-vi/0019-the-sun-disappear-in-an-eclipse/out/0019-the-sun-disappear-in-an-eclipse-9x16.mp4"
    },
    "videoId": "ExGmYEi3mVE",
    "privacy": "public",
@@ -347,9 +378,10 @@
    "folder": "shorts/episodes/0021-jupiter-so-big",
    "updated": "2026-12-17T14:15:29.477Z",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0021-jupiter-so-big",
-    "updated": "2026-12-17T14:01:52.648Z"
+    "updated": "2026-12-17T17:14:11.376Z",
+    "video": "shorts/episodes-vi/0021-jupiter-so-big/out/0021-jupiter-so-big-9x16.mp4"
    },
    "video": "shorts/episodes/0021-jupiter-so-big/out/0021-jupiter-so-big-9x16.mp4",
    "videoId": "FHnPqltaXDU",
@@ -399,14 +431,19 @@
    "gist": "The Moon's gravity gently pulls on Earth's oceans, piling water up on the side facing the Moon.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "folder": "shorts/episodes/0026-the-moon-make-the-ocean-tides",
-   "updated": "2026-12-17T12:56:32.551Z",
+   "updated": "2026-12-17T14:33:10.729Z",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0026-the-moon-make-the-ocean-tides",
-    "updated": "2026-12-17T13:59:31.860Z"
-   }
+    "updated": "2026-12-17T16:55:07.285Z",
+    "video": "shorts/episodes-vi/0026-the-moon-make-the-ocean-tides/out/0026-the-moon-make-the-ocean-tides-9x16.mp4"
+   },
+   "video": "shorts/episodes/0026-the-moon-make-the-ocean-tides/out/0026-the-moon-make-the-ocean-tides-9x16.mp4",
+   "videoId": "n_bM7T1vtiQ",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 27,
@@ -487,14 +524,19 @@
    "gist": "A black hole's gravity is so strong that even light cannot get away from it.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "folder": "shorts/episodes/0035-anything-escape-a-black-hole",
-   "updated": "2026-12-17T13:01:20.616Z",
+   "updated": "2026-12-17T14:41:58.174Z",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0035-anything-escape-a-black-hole",
-    "updated": "2026-12-17T14:07:39.762Z"
-   }
+    "updated": "2026-12-17T17:25:02.208Z",
+    "video": "shorts/episodes-vi/0035-anything-escape-a-black-hole/out/0035-anything-escape-a-black-hole-9x16.mp4"
+   },
+   "video": "shorts/episodes/0035-anything-escape-a-black-hole/out/0035-anything-escape-a-black-hole-9x16.mp4",
+   "videoId": "1Y0O_cRB4Qg",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 36,
@@ -653,14 +695,19 @@
    "gist": "Air scatters the blue part of sunlight around the sky more than the other colors.",
    "age": "4-6",
    "category": "earth",
-   "status": "made",
+   "status": "published",
    "folder": "shorts/episodes/0052-the-sky-blue",
-   "updated": "2026-12-17T13:08:38.914Z",
+   "updated": "2026-12-17T15:07:19.493Z",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0052-the-sky-blue",
-    "updated": "2026-12-17T14:17:22.360Z"
-   }
+    "updated": "2026-12-17T17:44:11.350Z",
+    "video": "shorts/episodes-vi/0052-the-sky-blue/out/0052-the-sky-blue-9x16.mp4"
+   },
+   "video": "shorts/episodes/0052-the-sky-blue/out/0052-the-sky-blue-9x16.mp4",
+   "videoId": "oVp4xjo8rgc",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 53,
@@ -678,14 +725,19 @@
    "gist": "Earth is tilted, so for part of the year your half of Earth leans toward the Sun and gets warmer, stronger sunlight.",
    "age": "6-8",
    "category": "earth",
-   "status": "made",
+   "status": "published",
    "folder": "shorts/episodes/0054-we-have-seasons",
-   "updated": "2026-12-17T13:18:10.418Z",
+   "updated": "2026-12-17T15:24:25.460Z",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0054-we-have-seasons",
-    "updated": "2026-12-17T14:15:50.250Z"
-   }
+    "updated": "2026-12-17T17:34:54.183Z",
+    "video": "shorts/episodes-vi/0054-we-have-seasons/out/0054-we-have-seasons-9x16.mp4"
+   },
+   "video": "shorts/episodes/0054-we-have-seasons/out/0054-we-have-seasons-9x16.mp4",
+   "videoId": "hgd8Fggl_DQ",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 55,
@@ -694,14 +746,19 @@
    "gist": "Earth spins smoothly at a steady speed and carries us and the air along, so nothing pushes us around.",
    "age": "8-10",
    "category": "earth",
-   "status": "made",
+   "status": "published",
    "folder": "shorts/episodes/0055-we-feel-the-earth-spinning",
-   "updated": "2026-12-17T13:14:32.574Z",
+   "updated": "2026-12-17T15:15:43.857Z",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0055-we-feel-the-earth-spinning",
-    "updated": "2026-12-17T14:20:14.610Z"
-   }
+    "updated": "2026-12-17T17:53:44.984Z",
+    "video": "shorts/episodes-vi/0055-we-feel-the-earth-spinning/out/0055-we-feel-the-earth-spinning-9x16.mp4"
+   },
+   "video": "shorts/episodes/0055-we-feel-the-earth-spinning/out/0055-we-feel-the-earth-spinning-9x16.mp4",
+   "videoId": "qsMUS72D23I",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 56,
@@ -710,14 +767,19 @@
    "gist": "Gravity pulls everything toward the center of Earth, so down is always toward the ground beneath your feet.",
    "age": "4-6",
    "category": "earth",
-   "status": "made",
+   "status": "published",
    "folder": "shorts/episodes/0056-people-on-the-other-side-of-earth",
-   "updated": "2026-12-17T13:24:18.390Z",
+   "updated": "2026-12-17T15:32:49.859Z",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0056-people-on-the-other-side-of-earth",
-    "updated": "2026-12-17T14:21:14.493Z"
-   }
+    "updated": "2026-12-17T18:03:03.807Z",
+    "video": "shorts/episodes-vi/0056-people-on-the-other-side-of-earth/out/0056-people-on-the-other-side-of-earth-9x16.mp4"
+   },
+   "video": "shorts/episodes/0056-people-on-the-other-side-of-earth/out/0056-people-on-the-other-side-of-earth-9x16.mp4",
+   "videoId": "ANEFoQl-n68",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 57,
@@ -762,14 +824,19 @@
    "gist": "Hot melted rock underground is lighter than the rock around it, so it pushes up and bursts out of the volcano.",
    "age": "6-8",
    "category": "earth",
-   "status": "made",
+   "status": "published",
    "folder": "shorts/episodes/0061-volcanoes-erupt",
-   "updated": "2026-12-17T13:26:33.942Z",
+   "updated": "2026-12-17T15:40:58.456Z",
    "vi": {
-    "status": "made",
+    "status": "rendered",
     "folder": "shorts/episodes-vi/0061-volcanoes-erupt",
-    "updated": "2026-12-17T14:26:42.387Z"
-   }
+    "updated": "2026-12-17T18:12:17.525Z",
+    "video": "shorts/episodes-vi/0061-volcanoes-erupt/out/0061-volcanoes-erupt-9x16.mp4"
+   },
+   "video": "shorts/episodes/0061-volcanoes-erupt/out/0061-volcanoes-erupt-9x16.mp4",
+   "videoId": "K9ABTf0EA-w",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 62,
