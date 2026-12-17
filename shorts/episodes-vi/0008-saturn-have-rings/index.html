@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Tại sao sao Thổ có vành? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, atan2, hypot } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,                       // "Saturn has a secret hidden in its rings!"
+    zoom: at("phóng"),              // "Zoom in close, and the rings turn into billions of chunks of ice and rock."
+    size: at("có", 2),              // "Some are as tiny as sand. Some are as big as a house!"
+    race: at("tất"),             // "Every chunk zooms around Saturn together, like racers on a giant track."
+    pull: at("lực"),          // "Saturn's gravity pulls on them, so they keep circling."
+    moon: at("mỗi"),              // "Each chunk orbits Saturn like its own tiny moon!"
+    where: at("vậy"),            // "Where did all those chunks come from? Scientists are still finding out."
+    idea: at("có", 4),               // "One idea: an icy moon came too close and broke apart."
+    end0: at("vành", 3),       // "Saturn's rings are a giant ice parade!"
+  };
+
+  const st = K.createEpisode({ id: "0008-saturn-have-rings", title: "Tại sao sao Thổ có vành?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.3, "pop"], [at("mật"), "radar_ping"], [at("vành"), "chime"],
+      [T.zoom - 0.4, "riser"], [T.zoom, "whoosh"], [at("tỉ"), "pop"], [at("băng"), "pop"], [at("đá"), "pop"],
+      [T.size, "whoosh"], [at("xíu"), "click"], [at("to", 2), "pop"], [at("nhà"), "stamp"],
+      [T.race, "whoosh"], [at("lao"), "riser"], [at("đường"), "chime"],
+      [T.pull, "whoosh"], [at("kéo"), "sub_drop"], [at("vòng", 2), "pop"],
+      [T.moon, "whoosh"], [at("quay"), "marker"], [at("trăng"), "chime"],
+      [T.where, "whoosh"], [at("đâu"), "pop"], [at("khoa"), "radar_ping"],
+      [T.idea, "whoosh"], [at("mặt", 2), "pop"], [at("vỡ"), "paper_flip"], [at("tan"), "chime"],
+      [T.end0, "whoosh"], [at("diễu") - 0.5, "riser"], [at("diễu"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("saturn-rings-0008");
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  const SAT = "#F5D08C", SAT_RIM = "#A8723A", BAND1 = "#E6B46A", BAND2 = "#FBE6B8";
+  const ICE = "#E4F6FF", ICE_RIM = "#7FB6D9", ROCK = "#9A8172";
+  const FLAT = 0.3, TILT = -0.13;
+
+  // Ring chunks: [radius (×R), start angle, size, isRock, rotation]
+  const CHUNKS = Array.from({ length: 320 }, () => {
+    const b = rng();
+    const r = b < 0.55 ? lerp(1.3, 1.66, rng()) : lerp(1.76, 2.15, rng());
+    return [r, rng() * TAU, 0.4 + rng() * rng() * 1.6, rng() < 0.22, rng() * TAU];
+  });
+  // Close-up field: [x frac, y frac, size, isRock, rot, speed]
+  const FIELD = Array.from({ length: 46 }, () => [rng(), rng(), 0.25 + rng() * rng() * 1.2, rng() < 0.3, rng() * TAU, 0.6 + rng() * 0.8]);
+  const SAND = Array.from({ length: 26 }, () => [rng() * TAU, Math.sqrt(rng()), 0.6 + rng() * 0.8]);
+  const SHARDS = Array.from({ length: 34 }, () => [rng() - 0.5, rng(), 0.5 + rng(), rng() < 0.15]);
+  const V1 = [1, 0.82, 1.08, 0.9, 1.12, 0.86, 0.98], V2 = [1.05, 0.9, 0.96, 1.12, 0.84, 1.0, 0.92, 1.08];
+
+  // Point on Saturn's (tilted, flattened) ring plane.
+  function ringPt(x, y, R, r, a) {
+    const px = cos(a) * r * R, py = sin(a) * r * R * FLAT;
+    return [x + px * cos(TILT) - py * sin(TILT), y + px * sin(TILT) + py * cos(TILT)];
+  }
+  // Inner chunks go faster (like real orbits).
+  const angAt = (r, a0, t, speed) => a0 + t * speed * Math.pow(1.3 / r, 1.5);
+
+  // An ice or rock chunk (optionally with a face).
+  function chunk(x, y, r, isRock, rot, o = {}) {
+    if (r < 0.6) return;
+    const { alpha = 1, faceOpts = null, sx = 1, sy = 1 } = o;
+    g.save();
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.rockPoly(0, 0, r, isRock ? V1 : V2, rot, isRock ? ROCK : ICE, alpha);
+    if (!isRock && r > 6) {
+      g.save();
+      g.globalAlpha *= alpha;
+      K.disc(-r * 0.3, -r * 0.3, r * 0.16, "rgba(255,255,255,0.9)");
+      g.restore();
+    }
+    if (faceOpts) K.face(0, r * 0.05, r / 210, faceOpts);
+    g.restore();
+  }
+
+  // Ring bands: one half-annulus (half = "back" | "front").
+  function ringBands(x, y, R, half, alpha) {
+    if (alpha <= 0.01 || R < 1) return;
+    const [a0, a1] = half === "back" ? [PI, TAU] : [0, PI];
+    g.save();
+    g.globalAlpha *= alpha;
+    for (const [ri, ro, col] of [[1.28, 1.68, "#EBD6A8"], [1.36, 1.52, "#F6E7C4"], [1.76, 2.17, "#D9BE8E"], [1.9, 2.02, "#E8D2A4"]]) {
+      g.beginPath();
+      g.ellipse(x, y, ro * R, ro * R * FLAT, TILT, a0, a1);
+      g.ellipse(x, y, ri * R, ri * R * FLAT, TILT, a1, a0, true);
+      g.closePath();
+      g.fillStyle = col;
+      g.fill();
+    }
+    g.restore();
+  }
+  function ringChunks(x, y, R, t, half, { alpha = 1, speed = 0.25, n = CHUNKS.length, scale = 1 } = {}) {
+    if (alpha <= 0.01 || R < 1) return;
+    const k = kk();
+    for (let i = 0; i < n; i++) {
+      const [r, a0, s, rock, rot] = CHUNKS[i];
+      const a = angAt(r, a0, t, speed);
+      const front = sin(a) > 0;
+      if ((half === "front") !== front) continue;
+      const [px, py] = ringPt(x, y, R, r, a);
+      chunk(px, py, (2.2 + 3.2 * s) * k * scale * (R / (160 * k)), rock, rot + t * 0.5, { alpha });
+    }
+  }
+
+  // The planet ball: banded, shaded, with a face.
+  function planet(x, y, R, o = {}) {
+    if (R < 1) return;
+    const { faceOpts = { mouth: "smile" }, faceOn = true, sx = 1, sy = 1 } = o;
+    g.save();
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.glow(0, 0, R * 1.8, "#FFD38A", 0.28);
+    K.disc(0, 0, R, SAT);
+    g.save();
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+    for (const [yy, h, col] of [[-0.72, 0.16, BAND1], [-0.42, 0.1, BAND2], [0.3, 0.14, BAND1], [0.6, 0.1, "#D99D57"], [0.86, 0.14, BAND2]]) {
+      K.ellipse(0, yy * R, R * 1.2, h * R, col, TILT);
+    }
+    const grd = g.createRadialGradient(-R * 0.4, -R * 0.45, R * 0.1, 0, 0, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.3)");
+    grd.addColorStop(0.55, "rgba(255,255,255,0)");
+    grd.addColorStop(1, "rgba(60,20,40,0.45)");
+    g.fillStyle = grd;
+    g.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+    g.restore();
+    g.lineWidth = max(3, R * 0.04);
+    g.strokeStyle = SAT_RIM;
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    if (faceOn) K.face(0, -R * 0.14, R / 210, faceOpts);
+    g.restore();
+  }
+
+  // Saturn hero = back ring + planet + front ring.
+  function saturn(x, y, R, t, o = {}) {
+    const { bands = 1, chunks = 0.6, speed = 0.25, n, faceOpts, sx, sy, chunkScale = 1 } = o;
+    ringBands(x, y, R, "back", bands);
+    ringChunks(x, y, R, t, "back", { alpha: chunks, speed, n, scale: chunkScale });
+    planet(x, y, R, { faceOpts, sx, sy });
+    ringBands(x, y, R, "front", bands);
+    ringChunks(x, y, R, t, "front", { alpha: chunks, speed, n, scale: chunkScale });
+  }
+
+  function house(x, y, h, alpha = 1) {
+    if (h < 2 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    const w = h * 0.8, bh = h * 0.58;
+    K.roundRect(x - w / 2, y - bh, w, bh, h * 0.03, "#FF8A5B", C.INK, h * 0.025);
+    g.beginPath();
+    g.moveTo(x - w * 0.62, y - bh + h * 0.01); g.lineTo(x, y - h); g.lineTo(x + w * 0.62, y - bh + h * 0.01); g.closePath();
+    g.fillStyle = "#C0392B"; g.fill(); g.lineWidth = h * 0.025; g.strokeStyle = C.INK; g.stroke();
+    K.roundRect(x - w * 0.12, y - bh * 0.55, w * 0.24, bh * 0.55, h * 0.02, "#7A4A2B");
+    K.roundRect(x + w * 0.18, y - bh * 0.8, w * 0.2, w * 0.2, h * 0.015, "#FFE98A", C.INK, h * 0.015);
+    K.roundRect(x - w * 0.38, y - bh * 0.8, w * 0.2, w * 0.2, h * 0.015, "#FFE98A", C.INK, h * 0.015);
+    g.restore();
+  }
+
+  function magnifier(x, y, r, alpha = 1) {
+    if (alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.lineCap = "round";
+    g.strokeStyle = "#5A3825"; g.lineWidth = r * 0.22;
+    g.beginPath(); g.moveTo(x + r * 0.72, y + r * 0.72); g.lineTo(x + r * 1.5, y + r * 1.5); g.stroke();
+    g.strokeStyle = C.INK; g.lineWidth = r * 0.2;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    g.strokeStyle = "#FFD349"; g.lineWidth = r * 0.11;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    g.restore();
+  }
+
+  // Close-up of the ring: chunks drifting past.
+  function field(t, alpha = 1) {
+    if (alpha <= 0.01) return;
+    const k = kk();
+    const span = K.P ? 760 : 620;
+    for (const [fx, fy, s, rock, rot, sp] of FIELD) {
+      const x = ((fx + t * 0.025 * sp) % 1.2 - 0.1) * K.W;
+      const y = K.cy + (fy - 0.55) * span * k;
+      chunk(x, y, (14 + 46 * s) * k, rock, rot + t * 0.4 * (sp - 1.1), { alpha: alpha * (0.55 + 0.45 * s) });
+    }
+  }
+
+  // The icy moon drifts in on a curving path toward Saturn.
+  function moonPos(t, R) {
+    const tb = at("vỡ");
+    const q = Easing.easeInOutCubic(clamp((t - at("mặt", 2) + 0.3) / (tb - at("mặt", 2) + 0.3)));
+    const a = lerp(-PI * 0.55, PI * 0.15, q), rr = lerp(3.0, 2.0, q);
+    return [K.cx + cos(a) * rr * R, K.cy + sin(a) * rr * R * lerp(0.9, FLAT, q)];
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const R0 = () => (K.P ? 175 : 160) * kk();
+  const SCENES = [
+    // 1. Saturn has a secret hidden in its rings!
+    { start: T.hook, end: T.zoom,
+      draw: (t) => {
+        const R = R0() * K.pop(t, 0.15, 0.6);
+        const wig = K.bump(t, at("mật"), 0.5);
+        saturn(K.cx, K.cy, R, t, { chunks: 0.5, faceOpts: { mouth: t < at("mật") ? "smile" : "grin", blink: blinkAt(t, at("mật") + 0.1, at("vành") + 0.4), look: t > at("giấu") ? 0.6 : 0, lookY: t > at("giấu") ? 0.8 : 0 }, sx: 1 + 0.05 * wig, sy: 1 - 0.04 * wig });
+        // a glint travels along the front of the ring
+        const q = clamp((t - at("vành")) / 0.7);
+        if (q > 0 && q < 1) {
+          const [px, py] = ringPt(K.cx, K.cy, R, 1.9, lerp(PI * 0.95, PI * 0.08, q));
+          K.glow(px, py, 70 * kk(), "#FFFFFF", 0.7);
+          K.sparkle(px, py, 34 * kk(), "#FFF6C8");
+        }
+      },
+      ui: (t) => K.headline("BÍ MẬT SAO THỔ", t, at("mật") - 0.15, T.zoom) },
+
+    // 2. Zoom in close → billions of chunks of ice and rock.
+    { start: T.zoom, end: T.size,
+      draw: (t) => {
+        const k = kk(), R = R0();
+        const z = Easing.easeInOutCubic(clamp((t - T.zoom) / 1.2));
+        const fa = smoothstep(0.72, 1, z);
+        if (fa < 0.99) {
+          const [px, py] = ringPt(K.cx, K.cy, R, 1.9, PI * 0.32);
+          const s = lerp(1, 7, z);
+          g.save();
+          g.globalAlpha = 1 - fa;
+          g.translate(K.cx, K.cy);
+          g.scale(s, s);
+          g.translate(-lerp(K.cx, px, z), -lerp(K.cy, py, z));
+          saturn(K.cx, K.cy, R, t, { bands: 1 - smoothstep(0.1, 0.6, z), chunks: 0.5 + 0.5 * z, faceOpts: { mouth: "wow" } });
+          g.restore();
+        }
+        field(t, fa);
+        // Chip the ice chunk and Pebble the rock chunk
+        const ci = K.pop(t, at("băng") - 0.1, 0.45), cr = K.pop(t, at("đá") - 0.1, 0.45);
+        const bob = 10 * k * sin(t * 2.2);
+        const dx = (K.P ? 190 : 260) * k;
+        chunk(K.cx - dx, K.cy - 40 * k + bob, 120 * k * ci, false, 0.2, { faceOpts: { mouth: "grin", blink: blinkAt(t, at("băng") + 0.8) } });
+        chunk(K.cx + dx, K.cy - 10 * k - bob, 95 * k * cr, true, 1.1, { faceOpts: { mouth: "smile", blink: blinkAt(t, at("đá") + 0.5) } });
+        if (t > at("tỉ")) K.burst(K.cx, K.cy, t, at("tỉ"), 330 * k, "#DFF4FF");
+      },
+      ui: (t) => {
+        const k = kk(), dx = (K.P ? 190 : 260) * k;
+        K.headline("PHÓNG TO!", t, T.zoom + 0.05, at("tỉ"), C.WHITE);
+        K.headline("HÀNG TỈ MẢNH", t, at("tỉ"), T.size, C.GOLD, K.P ? 84 : 76);
+        K.label("BĂNG", K.cx - dx, K.cy + 140 * k, t, at("băng"), T.size, { size: K.P ? 64 : 58, color: "#BFEAFF" });
+        K.label("ĐÁ", K.cx + dx, K.cy + 140 * k, t, at("đá"), T.size, { size: K.P ? 64 : 58, color: "#E3C9B5" });
+      } },
+
+    // 3. Some are as tiny as sand. Some are as big as a house!
+    { start: T.size, end: T.race,
+      draw: (t) => {
+        const k = kk();
+        field(t, 0.35);
+        const lx = K.cx - (K.P ? 265 : 380) * k, rx = K.cx + (K.P ? 110 : 250) * k;
+        const gy = K.cy + 150 * k;
+        // tiny sand-sized bits seen through a magnifying glass
+        const m = K.pop(t, at("xíu") - 0.15, 0.45);
+        const mr = 120 * k * m;
+        if (m > 0.01) {
+          g.save();
+          g.beginPath(); g.arc(lx, K.cy - 60 * k, mr, 0, TAU); g.clip();
+          K.disc(lx, K.cy - 60 * k, mr, "rgba(30,26,80,0.8)");
+          for (const [a, d, s] of SAND) K.disc(lx + cos(a) * d * mr * 0.8, K.cy - 60 * k + sin(a) * d * mr * 0.8, 7 * k * s, (s > 1.1) ? "#CDBBA8" : "#EAF7FF");
+          g.restore();
+          magnifier(lx, K.cy - 60 * k, mr, 1);
+        }
+        // a chunk as big as a house, with a house for scale
+        const b = K.pop(t, at("to", 2) - 0.1, 0.5);
+        const H = 300 * k;
+        const sq = K.bump(t, at("nhà"), 0.4);
+        chunk(rx - 55 * k, gy - H * 0.5, H * 0.55 * b, false, 0.6, { sx: 1 + 0.06 * sq, sy: 1 - 0.05 * sq, faceOpts: { mouth: t < at("nhà") ? "wow" : "grin", blink: blinkAt(t, at("nhà") + 0.5) } });
+        house(rx + (K.P ? 225 : 300) * k, gy, H * K.pop(t, at("nhà") - 0.15, 0.45));
+      },
+      ui: (t) => {
+        const k = kk();
+        const lx = K.cx - (K.P ? 265 : 380) * k, rx = K.cx + (K.P ? 110 : 250) * k;
+        K.headline("NHỎ XÍU, TO ĐÙNG!", t, T.size + 0.05, T.race);
+        K.label("BẰNG HẠT CÁT", lx, K.cy + 150 * k, t, at("cát") - 0.1, T.race, { size: K.P ? 52 : 48, color: "#BFEAFF" });
+        K.label("BẰNG NGÔI NHÀ", rx + (K.P ? 80 : 120) * k, K.cy + 225 * k, t, at("nhà"), T.race, { size: K.P ? 52 : 48, color: "#FFD0A8" });
+      } },
+
+    // 4. Every chunk zooms around Saturn together, like racers on a giant track.
+    { start: T.race, end: T.pull,
+      draw: (t) => {
+        const k = kk(), R = R0();
+        const sp = lerp(0.35, 1.3, smoothstep(at("lao") - 0.2, at("lao") + 0.5, t));
+        const tt = T.race + (t - T.race) * sp;
+        const fast = smoothstep(at("lao"), at("lao") + 0.4, t);
+        saturn(K.cx, K.cy, R, tt, { bands: 0.35, chunks: 1, speed: 0.6, faceOpts: { mouth: t < at("tay") ? "smile" : "grin", look: sin(t * 3) * 0.8, blink: blinkAt(t, T.race + 0.6, at("đường") + 0.3) } });
+        // speed lines following the track (front half)
+        for (const r of [1.5, 1.95]) {
+          const pts = [];
+          for (let i = 0; i <= 22; i++) pts.push(ringPt(K.cx, K.cy, R, r * 1.12, PI * 0.1 + (i / 22) * PI * 0.8));
+          K.flowLine(pts, t, "#FFFFFF", 0.75 * fast, 8);
+        }
+        const [ax, ay] = ringPt(K.cx, K.cy, R, 2.35, PI * 0.4), [bx, by] = ringPt(K.cx, K.cy, R, 2.35, PI * 0.6);
+        K.arrow(ax, ay, bx, by, 16 * k, C.CYAN, fast);
+        K.burst(K.cx, K.cy, t, at("đường"), R * 2.2, C.LEMON);
+      },
+      ui: (t) => K.headline("BAY VÒNG VÒNG!", t, T.race + 0.05, T.pull) },
+
+    // 5. Saturn's gravity pulls on them, so they keep circling.
+    { start: T.pull, end: T.moon,
+      draw: (t) => {
+        const k = kk(), R = R0() * 0.95;
+        const pullK = smoothstep(at("kéo") - 0.2, at("kéo") + 0.3, t);
+        const sq = K.bump(t, at("kéo"), 0.45);
+        planet(K.cx, K.cy, R, { sx: 1 - 0.04 * sq, sy: 1 + 0.04 * sq, faceOpts: { mouth: t < at("kéo") ? "smile" : "grin", blink: blinkAt(t, T.pull + 0.4, at("vòng", 2) + 0.3) } });
+        // circle path appears on "circling"
+        const pc = smoothstep(at("vòng", 2) - 0.2, at("vòng", 2) + 0.4, t);
+        const orbR = R * 1.95;
+        if (pc > 0.01) {
+          g.save();
+          g.setLineDash([18 * k, 16 * k]);
+          g.lineDashOffset = -t * 60 * k;
+          g.strokeStyle = withAlpha("#FFFFFF", 0.6 * pc);
+          g.lineWidth = 6 * k;
+          g.beginPath(); g.arc(K.cx, K.cy, orbR, 0, TAU); g.stroke();
+          g.restore();
+        }
+        // six chunks going around; gravity arrows point at Saturn
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * TAU + (t - T.pull) * 0.45 - 0.5;
+          const x = K.cx + cos(a) * orbR, y = K.cy + sin(a) * orbR;
+          const rock = i % 3 === 1;
+          chunk(x, y, 36 * k, rock, i + t * 0.6, { faceOpts: i === 0 ? { mouth: "grin", blink: blinkAt(t, at("chúng") + 0.2) } : null });
+          if (pullK > 0.01) {
+            const L = orbR - R - 30 * k;
+            K.arrow(x - cos(a) * 46 * k, y - sin(a) * 46 * k, x - cos(a) * (46 * k + L * 0.62 * pullK), y - sin(a) * (46 * k + L * 0.62 * pullK), 13 * k, C.CYAN, pullK);
+          }
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("LỰC HẤP DẪN", t, at("hấp") - 0.1, T.moon);
+        K.label("BAY VÒNG MÃI!", K.cx, K.cy + R0() * 0.95 * 1.95 + 75 * k, t, at("vòng", 2), T.moon, { size: K.P ? 56 : 50, color: C.WHITE });
+      } },
+
+    // 6. Each chunk orbits Saturn like its own tiny moon!
+    { start: T.moon, end: T.where,
+      draw: (t) => {
+        const k = kk(), R = R0() * 0.85;
+        const x0 = K.cx, y0 = K.cy;
+        saturn(x0, y0, R, t, { bands: 0.25, chunks: 0.55, speed: 0.4, faceOpts: { mouth: "smile", look: 0.7, blink: blinkAt(t, T.moon + 0.9) } });
+        // Chip's own orbit path
+        const oR = 2.6;
+        g.save();
+        g.setLineDash([14 * k, 14 * k]);
+        g.strokeStyle = withAlpha("#FFFFFF", 0.55 * smoothstep(T.moon, at("quay"), t));
+        g.lineWidth = 5 * k;
+        g.beginPath(); g.ellipse(x0, y0, oR * R, oR * R * 0.62, TILT, 0, TAU); g.stroke();
+        g.restore();
+        const a = 0.6 + (t - T.moon) * 1.25;
+        const px = x0 + cos(a) * oR * R * cos(TILT) - sin(a) * oR * R * 0.62 * sin(TILT);
+        const py = y0 + cos(a) * oR * R * sin(TILT) + sin(a) * oR * R * 0.62 * cos(TILT);
+        const glowK = smoothstep(at("trăng") - 0.2, at("trăng") + 0.3, t);
+        K.glow(px, py, 120 * k, "#DDF4FF", 0.5 * glowK);
+        chunk(px, py, 62 * k * (1 + 0.1 * K.bump(t, at("trăng"), 0.4)), false, 0.4 + t * 0.3, { faceOpts: { mouth: t < at("trăng") ? "smile" : "grin", blink: blinkAt(t, at("quay") + 0.3) } });
+        K.burst(px, py, t, at("trăng"), 90 * k, C.LEMON);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("MỖI MẢNH QUAY QUANH", t, T.moon + 0.05, at("trăng"));
+        K.headline("MẶT TRĂNG TÍ HON!", t, at("trăng"), T.where);
+        K.label("QUỸ ĐẠO", K.cx + (K.P ? 0 : 0) * k, K.cy - R0() * 0.85 * 2.6 * 0.62 - 45 * k, t, at("quay"), T.where, { size: K.P ? 54 : 48, color: C.WHITE });
+      } },
+
+    // 7. Where did all those chunks come from? Scientists are still finding out.
+    { start: T.where, end: T.idea,
+      draw: (t) => {
+        const k = kk(), R = R0() * 0.9;
+        saturn(K.cx, K.cy, R, t, { faceOpts: { mouth: t < at("khoa") ? "wow" : "smile", look: sin(t * 1.6) * 0.9, lookY: -0.3, blink: blinkAt(t, T.where + 0.7, at("tìm") + 0.2) } });
+        // a magnifying glass sweeps across the rings: scientists studying
+        const m = smoothstep(at("khoa") - 0.2, at("khoa") + 0.3, t);
+        if (m > 0.01) {
+          const [mx, my] = ringPt(K.cx, K.cy, R, 1.8, PI * (0.15 + 0.7 * (0.5 + 0.5 * sin((t - at("khoa")) * 1.8 - PI / 2))));
+          magnifier(mx, my, 70 * k * m, 1);
+        }
+      },
+      ui: (t) => {
+        const k = kk(), R = R0() * 0.9;
+        K.headline("TỪ ĐÂU RA?", t, T.where + 0.05, at("khoa"));
+        K.headline("VẪN ĐANG TÌM HIỂU", t, at("khoa"), T.idea, C.WHITE, K.P ? 84 : 74);
+        K.label("?", K.cx - R * 1.7, K.cy - R * 1.05 + 10 * k * sin(t * 3), t, at("mảnh", 5) - 0.1, T.idea, { size: 110, color: C.CYAN });
+        K.label("?", K.cx + R * 1.75, K.cy - R * 0.9 + 10 * k * sin(t * 3 + 1), t, at("đâu") - 0.1, T.idea, { size: 92, color: C.LEMON });
+      } },
+
+    // 8. One idea: an icy moon came too close and broke apart.
+    { start: T.idea, end: T.end0,
+      draw: (t) => {
+        const k = kk(), R = R0() * 0.9;
+        const tb = at("vỡ");
+        const formed = smoothstep(tb + 0.4, T.end0, t);
+        ringBands(K.cx, K.cy, R, "back", formed * 0.8);
+        // the icy moon drifts in on a curving path
+        const [mx, my] = moonPos(t, R);
+        planet(K.cx, K.cy, R, { faceOpts: { mouth: t < at("gần") ? "smile" : "wow", look: t < tb ? clamp((mx - K.cx) / (2 * R), -1, 1) : 0.4, lookY: t < tb ? clamp((my - K.cy) / (2 * R), -1, 1) : 0.3, blink: blinkAt(t, T.idea + 0.5) } });
+        ringBands(K.cx, K.cy, R, "front", formed * 0.8);
+        if (t < tb + 0.05) {
+          // faceless icy ball with soft craters
+          const mr = 58 * k * K.pop(t, at("mặt", 2) - 0.2, 0.45);
+          if (mr > 1) {
+            K.glow(mx, my, mr * 1.8, "#CDEFFF", 0.4);
+            K.disc(mx, my, mr, "#DDF2FF");
+            K.disc(mx - mr * 0.3, my - mr * 0.2, mr * 0.2, "#B9DDF2");
+            K.disc(mx + mr * 0.35, my + mr * 0.25, mr * 0.15, "#B9DDF2");
+            g.lineWidth = 4 * k; g.strokeStyle = ICE_RIM;
+            g.beginPath(); g.arc(mx, my, mr, 0, TAU); g.stroke();
+          }
+        } else {
+          // gently crumbles into icy chunks that spread out along the orbit
+          const d = t - tb;
+          for (const [s, rnd, sz, rock] of SHARDS) {
+            const r = 2.0 + s * 0.35 * min(1, d * 1.5);
+            const aa = PI * 0.15 + d * (0.55 + rnd * 1.1) + s * 0.4 * min(1, d);
+            const [px, py] = ringPt(K.cx, K.cy, R, r, aa);
+            if (sin(aa) < 0 && d > 0.3) {
+              // behind the planet half: skip if hidden by the ball
+              if (hypot(px - K.cx, py - K.cy) < R) continue;
+            }
+            chunk(px, py, (6 + 9 * sz) * k, rock, rnd * 6 + d, { alpha: 1 });
+          }
+          K.burst(mx, my, t, tb, 70 * k, "#DFF4FF");
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("MỘT Ý KIẾN…", t, T.idea + 0.05, T.end0, C.WHITE);
+        const R = R0() * 0.9;
+        const [mx, my] = moonPos(t, R);
+        K.label("MẶT TRĂNG BĂNG", mx, my + 105 * k, t, at("mặt", 2), at("vỡ"), { size: K.P ? 52 : 46, color: "#BFEAFF" });
+      } },
+
+    // 9. Saturn's rings are a giant ice parade!
+    { start: T.end0, end: T.end + 1,
+      draw: (t) => {
+        const k = kk(), R = R0() * (1 + 0.05 * K.bump(t, at("diễu"), 0.5));
+        saturn(K.cx, K.cy, R, t, { bands: 0.55, chunks: 1, speed: 0.5, faceOpts: { mouth: "grin", blink: blinkAt(t, T.end0 + 1.4, T.end0 + 2.9) } });
+        for (let i = 0; i < 8; i++) {
+          const [px, py] = ringPt(K.cx, K.cy, R, 2.3, t * 0.6 + i * (TAU / 8));
+          K.sparkle(px, py, 18 * k * (0.6 + 0.4 * sin(t * 5 + i)), i % 2 ? C.LEMON : "#DFF4FF");
+        }
+        K.burst(K.cx, K.cy, t, at("diễu"), R * 1.6, C.LEMON);
+      },
+      ui: (t) => K.headline("DIỄU HÀNH BĂNG!", t, at("diễu") - 0.2, T.end + 1) },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

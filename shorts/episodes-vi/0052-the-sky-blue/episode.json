@@ -1,0 +1,17 @@
+{
+  "id": "0052-the-sky-blue",
+  "lang": "vi",
+  "source": "shorts/episodes/0052-the-sky-blue",
+  "sourceVideoId": null,
+  "question": "Why is the sky blue?",
+  "gist": "Air scatters the blue part of sunlight around the sky more than the other colors.",
+  "age": "4-6",
+  "category": "earth",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 37.464
+}

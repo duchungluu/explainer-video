@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does the Moon change shape? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    round: at("round"), half1: at("half"), sunny1: at("sunny"),
+    makes: at("makes"), light: at("light"), sun1: at("sun"), shines: at("shines"), lights: at("lights"), facing: at("facing"),
+    about: at("about"), month: at("month"), travels: at("travels"), around: at("around"),
+    when1: at("when"), faces1: at("faces"), full: at("full"),
+    when2: at("when", 2), away: at("away"), hard: at("hard"), thats: at("that's"), new1: at("new"),
+    between: at("between"), part: at("part"), crescent: at("crescent"), half2: at("half", 2),
+    scientists: at("scientists"), phases: at("phases"),
+    same: at("same"), new2: at("new", 2), view: at("view"),
+  };
+
+  const st = K.createEpisode({
+    id: "0001-the-moon-change-shape", title: "Why does the Moon change shape?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.25, "pop"], [T.round, "marker"], [T.half1, "pop"], [T.sunny1, "chime"],
+      [T.makes, "whoosh"], [T.light, "click"], [T.shines - 0.3, "riser"], [T.shines, "pop"], [T.lights, "chime"],
+      [T.about, "whoosh"], [T.travels, "radar_ping"], [T.around, "pop"],
+      [T.when1, "pop"], [T.full, "chime"],
+      [T.away, "whoosh", 0.7], [T.new1, "pop"],
+      [T.between, "pop"], [T.crescent, "pop"], [T.half2, "pop"],
+      [T.scientists, "whoosh"], [T.phases, "chime"],
+      [T.same, "pop"], [T.view, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const SHADE = "rgba(14,10,52,";
+
+  // ── Local characters & props ──────────────────────────────────────────────
+  // Moon lit from the LEFT (the Sun's side): left half sunny, right half in shadow.
+  //   lit = how lit the sunny half is (0 = no sunlight at all), shade = how dark the far half is.
+  function litMoon(x, y, R, o = {}) {
+    const { lit = 1, shade = 1, faceOpts = { mouth: "smile" }, k = 1 } = o;
+    R *= k;
+    if (R <= 1) return;
+    const g = K.g;
+    if (lit > 0.02) K.glow(x - R * 0.3, y, R * 1.7, "#FFF3B0", 0.28 * lit);
+    K.moon(x, y, R, 1, null);
+    g.save();
+    g.beginPath(); g.arc(x, y, R * 1.02, 0, K.TAU); g.clip();
+    // whole moon dims when there is no sunlight
+    g.fillStyle = SHADE + (0.62 * (1 - lit)) + ")";
+    g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    // far half in shadow, with a soft edge (the terminator)
+    const a = 0.62 * shade * lit;
+    if (a > 0.01) {
+      const sg = g.createLinearGradient(x - R * 0.08, y, x + R * 0.12, y);
+      sg.addColorStop(0, SHADE + "0)");
+      sg.addColorStop(1, SHADE + a + ")");
+      g.fillStyle = sg;
+      g.fillRect(x - R * 0.08, y - R, R * 1.2, 2 * R);
+    }
+    // warm sunlight tint on the sunny half
+    if (lit > 0.02) {
+      const lg = g.createLinearGradient(x - R, y, x, y);
+      lg.addColorStop(0, K.withAlpha("#FFF1A8", 0.35 * lit));
+      lg.addColorStop(1, K.withAlpha("#FFF1A8", 0));
+      g.fillStyle = lg; g.fillRect(x - R, y - R, R, 2 * R);
+    }
+    g.restore();
+    if (faceOpts) K.face(x, y + R * 0.12, (R * 1.4) / 200, faceOpts);
+  }
+
+  // What we see from Earth: phase p in [0,1): 0 new, 0.25 first quarter (right lit), 0.5 full, 0.75 last quarter.
+  function phaseDisc(x, y, R, p) {
+    if (R <= 1) return;
+    const g = K.g;
+    p = ((p % 1) + 1) % 1;
+    K.disc(x, y, R, "#2E2A5C");
+    const waning = p > 0.5;
+    const q = waning ? 1 - p : p;            // 0..0.5
+    const rx = R * cos(q * K.TAU);           // +R (nothing lit) … 0 (half) … -R (full)
+    g.save();
+    g.translate(x, y);
+    if (waning) g.scale(-1, 1);
+    g.beginPath();
+    g.arc(0, 0, R, -PI / 2, PI / 2, false);
+    if (rx >= 0) g.ellipse(0, 0, max(0.1, rx), R, 0, PI / 2, -PI / 2, true);
+    else g.ellipse(0, 0, max(0.1, -rx), R, 0, PI / 2, -PI / 2, false);
+    g.closePath();
+    g.fillStyle = K.C.MOON;
+    g.fill();
+    g.clip();
+    K.disc(-R * 0.35, -R * 0.3, R * 0.22, "#ABA7C4");
+    K.disc(R * 0.4, R * 0.25, R * 0.16, "#ABA7C4");
+    K.disc(-R * 0.1, R * 0.5, R * 0.11, "#ABA7C4");
+    g.restore();
+    g.beginPath(); g.arc(x, y, R, 0, K.TAU);
+    g.lineWidth = max(2, R * 0.06); g.strokeStyle = "#8D88AB"; g.stroke();
+  }
+
+  // Earth seen from above, with its night half on the right (away from the Sun).
+  function earth(x, y, R, t, o = {}) {
+    if (R <= 1) return;
+    const g = K.g;
+    K.glow(x, y, R * 1.5, "#7FD6FF", 0.22);
+    K.body(x, y, R, { spin: t * 0.25 });
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, K.TAU); g.clip();
+    const sg = g.createLinearGradient(x - R * 0.08, y, x + R * 0.12, y);
+    sg.addColorStop(0, SHADE + "0)"); sg.addColorStop(1, SHADE + "0.5)");
+    g.fillStyle = sg; g.fillRect(x - R * 0.08, y - R, R * 1.2, 2 * R);
+    g.restore();
+    K.face(x, y + R * 0.1, R / 200, o);
+  }
+
+  // A smaller Sun parked at the left edge, shining to the right.
+  const SUN = () => ({ x: K.P ? L(88) : X(-760), y: Y(0), R: L(K.P ? 56 : 80) });
+  function sunlight(t, k, x1, rows = [-0.75, -0.25, 0.25, 0.75], spread = L(320)) {
+    const s = SUN();
+    K.sun(s.x, s.y, s.R, t, k, { mouth: "smile", blink: blinkAt(t, 0.8) });
+    if (k < 0.6) return;
+    const a = K.clamp((k - 0.6) / 0.4);
+    for (const r of rows) K.flowLine([[s.x + s.R * 1.6, s.y + r * spread], [x1, s.y + r * spread]], t, "#FFE680", 0.7 * a, 7);
+  }
+
+  // ── Orbit diagram (top-down: Sun on the left, Moon goes counter-clockwise around Earth) ──
+  // Screen angle θ of the Moon around Earth (y down, so decreasing θ = counter-clockwise on screen).
+  // θ = 0 → Moon on the far side from the Sun (full); θ = ±π → between Earth and Sun (new).
+  const KEYS = [
+    [0, 0.6], [T.travels, 0], [T.when1, -2 * PI],             // one whole trip around Earth
+    [T.when1 + 0.01, -2 * PI], [T.away - 0.2, -2 * PI],       // hold at full
+    [T.hard, -3 * PI], [T.between, -3 * PI],                  // swing round to new
+    [T.crescent, -3.25 * PI], [T.half2 - 0.1, -3.5 * PI],     // crescent, then half
+    [T.end + 2, -3.5 * PI],
+  ];
+  function theta(t) {
+    for (let i = 1; i < KEYS.length; i++) {
+      const [t0, a0] = KEYS[i - 1], [t1, a1] = KEYS[i];
+      if (t <= t1) return K.lerp(a0, a1, K.Easing.easeInOutCubic(K.clamp((t - t0) / max(0.001, t1 - t0))));
+    }
+    return KEYS[KEYS.length - 1][1];
+  }
+  const phaseOf = (th) => (((PI - th) / K.TAU) % 1 + 1) % 1;
+
+  const EC = () => ({ x: K.P ? K.cx + L(10) : X(-120), y: K.P ? Y(-20) : Y(0) });
+  const OR = () => L(K.P ? 255 : 270);
+  const BUB = () => (K.P ? { x: K.cx + L(300), y: Y(370), R: L(80) } : { x: X(570), y: Y(20), R: L(120) });
+
+  function orbitScene(t, o = {}) {
+    const { bubble = 0, k = 1 } = o;
+    const e = EC(), r = OR() * k;
+    sunlight(t, 1, K.W + L(40), [-1.05, -0.5, 0.5, 1.05], L(250));
+    // dashed path the Moon follows (moving counter-clockwise)
+    const path = Array.from({ length: 73 }, (_, i) => { const a = -(i / 72) * K.TAU; return [e.x + cos(a) * r, e.y + sin(a) * r]; });
+    K.flowLine(path, t, "#BDEBFF", 0.5 * k, 6);
+    const th = theta(t);
+    const mx = e.x + cos(th) * r, my = e.y + sin(th) * r;
+    earth(e.x, e.y, L(118) * k, t, { mouth: o.earthMouth || "smile", blink: blinkAt(t, 0.4), look: cos(th) * 0.8, lookY: sin(th) * 0.8 });
+    litMoon(mx, my, L(74) * k, { faceOpts: { mouth: o.moonMouth || "smile", blink: blinkAt(t, 1.3), look: -0.6 } });
+    if (bubble > 0.01) {
+      const b = BUB();
+      const R = b.R * bubble;
+      // dotted "sight line" from Earth's eyes to the bubble
+      K.flowLine([[e.x + L(70), e.y + L(95)], [b.x - R * 0.85, b.y - R * 0.85]], t, "#FFFFFF", 0.45 * bubble, 5);
+      K.disc(b.x, b.y, R * 1.22, "#120E36");
+      K.g.save(); K.g.beginPath(); K.g.arc(b.x, b.y, R * 1.22, 0, K.TAU); K.g.lineWidth = L(7); K.g.strokeStyle = "#BDEBFF"; K.g.stroke(); K.g.restore();
+      phaseDisc(b.x, b.y, R, phaseOf(th));
+    }
+    return { th, mx, my };
+  }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const RING = 8;
+  const SCENES = [
+    // 1 · Hook: the Moon is always round, and half of it is always sunny
+    {
+      start: 0, end: T.makes,
+      draw: (t) => {
+        const k = K.pop(t, 0.15, 0.5);
+        const half = ease(t, T.half1 - 0.1, 0.7);
+        const R = L(210);
+        // tracing circle on "round"
+        const tr = K.clamp((t - T.round) / 0.8);
+        if (tr > 0 && t < T.half1 + 0.6) {
+          const pts = Array.from({ length: 61 }, (_, i) => { const a = -PI / 2 + (i / 60) * K.TAU * tr; return [K.cx + cos(a) * R * 1.18, Y(0) + sin(a) * R * 1.18]; });
+          K.flowLine(pts, t, K.C.GOLD, 0.9 * (1 - K.smoothstep(T.half1, T.half1 + 0.6, t)), 9);
+        }
+        if (half > 0.01) {
+          const s = SUN();
+          K.sun(s.x, Y(-220), s.R, t, K.pop(t, T.half1, 0.45), { mouth: "smile", blink: blinkAt(t, 0.8) });
+        }
+        litMoon(K.cx + L(30) * half, Y(0), R, {
+          k, lit: 1, shade: half,
+          faceOpts: { mouth: t < T.sunny1 ? "wow" : "grin", blink: blinkAt(t, 0.5), look: -0.6 * half },
+        });
+        K.burst(K.cx - R * 0.5, Y(0), t, T.sunny1, R * 0.7, "#FFF3B0");
+      },
+      ui: (t) => {
+        K.headline("ALWAYS ROUND!", t, 0.3, T.half1);
+        K.headline("HALF IS SUNNY!", t, T.half1, T.makes);
+        K.label("SUNNY", K.cx - L(150), Y(300), t, T.sunny1 - 0.2, T.makes, { size: 64 * K.S, color: K.C.GOLD });
+        K.label("SHADOW", K.cx + L(210), Y(300), t, T.sunny1 - 0.2, T.makes, { size: 64 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 2 · No light of its own → the Sun shines on it and lights the side facing the Sun
+    {
+      start: T.makes, end: T.about,
+      draw: (t) => {
+        const sk = K.pop(t, T.shines - 0.15, 0.5);
+        const lit = ease(t, T.lights - 0.3, 0.8);
+        const mx = X(K.P ? 110 : 200), R = L(170);
+        sunlight(t, sk, mx - R * 0.95, [-0.6, -0.2, 0.2, 0.6], R);
+        litMoon(mx, Y(0), R, {
+          lit, shade: 1,
+          faceOpts: { mouth: lit < 0.5 ? (t < T.sun1 ? "flat" : "wow") : "grin", blink: blinkAt(t, 1.6), look: -0.7 },
+        });
+        if (t > T.facing) K.burst(mx - R * 0.6, Y(0), t, T.facing, R * 0.6, "#FFF3B0");
+      },
+      ui: (t) => {
+        K.headline("NO OWN LIGHT", t, T.makes + 0.1, T.shines - 0.15, K.C.CYAN);
+        K.headline("SUNSHINE!", t, T.shines - 0.15, T.about);
+        const s = SUN();
+        K.label("SUN", s.x + L(K.P ? 40 : 0), s.y + s.R * 1.6 + L(50), t, T.shines + 0.2, T.about, { size: 58 * K.S, color: K.C.ORANGE });
+      },
+    },
+    // 3 · About once a month, the Moon travels all the way around Earth
+    {
+      start: T.about, end: T.when1,
+      draw: (t) => {
+        const k = K.pop(t, T.about, 0.5);
+        orbitScene(t, { k, earthMouth: "smile", moonMouth: "grin" });
+      },
+      ui: (t) => {
+        K.headline("ONE TRIP A MONTH", t, T.about + 0.1, T.when1);
+        const e = EC();
+        K.label("EARTH", e.x, e.y + L(150), t, T.around - 0.2, T.when1, { size: 50 * K.S, color: "#BDEBFF" });
+      },
+    },
+    // 4 · Sunny side faces us → full moon
+    {
+      start: T.when1, end: T.when2, cut: false,
+      draw: (t) => {
+        const bub = K.pop(t, T.faces1, 0.5);
+        orbitScene(t, { bubble: bub, earthMouth: t < T.full ? "smile" : "wow", moonMouth: "grin" });
+        if (t > T.full) K.burst(BUB().x, BUB().y, t, T.full, BUB().R * 1.1, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("FULL MOON", t, T.full - 0.2, T.when2);
+        const b = BUB();
+        K.label("WE SEE", b.x, b.y - b.R * 1.22 - L(50), t, T.faces1 + 0.2, T.end, { size: 54 * K.S, color: "#BDEBFF" });
+      },
+    },
+    // 5 · Sunny side faces away → hard to see, new moon
+    {
+      start: T.when2, end: T.between, cut: false,
+      draw: (t) => {
+        orbitScene(t, { bubble: 1, earthMouth: t < T.new1 ? "worry" : "smile", moonMouth: "smile" });
+      },
+      ui: (t) => {
+        K.headline("NEW MOON", t, T.thats - 0.1, T.between, K.C.CYAN);
+        const b = BUB();
+        K.label("WE SEE", b.x, b.y - b.R * 1.22 - L(50), t, T.when2 - 1, T.end, { size: 54 * K.S, color: "#BDEBFF" });
+      },
+    },
+    // 6 · In between: a thin crescent, or a half
+    {
+      start: T.between, end: T.scientists, cut: false,
+      draw: (t) => {
+        orbitScene(t, { bubble: 1, earthMouth: "grin", moonMouth: "smile" });
+        const b = BUB();
+        if (t > T.crescent) K.burst(b.x, b.y, t, T.crescent, b.R * 1.1, "#FFF6C8");
+        if (t > T.half2) K.burst(b.x, b.y, t, T.half2, b.R * 1.1, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("IN BETWEEN", t, T.between - 0.1, T.crescent - 0.1);
+        K.headline("CRESCENT", t, T.crescent - 0.1, T.half2 - 0.1);
+        K.headline("HALF MOON", t, T.half2 - 0.1, T.scientists);
+        const b = BUB();
+        K.label("WE SEE", b.x, b.y - b.R * 1.22 - L(50), t, T.when2 - 1, T.scientists, { size: 54 * K.S, color: "#BDEBFF" });
+      },
+    },
+    // 7 · Scientists call these shapes phases (ring of phases around the Moon)
+    {
+      start: T.scientists, end: T.same,
+      draw: (t) => {
+        const k = K.pop(t, T.scientists, 0.5);
+        litMoonFull(K.cx, Y(0), L(150) * k, t, "smile");
+        ring(t, (i) => K.pop(t, T.scientists + 0.25 + i * ((T.phases - T.scientists) / RING), 0.35));
+        if (t > T.phases) K.burst(K.cx, Y(0), t, T.phases, L(200), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("PHASES!", t, T.phases - 0.3, T.same, K.C.CYAN);
+      },
+    },
+    // 8 · Same Moon, new view!
+    {
+      start: T.same, end: T.end + 1, cut: false,
+      draw: (t) => {
+        const sq = 0.07 * K.bump(t, T.same, 0.35) + 0.07 * K.bump(t, T.view, 0.35);
+        const g = K.g;
+        g.save();
+        g.translate(K.cx, Y(0)); g.scale(1 + sq, 1 - sq); g.translate(-K.cx, -Y(0));
+        litMoonFull(K.cx, Y(0), L(150), t, "grin");
+        g.restore();
+        ring(t, () => 1, (t - T.same) * 0.35);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * K.TAU + t * 0.6;
+          K.sparkle(K.cx + cos(a) * L(215), Y(0) + sin(a) * L(215), L(16) * K.pop(t, T.view + i * 0.05, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("SAME MOON!", t, T.same, T.new2 - 0.05);
+        K.headline("NEW VIEW!", t, T.new2 - 0.05, T.end + 1);
+      },
+    },
+  ];
+
+  // Big friendly full-face Moon for the ending.
+  function litMoonFull(x, y, R, t, mouth) {
+    if (R <= 1) return;
+    K.glow(x, y, R * 1.8, "#FFF3B0", 0.3);
+    K.moon(x, y, R, 1, { mouth, blink: blinkAt(t, 0.7) });
+  }
+  // Ring of the phases as seen from Earth: new → crescent → half → full → … (clockwise from the top).
+  function ring(t, kOf, spin = 0) {
+    const rr = L(K.P ? 340 : 330);
+    for (let i = 0; i < RING; i++) {
+      const k = kOf(i);
+      if (k <= 0.01) continue;
+      const a = -PI / 2 + (i / RING) * K.TAU + spin;
+      const x = K.cx + cos(a) * rr, y = Y(0) + sin(a) * rr;
+      K.disc(x, y, L(66) * k, "#120E36");
+      phaseDisc(x, y, L(52) * k, i / RING);
+    }
+  }
+
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+  "id": "0002-we-only-ever-see-one-side-of",
+  "question": "Why do we only ever see one side of the Moon?",
+  "gist": "The Moon spins exactly once each time it circles Earth, so the same face always points toward us.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 36
+}

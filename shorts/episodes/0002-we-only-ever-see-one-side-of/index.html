@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do we only ever see one side of the Moon? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    guess: at("guess"), moon1: at("moon"), yes: at("yes"), slowly: at("slowly"),
+    meet: at("meet"), luna1: at("luna"), luna2: at("luna", 2), circle: at("circle"), earth1: at("earth"),
+    while: at("while"), turns: at("turns"),
+    heres: at("here's"), spins: at("spins"), once1: at("once"), circles: at("circles"), once2: at("once", 2),
+    so: at("so"), same1: at("same"), points: at("points"),
+    you: at("you"), try: at("try"), walk: at("walk"), facing: at("facing"),
+    turn: at("turn"), around5: at("around", 5), chair2: at("chair", 2), front: at("front"),
+    scientists: at("scientists"), tidal: at("tidal"), locking: at("locking"),
+    long: at("long"), pull: at("pull"), slowed: at("slowed"), matched: at("matched"),
+    always3: at("always", 3), face2: at("face", 2),
+  };
+
+  const st = K.createEpisode({
+    id: "0002-we-only-ever-see-one-side-of", title: "Why do we only ever see one side of the Moon?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.25, "pop"], [T.moon1, "pop"], [T.yes, "chime"],
+      [T.meet, "whoosh"], [T.luna1, "pop"],
+      [T.luna2, "whoosh"], [T.earth1, "pop"], [T.turns, "pop"],
+      [T.heres - 0.5, "riser"], [T.heres, "whoosh"], [T.once2, "chime"],
+      [T.same1, "pop"], [T.points, "chime"],
+      [T.you, "whoosh"], [T.walk, "pop"], [T.around5, "chime"], [T.front, "pop"],
+      [T.scientists, "whoosh"], [T.locking, "stamp"],
+      [T.long, "whoosh"], [T.pull, "pop"], [T.matched, "chime"],
+      [T.always3, "whoosh"], [T.face2, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const keyed = (KEYS) => (t) => {
+    if (t <= KEYS[0][0]) return KEYS[0][1];
+    for (let i = 1; i < KEYS.length; i++) {
+      const [t0, a0] = KEYS[i - 1], [t1, a1] = KEYS[i];
+      if (t <= t1) return K.lerp(a0, a1, K.clamp((t - t0) / max(0.001, t1 - t0)));
+    }
+    return KEYS[KEYS.length - 1][1];
+  };
+
+  // Orbit geometry (top-down view, seen from above the North Pole: the Moon goes counter-clockwise).
+  const ORB = () => L(K.P ? 370 : 330), ER = () => L(K.P ? 135 : 115), MR = () => L(K.P ? 82 : 70);
+  const EX = () => K.cx, EY = () => Y(K.P ? 40 : 30);
+  const TOP = -PI / 2;
+
+  // Orbit angle per scene (canvas angle; decreasing = counter-clockwise on screen).
+  const orbitMeet = keyed([[T.luna2, 0], [T.heres, -PI * 0.95]]);
+  const orbitTrick = keyed([[T.spins - 0.1, TOP], [T.once2 + 0.3, TOP - 2 * PI], [T.you, TOP - 2 * PI - PI * 0.75]]);
+  const orbitLock = keyed([[T.scientists, -0.4], [T.long, -1.6]]);
+  const orbitLongAgo = keyed([[T.long, TOP], [T.matched + 0.2, TOP - 1.5 * PI]]);
+  const orbitEnd = keyed([[T.always3, TOP + 0.3], [T.end + 1, TOP + 0.3 - 1.4 * PI]]);
+
+  // ── Local characters & props ──────────────────────────────────────────────
+  // Luna seen from above. rot = how much she has turned; rot = a + PI/2 means her face points at Earth.
+  // The face's "up" points away from Earth and her eyes look down toward Earth.
+  function luna(x, y, R, rot, o = {}) {
+    const { k = 1, alpha = 1, mouth = "smile", blink = 0, lookY = 0.9, look = 0 } = o;
+    if (k <= 0.01 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, R * 1.6 * k, "#E9E4FF", 0.25);
+    g.translate(x, y);
+    g.rotate(rot);
+    K.moon(0, 0, R, k, { mouth, blink, look, lookY });
+    g.restore();
+  }
+  function earth(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", blink = blinkAt(t, 0.7), look = 0, lookY = 0 } = o;
+    if (k <= 0.01) return;
+    K.glow(x, y, R * 1.5 * k, "#7FD6FF", 0.25);
+    K.body(x, y, R * k, { spin: t * 0.5, faceOn: true, faceOpts: { mouth, blink, look, lookY } });
+  }
+  function orbitTrack(t, alpha = 0.5) {
+    const pts = Array.from({ length: 73 }, (_, i) => { const a = (i / 72) * K.TAU; return [EX() + cos(a) * ORB(), EY() + sin(a) * ORB()]; });
+    K.flowLine(pts, -t * 0.6, "#BDEBFF", alpha, 6);
+  }
+  const moonPos = (a) => [EX() + cos(a) * ORB(), EY() + sin(a) * ORB()];
+  // Curved spin arrows around something round (counter-clockwise).
+  function spinArrows(x, y, r, t, alpha, color = K.C.GOLD) {
+    if (alpha <= 0.01) return;
+    for (const base of [0.3, PI + 0.3]) {
+      const pts = [];
+      for (let i = 0; i <= 14; i++) { const a = base - i * 0.09; pts.push([x + cos(a) * r, y + sin(a) * r]); }
+      const [x0, y0] = pts[pts.length - 2], [x1, y1] = pts[pts.length - 1];
+      K.flowLine(pts.slice(0, -1), t, color, alpha, 9);
+      K.arrow(x0, y0, x1 + (x1 - x0) * 1.5, y1 + (y1 - y0) * 1.5, L(15), color, alpha);
+    }
+  }
+  // A kid seen from above: hair at the back of the head, face toward where they're looking.
+  function kid(x, y, R, rot, t, o = {}) {
+    const { mouth = "smile", blink = 0 } = o;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    K.ellipse(0, R * 0.15, R * 1.25, R * 0.75, K.C.CORAL); // shoulders (T-shirt)
+    g.lineWidth = L(5); g.strokeStyle = K.C.INK; g.stroke();
+    g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.fillStyle = "#FFCFA6"; g.fill();
+    g.save(); g.clip();
+    K.ellipse(0, -R * 0.75, R * 1.2, R * 0.62, "#5A3524");
+    g.restore();
+    g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.lineWidth = L(5); g.strokeStyle = K.C.INK; g.stroke();
+    K.face(0, R * 0.12, R / 175, { mouth, blink, lookY: 1, cheeks: true });
+    g.restore();
+  }
+  // A chair seen from above, with friendly eyes.
+  function chair(x, y, s, t, o = {}) {
+    const { look = 0, lookY = 0, mouth = "smile", blink = 0 } = o;
+    K.ellipse(x, y + s * 0.12, s * 1.15, s * 1.0, "rgba(10,6,40,0.3)");
+    K.roundRect(x - s, y - s, 2 * s, 2 * s, s * 0.28, "#E8A35C", K.C.INK, L(7));
+    K.roundRect(x - s, y - s - s * 0.12, 2 * s, s * 0.42, s * 0.18, "#B86B32", K.C.INK, L(7));
+    K.face(x, y + s * 0.2, s / 190, { look, lookY, mouth, blink });
+  }
+  const rng = K.createRng("moon-0002");
+  const DUST = Array.from({ length: 14 }, () => [rng(), rng(), rng()]);
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: quick guess, does the Moon spin? Yes, slowly!
+    {
+      start: 0, end: T.meet,
+      draw: (t) => {
+        const k = K.pop(t, 0.15, 0.5);
+        const turn = -ease(t, T.yes, 2.2) * PI * 0.5; // slow in-place turn
+        const y = Y(-10) + L(10) * sin(t * 1.6);
+        luna(K.cx, y, L(190), turn, { k, mouth: t < T.yes ? "wow" : "grin", blink: blinkAt(t, 0.4), lookY: t < T.yes ? -0.6 : 0.4, look: t < T.yes ? 0.5 : 0 });
+        spinArrows(K.cx, y, L(320), t, K.smoothstep(T.yes, T.yes + 0.4, t));
+        K.burst(K.cx, y, t, T.yes, L(260), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("QUICK GUESS!", t, 0.3, T.yes);
+        K.headline("YES, SLOWLY!", t, T.yes, T.meet);
+        for (const [dx, dy, d] of [[-300, -200, 0], [300, -150, 0.25], [-260, 210, 0.5]]) {
+          if (t < T.yes) K.label("?", X(dx), Y(dy), t, T.moon1 + d, T.yes, { size: 120 * K.S, color: K.C.CYAN });
+        }
+      },
+    },
+    // 2 · Meet Luna
+    {
+      start: T.meet, end: T.luna2,
+      draw: (t) => {
+        const hop = K.bump(t, T.luna1, 0.45) * L(40);
+        luna(K.cx, Y(-10) - hop, L(200), 0.12 * sin(t * 2.2), { k: K.pop(t, T.meet, 0.5), mouth: "grin", blink: blinkAt(t, 1.2), lookY: 0.2 });
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.3 + t * 0.4;
+          K.sparkle(K.cx + cos(a) * L(300), Y(-10) + sin(a) * L(270), L(18) * K.pop(t, T.luna1 + i * 0.06, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("MEET LUNA!", t, T.meet + 0.05, T.luna2);
+        K.label("OUR MOON", K.cx, Y(300), t, at("moon", 2), T.luna2, { size: 70 * K.S, color: K.C.MOON });
+      },
+    },
+    // 3 · Luna travels around Earth, and turns as she goes
+    {
+      start: T.luna2, end: T.heres,
+      draw: (t) => {
+        const a = orbitMeet(t);
+        const k = K.pop(t, T.luna2, 0.5);
+        orbitTrack(t, 0.55 * k);
+        const [mx, my] = moonPos(a);
+        earth(EX(), EY(), ER(), t, { k: K.pop(t, T.earth1 - 0.3, 0.45), mouth: "smile", look: cos(a) * 0.8, lookY: sin(a) * 0.8 });
+        luna(mx, my, MR(), a + PI / 2, { k, mouth: "smile", blink: blinkAt(t, 0.9) });
+        // direction-of-travel arrow just ahead of Luna
+        const a2 = a - 0.45, a3 = a - 0.8;
+        K.arrow(EX() + cos(a2) * ORB(), EY() + sin(a2) * ORB(), EX() + cos(a3) * ORB(), EY() + sin(a3) * ORB(), L(14), K.C.CYAN, k * (1 - K.smoothstep(T.turns - 0.3, T.turns, t)));
+        spinArrows(mx, my, MR() * 1.6, t, K.smoothstep(T.turns - 0.2, T.turns + 0.3, t));
+      },
+      ui: (t) => {
+        K.headline("AROUND EARTH", t, T.luna2 + 0.1, T.while);
+        K.headline("AND SHE TURNS", t, T.while, T.heres, K.C.CYAN);
+        K.label("EARTH", EX(), EY() + ER() + L(55), t, T.earth1, T.heres, { size: 54 * K.S, color: K.C.SKY });
+      },
+    },
+    // 4 · The trick: one spin for every trip around → same face points at us
+    {
+      start: T.heres, end: T.you,
+      draw: (t) => {
+        const a = orbitTrick(t);
+        orbitTrack(t, 0.45);
+        const done = TOP - a; // how far round she has gone
+        // ghost Lunas at each quarter she has passed: you can see her turn a quarter each time
+        for (let q = 1; q <= 4; q++) {
+          if (done >= q * PI / 2 - 0.02 && q < 4) {
+            const ga = TOP - q * PI / 2, [gx, gy] = moonPos(ga);
+            luna(gx, gy, MR(), ga + PI / 2, { alpha: 0.4 * K.smoothstep(0, 0.3, done - q * PI / 2 + 0.3) * (1 - K.smoothstep(T.so - 0.2, T.so + 0.3, t)), mouth: "smile" });
+          }
+        }
+        const [mx, my] = moonPos(a);
+        const sight = K.smoothstep(T.same1 - 0.2, T.same1 + 0.3, t);
+        if (sight > 0.01) K.flowLine([[EX() + cos(a) * ER() * 1.1, EY() + sin(a) * ER() * 1.1], [mx - cos(a) * MR() * 1.15, my - sin(a) * MR() * 1.15]], t, K.C.GOLD, 0.9 * sight, 9);
+        earth(EX(), EY(), ER(), t, { mouth: t < T.same1 ? "smile" : t < T.points ? "wow" : "grin", look: cos(a) * 0.85, lookY: sin(a) * 0.85 });
+        luna(mx, my, MR(), a + PI / 2, { mouth: t < T.points ? "smile" : "grin", blink: blinkAt(t, 0.2) });
+        K.burst(mx, my, t, T.once2, MR() * 1.6, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("HERE'S THE TRICK", t, T.heres, T.spins);
+        K.headline("1 SPIN = 1 TRIP", t, T.spins, T.same1);
+        K.headline("SAME SIDE!", t, T.same1, T.you);
+      },
+    },
+    // 5 · Try it: walk around a chair, always facing it
+    {
+      start: T.you, end: T.scientists,
+      draw: (t) => {
+        const R = L(K.P ? 360 : 310);
+        const ccx = K.cx, ccy = Y(K.P ? 40 : 20);
+        const a = keyed([[T.walk, PI / 2], [T.around5 + 0.6, PI / 2 - 2 * PI]])(t);
+        const wk = K.pop(t, T.you, 0.45);
+        const pts = Array.from({ length: 73 }, (_, i) => { const b = (i / 72) * K.TAU; return [ccx + cos(b) * R, ccy + sin(b) * R]; });
+        K.flowLine(pts, -t * 0.6, "#FFE9B8", 0.4 * wk, 6);
+        const kx = ccx + cos(a) * R, ky = ccy + sin(a) * R;
+        chair(ccx, ccy, L(K.P ? 110 : 95) * wk, t, { look: cos(a) * 0.8, lookY: sin(a) * 0.8, mouth: t < T.front ? "smile" : "grin", blink: blinkAt(t, 1.4) });
+        const stepBob = t > T.walk && t < T.around5 + 0.6 ? 1 + 0.05 * sin((t - T.walk) * 14) : 1;
+        kid(kx, ky, L(K.P ? 72 : 62) * wk * stepBob, a + PI / 2, t, { mouth: t < T.turn ? "smile" : "grin", blink: blinkAt(t, 0.6) });
+        spinArrows(kx, ky, L(110), t, K.fadeWindow(t, T.turn - 0.2, T.chair2, 0.3));
+      },
+      ui: (t) => {
+        K.headline("TRY IT!", t, T.you + 0.05, T.walk);
+        K.headline("ALWAYS FACE IT", t, T.walk, T.turn);
+        K.headline("YOU TURN AROUND!", t, T.turn, T.chair2, K.C.CYAN);
+        K.headline("CHAIR SEES FRONT", t, T.chair2, T.scientists);
+      },
+    },
+    // 6 · Scientists call this tidal locking
+    {
+      start: T.scientists, end: T.long,
+      draw: (t) => {
+        const a = orbitLock(t);
+        orbitTrack(t, 0.45);
+        const [mx, my] = moonPos(a);
+        earth(EX(), EY(), ER(), t, { mouth: "grin", look: cos(a) * 0.85, lookY: sin(a) * 0.85 });
+        luna(mx, my, MR(), a + PI / 2, { mouth: "grin", blink: blinkAt(t, 0.5) });
+        // a dashed "link" holding Luna's face toward Earth
+        const lk = K.smoothstep(T.tidal - 0.2, T.locking, t);
+        if (lk > 0.01) K.flowLine([[EX() + cos(a) * ER() * 1.1, EY() + sin(a) * ER() * 1.1], [mx - cos(a) * MR() * 1.15, my - sin(a) * MR() * 1.15]], t, K.C.CYAN, 0.9 * lk, 9);
+        K.burst(mx, my, t, T.locking, MR() * 1.7, K.C.CYAN);
+      },
+      ui: (t) => {
+        K.headline("TIDAL LOCKING", t, T.scientists + 0.1, T.long, K.C.CYAN);
+      },
+    },
+    // 7 · Long ago Luna spun faster; Earth's pull slowed her until the spin matched her trip
+    {
+      start: T.long, end: T.always3,
+      draw: (t) => {
+        const a = orbitLongAgo(t);
+        orbitTrack(t, 0.4);
+        const p = K.clamp((t - T.long) / (T.matched + 0.2 - T.long));
+        const extra = 2 * PI * 3 * (1 - (1 - p) * (1 - p)); // fast spin at first, easing to a stop relative to the orbit
+        const [mx, my] = moonPos(a);
+        earth(EX(), EY(), ER(), t, { mouth: "smile", look: cos(a) * 0.85, lookY: sin(a) * 0.85 });
+        // Earth's pull on Luna (arrows toward Earth)
+        const pk = K.smoothstep(T.pull - 0.2, T.pull + 0.3, t) * (1 - K.smoothstep(T.matched + 0.2, T.matched + 0.6, t));
+        for (const off of [-0.32, 0.32]) {
+          const nx = -cos(a), ny = -sin(a), px = -ny * MR() * off * 2.4, py = nx * MR() * off * 2.4;
+          K.arrow(mx + nx * MR() * 1.3 + px, my + ny * MR() * 1.3 + py, mx + nx * MR() * 2.6 + px, my + ny * MR() * 2.6 + py, L(12), K.C.PINK, pk);
+        }
+        const spinning = p < 0.98;
+        luna(mx, my, MR(), a + PI / 2 - extra, { mouth: spinning ? "wow" : "grin", blink: blinkAt(t, 1.0) });
+        spinArrows(mx, my, MR() * 1.7, t * 2, (1 - K.smoothstep(0.55, 0.9, p)) * K.smoothstep(T.long, T.long + 0.3, t));
+        K.burst(mx, my, t, T.matched, MR() * 1.7, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("LONG AGO…", t, T.long, T.slowed, K.C.ORANGE);
+        K.headline("SLOWER… SLOWER…", t, T.slowed, T.matched);
+        K.headline("MATCHED!", t, T.matched, T.always3, K.C.CYAN);
+      },
+    },
+    // 8 · Always the same face! (a ring of Lunas all facing Earth)
+    {
+      start: T.always3, end: T.end + 1,
+      draw: (t) => {
+        const a = orbitEnd(t);
+        orbitTrack(t, 0.45);
+        for (let i = 0; i < 8; i++) {
+          const ga = TOP + (i / 8) * K.TAU, [gx, gy] = moonPos(ga);
+          luna(gx, gy, MR() * 0.8, ga + PI / 2, { k: K.pop(t, T.always3 + 0.1 + i * 0.06, 0.35), alpha: 0.4, mouth: "smile" });
+        }
+        const [mx, my] = moonPos(a);
+        earth(EX(), EY(), ER(), t, { mouth: "grin", look: cos(a) * 0.85, lookY: sin(a) * 0.85 });
+        luna(mx, my, MR(), a + PI / 2, { mouth: "grin", blink: blinkAt(t, 0.3) });
+        for (const [dx, dy, c] of DUST) K.sparkle(K.cx + (dx - 0.5) * L(900), Y(-380) + dy * L(760), L(8 + 12 * c) * K.pop(t, T.face2 + c * 0.3, 0.3), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("SAME FACE!", t, T.always3, T.end + 1);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

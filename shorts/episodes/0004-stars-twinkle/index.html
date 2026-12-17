@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do stars twinkle? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+// Guard: float rounding can give tiny negative radii (e.g. -5e-14) at fade ends; clamp them to 0.
+{ const P = CanvasRenderingContext2D.prototype, a0 = P.arc; P.arc = function (x, y, r, ...rest) { return a0.call(this, x, y, r > 0 ? r : 0, ...rest); }; }
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, tan, hypot } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    ball: at("a", 2),          // "A star is a giant, glowing ball of gas, super far away."
+    zoom: at("its"),           // "Its light zooms through space in a smooth, straight line."
+    reach: at("then"),         // "Then it reaches the air around Earth."
+    layers: at("our", 2),      // "Our air is full of warm and cool layers, always swirling."
+    bend: at("each"),          // "Each layer bends the starlight a tiny bit, this way, then that way."
+    flicker: at("so"),         // "So the light wiggles, and the star seems to flicker!"
+    sci: at("astronomers"),    // "Astronomers call this scintillation."
+    space: at("up"),           // "Up in space, above the air, stars shine steady and still."
+    outro: at("the", 6),       // "The twinkle comes from our air!"
+  };
+
+  const st = K.createEpisode({ id: "0004-stars-twinkle", title: "Why do stars twinkle?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.2, "pop"], [at("trick"), "marker"], [at("twinkle", 1), "chime"],
+      [T.ball, "whoosh"], [at("glowing"), "pop"], [at("super"), "whoosh", 0.6], [at("away"), "pop"],
+      [T.zoom, "whoosh"], [at("zooms"), "pop"], [at("line"), "click"],
+      [T.reach, "whoosh"], [at("air", 2), "pop"],
+      [T.layers, "whoosh"], [at("warm"), "pop"], [at("cool"), "pop"], [at("swirling"), "paper_flip"],
+      [T.bend, "whoosh"], [at("this", 1), "click"], [at("that", 1), "click"],
+      [T.flicker - 0.6, "riser"], [T.flicker, "whoosh"], [at("flicker"), "chime"],
+      [at("scintillation"), "chime"],
+      [T.space, "whoosh"], [at("steady"), "pop"],
+      [T.outro, "whoosh"], [at("air", 5), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("stars-twinkle-0004");
+  const STEADY = Array.from({ length: 170 }, () => [rng(), rng(), rng()]);
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const WARM = "#FFAA7A", COOL = "#7FC8FF";
+
+  // Twinkle brightness: a deterministic jittery mix of sines (0.3..1).
+  const tw = (t, s = 0) => clamp(0.62 + 0.2 * sin(11.3 * t + s) + 0.12 * sin(23.7 * t + 2 * s) + 0.09 * sin(41.9 * t + 3 * s), 0.3, 1);
+
+  // ── Backgrounds ────────────────────────────────────────────────────────────
+  // Space with STEADY stars (no air up here, so no twinkling).
+  function steadySpace(t) {
+    const { W, H } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#17143F");
+    grd.addColorStop(1, "#2C2468");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    K.glow(W * 0.2, H * 0.22, W * 0.7, C.PURPLE, 0.26);
+    K.glow(W * 0.88, H * 0.72, W * 0.6, "#2EC4C9", 0.14);
+    for (const [a, b, c] of STEADY) K.disc(a * W, b * H, (1.2 + 2.4 * c * c) * K.u, withAlpha("#FFFFFF", 0.45 + 0.4 * c));
+  }
+  // Night sky over a hill (seen from the ground, through the air, so stars twinkle).
+  function nightSky(t) {
+    const { W, H, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#0F1342");
+    grd.addColorStop(1, "#33357A");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    K.glow(W * 0.75, H * 0.15, W * 0.6, C.PURPLE, 0.22);
+    K.stars(t, 0.9);
+    const top = K.cy + 440 * kk();
+    g.fillStyle = "#24406A";
+    g.beginPath();
+    g.moveTo(0, H);
+    g.lineTo(0, top + 90 * u);
+    g.quadraticCurveTo(W * 0.3, top - 40 * u, W * 0.62, top + 20 * u);
+    g.quadraticCurveTo(W * 0.85, top + 60 * u, W, top + 10 * u);
+    g.lineTo(W, H);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#1B3157";
+    g.fillRect(0, top + 120 * u, W, H);
+  }
+  // Inside the air at night: deep blue with a few steady stars far above.
+  function airNight(t) {
+    const { W, H } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#151A55");
+    grd.addColorStop(1, "#33478F");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    for (const [a, b, c] of STEADY.slice(0, 60)) K.disc(a * W, b * H * 0.35, (1.2 + 2 * c) * K.u, withAlpha("#FFFFFF", 0.5));
+  }
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  // Stella, the hero star: a glowing ball of gas with a face; twinkle>0 adds flickering sparkle spikes.
+  function spikes(x, y, L, w, rot, color, alpha) {
+    if (alpha <= 0.01 || L < 1) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.fillStyle = color;
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = rot + (i / 8) * TAU;
+      const r = i % 2 ? w : L;
+      g.lineTo(x + cos(a) * r, y + sin(a) * r);
+    }
+    g.closePath();
+    g.fill();
+    g.restore();
+  }
+  function star(x, y, R, t, o = {}) {
+    const { twinkle = 0, faceOpts = { mouth: "smile" }, alpha = 1, seed = 0 } = o;
+    if (R < 0.5 || alpha <= 0.01) return;
+    const b = lerp(1, tw(t, seed), twinkle);
+    const RR = R * (1 + 0.14 * (b - 0.65) * twinkle);
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, RR * (2.2 + 0.9 * b), "#FFE9A0", 0.25 + 0.4 * b);
+    if (twinkle > 0.01) {
+      spikes(x, y, RR * (1.5 + 1.3 * b), RR * 0.22, 0.12 * sin(t * 3 + seed), "#FFF8D6", twinkle * (0.35 + 0.65 * b));
+      spikes(x, y, RR * (1.1 + 0.6 * (1 - b)), RR * 0.16, PI / 4, "#FFF8D6", twinkle * 0.5 * (1 - b + 0.3));
+    }
+    const grd = g.createRadialGradient(x - RR * 0.35, y - RR * 0.4, RR * 0.1, x, y, RR);
+    grd.addColorStop(0, "#FFFDF0");
+    grd.addColorStop(1, "#FFD45E");
+    g.fillStyle = grd;
+    g.beginPath();
+    g.arc(x, y, RR, 0, TAU);
+    g.fill();
+    g.lineWidth = max(2, RR * 0.05);
+    g.strokeStyle = "#E3A02E";
+    g.stroke();
+    if (faceOpts) K.face(x, y + RR * 0.1, RR / 200, faceOpts);
+    g.restore();
+  }
+  // A ray of starlight drawn as a tiny glowing ball with a face; (px,py) = where it came from (for the streak).
+  function beam(x, y, r, faceOpts, px = x, py = y, alpha = 1) {
+    if (r < 0.5 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    const L = hypot(x - px, y - py);
+    if (L > 1) {
+      const grd = g.createLinearGradient(px, py, x, y);
+      grd.addColorStop(0, "rgba(255,246,200,0)");
+      grd.addColorStop(1, "rgba(255,246,200,0.8)");
+      g.strokeStyle = grd;
+      g.lineCap = "round";
+      g.lineWidth = r * 1.3;
+      g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+    }
+    K.glow(x, y, r * 2.8, "#FFF1A8", 0.7);
+    K.disc(x, y, r, "#FFF6C8");
+    g.lineWidth = max(2, r * 0.1);
+    g.strokeStyle = "#E3A02E";
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    K.face(x, y + r * 0.08, r / 175, faceOpts);
+    g.restore();
+  }
+  function earth(x, y, R, t, faceOpts, airA = 1) {
+    if (R < 0.5) return;
+    if (airA > 0.01) {
+      K.glow(x, y, R * 1.45, "#7FE3FF", 0.45 * airA);
+      g.save();
+      g.globalAlpha *= airA;
+      K.disc(x, y, R * 1.17, "rgba(120,215,255,0.28)");
+      // swirly wind lines in the air ring
+      for (let i = 0; i < 3; i++) {
+        const rr = R * (1.05 + 0.05 * i);
+        const pts = [];
+        for (let j = 0; j <= 60; j++) {
+          const a = (j / 60) * TAU;
+          const w = rr + R * 0.018 * sin(a * 7 + t * (2 + i) + i * 2);
+          pts.push([x + cos(a) * w, y + sin(a) * w]);
+        }
+        K.flowLine(pts, t * (i % 2 ? -1 : 1), "#CFF6FF", 0.55, 5);
+      }
+      g.restore();
+    }
+    K.body(x, y, R, { spin: t * 0.25, faceOn: true, faceOpts });
+  }
+  function kid(x, y, R, faceOpts) {
+    if (!(R > 0.5)) return;
+    K.disc(x, y + R * 1.25, R * 0.75, "#5E8BFF"); // pajama top
+    K.disc(x, y, R, "#F6C59A");
+    g.save();
+    g.lineWidth = max(3, R * 0.045);
+    g.strokeStyle = "#C98A5E";
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.restore();
+    g.fillStyle = "#3B2A20";
+    g.beginPath();
+    g.arc(x, y - R * 0.05, R * 1.02, PI * 1.05, PI * 1.95);
+    g.quadraticCurveTo(x + R * 0.3, y - R * 0.55, x - R * 0.1, y - R * 0.62);
+    g.quadraticCurveTo(x - R * 0.6, y - R * 0.5, x - R * 0.98, y - R * 0.3);
+    g.closePath();
+    g.fill();
+    K.face(x, y + R * 0.15, R / 230, faceOpts);
+  }
+  // A puff of air with a face (warm = peach, cool = sky blue).
+  function puff(x, y, r, color, faceOpts) {
+    if (r < 1) return;
+    K.cloud(x, y, r, color, 1);
+    K.face(x, y + r * 0.05, r / 210, faceOpts);
+  }
+  // A simple space telescope (original design): tube + two solar panels, pointing up.
+  function telescope(x, y, s, t) {
+    if (s < 1) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(0.05 * sin(t * 0.8));
+    for (const side of [-1, 1]) {
+      const px = side < 0 ? -2.05 * s : 0.55 * s;
+      K.roundRect(px, -0.32 * s, 1.5 * s, 0.64 * s, 0.08 * s, "#3E78E0", "#1E3F8A", 0.06 * s);
+      g.strokeStyle = "rgba(255,255,255,0.35)";
+      g.lineWidth = 0.035 * s;
+      g.beginPath();
+      for (let i = 1; i < 4; i++) { g.moveTo(px + i * 0.375 * s, -0.32 * s); g.lineTo(px + i * 0.375 * s, 0.32 * s); }
+      g.moveTo(px, 0); g.lineTo(px + 1.5 * s, 0);
+      g.stroke();
+    }
+    K.roundRect(-0.5 * s, -1.15 * s, 1.0 * s, 2.0 * s, 0.22 * s, "#DADFEC", "#7D84A3", 0.07 * s);
+    K.roundRect(-0.5 * s, 0.25 * s, 1.0 * s, 0.22 * s, 0.05 * s, C.GOLD);
+    K.ellipse(0, -1.15 * s, 0.5 * s, 0.16 * s, "#2A2550");
+    K.ellipse(-0.18 * s, -0.55 * s, 0.1 * s, 0.35 * s, "rgba(255,255,255,0.5)");
+    g.restore();
+  }
+  // Wavy warm/cool air bands between y=top and y=bot.
+  function airBands(t, top, bot, n, alpha = 1) {
+    const { W } = K, k = kk();
+    const edge = (i, x) => lerp(top, bot, i / n) + (i === 0 || i === n ? 0 : 18 * k * sin(x / (150 * k) + t * 1.4 * (i % 2 ? 1 : -1) + i * 1.7));
+    for (let i = 0; i < n; i++) {
+      g.save();
+      g.globalAlpha *= alpha;
+      g.fillStyle = withAlpha(i % 2 ? COOL : WARM, 0.32);
+      g.beginPath();
+      for (let s = 0; s <= 40; s++) { const x = (s / 40) * W; g.lineTo(x, edge(i, x)); }
+      for (let s = 40; s >= 0; s--) { const x = (s / 40) * W; g.lineTo(x, edge(i + 1, x)); }
+      g.closePath();
+      g.fill();
+      g.restore();
+      // a drifting wind stroke in every band
+      const yMid = lerp(top, bot, (i + 0.5) / n);
+      const pts = [];
+      for (let s = 0; s <= 30; s++) { const x = (s / 30) * W; pts.push([x, yMid + 10 * k * sin(x / (90 * k) - t * 2 + i)]); }
+      K.flowLine(pts, t * (i % 2 ? 1 : -1), "#FFFFFF", 0.28 * alpha, 5);
+    }
+  }
+  function swirl(x, y, r, t, alpha = 0.6) {
+    g.save();
+    g.globalAlpha *= alpha;
+    g.strokeStyle = "#FFFFFF";
+    g.lineWidth = 7 * K.u;
+    g.lineCap = "round";
+    g.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const q = i / 40, a = t * 2.2 + q * TAU * 1.6, rr = r * q;
+      g.lineTo(x + cos(a) * rr, y + sin(a) * rr);
+    }
+    g.stroke();
+    g.restore();
+  }
+  // Point at fraction q along a polyline.
+  function along(pts, q) {
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) { const L = hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(L); total += L; }
+    let d = clamp(q) * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (d <= segs[i] || i === segs.length - 1) {
+        const f = segs[i] ? clamp(d / segs[i]) : 0;
+        return [lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f), i];
+      }
+      d -= segs[i];
+    }
+    return [...pts[pts.length - 1], segs.length - 1];
+  }
+
+  // ── Layouts shared by draw() and ui() ──────────────────────────────────────
+  const L3 = () => { const k = kk(); return K.P
+    ? { s: [K.cx - 210 * k, K.cy - 330 * k, 75 * k], e: [K.cx + 170 * k, K.cy + 280 * k, 130 * k] }
+    : { s: [K.cx - 640 * k, K.cy - 170 * k, 80 * k], e: [K.cx + 560 * k, K.cy + 90 * k, 150 * k] }; };
+  const bandBox = () => { const k = kk(); return { top: K.cy - 380 * k, bot: K.cy + 200 * k, n: 5 }; };
+  const puffs = (t) => {
+    const k = kk(), a = (t - T.layers) * 1.1, rx = (K.P ? 230 : 330) * k;
+    return { w: [K.cx - cos(a) * rx, K.cy - 60 * k + sin(a) * 90 * k], c: [K.cx + cos(a) * rx, K.cy - 60 * k - sin(a) * 90 * k] };
+  };
+  const L7 = (t) => { const k = kk();
+    const s = K.P ? [K.cx - 170 * k, K.cy - 290 * k] : [K.cx - 420 * k, K.cy - 200 * k];
+    const jit = [5 * k * sin(17 * t) + 3 * k * sin(31 * t + 1), 4 * k * sin(19 * t + 2)];
+    return { s: [s[0] + jit[0], s[1] + jit[1]], kid: K.P ? [K.cx + 230 * k, K.cy + 250 * k, 100 * k] : [K.cx + 460 * k, K.cy + 190 * k, 105 * k] }; };
+  // The bent light path through the bands; angles wobble over time (the air keeps moving).
+  const bentPath = (t) => {
+    const k = kk(), { top, bot, n } = bandBox();
+    const base = [0.08, -0.55, 0.5, -0.45, 0.4];
+    const pts = [[K.cx, top - 150 * k], [K.cx, top]];
+    let x = K.cx;
+    for (let j = 0; j < n; j++) {
+      const a = base[j] * (1 + 0.35 * sin(2.3 * t + j * 1.3));
+      x += tan(a) * ((bot - top) / n);
+      pts.push([x, lerp(top, bot, (j + 1) / n)]);
+    }
+    pts.push([x, bot + 40 * k]);
+    return pts;
+  };
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: the air has a clever trick — it makes stars twinkle.
+    { start: T.hook, end: T.ball, bg: nightSky,
+      draw: (t) => {
+        const k = kk();
+        const R = 165 * k * K.pop(t, 0.15, 0.5);
+        const x = K.cx, y = K.cy - 40 * k;
+        const twK = smoothstep(at("stars") - 0.2, at("twinkle", 1) + 0.1, t);
+        // soft air waves drifting across in front of the star
+        const aw = smoothstep(at("air") - 0.2, at("air") + 0.4, t);
+        for (let i = 0; i < 3; i++) {
+          const yy = y + (120 + i * 70) * k, pts = [];
+          for (let s = 0; s <= 30; s++) { const xx = (s / 30) * K.W; pts.push([xx, yy + 16 * k * sin(xx / (110 * k) + t * 2.5 + i)]); }
+          K.flowLine(pts, t * (i % 2 ? 1 : -1), "#A9E8FF", 0.45 * aw, 7);
+        }
+        star(x, y, R, t, { twinkle: twK, seed: 1,
+          faceOpts: { mouth: t < at("trick") ? "smile" : t < at("twinkle", 1) ? "wow" : "grin", blink: blinkAt(t, 1.2), lookY: 0.4 * aw } });
+        K.burst(x, y, t, at("twinkle", 1), R * 1.3, C.LEMON);
+      },
+      ui: (t) => K.headline("AIR'S CLEVER TRICK", t, at("trick") - 0.15, T.ball) },
+
+    // 2. A star is a giant, glowing ball of gas, super far away.
+    { start: T.ball, end: T.zoom, bg: steadySpace,
+      draw: (t) => {
+        const k = kk();
+        const away = Easing.easeInOutCubic(clamp((t - at("super") + 0.1) / 0.9));
+        const big = K.pop(t, T.ball + 0.05, 0.5);
+        const R = lerp(230 * k * big, 60 * k, away);
+        const x = lerp(K.cx, K.P ? K.cx - 230 * k : K.cx - 620 * k, away);
+        const y = lerp(K.cy, K.cy - (K.P ? 300 : 150) * k, away);
+        // churning gas swirls on the big ball
+        star(x, y, R, t, { faceOpts: { mouth: t < at("glowing") ? "smile" : away > 0.6 ? "smile" : "grin", blink: blinkAt(t, T.ball + 0.9, at("away") + 0.2) } });
+        if (away < 0.9) {
+          g.save();
+          g.beginPath(); g.arc(x, y, R * 0.98, 0, TAU); g.clip();
+          for (let i = 0; i < 3; i++) swirl(x + cos(i * 2.1) * R * 0.55, y + sin(i * 2.1) * R * 0.6, R * 0.22, t + i, 0.35 * (1 - away) * smoothstep(at("gas") - 0.3, at("gas"), t));
+          g.restore();
+        }
+        if (t < at("glowing") + 0.8) K.burst(x, y, t, at("glowing"), R * 1.25, "#FFF6C8");
+        // tiny Earth appears far, far away
+        const ek = K.pop(t, at("far") - 0.1, 0.45);
+        const ep = K.P ? [K.cx + 200 * k, K.cy + 300 * k] : [K.cx + 620 * k, K.cy + 160 * k];
+        if (ek > 0.01) {
+          K.flowLine([[x + R * 1.4, y + R * 0.9], [ep[0] - 70 * k, ep[1] - 50 * k]], t, C.WHITE, 0.55 * ek, 6);
+          earth(ep[0], ep[1], 55 * k * ek, t, { mouth: "wow", look: -0.7, lookY: -0.6, blink: blinkAt(t, at("away") + 0.4) }, 0.6);
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("GIANT BALL OF GAS", t, at("giant") - 0.1, at("super"));
+        K.headline("FAR, FAR AWAY", t, at("super") + 0.1, T.zoom, C.CYAN);
+      } },
+
+    // 3. Its light zooms through space in a smooth, straight line.
+    { start: T.zoom, end: T.reach, bg: steadySpace, cut: false,
+      draw: (t) => {
+        const k = kk(), { s, e } = L3();
+        const settle = Easing.easeInOutCubic(clamp((t - T.zoom) / 0.5));
+        // continue from scene 2's final spot
+        const s2 = K.P ? [K.cx - 230 * k, K.cy - 300 * k, 60 * k] : [K.cx - 620 * k, K.cy - 150 * k, 60 * k];
+        const e2 = K.P ? [K.cx + 200 * k, K.cy + 300 * k, 55 * k] : [K.cx + 620 * k, K.cy + 160 * k, 55 * k];
+        const sx = lerp(s2[0], s[0], settle), sy = lerp(s2[1], s[1], settle), sR = lerp(s2[2], s[2], settle);
+        const ex = lerp(e2[0], e[0], settle), ey = lerp(e2[1], e[1], settle), eR = lerp(e2[2], e[2], settle);
+        star(sx, sy, sR, t, { faceOpts: { mouth: "grin", look: 0.6, lookY: 0.5, blink: blinkAt(t, T.zoom + 1.8) } });
+        earth(ex, ey, eR, t, { mouth: "smile", look: -0.7, lookY: -0.6, blink: blinkAt(t, T.zoom + 2.4) }, 0.6);
+        const p0 = [sx + sR * 0.9, sy + sR * 0.9], p1 = [ex - eR * 1.05, ey - eR * 0.95];
+        const lineA = smoothstep(at("straight") - 0.3, at("straight") + 0.2, t);
+        if (lineA > 0.01) K.flowLine([p0, p1], t, C.LEMON, 0.7 * lineA, 9);
+        // the light ray zooms (and loops) along the straight path
+        const q = ((t - at("zooms") + 0.1) / 1.3) % 1;
+        if (t > at("zooms") - 0.1) {
+          const qq = Easing.easeInOutCubic(q);
+          const bx = lerp(p0[0], p1[0], qq), by = lerp(p0[1], p1[1], qq);
+          const tx = lerp(p0[0], p1[0], max(0, qq - 0.15)), ty = lerp(p0[1], p1[1], max(0, qq - 0.15));
+          beam(bx, by, 42 * k, { mouth: "grin", look: 0.5, lookY: 0.5 }, tx, ty, smoothstep(0, 0.08, q) * (1 - smoothstep(0.9, 1, q)));
+        }
+      },
+      ui: (t) => K.headline("SMOOTH AND STRAIGHT", t, at("smooth") - 0.2, T.reach, C.LEMON) },
+
+    // 4. Then it reaches the air around Earth.
+    { start: T.reach, end: T.layers, bg: steadySpace,
+      draw: (t) => {
+        const k = kk();
+        const R = 210 * k, x = K.cx, y = K.cy + 110 * k;
+        const airK = smoothstep(at("air", 2) - 0.3, at("air", 2) + 0.2, t);
+        earth(x, y, R, t, { mouth: t < at("air", 2) ? "smile" : "grin", lookY: -0.7, blink: blinkAt(t, T.reach + 1.2) }, 0.4 + 0.6 * airK);
+        // the ray arrives from above and slows at the edge of the air
+        const q = Easing.easeOutCubic(clamp((t - T.reach - 0.1) / 0.9));
+        const top = [x - 60 * k, K.cy - 420 * k], hit = [x - 30 * k, y - R * 1.22];
+        const bx = lerp(top[0], hit[0], q), by = lerp(top[1], hit[1], q);
+        beam(bx, by, 46 * k, { mouth: q > 0.9 ? "wow" : "grin", lookY: 0.6, blink: blinkAt(t, T.reach + 1.6) }, lerp(top[0], bx, 0.5), lerp(top[1], by, 0.5));
+        if (q > 0.95) K.burst(hit[0], hit[1], t, T.reach + 1.0, 80 * k, "#CFF6FF");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("HELLO, AIR!", t, at("reaches"), T.layers, C.CYAN);
+        K.label("AIR", K.cx + 300 * k, K.cy + 110 * k - 160 * k, t, at("air", 2), T.layers, { size: K.P ? 70 : 62, color: "#CFF6FF" });
+      } },
+
+    // 5. Our air is full of warm and cool layers, always swirling.
+    { start: T.layers, end: T.bend, bg: airNight,
+      draw: (t) => {
+        const k = kk(), { top, bot, n } = bandBox();
+        const bandK = smoothstep(T.layers, T.layers + 0.5, t);
+        airBands(t, top, bot, n, bandK);
+        const sw = smoothstep(at("swirling") - 0.3, at("swirling") + 0.2, t);
+        for (let i = 0; i < 4; i++) swirl(K.cx + (i - 1.5) * (K.P ? 230 : 380) * k, lerp(top, bot, 0.2 + 0.22 * i), 55 * k, t + i, 0.55 * sw);
+        const p = puffs(t);
+        puff(p.w[0], p.w[1], 85 * k * K.pop(t, at("warm") - 0.1, 0.45), WARM, { mouth: "grin", look: 0.6, blink: blinkAt(t, at("warm") + 1.2) });
+        puff(p.c[0], p.c[1], 85 * k * K.pop(t, at("cool") - 0.1, 0.45), COOL, { mouth: "smile", look: -0.6, blink: blinkAt(t, at("cool") + 1.5) });
+      },
+      ui: (t) => {
+        const k = kk(), p = puffs(t);
+        K.headline("SWIRLY AIR", t, T.layers + 0.2, T.bend, C.WHITE);
+        K.label("WARM", p.w[0], p.w[1] + 135 * k, t, at("warm"), T.bend, { size: K.P ? 58 : 52, color: WARM });
+        K.label("COOL", p.c[0], p.c[1] + 135 * k, t, at("cool"), T.bend, { size: K.P ? 58 : 52, color: COOL });
+      } },
+
+    // 6. Each layer bends the starlight a tiny bit, this way, then that way.
+    { start: T.bend, end: T.flicker, bg: airNight, cut: false,
+      draw: (t) => {
+        const k = kk(), { top, bot, n } = bandBox();
+        airBands(t, top, bot, n, 1);
+        const pts = bentPath(t);
+        const q = clamp((t - (at("bends") - 0.4)) / (at("way", 2) + 0.4 - at("bends") + 0.4));
+        // the trail shows the bent path so far
+        const [bx, by, seg] = along(pts, q);
+        const trail = pts.slice(0, seg + 1).concat([[bx, by]]);
+        if (q > 0) K.flowLine(trail, t, C.LEMON, 0.85, 9);
+        // little arrows on the "this way" / "that way" kinks
+        const kA = K.fadeWindow(t, at("this", 1) - 0.05, at("then", 2) + 0.2, 0.15), kB = K.fadeWindow(t, at("that", 1) - 0.05, T.flicker, 0.15);
+        K.arrow(pts[2][0] + 70 * k, pts[2][1] + 10 * k, pts[2][0] - 40 * k, pts[2][1] + 70 * k, 16 * k, C.LEMON, kA);
+        K.arrow(pts[3][0] - 70 * k, pts[3][1] + 10 * k, pts[3][0] + 40 * k, pts[3][1] + 70 * k, 16 * k, C.LEMON, kB);
+        const [tx, ty] = along(pts, max(0, q - 0.06));
+        beam(bx, by, 40 * k, { mouth: q < 0.15 ? "grin" : "wow", look: 0.4 * sin(t * 5), lookY: 0.5, blink: blinkAt(t, T.bend + 0.3) }, tx, ty);
+        // a sleepy-eyed kid at the bottom waits to see the light
+        const end = pts[pts.length - 1];
+        kid(end[0], end[1] + 95 * k, 70 * k, { mouth: q > 0.95 ? "wow" : "smile", lookY: -0.8, blink: blinkAt(t, T.bend + 2.2) });
+      },
+      ui: (t) => K.headline("BENDY LIGHT", t, at("bends") - 0.1, T.flicker, C.LEMON) },
+
+    // 7. So the light wiggles, and the star seems to flicker!
+    { start: T.flicker, end: T.sci, bg: nightSky,
+      draw: (t) => {
+        const k = kk(), L = L7(t);
+        const [sx, sy] = L.s, [kx, ky, kR] = L.kid;
+        // wavy air lines between the star and the kid
+        for (let i = 0; i < 3; i++) {
+          const yy = lerp(sy, ky, 0.35 + 0.17 * i), pts = [];
+          for (let s = 0; s <= 30; s++) { const xx = (s / 30) * K.W; pts.push([xx, yy + 14 * k * sin(xx / (100 * k) + t * 2.6 + i * 2)]); }
+          K.flowLine(pts, t * (i % 2 ? 1 : -1), i % 2 ? COOL : WARM, 0.5, 7);
+        }
+        // the wiggly light path (straight in space, wobbly once it hits the air)
+        const eye = [kx - kR * 0.35, ky - kR * 0.2];
+        const wig = smoothstep(at("wiggles") - 0.3, at("wiggles") + 0.2, t);
+        const pts = [];
+        for (let s = 0; s <= 40; s++) {
+          const q = s / 40, w = smoothstep(0.25, 0.45, q) * (1 - smoothstep(0.92, 1, q));
+          const nx = -(eye[1] - sy), ny = eye[0] - sx, nl = hypot(nx, ny);
+          const off = 22 * k * wig * w * sin(q * 26 - t * 10);
+          pts.push([lerp(sx, eye[0], q) + (nx / nl) * off, lerp(sy, eye[1], q) + (ny / nl) * off]);
+        }
+        K.flowLine(pts, t, C.LEMON, 0.75, 8);
+        const flk = smoothstep(at("star", 2) - 0.2, at("flicker") + 0.1, t);
+        star(sx, sy, 80 * k, t, { twinkle: 0.4 + 0.6 * flk, seed: 2, faceOpts: { mouth: "grin", look: 0.6, lookY: 0.5, blink: blinkAt(t, T.flicker + 1.4) } });
+        const kidK = K.pop(t, T.flicker + 0.1, 0.45);
+        kid(kx, ky, kR * kidK, { mouth: t < at("flicker") ? "smile" : "wow", look: -0.7, lookY: -0.7, blink: blinkAt(t, T.flicker + 1.0) });
+        K.burst(sx, sy, t, at("flicker"), 150 * k, C.LEMON);
+      },
+      ui: (t) => K.headline("FLICKER, FLICKER!", t, at("flicker") - 0.15, T.sci, C.LEMON) },
+
+    // 8. Astronomers call this scintillation.
+    { start: T.sci, end: T.space, bg: nightSky, cut: false,
+      draw: (t) => {
+        const k = kk(), L = L7(t);
+        const [sx, sy] = L.s, [kx, ky, kR] = L.kid;
+        const zoom = Easing.easeInOutCubic(clamp((t - T.sci) / 0.6));
+        // the star grows a bit and sparkles hard; little twinkling friends appear around it
+        const R = lerp(80, 120, zoom) * k, x = lerp(sx, K.cx, zoom), y = lerp(sy, K.cy - 80 * k, zoom);
+        for (let i = 0; i < 6; i++) {
+          const a = i * (TAU / 6) + 0.4, d = (K.P ? 300 : 360) * k;
+          const kq = K.pop(t, T.sci + 0.3 + i * 0.12, 0.35);
+          K.sparkle(x + cos(a) * d, y + sin(a) * d * 0.8, 26 * k * kq * tw(t, i * 1.7), "#FFF6C8");
+        }
+        star(x, y, R, t, { twinkle: 1, seed: 2, faceOpts: { mouth: t < at("scintillation") ? "smile" : "grin", blink: blinkAt(t, T.sci + 1.5) } });
+        kid(kx, ky + 30 * k * zoom, kR, { mouth: "grin", look: -0.6, lookY: -0.7, blink: blinkAt(t, T.sci + 0.9) });
+        K.burst(x, y, t, at("scintillation"), R * 1.6, C.LEMON);
+      },
+      ui: (t) => {
+        K.headline("SCINTILLATION", t, at("scintillation") - 0.1, T.space, C.GOLD, K.P ? 88 : 80);
+        K.label("ASTRONOMERS SAY…", K.cx, K.topY(), t, T.sci + 0.1, at("scintillation") - 0.15, { size: K.P ? 72 : 64 });
+      } },
+
+    // 9. Up in space, above the air, stars shine steady and still.
+    { start: T.space, end: T.outro, bg: steadySpace,
+      draw: (t) => {
+        const k = kk();
+        const ex = K.cx, ey = K.cy + (K.P ? 290 : 265) * k, eR = (K.P ? 170 : 130) * k;
+        earth(ex, ey, eR, t, { mouth: "smile", lookY: -0.8, blink: blinkAt(t, T.space + 1.5) }, 1);
+        const tk = K.pop(t, at("above") - 0.15, 0.45);
+        const tp = [K.cx + (K.P ? 60 : 120) * k, K.cy - (K.P ? 60 : 50) * k];
+        const sp = [K.cx + (K.P ? 60 : 120) * k, K.cy - (K.P ? 370 : 330) * k];
+        const steady = smoothstep(at("stars", 2) - 0.2, at("stars", 2) + 0.2, t);
+        if (steady > 0.01) K.flowLine([[sp[0], sp[1] + 90 * k], [tp[0], tp[1] - 75 * k * 1.3]], t, C.LEMON, 0.75 * steady, 9);
+        telescope(tp[0], tp[1], 75 * k * tk, t);
+        star(sp[0], sp[1], 72 * k * K.pop(t, T.space + 0.1, 0.45), t, { faceOpts: { mouth: t < at("steady") ? "smile" : "grin", lookY: 0.6, blink: blinkAt(t, T.space + 2.6) } });
+        K.burst(sp[0], sp[1], t, at("steady"), 110 * k, "#FFF6C8");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("STEADY IN SPACE", t, at("steady") - 0.4, T.outro, C.LEMON);
+        K.label("ABOVE THE AIR", K.cx, K.topY(), t, at("above") - 0.1, at("steady") - 0.4, { size: K.P ? 72 : 64, color: C.CYAN });
+      } },
+
+    // 10. The twinkle comes from our air!
+    { start: T.outro, end: T.end + 1, bg: nightSky,
+      draw: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy + 60 * k, R = 190 * k;
+        const hug = K.bump(t, at("air", 5), 0.5);
+        earth(x, y, R * (1 + 0.06 * hug), t, { mouth: "grin", blink: blinkAt(t, T.outro + 1.3) }, 1);
+        const sx = x + (K.P ? 200 : 420) * k, sy = y - (K.P ? 360 : 290) * k;
+        star(sx, sy, 75 * k, t, { twinkle: 1, seed: 3, faceOpts: { mouth: "grin", look: -0.5, lookY: 0.5, blink: blinkAt(t, T.outro + 0.8) } });
+        for (let i = 0; i < 5; i++) {
+          const a = PI + 0.3 + i * 0.5, d = (K.P ? 370 : 430) * k;
+          K.sparkle(x + cos(a) * d * (K.P ? 0.9 : 1.3), y - 120 * k + sin(a) * d * 0.6, 22 * k * tw(t, i * 2.3), "#FFF6C8");
+        }
+        K.burst(x, y, t, at("air", 5), R * 1.4, "#CFF6FF");
+      },
+      ui: (t) => K.headline("AIR MAKES TWINKLES!", t, T.outro + 0.15, T.end + 1, C.GOLD) },
+  ];
+
+  K.run(st, SCENES, { background: steadySpace });
+</script></body></html>

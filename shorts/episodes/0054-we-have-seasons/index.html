@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do we have seasons? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, sqrt, atan2 } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    tipped: at("tipped"), meet: at("meet"), leans: at("leans"), travels: at("travels"),
+    always: at("always"), same: at("same"), heres: at("here's"), that: at("that"), seasons1: at("seasons"),
+    for: at("for"), your1: at("your"), toward: at("toward"), sunlight1: at("sunlight"), straight: at("straight"),
+    days: at("days"), hello: at("hello"), summer1: at("summer"),
+    half2: at("half", 2), away: at("away"), sunlight2: at("sunlight", 2), spread: at("spread"),
+    comes: at("comes"), brrr: at("brrr"), winter1: at("winter"),
+    when: at("when"), north: at("north"), winter2: at("winter", 2), south: at("south"),
+    scientists: at("scientists"), axial: at("axial"), tilt2: at("tilt", 2), seasons2: at("seasons", 2),
+  };
+
+  const st = K.createEpisode({
+    id: "0054-we-have-seasons", title: "Why do we have seasons?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.25, "pop"], [T.tipped, "sub_drop", 0.6],
+      [T.meet, "whoosh"], [T.meet + 0.2, "pop"], [T.leans, "click"],
+      [T.travels, "whoosh"], [T.same, "chime"],
+      [T.heres - 0.6, "riser"], [T.heres, "whoosh"], [T.seasons1, "pop"], [T.seasons1 + 0.3, "pop"], [T.seasons1 + 0.6, "chime"],
+      [T.for, "whoosh"], [T.your1, "pop"], [T.toward, "click"],
+      [T.sunlight1, "whoosh"], [T.straight, "pop"], [T.days, "marker"], [T.hello, "chime"],
+      [T.half2, "whoosh"], [T.away, "click"],
+      [T.sunlight2, "whoosh"], [T.spread, "pop"], [T.brrr, "pop"],
+      [T.when, "whoosh"], [T.north, "pop"], [T.south, "pop"],
+      [T.scientists, "whoosh"], [T.axial, "chime"], [T.tilt2, "pop"], [T.seasons2, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const TILT = -0.41; // ~23.5°, top leans LEFT in every shot (the lean always points the same way)
+
+  const rng = K.createRng("seasons-0054");
+  const FLAKES = Array.from({ length: 26 }, () => [rng(), rng(), rng()]);
+  const HEMI_FLAKES = Array.from({ length: 5 }, () => [rng() * 1.4 - 0.7, -0.25 - rng() * 0.5, rng()]);
+
+  // ── Local props ───────────────────────────────────────────────────────────
+  function snowflake(x, y, r, alpha = 1, rot = 0) {
+    if (r <= 0.5 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.rotate(rot);
+    g.strokeStyle = "#FFFFFF";
+    g.lineWidth = max(2, r * 0.22);
+    g.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      g.rotate(PI / 3);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -r);
+      g.moveTo(0, -r * 0.55); g.lineTo(-r * 0.28, -r * 0.8);
+      g.moveTo(0, -r * 0.55); g.lineTo(r * 0.28, -r * 0.8);
+      g.stroke();
+    }
+    g.restore();
+  }
+  function flower(x, y, r, k = 1) {
+    if (k <= 0.01) return;
+    r *= k;
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * K.TAU - PI / 2; K.disc(x + cos(a) * r * 0.62, y + sin(a) * r * 0.62, r * 0.45, "#FF8FC8"); }
+    K.disc(x, y, r * 0.42, K.C.GOLD);
+  }
+  function leaf(x, y, r, k = 1, rot = 0.5) {
+    if (k <= 0.01) return;
+    r *= k;
+    K.ellipse(x, y, r, r * 0.55, K.C.ORANGE, rot);
+    const g = K.g;
+    g.save(); g.strokeStyle = "#C1601F"; g.lineWidth = max(2, r * 0.1);
+    g.beginPath(); g.moveTo(x - cos(rot) * r * 1.2, y - sin(rot) * r * 1.2); g.lineTo(x + cos(rot) * r * 0.9, y + sin(rot) * r * 0.9); g.stroke();
+    g.restore();
+  }
+  function iconBadge(x, y, r, k, kind, t) {
+    if (k <= 0.01) return;
+    K.disc(x, y, r * k * 1.05, "rgba(255,255,255,0.16)");
+    if (kind === 0) flower(x, y, r * 0.6, k);
+    if (kind === 1) K.sun(x, y, r * 0.48, t, k, null);
+    if (kind === 2) leaf(x, y, r * 0.6, k);
+    if (kind === 3) snowflake(x, y, r * 0.62 * k, 1, t * 0.4);
+  }
+  // Four season badges circling a point (spring, summer, fall, winter).
+  function seasonRing(x, y, R, t, t0, gap = 0.22) {
+    for (let i = 0; i < 4; i++) {
+      const a = -PI / 2 + i * (PI / 2) + 0.6 + t * 0.25;
+      iconBadge(x + cos(a) * R, y + sin(a) * R * 0.92, L(58), K.pop(t, t0 + i * gap, 0.4), i, t);
+    }
+  }
+  function house(x, y, s) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    K.roundRect(-30, -40, 60, 46, 6, "#FFF1D6", K.C.INK, 6);
+    g.beginPath(); g.moveTo(-42, -36); g.lineTo(0, -76); g.lineTo(42, -36); g.closePath();
+    g.fillStyle = K.C.CORAL; g.fill(); g.lineWidth = 6; g.strokeStyle = K.C.INK; g.lineJoin = "round"; g.stroke();
+    K.roundRect(-20, -30, 18, 16, 3, "#7FD6FF", K.C.INK, 3);
+    K.roundRect(6, -24, 14, 30, 3, "#7B4FC9", K.C.INK, 3);
+    g.restore();
+  }
+
+  // Terra: Earth with a face, tilted on her axis.
+  //  sunDir = -1 Sun on the left, +1 Sun on the right, 0 no shading.
+  //  north = +1 warm (summer) tint on the north half, -1 icy (winter) tint; south likewise.
+  function terra(x, y, R, t, o = {}) {
+    const { tilt = TILT, spin = 0, mouth = "smile", blink = 0, look = 0, lookY = 0, axis = 1, sunDir = 0,
+      north = 0, south = 0, equator = 0, home = 0, shiver = 0, k = 1 } = o;
+    R *= k;
+    if (R <= 1) return;
+    const g = K.g;
+    x += shiver * L(5) * sin(t * 60);
+    K.glow(x, y, R * 1.45, "#7FD6FF", 0.22);
+    g.save();
+    g.translate(x, y);
+    g.rotate(tilt);
+    // axis stick (poles poke out top and bottom)
+    if (axis > 0.01) {
+      g.save();
+      g.globalAlpha *= axis;
+      g.lineCap = "round";
+      g.strokeStyle = K.C.INK; g.lineWidth = max(4, R * 0.07);
+      g.beginPath(); g.moveTo(0, -R * 1.38); g.lineTo(0, R * 1.38); g.stroke();
+      g.strokeStyle = "#E9E4FF"; g.lineWidth = max(2, R * 0.035);
+      g.stroke();
+      K.disc(0, -R * 1.38, max(3, R * 0.06), K.C.CORAL);
+      g.restore();
+    }
+    K.body(0, 0, R, { spin });
+    // hemisphere tints (in Earth's tilted frame: north = up)
+    g.save();
+    g.beginPath(); g.arc(0, 0, R * 0.985, 0, K.TAU); g.clip();
+    const tint = (sgn, v) => {
+      if (Math.abs(v) < 0.01) return;
+      const y0 = sgn < 0 ? -R : 0;
+      g.fillStyle = v > 0 ? K.withAlpha("#FFB13C", 0.32 * v) : K.withAlpha("#E6F6FF", 0.5 * -v);
+      g.fillRect(-R, y0, 2 * R, R);
+      if (v < 0) for (const [fx, fy, c] of HEMI_FLAKES) snowflake(fx * R, sgn * -fy * R, R * (0.07 + 0.04 * c) * -v, 0.95, t * 0.5 + c * 3);
+    };
+    tint(-1, north);
+    tint(1, south);
+    if (equator > 0.01) {
+      g.save();
+      g.setLineDash([R * 0.08, R * 0.07]);
+      g.strokeStyle = K.withAlpha("#FFFFFF", 0.7 * equator); g.lineWidth = max(2, R * 0.025);
+      g.beginPath(); g.moveTo(-R, 0); g.lineTo(R, 0); g.stroke();
+      g.restore();
+    }
+    g.restore();
+    if (home > 0.01) house(-R * 0.18, -R * 0.52, (R / 230) * 1.3 * home);
+    g.restore();
+    // night side: the half facing away from the Sun (screen frame, Sun is level with Earth)
+    if (sunDir !== 0) {
+      g.save();
+      g.beginPath(); g.arc(x, y, R, 0, K.TAU); g.clip();
+      const x0 = x - sunDir * R * 0.08, x1 = x - sunDir * R * 0.32;
+      const ng = g.createLinearGradient(x0, y, x1, y);
+      ng.addColorStop(0, "rgba(14,10,52,0)");
+      ng.addColorStop(1, "rgba(14,10,52,0.55)");
+      g.fillStyle = ng;
+      g.fillRect(x - R * 1.1, y - R * 1.1, R * 2.2, R * 2.2);
+      g.restore();
+    }
+    // face stays upright-ish: tilt it a little with the body (cute head tilt)
+    g.save();
+    g.translate(x, y);
+    g.rotate(tilt * 0.6);
+    K.face(0, R * 0.12, R / 220, { mouth, blink, look, lookY });
+    g.restore();
+  }
+  // Vertical "straight up" guide + curved arrow showing the lean.
+  function leanGuide(x, y, R, t, k) {
+    if (k <= 0.01) return;
+    K.flowLine([[x, y - R * 1.55], [x, y - R * 0.95]], t * 0.3, "#FFFFFF", 0.7 * k, 6);
+    const pts = [];
+    for (let i = 0; i <= 14; i++) { const a = -PI / 2 + (TILT * i) / 14; pts.push([x + cos(a) * R * 1.48, y + sin(a) * R * 1.48]); }
+    const [ax, ay] = pts[pts.length - 3], [bx, by] = pts[pts.length - 1];
+    K.flowLine(pts.slice(0, -2), t, K.C.GOLD, k, 8);
+    K.arrow(ax, ay, bx + (bx - ax) * 0.8, by + (by - ay) * 0.8, L(14), K.C.GOLD, k);
+  }
+  // Horizontal sunlight streaks from the Sun to Earth.
+  function rays(sx, ex, y, R, t, k, sunR) {
+    if (k <= 0.01) return;
+    const dir = ex > sx ? 1 : -1;
+    for (const dy of [-0.66, -0.22, 0.22, 0.66]) {
+      const x0 = sx + dir * sunR * 1.55;
+      const x1 = ex - dir * R * sqrt(1 - dy * dy) * 1.04;
+      if ((x1 - x0) * dir > L(20)) K.flowLine([[x0, y + dy * R], [x1, y + dy * R]], t * dir, "#FFE680", 0.85 * k, 7);
+    }
+  }
+
+  // ── Ground-level sky scenes (summer high Sun / winter low Sun) ───────────
+  const GROUND = () => Y(250);
+  function groundSky(t, winter) {
+    const g = K.g;
+    const grd = g.createLinearGradient(0, 0, 0, GROUND());
+    grd.addColorStop(0, winter ? "#8FB4DD" : "#4FC8F4");
+    grd.addColorStop(1, winter ? "#DCE9F7" : "#C4F3FF");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    const top = winter ? "#F4F9FF" : "#5CD67A", low = winter ? "#D7E6F5" : "#3FB463";
+    g.fillStyle = low;
+    g.beginPath(); g.moveTo(0, K.H);
+    for (let i = 0; i <= 24; i++) g.lineTo((i / 24) * K.W, GROUND() + sin(i * 0.9) * 10 * K.u);
+    g.lineTo(K.W, K.H); g.closePath(); g.fill();
+    g.fillStyle = top; g.fillRect(0, GROUND() + 22 * K.u, K.W, K.H);
+  }
+  // A band of sunlight of fixed width w from the Sun to the ground: the steeper it comes in, the smaller and brighter the patch.
+  function beam(sx, sy, gx, w, k, t) {
+    if (k <= 0.01) return;
+    const g = K.g, gy = GROUND() + L(16);
+    const dx = gx - sx, dy = gy - sy, d = sqrt(dx * dx + dy * dy);
+    const ux = dx / d, uy = dy / d, nx = -uy, ny = ux;
+    const e = [-1, 1].map((s) => {
+      const px = sx + nx * s * w / 2, py = sy + ny * s * w / 2;
+      const q = (gy - py) / uy;
+      return [px, py, px + ux * q, gy];
+    });
+    const len = Math.abs(e[1][2] - e[0][2]);
+    const bright = K.clamp(w / len);
+    g.save();
+    g.globalAlpha *= k;
+    g.fillStyle = "rgba(255,236,140,0.38)";
+    g.beginPath(); g.moveTo(e[0][0], e[0][1]); g.lineTo(e[0][2], e[0][3]); g.lineTo(e[1][2], e[1][3]); g.lineTo(e[1][0], e[1][1]); g.closePath(); g.fill();
+    const mx = (e[0][2] + e[1][2]) / 2;
+    K.glow(mx, gy, len * 0.75, "#FFE066", 0.55 * bright);
+    K.ellipse(mx, gy, len / 2, L(20), K.withAlpha("#FFE066", 0.25 + 0.7 * bright));
+    g.restore();
+    return { mx, len };
+  }
+  // The Sun's path across the sky (high & long in summer, low & short in winter).
+  function skyArc(cxp, baseY, rx, ry, t, k) {
+    if (k <= 0.01) return;
+    const pts = [];
+    for (let i = 0; i <= 40; i++) { const a = PI + (i / 40) * PI; pts.push([cxp + cos(a) * rx, baseY + sin(a) * ry]); }
+    K.flowLine(pts, t, "#FFFFFF", 0.75 * k, 6);
+  }
+  function snowman(x, y, s, t, k, mouth = "smile") {
+    if (k <= 0.01) return;
+    s *= k;
+    K.ellipse(x, y + L(8) * s, L(90) * s, L(16) * s, "rgba(40,60,110,0.18)");
+    K.disc(x, y - L(60) * s, L(78) * s, "#FFFFFF");
+    K.disc(x, y - L(170) * s, L(56) * s, "#FFFFFF");
+    const g = K.g;
+    g.save(); g.strokeStyle = "#9DB6D8"; g.lineWidth = L(4) * s;
+    g.beginPath(); g.arc(x, y - L(60) * s, L(78) * s, 0, K.TAU); g.stroke();
+    g.beginPath(); g.arc(x, y - L(170) * s, L(56) * s, 0, K.TAU); g.stroke();
+    g.restore();
+    K.roundRect(x - L(60) * s, y - L(136) * s, L(120) * s, L(22) * s, L(10) * s, K.C.CORAL, K.C.INK, L(4) * s);
+    K.face(x, y - L(176) * s, (L(56) * s) / 180, { mouth, blink: blinkAt(t, 1.3) });
+  }
+
+  // ── Shared staging for the orbit shots ───────────────────────────────────
+  const SUNX = () => K.cx, SUNY = () => Y(0), SUNR = () => L(95);
+  const SIDE = () => L(K.P ? 310 : 470), ER = () => L(150);
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: our whole planet is tipped over!
+    {
+      start: 0, end: T.meet,
+      draw: (t) => {
+        const k = K.pop(t, 0.15, 0.5);
+        const tq = K.clamp((t - T.tipped + 0.1) / 0.6);
+        const tilt = TILT * K.Easing.easeOutBack(tq);
+        terra(K.cx, Y(-10), L(230), t, { k, tilt, spin: t * 0.4, mouth: t < T.tipped ? "smile" : "wow", blink: blinkAt(t, 1.2), look: -0.4 });
+        if (t > T.tipped) K.burst(K.cx, Y(-10), t, T.tipped + 0.3, L(300), "#FFF6C8");
+      },
+      ui: (t) => K.headline("TIPPED OVER!", t, 0.3, T.meet),
+    },
+    // 2 · Meet Terra: she leans to one side
+    {
+      start: T.meet, end: T.travels,
+      draw: (t) => {
+        const k = K.pop(t, T.meet, 0.5);
+        terra(K.cx, Y(0), L(230), t, { k, spin: t * 0.5, mouth: t < T.leans ? "grin" : "smile", blink: blinkAt(t, 0.4), look: -0.5, lookY: -0.6 });
+        leanGuide(K.cx, Y(0), L(230), t, K.smoothstep(T.leans - 0.1, T.leans + 0.4, t));
+      },
+      ui: (t) => {
+        K.headline("MEET TERRA", t, T.meet + 0.1, T.leans);
+        K.headline("SHE LEANS!", t, T.leans, T.travels);
+      },
+    },
+    // 3 · Around the Sun, the lean always points the same way
+    {
+      start: T.travels, end: T.heres,
+      draw: (t) => {
+        const rx = L(K.P ? 360 : 560), ry = L(K.P ? 190 : 200), R = L(72), oy = Y(30);
+        const k = K.pop(t, T.travels, 0.5);
+        const orbit = Array.from({ length: 73 }, (_, i) => { const a = (i / 72) * K.TAU; return [K.cx + cos(a) * rx, oy + sin(a) * ry]; });
+        K.flowLine(orbit, -t, "#BDEBFF", 0.5 * k, 6);
+        const gk = K.smoothstep(T.same - 0.2, T.same + 0.4, t);
+        // faint "ghost" Terras show the lean at four spots — all parallel
+        for (const a of [0, PI / 2, PI, -PI / 2]) {
+          if (gk <= 0.01) break;
+          const gx = K.cx + cos(a) * rx, gy = oy + sin(a) * ry;
+          K.g.save(); K.g.globalAlpha *= 0.45 * gk;
+          terra(gx, gy, R * 0.8, t, { mouth: "smile", spin: 1 });
+          K.g.restore();
+          const ax = sin(TILT), ay = -cos(TILT);
+          K.arrow(gx + ax * R * 1.1, gy + ay * R * 1.1, gx + ax * R * 1.75, gy + ay * R * 1.75, L(12), K.C.GOLD, gk);
+        }
+        const th = PI / 2 - (t - T.travels) * 1.15;
+        const ex = K.cx + cos(th) * rx, ey = oy + sin(th) * ry;
+        const behind = sin(th) < -0.2;
+        const drawE = () => terra(ex, ey, R, t, { k, spin: t * 2, mouth: t < T.same ? "grin" : "wow", blink: blinkAt(t), look: -cos(th) * 0.8 });
+        if (behind) drawE();
+        K.sun(K.cx, oy, L(90), t, k, { mouth: "smile", blink: blinkAt(t, 0.9) });
+        if (!behind) drawE();
+      },
+      ui: (t) => {
+        K.headline("AROUND THE SUN", t, T.travels + 0.1, T.always);
+        K.headline("SAME LEAN!", t, T.always, T.heres);
+      },
+    },
+    // 4 · Surprise: the lean makes the seasons
+    {
+      start: T.heres, end: T.for,
+      draw: (t) => {
+        const k = K.pop(t, T.heres, 0.5);
+        const R = L(200);
+        terra(K.cx, Y(0), R, t, { k, spin: t * 0.5, mouth: t < T.seasons1 ? "wow" : "grin", blink: blinkAt(t, 2), lookY: -0.3 });
+        seasonRing(K.cx, Y(0), R * 1.62, t, T.seasons1 - 0.15);
+      },
+      ui: (t) => {
+        K.headline("SURPRISE!", t, T.heres + 0.1, T.that);
+        K.headline("LEAN = SEASONS", t, T.that, T.for);
+      },
+    },
+    // 5 · Your half tips toward the Sun
+    {
+      start: T.for, end: T.sunlight1,
+      draw: (t) => {
+        const k = K.pop(t, T.for, 0.5), R = ER();
+        const ex = SUNX() + SIDE(), ey = SUNY();
+        K.sun(SUNX(), SUNY(), SUNR(), t, k, { mouth: "smile", blink: blinkAt(t, 0.7), look: 0.8 });
+        rays(SUNX(), ex, ey, R, t, k, SUNR());
+        const warm = K.smoothstep(T.toward, T.toward + 0.6, t);
+        terra(ex, ey, R, t, { k, sunDir: -1, north: warm, equator: k, home: K.pop(t, T.your1, 0.45), mouth: warm > 0.5 ? "grin" : "smile", blink: blinkAt(t, 1.5), look: -0.8 });
+      },
+      ui: (t) => {
+        K.headline("TIPS TOWARD SUN", t, T.for + 0.1, T.sunlight1);
+        K.label("YOU", SUNX() + SIDE() - L(10), SUNY() - ER() * 1.75, t, T.your1, T.sunlight1, { size: 60 * K.S, color: K.C.CORAL });
+      },
+    },
+    // 6 · Summer: strong, straight sunlight and long days
+    {
+      start: T.sunlight1, end: T.half2,
+      bg: (t) => groundSky(t, false),
+      draw: (t) => {
+        const sx = X(-50), sy = Y(K.P ? -290 : -235);
+        skyArc(K.cx, GROUND(), L(K.P ? 470 : 720), GROUND() - sy, t, K.smoothstep(T.days - 0.2, T.days + 0.4, t));
+        beam(sx, sy, X(10), L(150), K.smoothstep(T.sunlight1 + 0.2, T.straight, t), t);
+        K.sun(sx, sy, L(80), t, K.pop(t, T.sunlight1, 0.5), { mouth: t < T.hello ? "smile" : "grin", blink: blinkAt(t, 0.3) });
+        const fk = K.pop(t, T.hello, 0.45);
+        for (const [dx, s] of [[-330, 1], [-230, 0.8], [260, 0.9], [350, 1.1]]) {
+          const fx = X(K.P ? dx : dx * 1.6), fy = GROUND() + L(40);
+          K.g.save(); K.g.strokeStyle = "#2E8A4A"; K.g.lineWidth = L(6);
+          K.g.beginPath(); K.g.moveTo(fx, fy); K.g.lineTo(fx, fy - L(70) * s * fk); K.g.stroke(); K.g.restore();
+          flower(fx, fy - L(70) * s * fk, L(26) * s, fk);
+        }
+      },
+      ui: (t) => {
+        K.headline("STRONG LIGHT", t, T.sunlight1 + 0.1, T.hello);
+        K.headline("SUMMER!", t, T.hello, T.half2, K.C.ORANGE);
+        K.label("LONG DAYS", K.cx + L(K.P ? 300 : 520), Y(-150), t, T.days, T.half2, { size: 56 * K.S });
+      },
+    },
+    // 7 · Half a year later: same lean, other side of the Sun → your half tips away
+    {
+      start: T.half2, end: T.sunlight2,
+      draw: (t) => {
+        const R = ER();
+        const p = ease(t, T.half2 + 0.1, 1.4);
+        const th = -PI * p; // right → behind the Sun → left
+        const ex = SUNX() + cos(th) * SIDE(), ey = SUNY() + sin(th) * L(170);
+        const rk = 1 - 0.22 * Math.max(0, -sin(th));
+        const cold = K.smoothstep(T.away, T.away + 0.6, t);
+        const dir = ex < SUNX() ? 1 : -1;
+        const drawE = () => terra(ex, ey, R * rk, t, { sunDir: p > 0.5 ? 1 : -1, north: p < 0.5 ? 1 - p * 2 : -cold, equator: 1, home: 1,
+          mouth: cold > 0.5 ? "wow" : "smile", blink: blinkAt(t, 0.8), look: dir * 0.8 });
+        const behind = sin(th) < -0.3;
+        if (behind) drawE();
+        K.sun(SUNX(), SUNY(), SUNR(), t, 1, { mouth: "smile", blink: blinkAt(t, 0.2), look: -0.8 * K.clamp(p * 2 - 1) + 0.8 * K.clamp(1 - p * 2) });
+        if (p > 0.95) rays(SUNX(), ex, ey, R, t, K.clamp((p - 0.95) / 0.05), SUNR());
+        if (!behind) drawE();
+      },
+      ui: (t) => {
+        K.headline("HALF A YEAR LATER", t, T.half2 + 0.1, T.away, K.C.GOLD, K.P ? 76 : 72);
+        K.headline("TIPS AWAY", t, T.away, T.sunlight2, K.C.CYAN);
+        K.label("YOU", SUNX() - SIDE() + L(10), SUNY() - ER() * 1.75, t, T.away, T.sunlight2, { size: 60 * K.S, color: K.C.CORAL });
+      },
+    },
+    // 8 · Winter: low, spread-out sunlight
+    {
+      start: T.sunlight2, end: T.when,
+      bg: (t) => groundSky(t, true),
+      draw: (t) => {
+        const sx = X(K.P ? -360 : -620), sy = Y(110);
+        skyArc(sx + (X(K.P ? 360 : 620) - sx) / 2, GROUND(), (X(K.P ? 360 : 620) - sx) / 2 + L(60), GROUND() - sy + L(40), t, K.smoothstep(T.sunlight2, T.sunlight2 + 0.5, t) * 0.8);
+        beam(sx, sy, X(K.P ? 110 : 160), L(150), K.smoothstep(T.comes, T.spread + 0.2, t), t);
+        K.sun(sx, sy, L(72), t, K.pop(t, T.sunlight2, 0.5), { mouth: "smile", blink: blinkAt(t, 0.6), look: 0.8 });
+        for (const [a, b, c] of FLAKES) {
+          const fx = ((a + 0.03 * sin(t * 1.3 + c * 9)) % 1) * K.W;
+          const fy = ((b + (t - T.sunlight2) * (0.05 + 0.05 * c)) % 1) * GROUND();
+          snowflake(fx, fy, L(10 + 10 * c), 0.9 * K.smoothstep(T.brrr - 0.3, T.brrr + 0.3, t), t * (0.5 + c));
+        }
+        snowman(X(K.P ? 330 : 600), GROUND() + L(30), 0.9, t, K.pop(t, T.brrr - 0.1, 0.5), t < T.winter1 ? "wow" : "smile");
+      },
+      ui: (t) => {
+        K.headline("SPREAD OUT", t, T.sunlight2 + 0.1, T.brrr, K.C.WHITE);
+        K.headline("WINTER!", t, T.brrr, T.when, K.C.CYAN);
+      },
+    },
+    // 9 · Summer up north = winter down south
+    {
+      start: T.when, end: T.scientists,
+      draw: (t) => {
+        const R = L(210), ex = X(K.P ? 110 : 150), ey = Y(0);
+        const sx = X(K.P ? -400 : -560);
+        K.sun(sx, ey, L(100), t, K.pop(t, T.when, 0.5), { mouth: "smile", blink: blinkAt(t, 0.5), look: 0.8 });
+        rays(sx, ex, ey, R, t, 1, L(100));
+        const nk = K.smoothstep(T.north - 0.2, T.north + 0.4, t), sk = K.smoothstep(T.winter2 - 0.1, T.winter2 + 0.5, t);
+        terra(ex, ey, R, t, { k: K.pop(t, T.when, 0.5), sunDir: -1, north: nk, south: -sk, equator: 1, mouth: t < T.south ? "smile" : "grin", blink: blinkAt(t, 2.4), look: -0.6, lookY: t < T.winter2 ? -0.6 : 0.6 });
+      },
+      ui: (t) => {
+        K.headline("FLIP SIDES!", t, T.when + 0.1, T.scientists);
+        K.label("NORTH: SUMMER", X(K.P ? 110 : 150) - L(K.P ? 40 : 60), Y(K.P ? -360 : -300), t, T.north - 0.1, T.scientists, { size: (K.P ? 58 : 52) * K.S, color: K.C.ORANGE });
+        K.label("SOUTH: WINTER", X(K.P ? 110 : 150) + L(K.P ? 40 : 60), Y(K.P ? 345 : 300), t, T.winter2 - 0.1, T.scientists, { size: (K.P ? 58 : 52) * K.S, color: K.C.CYAN });
+      },
+    },
+    // 10 · Axial tilt — tilt makes seasons
+    {
+      start: T.scientists, end: T.end + 1,
+      draw: (t) => {
+        const k = K.pop(t, T.scientists, 0.5), R = L(190);
+        const sq = 0.05 * K.bump(t, T.tilt2, 0.35);
+        const g = K.g;
+        g.save(); g.translate(K.cx, Y(0)); g.scale(1 + sq, 1 - sq); g.translate(-K.cx, -Y(0));
+        terra(K.cx, Y(0), R, t, { k, spin: t * 0.6, mouth: t < T.axial ? "smile" : "grin", blink: blinkAt(t, 1) });
+        g.restore();
+        leanGuide(K.cx, Y(0), R, t, K.smoothstep(T.scientists + 0.3, T.axial, t));
+        seasonRing(K.cx, Y(0), R * 1.75, t, T.tilt2, 0.12);
+      },
+      ui: (t) => {
+        K.headline("SCIENCE WORD", t, T.scientists + 0.1, T.axial);
+        K.headline("AXIAL TILT", t, T.axial, T.tilt2, K.C.CYAN);
+        K.headline("TILT = SEASONS", t, T.tilt2, T.end + 1);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

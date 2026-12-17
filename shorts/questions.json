@@ -23,7 +23,22 @@
    "gist": "The Moon is always half lit by the Sun, and as it orbits Earth we see different amounts of the lit half.",
    "age": "4-6",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0001-the-moon-change-shape",
+   "updated": "2026-12-17T12:02:51.758Z",
+   "video": "shorts/episodes/0001-the-moon-change-shape/out/0001-the-moon-change-shape-9x16.mp4",
+   "videoId": "dEOyjlydKdw",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "published",
+    "folder": "shorts/episodes-vi/0001-the-moon-change-shape",
+    "updated": "2026-12-17T12:55:51.813Z",
+    "video": "shorts/episodes-vi/0001-the-moon-change-shape/out/0001-the-moon-change-shape-9x16.mp4",
+    "videoId": "nr5Q6nRdAXA",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
+   }
   },
   {
    "n": 2,
@@ -32,7 +47,22 @@
    "gist": "The Moon spins exactly once each time it circles Earth, so the same face always points toward us.",
    "age": "6-8",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0002-we-only-ever-see-one-side-of",
+   "updated": "2026-12-17T12:08:30.488Z",
+   "video": "shorts/episodes/0002-we-only-ever-see-one-side-of/out/0002-we-only-ever-see-one-side-of-9x16.mp4",
+   "videoId": "Q1LBdmkA0AM",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "published",
+    "folder": "shorts/episodes-vi/0002-we-only-ever-see-one-side-of",
+    "updated": "2026-12-17T13:45:54.209Z",
+    "video": "shorts/episodes-vi/0002-we-only-ever-see-one-side-of/out/0002-we-only-ever-see-one-side-of-9x16.mp4",
+    "videoId": "eBXVdvKrjl0",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
+   }
   },
   {
    "n": 3,
@@ -41,7 +71,22 @@
    "gist": "Deep inside the Sun, gravity squeezes gas so hard that atoms join together and release enormous heat and light.",
    "age": "6-8",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0003-the-sun-so-hot",
+   "updated": "2026-12-17T12:08:41.908Z",
+   "video": "shorts/episodes/0003-the-sun-so-hot/out/0003-the-sun-so-hot-9x16.mp4",
+   "videoId": "Z81EBZPiCqs",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "published",
+    "folder": "shorts/episodes-vi/0003-the-sun-so-hot",
+    "updated": "2026-12-17T14:25:40.327Z",
+    "video": "shorts/episodes-vi/0003-the-sun-so-hot/out/0003-the-sun-so-hot-9x16.mp4",
+    "videoId": "fkOVkmhERe4",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
+   }
   },
   {
    "n": 4,
@@ -50,7 +95,18 @@
    "gist": "Starlight wobbles as it passes through moving layers of air in Earth's atmosphere, so the star seems to flicker.",
    "age": "4-6",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0004-stars-twinkle",
+   "updated": "2026-12-17T12:18:31.207Z",
+   "video": "shorts/episodes/0004-stars-twinkle/out/0004-stars-twinkle-9x16.mp4",
+   "videoId": "LEbdFYmekG0",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0004-stars-twinkle",
+    "updated": "2026-12-17T12:59:48.124Z"
+   }
   },
   {
    "n": 5,
@@ -59,7 +115,14 @@
    "gist": "Mars is covered in dust and rocks containing iron that has rusted, giving the planet a reddish color.",
    "age": "4-6",
    "category": "space",
-   "status": "todo"
+   "status": "made",
+   "folder": "shorts/episodes/0005-mars-red",
+   "updated": "2026-12-17T12:11:26.540Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0005-mars-red",
+    "updated": "2026-12-17T13:37:16.096Z"
+   }
   },
   {
    "n": 6,
@@ -68,7 +131,18 @@
    "gist": "Astronauts and their spacecraft are constantly falling around Earth together, so nothing pushes them down and they feel weightless.",
    "age": "6-8",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0006-astronauts-float-in-space",
+   "updated": "2026-12-17T13:14:46.261Z",
+   "video": "shorts/episodes/0006-astronauts-float-in-space/out/0006-astronauts-float-in-space-9x16.mp4",
+   "videoId": "ZAXyyVonDI4",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0006-astronauts-float-in-space",
+    "updated": "2026-12-17T13:38:42.180Z"
+   }
   },
   {
    "n": 7,
@@ -86,7 +160,18 @@
    "gist": "Saturn's rings are billions of chunks of ice and rock, all circling the planet together.",
    "age": "4-6",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0008-saturn-have-rings",
+   "updated": "2026-12-17T13:34:09.548Z",
+   "video": "shorts/episodes/0008-saturn-have-rings/out/0008-saturn-have-rings-9x16.mp4",
+   "videoId": "cg56Vi8ffz0",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0008-saturn-have-rings",
+    "updated": "2026-12-17T13:45:43.601Z"
+   }
   },
   {
    "n": 9,
@@ -95,7 +180,18 @@
    "gist": "The Moon is bright and is above the horizon for part of each day, so it can be up while the Sun is.",
    "age": "4-6",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0009-we-sometimes-see-the-moon-in-the",
+   "updated": "2026-12-17T12:34:39.934Z",
+   "video": "shorts/episodes/0009-we-sometimes-see-the-moon-in-the/out/0009-we-sometimes-see-the-moon-in-the-9x16.mp4",
+   "videoId": "Mn4KTver0Jk",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0009-we-sometimes-see-the-moon-in-the",
+    "updated": "2026-12-17T13:25:55.778Z"
+   }
   },
   {
    "n": 10,
@@ -122,7 +218,18 @@
    "gist": "Pluto is small and shares its neighborhood with many similar icy worlds, so scientists call it a dwarf planet.",
    "age": "6-8",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0012-pluto-called-a-planet-anymore",
+   "updated": "2026-12-17T12:45:18.008Z",
+   "video": "shorts/episodes/0012-pluto-called-a-planet-anymore/out/0012-pluto-called-a-planet-anymore-9x16.mp4",
+   "videoId": "eY2pFl2w_yk",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0012-pluto-called-a-planet-anymore",
+    "updated": "2026-12-17T13:29:21.542Z"
+   }
   },
   {
    "n": 13,
@@ -140,7 +247,18 @@
    "gist": "Space rocks have crashed into it for billions of years, and with no wind or rain the dents never wear away.",
    "age": "4-6",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0014-the-moon-have-so-many-craters",
+   "updated": "2026-12-17T13:24:38.152Z",
+   "video": "shorts/episodes/0014-the-moon-have-so-many-craters/out/0014-the-moon-have-so-many-craters-9x16.mp4",
+   "videoId": "ojLlRXprIPc",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0014-the-moon-have-so-many-craters",
+    "updated": "2026-12-17T13:45:42.794Z"
+   }
   },
   {
    "n": 15,
@@ -149,7 +267,18 @@
    "gist": "They are tiny bits of space rock that burn up with a glowing streak as they rush into Earth's air.",
    "age": "4-6",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0015-shooting-stars-streak-across-the-sky",
+   "updated": "2026-12-17T14:05:49.881Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0015-shooting-stars-streak-across-the-sky",
+    "updated": "2026-12-17T13:59:34.225Z"
+   },
+   "video": "shorts/episodes/0015-shooting-stars-streak-across-the-sky/out/0015-shooting-stars-streak-across-the-sky-9x16.mp4",
+   "videoId": "L0XH6iUaYPE",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 16,
@@ -185,7 +314,18 @@
    "gist": "The Moon passes exactly between us and the Sun, blocking its light for a few minutes.",
    "age": "6-8",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0019-the-sun-disappear-in-an-eclipse",
+   "updated": "2026-12-17T13:55:26.159Z",
+   "video": "shorts/episodes/0019-the-sun-disappear-in-an-eclipse/out/0019-the-sun-disappear-in-an-eclipse-9x16.mp4",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0019-the-sun-disappear-in-an-eclipse",
+    "updated": "2026-12-17T13:56:04.140Z"
+   },
+   "videoId": "ExGmYEi3mVE",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 20,
@@ -203,7 +343,18 @@
    "gist": "When the planets formed, Jupiter gathered up most of the gas left over around the young Sun.",
    "age": "4-6",
    "category": "space",
-   "status": "todo"
+   "status": "published",
+   "folder": "shorts/episodes/0021-jupiter-so-big",
+   "updated": "2026-12-17T14:15:29.477Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0021-jupiter-so-big",
+    "updated": "2026-12-17T14:01:52.648Z"
+   },
+   "video": "shorts/episodes/0021-jupiter-so-big/out/0021-jupiter-so-big-9x16.mp4",
+   "videoId": "FHnPqltaXDU",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainkiddos"
   },
   {
    "n": 22,
@@ -248,7 +399,14 @@
    "gist": "The Moon's gravity gently pulls on Earth's oceans, piling water up on the side facing the Moon.",
    "age": "8-10",
    "category": "space",
-   "status": "todo"
+   "status": "made",
+   "folder": "shorts/episodes/0026-the-moon-make-the-ocean-tides",
+   "updated": "2026-12-17T12:56:32.551Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0026-the-moon-make-the-ocean-tides",
+    "updated": "2026-12-17T13:59:31.860Z"
+   }
   },
   {
    "n": 27,
@@ -329,7 +487,14 @@
    "gist": "A black hole's gravity is so strong that even light cannot get away from it.",
    "age": "8-10",
    "category": "space",
-   "status": "todo"
+   "status": "made",
+   "folder": "shorts/episodes/0035-anything-escape-a-black-hole",
+   "updated": "2026-12-17T13:01:20.616Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0035-anything-escape-a-black-hole",
+    "updated": "2026-12-17T14:07:39.762Z"
+   }
   },
   {
    "n": 36,
@@ -488,7 +653,14 @@
    "gist": "Air scatters the blue part of sunlight around the sky more than the other colors.",
    "age": "4-6",
    "category": "earth",
-   "status": "todo"
+   "status": "made",
+   "folder": "shorts/episodes/0052-the-sky-blue",
+   "updated": "2026-12-17T13:08:38.914Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0052-the-sky-blue",
+    "updated": "2026-12-17T14:17:22.360Z"
+   }
   },
   {
    "n": 53,
@@ -506,7 +678,14 @@
    "gist": "Earth is tilted, so for part of the year your half of Earth leans toward the Sun and gets warmer, stronger sunlight.",
    "age": "6-8",
    "category": "earth",
-   "status": "todo"
+   "status": "made",
+   "folder": "shorts/episodes/0054-we-have-seasons",
+   "updated": "2026-12-17T13:18:10.418Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0054-we-have-seasons",
+    "updated": "2026-12-17T14:15:50.250Z"
+   }
   },
   {
    "n": 55,
@@ -515,7 +694,14 @@
    "gist": "Earth spins smoothly at a steady speed and carries us and the air along, so nothing pushes us around.",
    "age": "8-10",
    "category": "earth",
-   "status": "todo"
+   "status": "made",
+   "folder": "shorts/episodes/0055-we-feel-the-earth-spinning",
+   "updated": "2026-12-17T13:14:32.574Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0055-we-feel-the-earth-spinning",
+    "updated": "2026-12-17T14:20:14.610Z"
+   }
   },
   {
    "n": 56,
@@ -524,7 +710,14 @@
    "gist": "Gravity pulls everything toward the center of Earth, so down is always toward the ground beneath your feet.",
    "age": "4-6",
    "category": "earth",
-   "status": "todo"
+   "status": "made",
+   "folder": "shorts/episodes/0056-people-on-the-other-side-of-earth",
+   "updated": "2026-12-17T13:24:18.390Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0056-people-on-the-other-side-of-earth",
+    "updated": "2026-12-17T14:21:14.493Z"
+   }
   },
   {
    "n": 57,
@@ -569,7 +762,14 @@
    "gist": "Hot melted rock underground is lighter than the rock around it, so it pushes up and bursts out of the volcano.",
    "age": "6-8",
    "category": "earth",
-   "status": "todo"
+   "status": "made",
+   "folder": "shorts/episodes/0061-volcanoes-erupt",
+   "updated": "2026-12-17T13:26:33.942Z",
+   "vi": {
+    "status": "made",
+    "folder": "shorts/episodes-vi/0061-volcanoes-erupt",
+    "updated": "2026-12-17T14:26:42.387Z"
+   }
   },
   {
    "n": 62,
@@ -2741,7 +2941,16 @@
    "video": "shorts/episodes/0299-leaves-green/out/0299-leaves-green-9x16.mp4",
    "videoId": "G5gGEKDx3MI",
    "privacy": "public",
-   "uploadedTo": "@daddyexplainkiddos"
+   "uploadedTo": "@daddyexplainkiddos",
+   "vi": {
+    "status": "published",
+    "folder": "shorts/episodes-vi/0299-leaves-green",
+    "updated": "2026-12-17T02:02:20.596Z",
+    "video": "shorts/episodes-vi/0299-leaves-green/out/0299-leaves-green-9x16.mp4",
+    "videoId": "ThDJQ0q4EWQ",
+    "privacy": "public",
+    "uploadedTo": "@bagiaithichchocon"
+   }
   },
   {
    "n": 300,

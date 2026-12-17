@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do volcanoes erupt? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    deep: at("deep") - 0.15,          // "Deep under a volcano, it's so hot that rock melts."
+    meet: at("meet") - 0.1,           // "Meet Maggie, a glowing blob of melted rock."
+    light: at("maggie", 2) - 0.1,     // "Maggie is lighter … floats up, like a bubble in a bath."
+    squeeze: at("she") - 0.1,         // "She squeezes through cracks and fills a big pool …"
+    gas: at("gas") - 0.15,            // "Gas bubbles inside her push and push, like a shaken soda."
+    burst: at("whoosh") - 0.1,        // "Whoosh! Maggie bursts out of the top!"
+    names: at("underground") - 0.1,   // "Underground … magma. Outside, it's lava."
+    end2: at("lighter", 2) - 0.1,     // "Lighter rock rises, then bursts out!"
+  };
+
+  const st = K.createEpisode({ id: "0061-volcanoes-erupt", title: "Why do volcanoes erupt?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("rise"), "riser"], [at("stone"), "pop"],
+      [T.deep, "whoosh"], [at("hot", 1), "marker"], [at("melts"), "pop"],
+      [T.meet, "whoosh"], [at("maggie", 1), "pop"], [at("glowing"), "chime"],
+      [T.light, "whoosh"], [at("lighter", 1), "click"], [at("floats"), "riser"], [at("bubble"), "pop"],
+      [T.squeeze, "whoosh"], [at("cracks"), "click"], [at("pool"), "pop"],
+      [T.gas, "whoosh"], [at("bubbles"), "pop"], [at("push", 1), "click"], [at("push", 2), "click"], [at("shaken"), "riser"],
+      [T.burst, "whoosh", 1.0], [at("bursts", 1), "pop"], [at("top"), "chime"],
+      [T.names, "whoosh"], [at("magma"), "marker"], [at("lava"), "marker"],
+      [T.end2, "whoosh"], [at("bursts", 2), "pop"], [at("out", 2), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("volcano-0061");
+  const PEBBLES = Array.from({ length: 70 }, () => [rng(), rng(), rng(), rng()]);
+  const CHUNKS = Array.from({ length: 14 }, () => [rng(), rng(), rng(), Array.from({ length: 7 }, () => 0.75 + 0.3 * rng())]);
+  const FOUNT = Array.from({ length: 26 }, () => [rng(), rng(), rng()]);
+  const BUBS = Array.from({ length: 12 }, () => [rng(), rng(), rng()]);
+  const blinkP = (t, ph = 0) => K.bump((t + ph) % 3.3, 3.0, 0.18);
+
+  const MAGMA = "#FF7A2F", MAGMA_RIM = "#C2410C", MAGMA_HI = "#FFC24A";
+  const ROCKS = ["#8A8296", "#7C7489", "#9A92A6"];
+
+  // ── Layout of the big volcano cross-section ────────────────────────────────
+  function L() {
+    const k = kk(), P = K.P, H = K.H;
+    const gy = P ? H * 0.43 : H * 0.47;
+    return {
+      k, gy,
+      vh: (P ? 280 : 250) * k, vw: (P ? 430 : 580) * k,
+      chY: gy + (P ? 250 : 200) * k, chRx: (P ? 230 : 280) * k, chRy: (P ? 85 : 70) * k,
+      deepY: gy + (P ? 440 : 345) * k,
+    };
+  }
+
+  // ── Backgrounds (drawn locally) ────────────────────────────────────────────
+  // Sky above, layered ground below, warm glow at the bottom (cross-section view).
+  function earthBg(t) {
+    const { W, H, u } = K;
+    const { gy, deepY } = L();
+    const sky = g.createLinearGradient(0, 0, 0, gy);
+    sky.addColorStop(0, "#5FC8F0");
+    sky.addColorStop(1, "#C9F3FF");
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, gy + 10);
+    for (let i = 0; i < 3; i++) K.cloud(((i * 0.37 + t * 0.01 * (1 + i * 0.4)) % 1.3 - 0.15) * W, gy * (0.12 + 0.13 * i), (50 + 20 * (i % 2)) * u, "#FFFFFF", 0.9);
+    const bands = ["#A66B45", "#8E5639", "#774630", "#653A2A", "#5A3027"];
+    const bh = (H - gy) / bands.length;
+    bands.forEach((c, i) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(0, H);
+      for (let j = 0; j <= 20; j++) g.lineTo((j / 20) * W, gy + i * bh + (i ? sin(j * 0.8 + i * 2) * 12 * u : 0));
+      g.lineTo(W, H);
+      g.closePath();
+      g.fill();
+    });
+    // grass strip
+    g.fillStyle = "#5CD67A";
+    g.fillRect(0, gy - 8 * u, W, 18 * u);
+    // pebbles
+    for (const [a, b, c] of PEBBLES) {
+      const y = gy + 30 * u + b * (H - gy);
+      K.ellipse(a * W, y, (6 + 8 * c) * u, (4 + 5 * c) * u, "rgba(40,20,20,0.18)");
+    }
+    // warm deep glow
+    const grd = g.createLinearGradient(0, deepY - 120 * u, 0, H);
+    grd.addColorStop(0, "rgba(255,120,40,0)");
+    grd.addColorStop(1, "rgba(255,120,40,0.55)");
+    g.fillStyle = grd;
+    g.fillRect(0, deepY - 120 * u, W, H);
+  }
+  // Close-up underground: warm rock all around.
+  function deepBg(t) {
+    const { W, H, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#7A4A33");
+    grd.addColorStop(0.6, "#5E3427");
+    grd.addColorStop(1, "#8A3A1E");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    for (const [a, b, c, d] of PEBBLES) K.ellipse(a * W, b * H, (10 + 16 * c) * u, (7 + 10 * c) * u, d > 0.5 ? "rgba(255,255,255,0.06)" : "rgba(20,8,8,0.16)");
+    K.glow(W * 0.5, H * 1.05, max(W, H) * 0.6, "#FF8A3C", 0.45 + 0.08 * sin(t * 2));
+  }
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  // Maggie: a glowing blob of melted rock. sx/sy = squash & stretch.
+  function maggie(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, sx = 1, sy = 1, alpha = 1, bubbles = 0, t = 0 } = o;
+    if (!(R > 1) || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, R * 2.1, "#FF9A3C", 0.45);
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.body(0, 0, R, { fill: MAGMA, rim: MAGMA_RIM, lump: 0.05, seed: 2 + 0.6 * sin(t * 1.3) });
+    // hot highlights
+    K.ellipse(-R * 0.35, -R * 0.45, R * 0.28, R * 0.15, withAlpha(MAGMA_HI, 0.85), -0.5);
+    K.disc(R * 0.5, -R * 0.2, R * 0.08, withAlpha(MAGMA_HI, 0.8));
+    K.disc(-R * 0.55, R * 0.35, R * 0.06, withAlpha(MAGMA_HI, 0.7));
+    if (bubbles > 0.01) {
+      g.save();
+      K.shapePath(0, 0, R * 0.96, 2, 0.05, 2 + 0.6 * sin(t * 1.3));
+      g.clip();
+      for (const [a, b, c] of BUBS) {
+        const ph = (b + t * (0.35 + 0.3 * c)) % 1;
+        const bx = (a - 0.5) * 1.5 * R + sin(t * 2 + a * 9) * 0.05 * R;
+        const by = R * (0.95 - 1.9 * ph);
+        const br = R * (0.06 + 0.07 * c) * (0.6 + 0.6 * ph) * bubbles;
+        g.lineWidth = max(2, R * 0.025);
+        g.strokeStyle = withAlpha("#FFFFFF", 0.85 * bubbles);
+        g.fillStyle = withAlpha("#FFF1D6", 0.35 * bubbles);
+        g.beginPath();
+        g.arc(bx, by, max(0, br), 0, TAU);
+        g.fill();
+        g.stroke();
+      }
+      g.restore();
+    }
+    g.restore();
+    K.face(x + look * R * 0.05, y + R * 0.08 * sy, (R * min(sx, sy)) / 200, { mouth, blink, look, lookY });
+  }
+
+  // A friendly cone volcano. face mouth; erupt = 0..1 glow in the crater.
+  function volcano(x, gy, vh, vw, o = {}) {
+    const { mouth = "smile", blink = 0, erupt = 0, lava = 0, t = 0 } = o;
+    const top = gy - vh, cw = vw * 0.2;
+    g.save();
+    g.beginPath();
+    g.moveTo(x - vw, gy + 4);
+    g.bezierCurveTo(x - vw * 0.55, gy - vh * 0.1, x - cw * 1.2, top + vh * 0.25, x - cw, top);
+    g.quadraticCurveTo(x, top + vh * 0.08, x + cw, top);
+    g.bezierCurveTo(x + cw * 1.2, top + vh * 0.25, x + vw * 0.55, gy - vh * 0.1, x + vw, gy + 4);
+    g.closePath();
+    const grd = g.createLinearGradient(x, top, x, gy);
+    grd.addColorStop(0, "#A2826F");
+    grd.addColorStop(1, "#7E6152");
+    g.fillStyle = grd;
+    g.fill();
+    g.lineWidth = max(3, vh * 0.018);
+    g.strokeStyle = "#4E3A33";
+    g.stroke();
+    g.clip();
+    // grassy foothills
+    K.ellipse(x - vw * 0.85, gy + 10, vw * 0.4, vh * 0.22, "#4FC06D");
+    K.ellipse(x + vw * 0.85, gy + 10, vw * 0.4, vh * 0.22, "#4FC06D");
+    // lava streams down the slopes
+    if (lava > 0.01) {
+      for (const side of [-1, 1]) {
+        g.strokeStyle = MAGMA;
+        g.lineWidth = vh * 0.07;
+        g.lineCap = "round";
+        g.beginPath();
+        const n = 16;
+        for (let i = 0; i <= n * lava; i++) {
+          const q = i / n;
+          const px = x + side * (cw * 0.6 + q * vw * 0.55) + sin(q * 9 + side) * vw * 0.03;
+          const py = top + 6 + q * vh * 0.85;
+          i ? g.lineTo(px, py) : g.moveTo(px, py);
+        }
+        g.stroke();
+        g.strokeStyle = withAlpha(MAGMA_HI, 0.8);
+        g.lineWidth = vh * 0.025;
+        g.stroke();
+      }
+    }
+    g.restore();
+    // crater rim
+    K.ellipse(x, top + 2, cw * 0.95, vh * 0.05, erupt > 0.01 ? lerpColor("#4E3A33", MAGMA, erupt) : "#4E3A33");
+    if (erupt > 0.01) K.glow(x, top, vw * 0.5, "#FFB13C", 0.55 * erupt);
+    // face
+    K.face(x, gy - vh * 0.42, vh / 520, { mouth, blink, cheeks: true });
+  }
+
+  // Lava fountain from the crater (friendly, sparkly).
+  function fountain(x, top, t, t0, k, strength = 1) {
+    const tau = t - t0;
+    if (tau < 0) return;
+    K.glow(x, top - 60 * k, 260 * k * strength, "#FFC24A", 0.5);
+    FOUNT.forEach(([a, b, c], i) => {
+      const life = 1.1 + 0.5 * c;
+      if (tau < i * 0.03) return;
+      const ph = ((tau - i * 0.03) % life) / life;
+      const vx = (a - 0.5) * 520 * k, vy = (520 + 380 * b) * k * strength;
+      const s = ph * life;
+      const px = x + vx * s, py = top - vy * s + 0.5 * 1300 * k * s * s;
+      if (py > top + 40 * k) return;
+      const r = (14 + 14 * c) * k * (1 - 0.5 * ph);
+      K.disc(px, py, r, i % 3 ? MAGMA : MAGMA_HI);
+      if (i % 5 === 0) K.sparkle(px, py - r * 1.6, r * 0.8, "#FFF6C8");
+    });
+  }
+
+  // Grey puffy steam cloud above the crater.
+  function puff(x, y, k, a) {
+    if (a <= 0.01) return;
+    K.cloud(x, y, 70 * k, "#EDEAF2", 0.85 * a);
+    K.cloud(x + 70 * k, y - 50 * k, 50 * k, "#F6F4FA", 0.8 * a);
+  }
+
+  // Bath tub inset with a rising bubble.
+  function bathInset(x, y, k, a, t, t0) {
+    if (a <= 0.01) return;
+    g.save();
+    g.globalAlpha *= a;
+    g.translate(x, y);
+    g.scale(a, a);
+    K.roundRect(-190 * k, -150 * k, 380 * k, 300 * k, 40 * k, "rgba(255,255,255,0.92)", C.INK, 6 * k);
+    // tub
+    K.roundRect(-150 * k, -70 * k, 300 * k, 170 * k, 50 * k, "#FFFFFF", "#9AA6C8", 6 * k);
+    K.roundRect(-136 * k, -40 * k, 272 * k, 126 * k, 40 * k, "#7FD3F7");
+    K.roundRect(-110 * k, 98 * k, 24 * k, 30 * k, 6 * k, "#9AA6C8");
+    K.roundRect(86 * k, 98 * k, 24 * k, 30 * k, 6 * k, "#9AA6C8");
+    // bubble rising
+    const q = ((t - t0) * 0.7) % 1;
+    const by = lerp(70 * k, -110 * k, q);
+    g.lineWidth = 5 * k;
+    g.strokeStyle = "#3AA0D8";
+    g.fillStyle = "rgba(255,255,255,0.65)";
+    g.beginPath();
+    g.arc(0, by, 26 * k, 0, TAU);
+    g.fill();
+    g.stroke();
+    K.disc(-8 * k, by - 9 * k, 6 * k, "#FFFFFF");
+    K.arrow(70 * k, 50 * k, 70 * k, -60 * k, 12 * k, C.CYAN);
+    g.restore();
+  }
+
+  // Shaken soda bottle inset with fizz.
+  function sodaInset(x, y, k, a, t) {
+    if (a <= 0.01) return;
+    g.save();
+    g.globalAlpha *= a;
+    g.translate(x + sin(t * 30) * 6 * k * a, y);
+    g.rotate(sin(t * 22) * 0.08);
+    g.scale(a, a);
+    // bottle
+    g.beginPath();
+    g.moveTo(-60 * k, 140 * k);
+    g.lineTo(-60 * k, -20 * k);
+    g.quadraticCurveTo(-60 * k, -70 * k, -24 * k, -100 * k);
+    g.lineTo(-24 * k, -140 * k);
+    g.lineTo(24 * k, -140 * k);
+    g.lineTo(24 * k, -100 * k);
+    g.quadraticCurveTo(60 * k, -70 * k, 60 * k, -20 * k);
+    g.lineTo(60 * k, 140 * k);
+    g.quadraticCurveTo(60 * k, 160 * k, 40 * k, 160 * k);
+    g.lineTo(-40 * k, 160 * k);
+    g.quadraticCurveTo(-60 * k, 160 * k, -60 * k, 140 * k);
+    g.closePath();
+    g.fillStyle = "rgba(120,220,140,0.85)";
+    g.fill();
+    g.lineWidth = 6 * k;
+    g.strokeStyle = C.INK;
+    g.stroke();
+    K.roundRect(-30 * k, -165 * k, 60 * k, 30 * k, 8 * k, C.CORAL, C.INK, 5 * k);
+    K.roundRect(-60 * k, 10 * k, 120 * k, 60 * k, 6 * k, C.GOLD);
+    for (const [a2, b, c] of BUBS) {
+      const ph = (b + t * (0.8 + c)) % 1;
+      K.disc((a2 - 0.5) * 90 * k, lerp(140 * k, -110 * k, ph), (5 + 6 * c) * k, "rgba(255,255,255,0.8)");
+    }
+    g.restore();
+  }
+
+  function chunks(k, cxx, cyy, spread, t, part = 0, alpha = 1) {
+    CHUNKS.forEach(([a, b, c, v], i) => {
+      const ang = a * TAU;
+      const d = (0.55 + 0.6 * b) * spread;
+      const px = cxx + cos(ang) * d * (1 + part * 0.35), py = cyy + sin(ang) * d * 0.9;
+      K.rockPoly(px, py, (40 + 30 * c) * k, v, i + t * 0.05, ROCKS[i % 3], alpha);
+    });
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: melted rock rising up through solid stone.
+    { start: T.hook, end: T.deep, bg: deepBg,
+      draw: (t) => {
+        const k = kk();
+        const q = Easing.easeInOutCubic(clamp((t - at("rise")) / 2.0));
+        const my = K.cy + lerp(330, -40, q) * k;
+        // stone pieces parting as she passes
+        CHUNKS.forEach(([a, b, c, v], i) => {
+          const side = i % 2 ? 1 : -1;
+          const row = (i >> 1) / 7;
+          const ry = K.cy + lerp(-330, 430, row) * k;
+          const near = 1 - clamp(Math.abs(ry - my) / (260 * k));
+          const px = K.cx + side * (150 + 90 * a + 70 * near) * k;
+          K.rockPoly(px, ry, (55 + 25 * c) * k, v, i * 0.7, ROCKS[i % 3]);
+        });
+        const k0 = K.pop(t, 0.15, 0.5);
+        const R = 120 * k * k0;
+        maggie(K.cx, my, R, { mouth: t > at("stone") ? "grin" : "smile", sx: 1 - 0.1 * K.bump(t, at("rise"), 0.6), sy: 1 + 0.12 * K.bump(t, at("rise"), 0.6), lookY: -0.6, blink: blinkP(t, 1), t });
+        if (t > at("rise")) K.arrow(K.cx, my + R + 170 * k, K.cx, my + R + 40 * k, 22 * k, C.CYAN, smoothstep(at("rise"), at("rise") + 0.3, t));
+        K.burst(K.cx, my, t, at("stone"), R * 1.3);
+      },
+      ui: (t) => {
+        K.headline("A CLEVER TRICK!", t, 0.3, T.deep);
+        K.label("SOLID STONE", K.cx, K.cy + (K.P ? 420 : 360) * kk(), t, at("solid") - 0.05, T.deep, { size: 60 });
+      } },
+
+    // 2. Deep under a volcano it's so hot that rock melts.
+    { start: T.deep, end: T.meet, bg: earthBg,
+      draw: (t) => {
+        const { k, gy, vh, vw, deepY } = L();
+        volcano(K.cx, gy, vh, vw, { mouth: "smile", blink: blinkP(t) });
+        const hot = smoothstep(at("hot", 1) - 0.2, at("hot", 1) + 0.6, t);
+        K.glow(K.cx, deepY, 420 * k, "#FF7A2F", 0.25 + 0.5 * hot);
+        const melt = smoothstep(at("melts") - 0.3, at("melts") + 0.5, t);
+        for (let i = 0; i < 5; i++) {
+          const px = K.cx + (i - 2) * 120 * k, py = deepY + (i % 2 ? 20 : -15) * k;
+          const col = lerpColor(ROCKS[i % 3], MAGMA, melt);
+          K.rockPoly(px, py + melt * 12 * k, (48 - 10 * melt) * k, CHUNKS[i][3], i, col, 1 - 0.6 * melt);
+          if (melt > 0.05) K.body(px, py + 14 * k, 44 * k * melt, { fill: MAGMA, rim: MAGMA_RIM });
+        }
+        // heat waves
+        for (let i = 0; i < 3; i++) {
+          const x = K.cx + (i - 1) * 180 * k;
+          K.flowLine([[x, deepY - 70 * k], [x + 18 * k, deepY - 110 * k], [x - 10 * k, deepY - 150 * k]], t, C.ORANGE, 0.8 * hot, 8);
+        }
+      },
+      ui: (t) => {
+        const { gy, vh, k } = L();
+        K.headline("SO HOT DOWN DEEP!", t, at("hot", 1) - 0.2, T.meet, C.GOLD, K.P ? 82 : 76);
+        K.label("VOLCANO", K.cx + (K.P ? 300 : 420) * k, gy - vh * 0.75, t, at("volcano", 1) - 0.1, at("hot", 1) - 0.25, { size: 56, color: C.WHITE });
+      } },
+
+    // 3. Meet Maggie, a glowing blob of melted rock.
+    { start: T.meet, end: T.light, bg: deepBg,
+      draw: (t) => {
+        const k = kk();
+        const k0 = K.pop(t, at("maggie", 1) - 0.1, 0.55);
+        const glowP = 0.5 + 0.5 * sin(t * 4);
+        K.glow(K.cx, K.cy, 420 * k * (1 + 0.4 * smoothstep(at("glowing"), at("glowing") + 0.4, t)), "#FFD27A", 0.25 + 0.15 * glowP);
+        maggie(K.cx, K.cy, 210 * k * k0, { mouth: "grin", blink: blinkP(t, 0.4), sx: 1 + 0.05 * sin(t * 3), sy: 1 - 0.05 * sin(t * 3), t });
+        for (let i = 0; i < 6; i++) {
+          const a = i / 6 * TAU + t * 0.4;
+          K.sparkle(K.cx + cos(a) * 320 * k, K.cy + sin(a) * 280 * k, 18 * k * (0.6 + 0.4 * sin(t * 3 + i)) * k0, "#FFF0B0");
+        }
+      },
+      ui: (t) => {
+        K.headline("MEET MAGGIE!", t, at("maggie", 1) - 0.1, T.light);
+        K.label("MELTED ROCK", K.cx, K.cy + 330 * kk(), t, at("melted", 2) - 0.1, T.light, { size: 64, color: MAGMA_HI });
+      } },
+
+    // 4. Lighter than the rock around her → she floats up, like a bubble in a bath.
+    { start: T.light, end: T.squeeze, bg: deepBg,
+      draw: (t) => {
+        const k = kk();
+        const up = Easing.easeInOutCubic(clamp((t - at("floats")) / 1.2));
+        const my = K.cy + lerp(60, -170, up) * k;
+        const P = K.P;
+        // heavy solid rock around her (stays put)
+        const rk = [[-330, 70, 95], [330, 60, 90], [-250, -210, 70], [250, -220, 75]];
+        rk.forEach(([dx, dy, r], i) => {
+          const x = K.cx + dx * k * (P ? 1 : 1.5), y = K.cy + dy * k;
+          K.rockPoly(x, y, r * k, CHUNKS[i + 4][3], i, ROCKS[i % 3]);
+          if (t > at("lighter", 1) && t < at("bubble") - 0.1) K.arrow(x, y + r * k + 15 * k, x, y + r * k + 95 * k, 14 * k, C.CORAL, smoothstep(at("lighter", 1), at("lighter", 1) + 0.3, t) * (1 - smoothstep(at("bubble") - 0.4, at("bubble") - 0.1, t)));
+        });
+        maggie(K.cx, my, 140 * k, { mouth: up > 0.3 ? "grin" : "smile", lookY: -0.5 * up, blink: blinkP(t, 2), sx: 1 - 0.08 * K.bump(t, at("floats"), 0.8), sy: 1 + 0.1 * K.bump(t, at("floats"), 0.8), t });
+        if (t > at("floats") - 0.1) {
+          const a = smoothstep(at("floats") - 0.1, at("floats") + 0.2, t);
+          K.arrow(K.cx - 70 * k, my + 260 * k, K.cx - 70 * k, my + 160 * k, 16 * k, C.CYAN, a);
+          K.arrow(K.cx + 70 * k, my + 280 * k, K.cx + 70 * k, my + 170 * k, 16 * k, C.CYAN, a);
+        }
+        bathInset(K.cx + (P ? 0 : 520 * k), K.cy + (P ? 330 : 130) * k, k, K.pop(t, at("bubble") - 0.1, 0.45), t, at("bubble"));
+      },
+      ui: (t) => {
+        const k = kk(), P = K.P;
+        K.headline("LIGHTER FLOATS UP", t, at("lighter", 1) - 0.1, T.squeeze, C.GOLD, P ? 80 : 76);
+        K.label("HEAVY ROCK", K.cx + (P ? -300 : -495) * k, K.cy + (P ? 320 : 300) * k, t, at("solid", 2) - 0.1, at("bubble") - 0.2, { size: 50, color: "#E4E0EE" });
+      } },
+
+    // 5. She squeezes through cracks and fills a big pool under the volcano.
+    { start: T.squeeze, end: T.gas, bg: earthBg,
+      draw: (t) => {
+        const { k, gy, vh, vw, chY, chRx, chRy, deepY } = L();
+        volcano(K.cx, gy, vh, vw, { mouth: "smile", blink: blinkP(t, 1.5) });
+        // cracks from deep up to the chamber
+        const crack = [[K.cx + 40 * k, deepY + 40 * k], [K.cx - 20 * k, deepY - 20 * k], [K.cx + 25 * k, chY + chRy + 40 * k], [K.cx, chY + chRy * 0.6]];
+        g.save();
+        g.strokeStyle = "#2E1A16";
+        g.lineWidth = 16 * k;
+        g.beginPath();
+        crack.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.stroke();
+        g.restore();
+        // chamber outline + fill
+        K.ellipse(K.cx, chY, chRx, chRy, "#3A221C");
+        const fill = smoothstep(at("fills") - 0.1, at("volcano", 2), t);
+        if (fill > 0.01) {
+          g.save();
+          g.beginPath();
+          g.ellipse(K.cx, chY, chRx, chRy, 0, 0, TAU);
+          g.clip();
+          g.fillStyle = MAGMA;
+          g.fillRect(K.cx - chRx, chY + chRy - 2 * chRy * fill, chRx * 2, 2 * chRy * fill + 2);
+          g.restore();
+          K.glow(K.cx, chY, chRx * 1.4, "#FFB13C", 0.4 * fill);
+        }
+        // Maggie squeezing along the crack
+        const q = clamp((t - at("squeezes")) / (at("fills") - at("squeezes") + 0.2));
+        const seg = q * (crack.length - 1);
+        const j = min(crack.length - 2, Math.floor(seg)), f = seg - j;
+        const mx = lerp(crack[j][0], crack[j + 1][0], f), my = lerp(crack[j][1], crack[j + 1][1], f);
+        const sq = K.bump(t, at("squeezes"), 1.0);
+        const R = (P0() ? 70 : 60) * k * (1 - 0.6 * fill);
+        maggie(mx, my, R, { alpha: 1 - smoothstep(0.25, 0.6, fill), mouth: q < 0.9 ? "wow" : "grin", sx: 1 - 0.35 * sq, sy: 1 + 0.3 * sq, lookY: -0.8, t });
+        if (fill > 0.3) K.face(K.cx, chY - chRy * 0.05, chRy / 230, { mouth: "grin", blink: blinkP(t) });
+      },
+      ui: (t) => {
+        const { k, chY, chRx, deepY } = L();
+        K.headline("SQUEEZE UP!", t, at("squeezes") - 0.1, T.gas);
+        K.label("CRACKS", K.cx + (K.P ? 210 : 300) * k, deepY - 60 * k, t, at("cracks") - 0.1, at("pool") - 0.2, { size: 54 });
+        K.label("BIG POOL", K.cx + chRx + (K.P ? 20 : 150) * k, chY - (K.P ? 150 : 40) * k, t, at("pool") - 0.1, T.gas, { size: 56, color: MAGMA_HI });
+      } },
+
+    // 6. Gas bubbles inside her push and push, like a shaken soda.
+    { start: T.gas, end: T.burst, bg: deepBg,
+      draw: (t) => {
+        const k = kk(), P = K.P;
+        const b = smoothstep(at("bubbles") - 0.2, at("bubbles") + 0.4, t);
+        const p1 = K.bump(t, at("push", 1), 0.4), p2 = K.bump(t, at("push", 2), 0.4);
+        const sh = smoothstep(at("shaken") - 0.2, at("shaken") + 0.3, t);
+        const puffUp = 1 + 0.08 * p1 + 0.12 * p2 + 0.08 * sh * (0.5 + 0.5 * sin(t * 18));
+        const mx = K.cx - (P ? 0 : 260) * k * sh, my = K.cy - (P ? 60 : 0) * k;
+        const R = 180 * k;
+        maggie(mx, my, R, { mouth: "wow", bubbles: b, sx: puffUp, sy: puffUp * (1 + 0.05 * p2), blink: blinkP(t, 0.7), t });
+        // pushing arrows outward/up
+        const pa = smoothstep(at("push", 1) - 0.1, at("push", 1) + 0.2, t);
+        for (const a of [-PI / 2, -PI / 2 - 0.7, -PI / 2 + 0.7]) {
+          const r0 = R * puffUp * 1.1, r1 = r0 + 90 * k;
+          K.arrow(mx + cos(a) * r0, my + sin(a) * r0, mx + cos(a) * r1, my + sin(a) * r1, 16 * k, C.CYAN, pa);
+        }
+        sodaInset(K.cx + (P ? 290 : 380) * k, K.cy + (P ? 300 : 40) * k, k, K.pop(t, at("shaken") - 0.1, 0.4), t);
+      },
+      ui: (t) => {
+        const k = kk(), P = K.P;
+        K.headline("PUSH AND PUSH!", t, at("push", 1) - 0.1, T.burst);
+        K.label("GAS BUBBLES", K.cx - (P ? 0 : 0) * k, K.cy + (P ? 230 : 300) * k, t, at("gas") - 0.05, at("push", 1) + 0.2, { size: 60, color: C.WHITE });
+      } },
+
+    // 7. Whoosh! Maggie bursts out of the top!
+    { start: T.burst, end: T.names, bg: earthBg,
+      draw: (t) => {
+        const { k, gy, vh, vw, chY, chRx, chRy } = L();
+        const top = gy - vh;
+        const e = smoothstep(T.burst, T.burst + 0.4, t);
+        // glowing pipe and pool
+        g.save();
+        g.strokeStyle = MAGMA;
+        g.lineWidth = 26 * k;
+        g.beginPath();
+        g.moveTo(K.cx, chY);
+        g.quadraticCurveTo(K.cx - 20 * k, (chY + top) / 2, K.cx, top + 10 * k);
+        g.stroke();
+        g.restore();
+        K.ellipse(K.cx, chY, chRx, chRy, MAGMA);
+        K.glow(K.cx, chY, chRx * 1.4, "#FFB13C", 0.4);
+        puff(K.cx - 160 * k, top - 120 * k, k, smoothstep(T.burst, T.burst + 0.8, t));
+        fountain(K.cx, top, t, T.burst + 0.05, k, K.P ? 0.75 : 0.55);
+        volcano(K.cx, gy, vh, vw, { mouth: t < at("bursts", 1) ? "wow" : "grin", erupt: e, lava: smoothstep(at("bursts", 1), at("top") + 0.5, t), t });
+        // Maggie pops up out of the crater
+        const mq = K.pop(t, at("bursts", 1) - 0.1, 0.5);
+        const my = top - lerp(0, K.P ? 120 : 85, mq) * k + 6 * sin(t * 6) * k;
+        maggie(K.cx, my, (K.P ? 70 : 58) * k * mq, { mouth: "grin", blink: blinkP(t, 0.2), t });
+        K.burst(K.cx, my, t, at("top"), 120 * k, "#FFF6C8");
+      },
+      ui: (t) => {
+        const { k, gy, vh } = L();
+        K.headline("WHOOSH!", t, T.burst + 0.05, T.names, C.GOLD, K.P ? 110 : 88);
+      } },
+
+    // 8. Underground it's magma; outside it's lava.
+    { start: T.names, end: T.end2, bg: earthBg,
+      draw: (t) => {
+        const { k, gy, vh, vw, chY, chRx, chRy } = L();
+        const top = gy - vh;
+        g.save();
+        g.strokeStyle = MAGMA;
+        g.lineWidth = 22 * k;
+        g.beginPath();
+        g.moveTo(K.cx, chY);
+        g.quadraticCurveTo(K.cx - 20 * k, (chY + top) / 2, K.cx, top + 10 * k);
+        g.stroke();
+        g.restore();
+        const m = K.bump(t, at("magma"), 0.5), l = K.bump(t, at("lava"), 0.5);
+        K.ellipse(K.cx, chY, chRx * (1 + 0.06 * m), chRy * (1 + 0.06 * m), MAGMA);
+        K.glow(K.cx, chY, chRx * 1.5, "#FFB13C", 0.35 + 0.3 * m);
+        K.face(K.cx, chY - chRy * 0.05, chRy / 230, { mouth: "grin", blink: blinkP(t, 0.5) });
+        puff(K.cx - 150 * k, top - 110 * k, k, 1);
+        volcano(K.cx, gy, vh, vw, { mouth: "smile", erupt: 0.6, lava: 1, blink: blinkP(t, 1.1), t });
+        K.glow(K.cx + vw * 0.4, gy - vh * 0.35, 160 * k, "#FFD27A", 0.5 * l);
+        // arrows pointing at each name
+        const ma = smoothstep(at("magma") - 0.15, at("magma") + 0.2, t);
+        const la = smoothstep(at("lava") - 0.15, at("lava") + 0.2, t);
+        const P = K.P;
+        K.arrow(K.cx - chRx - (P ? 60 : 150) * k, chY + (P ? 120 : 20) * k, K.cx - chRx * 0.85, chY + 20 * k, 14 * k, C.GOLD, ma);
+        K.arrow(K.cx + vw * (P ? 0.7 : 0.75), gy - vh * (P ? 0.95 : 0.8), K.cx + vw * 0.42, gy - vh * 0.45, 14 * k, C.GOLD, la);
+      },
+      ui: (t) => {
+        const { k, gy, vh, vw, chY, chRx } = L();
+        const P = K.P;
+        K.headline("TWO NAMES!", t, at("call") - 0.1, T.end2);
+        K.label("MAGMA", K.cx - chRx - (P ? 60 : 240) * k, chY + (P ? 170 : 20) * k, t, at("magma") - 0.1, T.end2, { size: 64, color: MAGMA_HI });
+        K.label("LAVA", K.cx + vw * (P ? 0.7 : 0.9), gy - vh * (P ? 1.12 : 0.9), t, at("lava") - 0.1, T.end2, { size: 64, color: MAGMA_HI });
+      } },
+
+    // 9. Takeaway: lighter rock rises, then bursts out!
+    { start: T.end2, end: T.end + 1, bg: earthBg,
+      draw: (t) => {
+        const { k, gy, vh, vw, chY, chRx, chRy, deepY } = L();
+        const top = gy - vh;
+        volcano(K.cx, gy, vh, vw, { mouth: "grin", erupt: smoothstep(at("bursts", 2) - 0.2, at("bursts", 2) + 0.2, t), lava: 0.6, blink: blinkP(t, 0.3), t });
+        K.ellipse(K.cx, chY, chRx * 0.8, chRy * 0.8, withAlpha(MAGMA, 0.7));
+        // Maggie rides up from deep to the top
+        const q = Easing.easeInOutCubic(clamp((t - at("rises")) / (at("bursts", 2) - at("rises") + 0.2)));
+        const out = K.pop(t, at("bursts", 2), 0.45);
+        const my = lerp(deepY - 20 * k, top + 20 * k, q) - out * (K.P ? 120 : 85) * k;
+        const a = smoothstep(at("rises") - 0.2, at("rises") + 0.2, t) * (1 - smoothstep(at("bursts", 2), at("bursts", 2) + 0.3, t));
+        K.arrow(K.cx + 120 * k, deepY, K.cx + 120 * k, top + 60 * k, 20 * k, C.CYAN, a);
+        maggie(K.cx, my, (K.P ? 70 : 58) * k, { mouth: "grin", sx: 1 - 0.1 * a, sy: 1 + 0.12 * a, blink: blinkP(t, 0.9), t });
+        K.burst(K.cx, my, t, at("bursts", 2), 110 * k);
+        if (t > at("bursts", 2)) for (let i = 0; i < 5; i++) {
+          const ang = -PI / 2 + (i - 2) * 0.5;
+          K.sparkle(K.cx + cos(ang) * 150 * k, top + sin(ang) * 120 * k - 40 * k, 16 * k * (0.6 + 0.4 * sin(t * 4 + i)), "#FFF0B0");
+        }
+      },
+      ui: (t) => K.headline("UP AND OUT!", t, at("lighter", 2) - 0.05, T.end + 1) },
+  ];
+  function P0() { return K.P; }
+
+  K.run(st, SCENES, { background: earthBg });
+</script></body></html>

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Upload a rendered episode to DaddyButWhy? using <episode>/meta.json, or update the metadata of an
+// Upload a rendered episode to DaddyWhy? (DW_LANG=vi → the Vietnamese channel) using <episode>/meta.json, or update the metadata of an
 // already-uploaded one (--meta-only). Audience: NOT made for kids by default (owner's choice, 2026-12-16);
 // set "madeForKids": true in meta.json or pass --made-for-kids to change it per video.
 //   node shorts/factory/upload.mjs <id> [--privacy private|unlisted|public] [--publish-at 2027-01-01T09:00:00Z] [--meta-only]
 import fs from "node:fs";
 import path from "node:path";
-import { REPO, arg, has, episodeDir, getQuestion, updateQuestion, rel } from "./lib.mjs";
+import { REPO, PROFILE, arg, has, episodeDir, getQuestion, updateQuestion, rel } from "./lib.mjs";
 import { accessToken, yt, myChannel } from "../../tools/youtube/lib.mjs";
 
 const q = getQuestion(process.argv[2]);
@@ -20,8 +20,8 @@ const snippet = {
   description: meta.description.slice(0, 4900),
   tags: meta.tags,
   categoryId: "27", // Education
-  defaultLanguage: "en",
-  defaultAudioLanguage: "en",
+  defaultLanguage: PROFILE.language,
+  defaultAudioLanguage: PROFILE.language,
 };
 const status = {
   privacyStatus: publishAt ? "private" : privacy,

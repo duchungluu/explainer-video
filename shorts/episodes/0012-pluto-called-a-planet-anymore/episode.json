@@ -1,0 +1,14 @@
+{
+  "id": "0012-pluto-called-a-planet-anymore",
+  "question": "Why isn't Pluto called a planet anymore?",
+  "gist": "Pluto is small and shares its neighborhood with many similar icy worlds, so scientists call it a dwarf planet.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 35.472
+}

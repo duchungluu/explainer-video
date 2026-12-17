@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why isn't Pluto called a planet anymore? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, abs, sqrt } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,                  // "Pluto is smaller than our Moon!"
+    far: at("this"),          // "This little icy world lives far away, past Neptune."
+    ninth: at("for"),         // "For many years, we called Pluto the ninth planet."
+    more: at("then"),         // "Then scientists found lots more icy worlds out there, and some are almost as big as Pluto!"
+    clear: at("fullsize"),    // "A full-size planet is so big, its gravity clears its whole path around the Sun."
+    crowd: at("but"),         // "But Pluto's neighborhood is crowded with icy friends."
+    dwarf: at("so", 2),       // "So scientists made a new group for worlds like Pluto: dwarf planets!"
+    belt: at("that"),         // "That icy neighborhood is called the Kuiper Belt."
+    heart: at("and", 2),      // "And Pluto has a giant heart. Small, but super special!"
+  };
+  T.clear -= 0.3; // cut slightly ahead of "A full-size"
+
+  const st = K.createEpisode({ id: "0012-pluto-called-a-planet-anymore", title: "Why isn't Pluto called a planet anymore?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("pluto"), "pop"], [at("smaller"), "pop"], [at("moon"), "chime"],
+      [T.far, "whoosh"], [at("far"), "radar_ping"], [at("neptune"), "pop"],
+      [T.ninth, "whoosh"], [T.ninth + 0.25, "click"], [T.ninth + 0.65, "click"], [T.ninth + 1.05, "click"], [T.ninth + 1.45, "click"], [at("pluto", 2), "chime"],
+      [T.more, "whoosh"], [at("lots"), "pop"], [at("worlds"), "pop"], [at("almost") - 0.5, "riser"], [at("big"), "pop"],
+      [T.clear, "whoosh"], [at("gravity"), "marker"], [at("sun"), "chime"],
+      [T.crowd, "whoosh"], [at("crowded"), "pop"], [at("friends"), "pop"],
+      [T.dwarf, "whoosh"], [at("group"), "marker"], [at("dwarf") - 0.6, "riser"], [at("dwarf"), "chime"],
+      [T.belt, "whoosh"], [at("kuiper"), "radar_ping"],
+      [T.heart, "whoosh"], [at("heart"), "chime"], [at("special"), "pop"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const rng = K.createRng("pluto-0012");
+
+  const PLUTO = "#EBCDAA", PLUTO_RIM = "#8C6449", PLUTO_DARK = "#B9805F", HEART = "#FFF6EA";
+  const ICY = [["#CFE6FF", "#5E86B8"], ["#E4D6FF", "#7A62B0"], ["#FFDCE7", "#B8607E"], ["#D3F4E8", "#4E9C83"], ["#F6E7CF", "#A07E52"]];
+
+  // ── Characters & props ─────────────────────────────────────────────────────
+  function heartPath(x, y, s) {
+    g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const a = (i / 60) * TAU;
+      const hx = 16 * sin(a) ** 3;
+      const hy = -(13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a));
+      const px = x + (hx / 17) * s, py = y + (hy / 17) * s;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.closePath();
+  }
+
+  // Pluto, the hero: a peachy-tan icy world. heart 0..1 = how bright the famous heart is.
+  function pluto(x, y, R, o = {}) {
+    const { faceOpts = { mouth: "smile" }, heart = 0.35, alpha = 1, faceOn = true, glowA = 0.3 } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, R * 1.7, "#FFD9B0", glowA);
+    K.disc(x, y, R, PLUTO);
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
+    // darker reddish-brown band along the lower left
+    K.ellipse(x - R * 0.7, y + R * 0.55, R * 0.62, R * 0.3, withAlpha(PLUTO_DARK, 0.75), -0.35);
+    K.ellipse(x - R * 0.05, y + R * 0.92, R * 0.45, R * 0.2, withAlpha(PLUTO_DARK, 0.6), 0.1);
+    K.disc(x - R * 0.45, y - R * 0.62, R * 0.08, withAlpha(PLUTO_DARK, 0.45));
+    K.disc(x + R * 0.62, y - R * 0.38, R * 0.06, withAlpha(PLUTO_DARK, 0.45));
+    // the heart (a giant icy plain)
+    if (heart > 0.01) {
+      heartPath(x + R * 0.44, y + R * 0.56, R * 0.24);
+      g.fillStyle = withAlpha(HEART, clamp(heart));
+      g.fill();
+    }
+    const grd = g.createRadialGradient(x - R * 0.4, y - R * 0.45, R * 0.1, x, y, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.28)");
+    grd.addColorStop(0.55, "rgba(255,255,255,0)");
+    grd.addColorStop(1, "rgba(40,10,40,0.42)");
+    g.fillStyle = grd;
+    g.fillRect(x - R * 2, y - R * 2, R * 4, R * 4);
+    g.restore();
+    g.lineWidth = max(3, R * 0.045);
+    g.strokeStyle = PLUTO_RIM;
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    if (faceOn) K.face(x - R * 0.04, y - R * 0.04, R / 200, faceOpts);
+    g.restore();
+  }
+
+  // A small icy neighbor with its own face. sx/sy squash for egg shapes.
+  function icy(x, y, R, i, o = {}) {
+    const { mouth = "smile", blink = 0, faceOn = true, sx = 1, sy = 1, alpha = 1 } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    const [fill, rim] = ICY[i % ICY.length];
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.save();
+    g.scale(sx, sy);
+    K.body(0, 0, R, { lump: 0.05, seed: 1 + i * 0.7, fill, rim });
+    g.restore();
+    if (faceOn && R > 12 * K.u) K.face(0, R * 0.05 * sy, (R * min(sx, sy)) / 200 * 1.05, { mouth, blink, cheeks: R > 22 * K.u });
+    g.restore();
+  }
+
+  function simplePlanet(x, y, R, kind) {
+    if (R < 1) return;
+    const COL = {
+      mercury: ["#BFB6AC", "#6E655E"], venus: ["#F4CC82", "#A97E3C"], mars: ["#E2643E", "#8E2E1E"],
+      jupiter: ["#E9BE8E", "#94643F"], saturn: ["#F2D98F", "#A88B45"], uranus: ["#A4EAEE", "#4C9DA6"], neptune: ["#4F7FF2", "#2A4CAA"],
+    }[kind];
+    if (kind === "earth") { K.body(x, y, R, {}); return; }
+    if (kind === "saturn") {
+      g.save(); g.lineWidth = R * 0.22; g.strokeStyle = "#D9B96A";
+      g.beginPath(); g.ellipse(x, y, R * 1.6, R * 0.42, -0.25, PI, TAU); g.stroke(); g.restore();
+    }
+    K.disc(x, y, R, COL[0]);
+    if (kind === "jupiter" || kind === "saturn") {
+      g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
+      g.fillStyle = withAlpha(COL[1], 0.35);
+      for (const [dy, h] of [[-0.45, 0.12], [-0.12, 0.16], [0.25, 0.12], [0.55, 0.1]]) g.fillRect(x - R, y + dy * R, 2 * R, h * R);
+      if (kind === "jupiter") K.ellipse(x + R * 0.3, y + R * 0.3, R * 0.2, R * 0.12, "#D9744A");
+      g.restore();
+    }
+    K.glow(x - R * 0.35, y - R * 0.4, R * 0.8, "#FFFFFF", 0.25);
+    g.lineWidth = max(2, R * 0.07); g.strokeStyle = COL[1];
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    if (kind === "saturn") {
+      g.save(); g.lineWidth = R * 0.22; g.strokeStyle = "#D9B96A";
+      g.beginPath(); g.ellipse(x, y, R * 1.6, R * 0.42, -0.25, 0, PI); g.stroke(); g.restore();
+    }
+  }
+
+  function neptune(x, y, R, o = {}) {
+    if (R < 1) return;
+    K.glow(x, y, R * 1.6, "#5A8CFF", 0.3);
+    K.disc(x, y, R, "#4F7FF2");
+    g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
+    g.fillStyle = "rgba(255,255,255,0.12)";
+    g.fillRect(x - R, y - R * 0.55, 2 * R, R * 0.14);
+    g.fillRect(x - R, y + R * 0.5, 2 * R, R * 0.12);
+    const grd = g.createRadialGradient(x - R * 0.4, y - R * 0.45, R * 0.1, x, y, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.25)"); grd.addColorStop(0.55, "rgba(255,255,255,0)"); grd.addColorStop(1, "rgba(10,10,60,0.45)");
+    g.fillStyle = grd; g.fillRect(x - R * 2, y - R * 2, R * 4, R * 4);
+    g.restore();
+    g.lineWidth = max(3, R * 0.045); g.strokeStyle = "#2A4CAA";
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    K.face(x, y + R * 0.08, R / 200, o.faceOpts || { mouth: "smile" });
+  }
+
+  function dashedEllipse(x, y, rx, ry, color, alpha, w, dash, off = 0) {
+    g.save();
+    g.globalAlpha *= alpha;
+    g.setLineDash(dash);
+    g.lineDashOffset = off;
+    g.strokeStyle = color;
+    g.lineWidth = w;
+    g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.stroke();
+    g.restore();
+  }
+
+  // ── Scatter data (deterministic) ───────────────────────────────────────────
+  const FR3 = [[-330, -300, 48, 1], [300, -330, 40, 2], [-395, 40, 36, 3], [-280, 300, 52, 0], [60, 365, 34, 4], [330, 330, 44, 1], [10, -385, 30, 3]];
+  const CROWD = Array.from({ length: 30 }, (_, i) => ({ f: (i + rng() * 0.6) / 30, off: rng() * 2 - 1, r: 12 + rng() * 26, c: i % 5, ph: rng() * TAU }));
+  const DUST = Array.from({ length: 46 }, (_, i) => ({ a: (i / 46) * TAU + rng() * 0.08, dr: rng() * 2 - 1, r: 5 + rng() * 7, c: rng() }));
+  const BELT = Array.from({ length: 260 }, () => ({ rr: rng(), a: rng() * TAU, s: 2.5 + rng() * 5, c: rng() }));
+  const ORBITS = [55, 75, 95, 118, 165, 205, 245, 285];
+  const PCOL = ["#BFB6AC", "#F4CC82", "#2FA8E8", "#E2643E", "#E9BE8E", "#F2D98F", "#A4EAEE", "#4F7FF2"];
+  const ROW = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"];
+  const ROWR = [18, 27, 29, 22, 55, 48, 36, 35];
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: Pluto next to our Moon — Pluto is smaller.
+    { start: 0, end: T.far,
+      draw: (t) => {
+        const k = kk(), sp = K.P ? 1 : 1.35;
+        const mk = K.pop(t, at("smaller"), 0.5);
+        const pk = K.pop(t, 0.05, 0.5);
+        const bob = sin(t * 2.2) * 8 * k;
+        K.moon(K.cx - 205 * k * sp, K.cy + bob * 0.5, 200 * k, mk, { mouth: t > at("moon") ? "grin" : "smile", blink: blinkAt(t, 1.6) });
+        pluto(K.cx + 250 * k * sp, K.cy + 60 * k - bob, 137 * k * pk, {
+          faceOpts: { mouth: t < at("smaller") ? "smile" : t < at("moon") + 0.3 ? "wow" : "grin", blink: blinkAt(t, 0.9), look: -0.6 * mk } });
+        if (t > at("moon")) {
+          // size bars: Moon taller, Pluto shorter
+          const q = Easing.easeOutCubic(clamp((t - at("moon")) / 0.4));
+          const yb = K.cy + 260 * k;
+          g.save(); g.globalAlpha *= q; g.lineWidth = 8 * k; g.strokeStyle = C.CYAN; g.lineCap = "round";
+          g.beginPath(); g.moveTo(K.cx - 205 * k * sp - 200 * k, yb); g.lineTo(K.cx - 205 * k * sp + 200 * k, yb); g.stroke();
+          g.strokeStyle = C.GOLD;
+          g.beginPath(); g.moveTo(K.cx + 250 * k * sp - 137 * k, yb); g.lineTo(K.cx + 250 * k * sp + 137 * k, yb); g.stroke();
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        const k = kk(), sp = K.P ? 1 : 1.35, s = K.P ? 60 : 52;
+        K.headline("SMALLER THAN OUR MOON", t, at("smaller"), T.far);
+        K.label("MOON", K.cx - 205 * k * sp, K.cy + 330 * k, t, at("moon"), T.far, { size: s, color: "#E4E1F2" });
+        K.label("PLUTO", K.cx + 250 * k * sp, K.cy + 330 * k, t, 0.3, T.far, { size: s, color: C.GOLD });
+      } },
+
+    // 2. Far away, past Neptune.
+    { start: T.far, end: T.ninth,
+      draw: (t) => {
+        const k = kk();
+        const sx = -40 * k, sy = K.cy;
+        const nx = K.W * (K.P ? 0.45 : 0.46), ny = K.cy - 30 * k;
+        const px = K.W * (K.P ? 0.8 : 0.8), py = K.cy + 40 * k;
+        const nr = sqrt((nx - sx) ** 2 + (ny - sy) ** 2), pr = sqrt((px - sx) ** 2 + (py - sy) ** 2);
+        dashedEllipse(sx, sy, nr, nr, "#9FB8FF", 0.35, 4 * k, [14 * k, 16 * k], -t * 30);
+        dashedEllipse(sx, sy, pr, pr, "#FFD9B0", 0.35, 4 * k, [14 * k, 16 * k], -t * 30);
+        K.sun(sx, sy, 190 * k, t, 1, { mouth: "smile", blink: blinkAt(t, 3.4) });
+        neptune(nx, ny, 120 * k * K.pop(t, at("neptune"), 0.45), { faceOpts: { mouth: "smile", blink: blinkAt(t, 5.2), look: 0.7 } });
+        const slide = Easing.easeOutCubic(clamp((t - T.far) / 0.9));
+        const ang = -0.12 + 0.12 * slide + 0.01 * (t - T.far);
+        const ppx = sx + pr * cos(Math.atan2(py - sy, px - sx) + ang), ppy = sy + pr * sin(Math.atan2(py - sy, px - sx) + ang);
+        pluto(ppx + (1 - slide) * 300 * k, ppy, 78 * k, { faceOpts: { mouth: t > at("past") ? "grin" : "smile", blink: blinkAt(t, 3.0) } });
+        if (t > at("past")) {
+          const q = clamp((t - at("past")) / 0.4);
+          K.arrow(nx + 140 * k, ny + 10 * k, lerp(nx + 140 * k, ppx - 95 * k, Easing.easeOutCubic(q)), lerp(ny + 10 * k, ppy, Easing.easeOutCubic(q)), 12 * k, C.GOLD, q);
+        }
+      },
+      ui: (t) => {
+        const k = kk(), s = K.P ? 54 : 48;
+        K.headline("WAY PAST NEPTUNE", t, at("past"), T.ninth);
+        K.label("NEPTUNE", K.W * (K.P ? 0.45 : 0.46), K.cy + 160 * k, t, at("neptune"), T.ninth, { size: s, color: "#9FC0FF" });
+        K.label("PLUTO", K.W * 0.8, K.cy + 205 * k, t, at("icy") + 0.2, T.ninth, { size: s, color: C.GOLD });
+        K.label("SUN", 95 * k, K.cy + 260 * k, t, T.far + 0.3, T.ninth, { size: s, color: C.ORANGE });
+      } },
+
+    // 3. Long ago, we called Pluto the ninth planet.
+    { start: T.ninth, end: T.more,
+      draw: (t) => {
+        const k = kk(), gap = 28 * k;
+        const pr = 60 * k;
+        const widths = ROWR.map((r, i) => 2 * r * k * (i === 5 ? 1.6 : 1) + gap);
+        const total = widths.reduce((a, b) => a + b, 0) + 2 * pr;
+        let x = K.cx - total / 2;
+        const y = K.cy + 30 * k;
+        ROW.forEach((kind, i) => {
+          const w = widths[i];
+          const pk = K.pop(t, T.ninth + 0.2 * i, 0.4);
+          simplePlanet(x + (w - gap) / 2, y + sin(t * 2 + i) * 4 * k, ROWR[i] * k * pk, kind);
+          x += w;
+        });
+        const p0 = at("pluto", 2);
+        const pk = K.pop(t, p0 - 0.15, 0.5);
+        const pxx = x + pr, pyy = y - 50 * k * Easing.easeOutCubic(clamp((t - p0) / 0.5));
+        if (t > p0) {
+          g.save(); g.globalAlpha *= clamp((t - p0) / 0.3);
+          g.lineWidth = 7 * k; g.strokeStyle = C.GOLD; g.setLineDash([12 * k, 10 * k]); g.lineDashOffset = -t * 40;
+          g.beginPath(); g.arc(pxx, pyy, pr * 1.3, 0, TAU); g.stroke(); g.restore();
+        }
+        pluto(pxx, pyy, pr * pk, { faceOpts: { mouth: t > at("ninth") ? "grin" : "smile", blink: blinkAt(t, 8.6) } });
+        K.burst(pxx, pyy, t, at("ninth"), pr * 1.5, C.GOLD);
+        // little counting dots under each planet
+        const n = clamp(Math.floor((t - T.ninth) / 0.2) + 1, 0, 9);
+        for (let i = 0; i < 9 && t > T.ninth; i++) K.disc(K.cx + (i - 4) * 26 * k, y + 150 * k, (i < n ? 7 : 4) * k, i < n ? (i === 8 ? C.GOLD : "#BFC8FF") : "rgba(255,255,255,0.2)");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("PLANET NUMBER 9", t, at("called"), T.more);
+      } },
+
+    // 4. More icy worlds — some almost as big as Pluto.
+    { start: T.more, end: T.clear,
+      draw: (t) => {
+        const k = kk(), sp = K.P ? 1 : 1.5;
+        const shift = Easing.easeInOutCubic(clamp((t - at("almost") + 0.2) / 0.6));
+        const bigK = K.pop(t, at("almost"), 0.55);
+        FR3.forEach(([fx, fy, fr, c], i) => {
+          const pk = K.pop(t, at("lots") + i * 0.17, 0.45);
+          icy(K.cx + fx * k * sp, K.cy + fy * k + sin(t * 2 + i) * 6 * k, fr * k * pk, c, { blink: blinkAt(t, 11.5 + i * 0.4) });
+        });
+        icy(K.cx + 230 * k * sp, K.cy + sin(t * 1.7) * 6 * k, 128 * k * bigK, 1, { mouth: t > at("big") ? "grin" : "smile", blink: blinkAt(t, 13.9), sx: 1.02 });
+        pluto(K.cx - 170 * k * sp * shift, K.cy + sin(t * 1.9 + 1) * 6 * k, 140 * k, {
+          faceOpts: { mouth: t > at("lots") && t < at("big") + 0.5 ? "wow" : "grin", blink: blinkAt(t, 10.0), look: lerp(0, 0.8, bigK) } });
+        if (t > at("found")) K.burst(K.cx, K.cy, t, at("found"), 280 * k, "#CFE6FF");
+      },
+      ui: (t) => {
+        K.headline("MORE ICY WORLDS", t, at("found"), T.clear);
+      } },
+
+    // 5. A full-size planet's gravity clears its path around the Sun.
+    { start: T.clear, end: T.crowd,
+      draw: (t) => {
+        const k = kk();
+        const rx = (K.P ? 360 : 560) * k, ry = (K.P ? 270 : 250) * k;
+        const ox = K.cx, oy = K.cy + 10 * k;
+        const a0 = -PI / 2 - 0.25;
+        const prog = clamp((t - at("fullsize")) / (at("sun") + 0.2 - at("fullsize")));
+        const trav = prog * TAU * 0.97;
+        const pa = a0 + trav;
+        const plx = ox + rx * cos(pa), ply = oy + ry * sin(pa);
+        dashedEllipse(ox, oy, rx, ry, "#FFFFFF", 0.25, 4 * k, [12 * k, 14 * k]);
+        // cleared stretch glows behind the planet
+        if (trav > 0.01) {
+          g.save(); g.strokeStyle = withAlpha(C.CYAN, 0.75); g.lineWidth = 12 * k; g.lineCap = "round";
+          g.beginPath(); g.ellipse(ox, oy, rx, ry, 0, a0, pa); g.stroke(); g.restore();
+        }
+        K.sun(ox, oy, 72 * k, t, 1, { mouth: "smile", blink: blinkAt(t, 16.2) });
+        DUST.forEach((d, i) => {
+          let rel = (d.a - a0) % TAU; if (rel < 0) rel += TAU;
+          const ahead = rel - trav;
+          if (ahead < 0) return; // swept up
+          const pull = 1 - smoothstep(0, 0.45, ahead);
+          const r0x = ox + (rx + d.dr * 22 * k) * cos(d.a), r0y = oy + (ry + d.dr * 22 * k) * sin(d.a);
+          const xx = lerp(r0x, plx, pull * 0.85), yy = lerp(r0y, ply, pull * 0.85);
+          K.rockPoly(xx, yy, d.r * k * (1 - pull * 0.6), [1, 0.8, 1.1, 0.9, 1, 0.75], d.a * 3, lerpColor("#B9A796", "#CFE6FF", d.c), 1);
+        });
+        if (t > at("gravity")) {
+          const q = K.fadeWindow(t, at("gravity"), at("sun") + 0.2, 0.3);
+          for (const da of [-0.9, 0, 0.9]) {
+            const dirx = -sin(pa) * rx, diry = cos(pa) * ry, L = sqrt(dirx * dirx + diry * diry);
+            const ux = dirx / L, uy = diry / L;
+            const bx = plx + (ux * cos(da) - uy * sin(da)) * 170 * k, by = ply + (uy * cos(da) + ux * sin(da)) * 170 * k;
+            K.arrow(bx, by, lerp(bx, plx, 0.55), lerp(by, ply, 0.55), 9 * k, C.LEMON, q);
+          }
+        }
+        const pk = K.pop(t, T.clear + 0.05, 0.45);
+        K.glow(plx, ply, 130 * k, "#7FD6FF", 0.35);
+        K.body(plx, ply, 80 * k * pk, { spin: t * 0.8 });
+        K.face(plx, ply + 6 * k, (80 * k * pk) / 200, { mouth: t > at("clears") ? "grin" : "smile", blink: blinkAt(t, 15.4, 18.6) });
+      },
+      ui: (t) => {
+        K.headline("CLEARS ITS PATH", t, at("clears"), T.crowd);
+      } },
+
+    // 6. Pluto's neighborhood is crowded with icy friends.
+    { start: T.crowd, end: T.dwarf,
+      draw: (t) => {
+        const k = kk();
+        const curve = (x) => K.cy + 0.00025 * (x - K.cx) ** 2 / (K.u * K.S) - 40 * k;
+        // orbit path
+        g.save(); g.strokeStyle = withAlpha("#FFD9B0", 0.35); g.lineWidth = 5 * k; g.setLineDash([14 * k, 16 * k]); g.lineDashOffset = -t * 40;
+        g.beginPath(); for (let i = 0; i <= 40; i++) { const x = (i / 40) * K.W; i ? g.lineTo(x, curve(x)) : g.moveTo(x, curve(x)); } g.stroke(); g.restore();
+        const plY = curve(K.cx);
+        CROWD.forEach((d, i) => {
+          const f = (d.f + (t - T.crowd) * 0.025) % 1;
+          const x = -0.1 * K.W + f * 1.2 * K.W;
+          const y = curve(x) + d.off * 190 * k + sin(t * 2.4 + d.ph) * 7 * k;
+          if (abs(x - K.cx) < 150 * k && abs(y - plY) < 150 * k) return;
+          const pk = K.pop(t, at("crowded") - 0.25 + abs(d.f - 0.5) * 0.9, 0.4);
+          icy(x, y, d.r * k * pk, d.c, { faceOn: d.r > 22, blink: blinkAt(t, 21 + d.ph * 0.3), mouth: t > at("friends") ? "grin" : "smile" });
+        });
+        pluto(K.cx, plY + sin(t * 2) * 6 * k, 125 * k, { faceOpts: { mouth: t > at("friends") ? "grin" : "smile", blink: blinkAt(t, 20.4, 22.3), look: sin(t * 1.5) * 0.8 } });
+      },
+      ui: (t) => {
+        K.headline("LOTS OF ICY FRIENDS", t, at("crowded"), T.dwarf);
+      } },
+
+    // 7. A new group: dwarf planets!
+    { start: T.dwarf, end: T.belt,
+      draw: (t) => {
+        const k = kk(), sp = K.P ? 1 : 1.35;
+        const ringQ = Easing.easeOutCubic(clamp((t - at("group")) / 0.7));
+        const ex = K.cx, ey = K.cy + 70 * k;
+        if (ringQ > 0) {
+          g.save(); g.lineWidth = 10 * k; g.strokeStyle = C.GOLD; g.setLineDash([22 * k, 14 * k]); g.lineDashOffset = -t * 50; g.lineCap = "round";
+          g.beginPath(); g.ellipse(ex, ey, 440 * k * sp, 350 * k, 0, -PI / 2, -PI / 2 + TAU * ringQ); g.stroke(); g.restore();
+          K.glow(ex, ey, 450 * k * sp, C.GOLD, 0.12 * ringQ);
+        }
+        const yes = t > at("dwarf");
+        const mates = [[-290, 50, 82, 1, 1, 1], [295, 55, 88, 2, 1, 1], [-190, 265, 58, 3, 1.5, 0.78], [205, 262, 66, 0, 1, 1]];
+        mates.forEach(([mx, my, mr, c, sx, sy], i) => {
+          const pk = K.pop(t, T.dwarf + 0.15 + i * 0.15, 0.45);
+          const hop = yes ? abs(sin((t - at("dwarf")) * 5 + i)) * 18 * k * (1 - clamp((t - at("dwarf")) / 1.6)) : 0;
+          icy(K.cx + mx * k * sp, K.cy + my * k - hop + sin(t * 2 + i) * 5 * k, mr * k * pk, c, { sx, sy, mouth: yes ? "grin" : "smile", blink: blinkAt(t, 24.2 + i * 0.5) });
+        });
+        const hop = yes ? abs(sin((t - at("dwarf")) * 5)) * 26 * k * (1 - clamp((t - at("dwarf")) / 1.6)) : 0;
+        pluto(K.cx, K.cy - 25 * k - hop, 140 * k, { faceOpts: { mouth: yes ? "grin" : t > at("new") ? "wow" : "smile", blink: blinkAt(t, 23.9) }, glowA: yes ? 0.55 : 0.3 });
+        K.burst(K.cx, K.cy - 25 * k, t, at("dwarf"), 200 * k, C.GOLD);
+        K.burst(K.cx, K.cy - 25 * k, t, at("planets"), 300 * k, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("DWARF PLANETS!", t, at("dwarf"), T.belt);
+      } },
+
+    // 8. The Kuiper Belt: Pluto's icy neighborhood, beyond Neptune.
+    { start: T.belt, end: T.heart,
+      draw: (t) => {
+        const k = kk(), m = K.P ? 1 : 1.45, fl = 0.45;
+        const ox = K.cx, oy = K.cy;
+        const dt = t - T.belt;
+        ORBITS.forEach((r, i) => {
+          dashedEllipse(ox, oy, r * k * m, r * k * m * fl, "#FFFFFF", 0.2, 2.5 * k, [6 * k, 8 * k]);
+          const a = i * 1.9 + dt * 1.6 / Math.pow(r / 55, 1.5);
+          K.disc(ox + r * k * m * cos(a), oy + r * k * m * fl * sin(a), (i >= 4 ? 10 : 6) * k, PCOL[i]);
+        });
+        K.sun(ox, oy, 34 * k, t, 1, null);
+        BELT.forEach((b, i) => {
+          const r = (320 + b.rr * 140) * k * m;
+          const vis = smoothstep(b.rr * 0.8, b.rr * 0.8 + 0.4, dt / 0.9);
+          if (vis <= 0.01) return;
+          const a = b.a + dt * 0.06;
+          K.disc(ox + r * cos(a), oy + r * fl * sin(a), b.s * k * vis, lerpColor("#CFE6FF", "#F6E7CF", b.c));
+        });
+        // Pluto among them
+        const pa = 0.9 + dt * 0.06, prr = 370 * k * m;
+        const px = ox + prr * cos(pa), py = oy + prr * fl * sin(pa);
+        const ring = 1 + 0.15 * sin(t * 5);
+        g.save(); g.strokeStyle = C.GOLD; g.lineWidth = 5 * k; g.beginPath(); g.arc(px, py, 34 * k * ring, 0, TAU); g.stroke(); g.restore();
+        pluto(px, py, 18 * k, { faceOn: false, heart: 0.6 });
+      },
+      ui: (t) => {
+        const k = kk(), m = K.P ? 1 : 1.45, dt = t - T.belt;
+        const pa = 0.9 + dt * 0.06, prr = 370 * k * m;
+        K.headline("THE KUIPER BELT", t, at("neighborhood", 2), T.heart);
+        K.label("PLUTO", K.cx + prr * cos(pa), K.cy + prr * 0.45 * sin(pa) + 70 * k, t, T.belt + 0.6, T.heart, { size: K.P ? 44 : 40, color: C.GOLD });
+      } },
+
+    // 9. Pluto has a giant heart. Small, but super special!
+    { start: T.heart, end: T.end,
+      draw: (t) => {
+        const k = kk(), sp = K.P ? 1 : 1.5;
+        const hq = Easing.easeOutBack(clamp((t - at("heart")) / 0.5));
+        const pulse = t > at("heart") ? 1 + 0.06 * sin((t - at("heart")) * 6) : 1;
+        const R = 225 * k * K.pop(t, T.heart, 0.5);
+        const x = K.cx, y = K.cy + sin(t * 1.8) * 8 * k;
+        [[-360, -300, 40, 1], [360, -280, 36, 2], [-390, 250, 34, 3], [380, 260, 42, 0]].forEach(([fx, fy, fr, c], i) =>
+          icy(K.cx + fx * k * sp, K.cy + fy * k + sin(t * 2 + i) * 6 * k, fr * k * K.pop(t, at("small") + i * 0.1, 0.4), c, { mouth: "grin", blink: blinkAt(t, 34 + i * 0.3) }));
+        pluto(x, y, R, { heart: lerp(0.35, 1, clamp((t - at("heart")) / 0.4)), glowA: 0.45,
+          faceOpts: { mouth: t > at("giant") ? "grin" : "smile", blink: blinkAt(t, 31.6, 34.9), look: hq > 0.5 && t < at("small") ? 0.5 : 0, lookY: hq > 0.5 && t < at("small") ? 0.6 : 0 } });
+        if (hq > 0.01) {
+          // glowing outline + floating little hearts
+          const hx = x + R * 0.44, hy = y + R * 0.56;
+          K.glow(hx, hy, R * 0.5 * hq, "#FFE3F0", 0.5);
+          heartPath(hx, hy, R * 0.24 * pulse);
+          g.save(); g.strokeStyle = C.PINK; g.lineWidth = 7 * k * hq; g.stroke(); g.restore();
+          for (let i = 0; i < 5; i++) {
+            const q = ((t - at("heart")) * 0.45 + i / 5) % 1;
+            const fx = hx + (i - 2) * 70 * k + sin(q * 6 + i) * 20 * k, fy = hy - q * 330 * k - 40 * k;
+            g.save(); g.globalAlpha *= hq * sin(PI * q) * 0.85;
+            heartPath(fx, fy, (16 + 6 * (i % 2)) * k); g.fillStyle = i % 2 ? C.PINK : C.CORAL; g.fill(); g.restore();
+          }
+        }
+        K.burst(x, y, t, at("special"), R * 1.2, C.GOLD);
+      },
+      ui: (t) => {
+        K.headline("SMALL BUT SPECIAL", t, at("small"), T.end);
+      } },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

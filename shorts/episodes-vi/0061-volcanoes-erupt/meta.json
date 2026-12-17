@@ -1,0 +1,21 @@
+{
+  "queries": [
+    "tại sao núi lửa phun trào",
+    "vì sao núi lửa phun",
+    "mác-ma là gì"
+  ],
+  "title": "Tại sao núi lửa phun trào? Mác-ma là gì? 🌋",
+  "description": "Tại sao núi lửa phun trào? Sâu dưới lòng đất rất nóng nên đá tan chảy. Đá nóng chảy nhẹ hơn đá cứng xung quanh nên trồi lên, gom lại thành một hồ lớn dưới núi lửa, rồi bọt khí đẩy nó phun vọt ra ngoài.\nVì sao núi lửa phun, và mác-ma là gì? Ở dưới lòng đất, đá nóng chảy gọi là mác-ma; khi phun ra ngoài, nó được gọi là dung nham.\n\n🤔 Mỗi ngày một câu hỏi \"tại sao\" mới. Đăng ký Ba Ơi Tại Sao? nhé!\n\n#nuilua #macma #dungnham #khoahocchotre #shorts",
+  "tags": [
+    "tại sao núi lửa phun trào",
+    "vì sao núi lửa phun",
+    "mác-ma là gì",
+    "núi lửa cho trẻ em",
+    "dung nham",
+    "mác-ma và dung nham",
+    "tai sao nui lua phun trao",
+    "khoa học cho trẻ em",
+    "ba ơi tại sao"
+  ],
+  "notes": "Vietnamese version of shorts/episodes/0061-volcanoes-erupt (same visuals). Character Maggie renamed 'Mai' (natural Vietnamese name, also reads cleanly in TTS). Hook kept as 'clever trick' (tuyệt chiêu). 'Magma' written as the Vietnamese textbook loanword 'mác-ma'; the hyphenated word is one WORDS token, so its scene anchor is at(\"mácma\") (kit strips the hyphen). 'big pool' = 'hồ lớn' (magma chamber, not named). Same facts as English, no added numbers."
+}

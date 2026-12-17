@@ -1,9 +1,9 @@
-// One-time sign-in for the DaddyButWhy? channel (PKCE + loopback). Approve in a browser on THIS machine,
+// One-time sign-in for a DaddyWhy? channel (PKCE + loopback); DW_LANG=vi signs in the Vietnamese channel. Approve in a browser on THIS machine,
 // and when Google asks "Choose an account or brand account", pick DaddyButWhy?.
 import crypto from "node:crypto";
 import http from "node:http";
 import { spawn } from "node:child_process";
-import { SCOPES, TOKEN_FILE, loadClient, saveToken } from "./lib.mjs";
+import { SCOPES, TOKEN_FILE, CHANNEL_NAME, loadClient, saveToken } from "./lib.mjs";
 
 const client = loadClient();
 const verifier = crypto.randomBytes(48).toString("base64url");
@@ -30,7 +30,7 @@ const server = http.createServer(async (req, res) => {
   const t = await tokenRes.json();
   if (!tokenRes.ok || !t.refresh_token) return fail(`token exchange failed: ${t.error ?? "no refresh_token"} ${t.error_description ?? ""}`);
   saveToken({ refresh_token: t.refresh_token, access_token: t.access_token, expires_at: Date.now() + t.expires_in * 1000, scope: t.scope });
-  res.writeHead(200, { "Content-Type": "text/html" }).end("<h2>Signed in to DaddyButWhy?. You can close this tab.</h2>");
+  res.writeHead(200, { "Content-Type": "text/html" }).end(`<h2>Signed in for ${CHANNEL_NAME}. You can close this tab.</h2>`);
   console.log(`SIGNED IN - token saved to ${TOKEN_FILE}`);
   server.close();
 });

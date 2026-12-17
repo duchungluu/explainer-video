@@ -1,0 +1,17 @@
+{
+  "id": "0054-we-have-seasons",
+  "lang": "vi",
+  "source": "shorts/episodes/0054-we-have-seasons",
+  "sourceVideoId": null,
+  "question": "Why do we have seasons?",
+  "gist": "Earth is tilted, so for part of the year your half of Earth leans toward the Sun and gets warmer, stronger sunlight.",
+  "age": "6-8",
+  "category": "earth",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 41.736
+}

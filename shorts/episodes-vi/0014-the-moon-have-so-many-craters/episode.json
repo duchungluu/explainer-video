@@ -1,0 +1,17 @@
+{
+  "id": "0014-the-moon-have-so-many-craters",
+  "lang": "vi",
+  "source": "shorts/episodes/0014-the-moon-have-so-many-craters",
+  "sourceVideoId": "ojLlRXprIPc",
+  "question": "Why does the Moon have so many craters?",
+  "gist": "Space rocks have crashed into it for billions of years, and with no wind or rain the dents never wear away.",
+  "age": "4-6",
+  "category": "space",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 38.784
+}

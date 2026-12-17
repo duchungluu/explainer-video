@@ -1,0 +1,17 @@
+{
+  "id": "0008-saturn-have-rings",
+  "lang": "vi",
+  "source": "shorts/episodes/0008-saturn-have-rings",
+  "sourceVideoId": null,
+  "question": "Why does Saturn have rings?",
+  "gist": "Saturn's rings are billions of chunks of ice and rock, all circling the planet together.",
+  "age": "4-6",
+  "category": "space",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 38.088
+}

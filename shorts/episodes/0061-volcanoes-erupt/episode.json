@@ -1,0 +1,14 @@
+{
+  "id": "0061-volcanoes-erupt",
+  "question": "Why do volcanoes erupt?",
+  "gist": "Hot melted rock underground is lighter than the rock around it, so it pushes up and bursts out of the volcano.",
+  "age": "6-8",
+  "category": "earth",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 35.256
+}

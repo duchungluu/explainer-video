@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Vì sao bầu trời màu xanh? · Ba Ơi Tại Sao?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, atan2, hypot } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,               // "Meet Sunny, a beam of sunlight zooming toward Earth!"
+    white: at("tia", 3), // "Sunny looks white, …"
+    mix: at("nhiều"),        // "… but Sunny is really a mix of colors: red, yellow, green, blue and more."
+    air: at("giờ"),        // "Now Sunny reaches our air."
+    bits: at("khí", 2),    // "Air is made of teeny tiny bits, far too small to see."
+    bump: at("khi"),      // "When sunlight bumps into them, blue light bounces off in every direction, …"
+    much: at("nhiều", 3),      // "… much more than red or yellow."
+    sky: at("vì"),         // "So blue light comes at you from all over the sky!"
+    sci: at("các"), // "Scientists call this Rayleigh scattering."
+    around: at("quanh"),  // "All around you, blue is bouncing your way."
+    why: at("vì", 2),     // "That's why the sky is blue!"
+  };
+
+  const st = K.createEpisode({ id: "0052-the-sky-blue", title: "Vì sao bầu trời màu xanh?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.2, "pop"], [at("vèo"), "whoosh", 0.6], [at("đất"), "pop"],
+      [T.white, "whoosh"], [at("trắng"), "click"], [T.mix, "pop"],
+      [at("đỏ"), "pop"], [at("vàng"), "pop"], [at("lá"), "pop"], [at("dương"), "pop"], [at("nữa"), "chime"],
+      [T.air, "whoosh"], [at("khí"), "pop"],
+      [T.bits, "whoosh"], [at("hạt"), "pop"], [at("nhỏ"), "pop"], [at("xíu"), "pop"],
+      [T.bump, "whoosh"], [at("va"), "click"], [at("bật") - 0.6, "riser"], [at("bật"), "chime"], [T.much, "marker"],
+      [T.sky, "whoosh"], [at("đến", 2), "pop"], [at("bầu"), "chime"],
+      [T.sci, "whoosh"], [at("rayleigh"), "chime"],
+      [T.around, "whoosh"], [at("bật", 2), "pop"],
+      [T.why - 0.5, "riser"], [at("xanh", 6), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("sky-blue-0052");
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const ease = (t, t0, d) => Easing.easeOutCubic(clamp((t - t0) / d));
+  const BANDS = ["#FF4D5E", "#FF9F3C", "#FFE14D", "#5BE06A", "#3FA9FF", "#8B5CF6"];
+  const BLUE = "#3FA9FF";
+  // Scatter directions for bounced blue light (fixed at load time).
+  const DIRS = Array.from({ length: 11 }, (_, i) => (i / 11) * TAU + 0.25 + (rng() - 0.5) * 0.3);
+  // Air bits in the sky (fractions of W / of the "sky band").
+  const SKYBITS = Array.from({ length: 9 }, (_, i) => [0.08 + 0.84 * ((i * 0.381 + rng() * 0.1) % 1), rng(), rng() * TAU, 0.8 + 0.4 * rng()]);
+  const LENSBITS = Array.from({ length: 8 }, (_, i) => [(i % 3 - 1) * 0.55 + (rng() - 0.5) * 0.18, (Math.floor(i / 3) - 1) * 0.55 + (rng() - 0.5) * 0.18, rng() * TAU, rng()]);
+
+  // ── Characters & props ─────────────────────────────────────────────────────
+  // Sunny, the hero: a beam of sunlight. A glowing round head with a face and a six-band tail.
+  // mix = 0 → the tail looks plain white; mix = 1 → the tail shows its hidden colors.
+  function sunny(x, y, R, o = {}) {
+    const { ang = 0, tail = R * 4, mix = 0, faceOpts = { mouth: "smile" }, t = 0, wave = 1, alpha = 1, spread = 1, pulse = null } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    const dx = cos(ang), dy = sin(ang), nx = -dy, ny = dx;
+    const bw = R * 0.26;
+    K.glow(x - dx * tail * 0.35, y - dy * tail * 0.35, tail * 0.55, "#FFFFFF", 0.22 * (1 - 0.5 * mix));
+    g.lineCap = "round";
+    BANDS.forEach((col, i) => {
+      const off = (i - 2.5) * bw * lerp(0.8, spread, mix);
+      const c = lerpColor("#FFFFFF", col, mix);
+      const ex = x - dx * tail, ey = y - dy * tail;
+      const grd = g.createLinearGradient(x, y, ex, ey);
+      grd.addColorStop(0, withAlpha(c, 1));
+      grd.addColorStop(1, withAlpha(c, 0));
+      g.strokeStyle = grd;
+      g.lineWidth = bw * (1.05 + (pulse ? 0.6 * pulse[i] : 0));
+      g.beginPath();
+      for (let j = 0; j <= 28; j++) {
+        const d = (j / 28) * tail;
+        const w = sin(d / (R * 1.3) - t * 7 + i * 0.35) * R * 0.07 * wave * (d / tail);
+        const px = x - dx * d + nx * (off + w), py = y - dy * d + ny * (off + w);
+        j ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.stroke();
+    });
+    // Head
+    K.glow(x, y, R * 2.1, "#FFF6C8", 0.55);
+    g.save();
+    g.translate(x, y);
+    g.rotate(t * 1.2);
+    for (let i = 0; i < 8; i++) {
+      g.rotate(TAU / 8);
+      g.fillStyle = "#FFE48A";
+      g.beginPath();
+      g.moveTo(R * 1.05, -R * 0.12);
+      g.lineTo(R * 1.38, 0);
+      g.lineTo(R * 1.05, R * 0.12);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+    K.disc(x, y, R, "#FFFDF2");
+    K.glow(x - R * 0.3, y - R * 0.35, R * 0.8, "#FFFFFF", 0.5);
+    g.lineWidth = max(3, R * 0.06);
+    g.strokeStyle = "#F2B33D";
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    K.face(x, y + R * 0.08, R / 200, faceOpts);
+    g.restore();
+  }
+
+  // An air bit: two little bubbles stuck together (like a real air molecule), with a tiny face.
+  function airBit(x, y, r, o = {}) {
+    const { rot = 0, faceOpts = { mouth: "smile" }, alpha = 1, sq = 0, glowBlue = 0 } = o;
+    if (r < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    if (glowBlue > 0.01) K.glow(x, y, r * 2.6, BLUE, 0.55 * glowBlue);
+    g.translate(x, y);
+    g.scale(1 + 0.12 * sq, 1 - 0.1 * sq);
+    const ox = cos(rot) * r * 0.55, oy = sin(rot) * r * 0.55;
+    for (const s of [-1, 1]) {
+      K.disc(s * ox, s * oy, r, "#DCE4FF");
+      g.lineWidth = max(2.5, r * 0.08);
+      g.strokeStyle = "#6E7FD1";
+      g.beginPath(); g.arc(s * ox, s * oy, r, 0, TAU); g.stroke();
+    }
+    K.disc(0, 0, r * 0.78, "#DCE4FF");
+    K.disc(-ox - r * 0.3, -oy - r * 0.35, r * 0.22, "rgba(255,255,255,0.8)");
+    K.face(0, r * 0.08, r / 190, faceOpts);
+    g.restore();
+  }
+
+  // A little packet of bounced blue light.
+  function photon(x, y, r, alpha = 1, col = BLUE) {
+    if (r < 0.5 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, r * 2.6, col, 0.5);
+    K.disc(x, y, r * 1.22, C.INK);
+    K.disc(x, y, r, col);
+    K.disc(x - r * 0.3, y - r * 0.3, r * 0.35, "rgba(255,255,255,0.85)");
+    g.restore();
+  }
+
+  // Straight colored beam (the light that keeps going), bands side by side.
+  function beam(x0, y0, x1, y1, bw, alphas, q = 1) {
+    if (q <= 0.001) return;
+    const a = atan2(y1 - y0, x1 - x0), nx = -sin(a), ny = cos(a);
+    const ex = lerp(x0, x1, q), ey = lerp(y0, y1, q);
+    g.save();
+    g.lineCap = "butt";
+    BANDS.forEach((col, i) => {
+      const al = alphas[i];
+      if (al <= 0.01) return;
+      const off = (i - 2.5) * bw;
+      g.globalAlpha = al;
+      g.strokeStyle = col;
+      g.lineWidth = bw * 1.02;
+      g.beginPath();
+      g.moveTo(x0 + nx * off, y0 + ny * off);
+      g.lineTo(ex + nx * off, ey + ny * off);
+      g.stroke();
+    });
+    g.restore();
+  }
+
+  // Blue light scattering out from (x, y) in every direction.
+  function scatter(x, y, r0, L, t, t0, k, { n = DIRS.length, col = BLUE, arrows = true, alpha = 1 } = {}) {
+    const q = ease(t, t0, 0.7);
+    if (q <= 0.001) return;
+    for (let i = 0; i < n; i++) {
+      const a = DIRS[i % DIRS.length] + (n < DIRS.length ? i * 1.3 : 0);
+      const c = cos(a), s = sin(a);
+      if (arrows) K.arrow(x + c * r0, y + s * r0, x + c * (r0 + L * q), y + s * (r0 + L * q), 14 * k, col, 0.9 * alpha);
+      for (let j = 0; j < 2; j++) {
+        const f = ((t - t0) * 0.55 + j * 0.5 + i * 0.13) % 1;
+        const d = r0 + L * q * f;
+        photon(x + c * d, y + s * d, 13 * k * (1 - 0.4 * f), alpha * (1 - smoothstep(0.75, 1, f)), col);
+      }
+    }
+  }
+
+  // A kid standing on the grass, looking up at the sky (side-ish, never at the Sun — there is none on screen).
+  function kid(x, y, R, o = {}) {
+    if (R < 1) return;
+    const { mouth = "smile", blink = 0, look = 0.4, lookY = -0.8, arms = 0 } = o;
+    // arms
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = "#F6C59A";
+    g.lineWidth = R * 0.32;
+    for (const s of [-1, 1]) {
+      const ang = lerp(0.35, -0.9, arms);
+      g.beginPath();
+      g.moveTo(x + s * R * 0.55, y + R * 1.25);
+      g.lineTo(x + s * (R * 0.55 + cos(ang) * R * 0.9), y + R * 1.25 + sin(ang) * R * 0.9);
+      g.stroke();
+    }
+    g.restore();
+    K.ellipse(x, y + R * 1.55, R * 0.8, R * 0.75, "#FF8A5B");
+    K.ellipse(x - R * 0.35, y + R * 2.35, R * 0.22, R * 0.35, "#3A4A8C");
+    K.ellipse(x + R * 0.35, y + R * 2.35, R * 0.22, R * 0.35, "#3A4A8C");
+    K.disc(x, y, R, "#F6C59A");
+    g.save();
+    g.lineWidth = max(3, R * 0.045);
+    g.strokeStyle = "#C98A5E";
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.restore();
+    g.fillStyle = "#5A3825";
+    g.beginPath();
+    g.arc(x, y - R * 0.05, R * 1.03, PI * 1.03, PI * 1.97);
+    g.quadraticCurveTo(x + R * 0.35, y - R * 0.5, x - R * 0.05, y - R * 0.6);
+    g.quadraticCurveTo(x - R * 0.6, y - R * 0.5, x - R * 1.0, y - R * 0.25);
+    g.closePath();
+    g.fill();
+    K.face(x, y + R * 0.18, R / 230, { mouth, blink, look, lookY });
+  }
+
+  function lens(x, y, R, k, drawInside) {
+    if (R < 2) return;
+    // handle
+    const a = PI * 0.25;
+    const hx0 = x + cos(a) * R * 1.02, hy0 = y + sin(a) * R * 1.02;
+    const hx1 = x + cos(a) * R * 1.6, hy1 = y + sin(a) * R * 1.6;
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = C.INK; g.lineWidth = R * 0.24 + 8 * k;
+    g.beginPath(); g.moveTo(hx0, hy0); g.lineTo(hx1, hy1); g.stroke();
+    g.strokeStyle = "#B4683A"; g.lineWidth = R * 0.24;
+    g.stroke();
+    g.restore();
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, TAU);
+    g.fillStyle = "rgba(225,240,255,0.92)";
+    g.fill();
+    g.clip();
+    drawInside();
+    K.ellipse(x - R * 0.45, y - R * 0.5, R * 0.3, R * 0.12, "rgba(255,255,255,0.55)", -0.7);
+    g.restore();
+    g.save();
+    g.lineWidth = R * 0.11 + 8 * k;
+    g.strokeStyle = C.INK;
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.lineWidth = R * 0.11;
+    g.strokeStyle = C.ORANGE;
+    g.stroke();
+    g.restore();
+  }
+
+  // Earth seen from space, with a glowing ring of air.
+  function earthWithAir(t, airGlow = 0) {
+    const k = kk();
+    const R = 560 * k, x = K.cx, y = K.cy + 640 * k;
+    K.glow(x, y, R + 150 * k, "#8FD8FF", 0.35 + 0.35 * airGlow);
+    g.save();
+    g.lineWidth = 46 * k;
+    g.strokeStyle = withAlpha("#9EDCFF", 0.35 + 0.4 * airGlow);
+    g.beginPath(); g.arc(x, y, R + 30 * k, 0, TAU); g.stroke();
+    g.restore();
+    K.body(x, y, R, { spin: t * 0.05 });
+    return { x, y, R };
+  }
+
+  // The kid scene: blue light from every air bit in the sky arrives at the kid.
+  function skyScene(t, t0, { fill = 1, mouth = "smile", arms = 0, sunnyOn = true } = {}) {
+    const k = kk();
+    const ground = K.H * 0.68;
+    const kidR = (K.P ? 80 : 70) * k;
+    const kx = K.cx + (K.P ? -40 : -60) * k, ky = ground - kidR * 2.5;
+    const eye = [kx + 15 * k, ky - 5 * k];
+    const top = K.P ? K.H * 0.25 : K.H * 0.24, bot = K.P ? K.H * 0.55 : K.H * 0.5;
+    SKYBITS.forEach(([fx, fy, rot, s], i) => {
+      const bx = fx * K.W, by = lerp(top, bot, fy);
+      if (hypot(bx - kx, by - ky) < kidR * 2.6) return;
+      const ap = K.pop(t, t0 + i * 0.12, 0.4);
+      const r = 34 * k * s * ap;
+      if (fill > 0.02) {
+        K.flowLine([[bx, by], eye], t, withAlpha("#FFFFFF", 0.9), 0.55 * fill, 6);
+        const f = ((t - t0) * 0.5 + i * 0.21) % 1;
+        photon(lerp(bx, eye[0], f), lerp(by, eye[1], f), 14 * k, fill * (1 - smoothstep(0.85, 1, f)));
+        // a little ring of scattered blue around each bit
+        const rq = ((t - t0) * 0.8 + i * 0.3) % 1;
+        g.save();
+        g.globalAlpha = 0.6 * (1 - rq) * fill;
+        g.strokeStyle = "#1E6FD9";
+        g.lineWidth = 5 * k;
+        g.beginPath(); g.arc(bx, by, r * (1.3 + 1.6 * rq), 0, TAU); g.stroke();
+        g.restore();
+      }
+      airBit(bx, by + sin(t * 2 + i) * 6 * k, r, { rot: rot + t * 0.6, faceOpts: { mouth: "smile", blink: blinkAt(t, t0 + 1 + i * 0.4) } });
+    });
+    if (sunnyOn) {
+      const p = ((t - t0) * 0.09) % 1;
+      const sx = lerp(-0.1 * K.W, 1.15 * K.W, p), sy = (K.P ? K.H * 0.2 : K.H * 0.16) + sin(t * 1.5) * 12 * k;
+      sunny(sx, sy, 48 * k, { ang: 0.08, tail: 260 * k, mix: 1, t, faceOpts: { mouth: "grin" } });
+    }
+    kid(kx, ky, kidR, { mouth, blink: blinkAt(t, t0 + 0.9, t0 + 3.3), look: 0.2, lookY: -0.9, arms });
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const skyBg = (fill) => (t) => K.skyBackground(t, {
+    top: lerpColor("#E3F2FF", "#2F9BEF", fill), bottom: lerpColor("#F6FBFF", "#AEE6FF", fill),
+  });
+
+  const SCENES = [
+    // 1. Hook: meet Sunny, a beam of sunlight zooming toward Earth.
+    { start: T.hook, end: T.white,
+      draw: (t) => {
+        const k = kk();
+        const sunP = K.P ? [K.W * 0.14, K.cy - 330 * k, 80 * k] : [K.cx - 700 * k, K.cy - 230 * k, 90 * k];
+        const earthP = K.P ? [K.W * 0.8, K.cy + 300 * k, 105 * k] : [K.cx + 640 * k, K.cy + 170 * k, 115 * k];
+        K.sun(sunP[0], sunP[1], sunP[2], t, K.pop(t, 0.05, 0.4), { mouth: "smile", blink: blinkAt(t, 2.2) });
+        K.body(earthP[0], earthP[1], earthP[2] * K.pop(t, at("về") - 0.2, 0.45), {
+          spin: t * 0.3, faceOn: true, faceOpts: { mouth: t > at("đất") ? "grin" : "smile", look: -0.6, lookY: -0.5, blink: blinkAt(t, 1.4) },
+        });
+        const q = ease(t, 0.15, 2.4);
+        const hx = lerp(sunP[0] + 60 * k, K.cx - 20 * k, q), hy = lerp(sunP[1] + 40 * k, K.cy - 10 * k, q);
+        const ang = atan2(earthP[1] - sunP[1], earthP[0] - sunP[0]);
+        K.flowLine([[hx, hy], [earthP[0] - cos(ang) * earthP[2] * 1.3, earthP[1] - sin(ang) * earthP[2] * 1.3]], t, "#FFF6C8", 0.7 * smoothstep(0.8, 1.4, t), 8);
+        sunny(hx, hy + sin(t * 3) * 6 * k, 120 * k * K.pop(t, 0.2, 0.5), {
+          ang, tail: (K.P ? 360 : 420) * k * (0.4 + 0.6 * q), t,
+          faceOpts: { mouth: t < at("vèo") ? "smile" : "grin", look: 0.5, lookY: 0.4, blink: blinkAt(t, 1.2) },
+        });
+        K.burst(hx, hy, t, at("đây") + 0.15, 150 * k, C.LEMON);
+      },
+      ui: (t) => K.headline("ĐÂY LÀ TIA NẮNG", t, 0.3, T.white) },
+
+    // 2a. Sunny looks white…
+    { start: T.white, end: T.mix,
+      draw: (t) => {
+        const k = kk();
+        const R = 150 * k;
+        const x = K.cx + (K.P ? 150 : 260) * k, y = K.cy + sin(t * 2.4) * 8 * k;
+        const wk = K.bump(t, at("trắng"), 0.5);
+        K.glow(x - 300 * k, y, 520 * k * (1 + 0.2 * wk), "#FFFFFF", 0.35);
+        sunny(x, y, R, { ang: 0, tail: (K.P ? 900 : 1300) * k, mix: 0, t,
+          faceOpts: { mouth: "smile", blink: blinkAt(t, T.white + 0.9), look: -0.5 } });
+        for (let i = 0; i < 4; i++) K.sparkle(x - (160 + i * 170) * k, y - 150 * k + sin(t * 5 + i) * 14 * k, 22 * k * (0.5 + 0.5 * wk + 0.3), "#FFFFFF");
+      },
+      ui: (t) => K.headline("TRÔNG MÀU TRẮNG", t, T.white + 0.15, T.mix) },
+
+    // 2b. …but it's really a mix of colors: red, yellow, green, blue and more.
+    { start: T.mix, end: T.air, cut: false,
+      draw: (t) => {
+        const k = kk();
+        const R = 150 * k;
+        const x = K.cx + (K.P ? 150 : 260) * k, y = K.cy + sin(t * 2.4) * 8 * k;
+        const mix = smoothstep(T.mix - 0.1, T.mix + 0.6, t);
+        const spread = lerp(0.8, 1.45, ease(t, T.mix, 0.8));
+        const words = [at("đỏ"), -1, at("vàng"), at("lá"), at("dương"), -1];
+        const more = at("nữa");
+        const pulse = words.map((w, i) => (w > 0 ? K.bump(t, w, 0.5) : K.bump(t, more, 0.6)));
+        sunny(x, y, R, { ang: 0, tail: (K.P ? 900 : 1300) * k, mix, spread, pulse, t,
+          faceOpts: { mouth: t < at("đỏ") ? "wow" : "grin", blink: blinkAt(t, at("lá") + 0.2), look: -0.6 } });
+        // A color dot pops for each spoken color (and the extra ones on "more").
+                words.forEach((w, i) => {
+          const t0 = w > 0 ? w : more;
+          const p = K.pop(t, t0, 0.4);
+          const dx = x - (K.P ? 610 : 1060) * k + i * (K.P ? 95 : 150) * k;
+          const dy = y - (K.P ? 250 : 230) * k + sin(t * 3 + i) * 6 * k;
+          if (p > 0.01) {
+            K.disc(dx, dy, 34 * k * p + 5 * k, C.INK);
+            K.disc(dx, dy, 34 * k * p, BANDS[i]);
+            K.burst(dx, dy, t, t0, 46 * k, BANDS[i]);
+          }
+        });
+      },
+      ui: (t) => K.headline("NHIỀU MÀU TRỘN LẠI", t, T.mix + 0.1, T.air) },
+
+    // 3. Now Sunny reaches our air.
+    { start: T.air, end: T.bits,
+      draw: (t) => {
+        const k = kk();
+        const airGlow = smoothstep(at("khí") - 0.2, at("khí") + 0.4, t);
+        const e = earthWithAir(t, airGlow + 0.3 * K.bump(t, at("khí"), 0.5));
+        const q = ease(t, T.air, 1.1);
+        const tx = e.x - 60 * k, ty = e.y - e.R - 150 * k;
+        const sx0 = K.cx - (K.P ? 560 : 900) * k, sy0 = ty - (K.P ? 420 : 380) * k;
+        const hx = lerp(sx0, tx, q), hy = lerp(sy0, ty, q);
+        const ang = atan2(ty - sy0, tx - sx0);
+        sunny(hx, hy, 90 * k, { ang, tail: 380 * k, mix: 1, t,
+          faceOpts: { mouth: t > at("khí") ? "wow" : "grin", look: 0.4, lookY: 0.7, blink: blinkAt(t, T.air + 0.5) } });
+      },
+      ui: (t) => {
+        const k = kk();
+        K.label("KHÔNG KHÍ", K.cx + (K.P ? 290 : 380) * k, K.cy + 640 * k - 560 * k - 120 * k, t, at("khí") - 0.05, T.bits, { size: K.P ? 80 : 70, color: "#BFEAFF" });
+      } },
+
+    // 4. Air is made of teeny tiny bits, far too small to see.
+    { start: T.bits, end: T.bump,
+      draw: (t) => {
+        const k = kk();
+        earthWithAir(t, 0.6);
+        const R = (K.P ? 330 : 300) * k * K.pop(t, T.bits + 0.05, 0.5);
+        const x = K.cx, y = K.cy - 10 * k;
+        const pops = [at("hạt"), at("nhỏ"), at("xíu")];
+        lens(x, y, R, k, () => {
+          LENSBITS.forEach(([fx, fy, rot, ph], i) => {
+            const p = K.pop(t, pops[i % 3] + (i / 3 | 0) * 0.08, 0.4);
+            const bx = x + fx * R + sin(t * 3 + i) * 10 * k, by = y + fy * R + cos(t * 2.6 + i * 2) * 10 * k;
+            airBit(bx, by, 40 * k * p, { rot: rot + t * (0.8 + ph), faceOpts: { mouth: i % 3 === 1 ? "grin" : "smile", blink: blinkAt(t, at("mức") + i * 0.15), look: (i % 3) - 1 } });
+          });
+        });
+      },
+      ui: (t) => K.headline("HẠT NHỎ XÍU", t, at("hạt") - 0.1, T.bump) },
+
+    // 5. When sunlight bumps into them, blue bounces off in every direction — much more than red or yellow.
+    { start: T.bump, end: T.sky,
+      draw: (t) => {
+        const k = kk();
+        const mx = K.cx + (K.P ? 120 : 180) * k, my = K.cy;
+        const mr = 95 * k;
+        const tb = at("va");
+        const q = ease(t, T.bump, tb - T.bump + 0.1);
+        const hx = lerp(-150 * k, mx - mr - 150 * k, q), hy = my;
+        const R = 100 * k;
+        // Light that keeps going straight past the air bit (blue a bit dimmer: some of it bounced away).
+        const qs = ease(t, tb, 0.6);
+        const bw = R * 0.26;
+        beam(mx, my, K.W + 200 * k, my, bw, [0.95, 0.95, 0.95, 0.95, 0.55, 0.5], qs);
+        // Bounced light: lots of blue in every direction…
+        scatter(mx, my, mr * 1.6, (K.P ? 320 : 300) * k, t, at("bật"), k);
+        // …and only a little red or yellow.
+        if (t > T.much) {
+          const pq = K.pop(t, T.much + 0.25, 0.4);
+          K.arrow(mx - mr * 1.1, my - mr * 1.2, mx - mr * 1.1 - 90 * k * pq, my - mr * 1.2 - 110 * k * pq, 13 * k, BANDS[0], 0.95);
+          K.arrow(mx + mr * 0.6, my + mr * 1.4, mx + mr * 0.6 + 55 * k * pq, my + mr * 1.4 + 120 * k * pq, 13 * k, BANDS[2], 0.95);
+        }
+        sunny(hx, hy, R, { ang: 0, tail: (K.P ? 700 : 900) * k, mix: 1, t,
+          faceOpts: { mouth: t < tb ? "smile" : t < at("bật") + 0.4 ? "wow" : "grin", look: 0.6, blink: blinkAt(t, T.bump + 0.3, T.much + 0.8) } });
+        const sq = K.bump(t, tb, 0.45);
+        airBit(mx, my + sin(t * 2.5) * 6 * k, mr, { rot: 0.3 + sin(t * 1.3) * 0.25, sq, glowBlue: smoothstep(at("bật") - 0.2, at("bật") + 0.5, t),
+          faceOpts: { mouth: t < tb ? "smile" : t < at("bật") + 0.5 ? "wow" : "grin", look: -0.6, blink: blinkAt(t, T.much + 1.1) } });
+        K.burst(mx, my, t, tb, mr * 1.2, C.LEMON);
+      },
+      ui: (t) => {
+        K.headline("XANH BẬT RA!", t, at("bật") - 0.1, T.much + 0.05, BLUE);
+        K.headline("XANH NHIỀU HƠN", t, T.much + 0.1, T.sky, BLUE);
+      } },
+
+    // 6. So blue light comes at you from all over the sky!
+    { start: T.sky, end: T.sci, bg: (t) => skyBg(lerp(0.35, 1, smoothstep(at("đến", 2) - 0.2, at("bầu") + 0.3, t)))(t),
+      draw: (t) => {
+        const fill = smoothstep(at("đến", 2) - 0.3, at("đến", 2) + 0.4, t);
+        skyScene(t, T.sky, { fill, mouth: t < at("đến", 2) ? "smile" : t < at("bầu") ? "wow" : "grin", arms: smoothstep(at("bầu") - 0.1, at("bầu") + 0.3, t) });
+      },
+      ui: (t) => K.headline("XANH TỪ KHẮP NƠI", t, at("đến", 2) - 0.1, T.sci, "#FFFFFF") },
+
+    // 7. Scientists call this Rayleigh scattering.
+    { start: T.sci, end: T.around,
+      draw: (t) => {
+        const k = kk();
+        const mx = K.cx + (K.P ? 110 : 160) * k, my = K.cy + 20 * k;
+        const mr = 105 * k;
+        const R = 95 * k;
+        const hx = mx - mr - (K.P ? 260 : 330) * k;
+        beam(mx, my, K.W + 200 * k, my, R * 0.26, [0.95, 0.95, 0.95, 0.95, 0.55, 0.5], 1);
+        scatter(mx, my, mr * 1.6, (K.P ? 330 : 300) * k, t, T.sci - 0.6, k, { alpha: 1 });
+        sunny(hx, my, R, { ang: 0, tail: (K.P ? 600 : 800) * k, mix: 1, t, faceOpts: { mouth: "grin", look: 0.6, blink: blinkAt(t, T.sci + 1.3) } });
+        airBit(mx, my + sin(t * 2.5) * 6 * k, mr * (1 + 0.08 * K.bump(t, at("rayleigh"), 0.5)), { rot: 0.3 + t * 0.4, glowBlue: 1,
+          faceOpts: { mouth: t < at("rayleigh") ? "smile" : "grin", look: -0.5, blink: blinkAt(t, T.sci + 0.6) } });
+        for (let i = 0; i < 5; i++) {
+          const a = t * 0.8 + (i / 5) * TAU;
+          K.sparkle(mx + cos(a) * mr * 2.6, my + sin(a) * mr * 2.6, 20 * k * (0.6 + 0.4 * sin(t * 5 + i)) * smoothstep(at("rayleigh") - 0.2, at("rayleigh") + 0.2, t), C.LEMON);
+        }
+      },
+      ui: (t) => K.headline("TÁN XẠ RAYLEIGH", t, at("rayleigh") - 0.25, T.around, C.GOLD, K.P ? 78 : 72) },
+
+    // 8a. All around you, blue is bouncing your way.
+    { start: T.around, end: T.why, bg: skyBg(1),
+      draw: (t) => skyScene(t, T.around - 2, { fill: 1, mouth: "grin", arms: 1 }),
+      ui: (t) => K.headline("XANH BẬT TỚI BẠN", t, T.around + 0.15, T.why, "#FFFFFF") },
+
+    // 8b. That's why the sky is blue!
+    { start: T.why, end: T.end, cut: false, bg: skyBg(1),
+      draw: (t) => {
+        const k = kk();
+        skyScene(t, T.around - 2, { fill: 1, mouth: "grin", arms: 1 });
+        const b = at("xanh", 6);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * TAU + t * 0.5;
+          K.sparkle(K.cx + cos(a) * 360 * k, K.cy - 80 * k + sin(a) * 200 * k, 26 * k * K.pop(t, b + i * 0.04, 0.4) * (0.7 + 0.3 * sin(t * 6 + i)), "#FFFFFF");
+        }
+      },
+      ui: (t) => K.headline("BẦU TRỜI XANH!", t, T.why + 0.1, T.end, "#FFFFFF") },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

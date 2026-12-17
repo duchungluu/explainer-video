@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Tại sao mình không thấy Trái Đất quay? · Ba Ơi Tại Sao?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    quick: at("đoán"), how: at("chạy"), now: at("nào", 2),
+    sup: at("siêu"), near: at("gần"), equator: at("xích"), thousand: at("nghìn"), hour: at("giờ"),
+    so: at("vậy"), feel: at("thấy"),
+    picture: at("thử"), car: at("ô"), smooth1: at("phẳng"), close: at("nhắm"), feels1: at("thấy", 2), still1: at("yên"),
+    earth2: at("trái", 2), smoother: at("êm"), steady1: at("đều"), bumps: at("xóc"), brakes: at("phanh"),
+    and3: at("và"), carries: at("mang"), you3: at("bạn", 5), house: at("nhà"), air: at("khí"),
+    your2: at("cơ"), gliding: at("trôi"), scientists: at("khoa"), inertia: at("quán"),
+    smooth2: at("êm", 2), steady2: at("đều", 3), still2: at("yên", 2),
+  };
+
+  const st = K.createEpisode({
+    id: "0055-we-feel-the-earth-spinning", title: "Tại sao mình không thấy Trái Đất quay?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.3, "pop"], [T.how, "click"], [T.sup - 0.5, "riser"],
+      [T.sup, "whoosh"], [T.sup + 0.1, "pop"], [T.equator, "marker"], [T.thousand, "chime"],
+      [T.so, "pop"],
+      [T.picture, "whoosh"], [T.car, "pop"], [T.close, "click"], [T.still1, "chime"],
+      [T.earth2, "whoosh"], [T.steady1, "pop"], [T.bumps, "click"],
+      [T.and3, "whoosh"], [T.you3, "pop"], [T.house, "pop"], [T.air, "pop"],
+      [T.your2, "whoosh"], [T.inertia, "chime"],
+      [T.smooth2, "whoosh"], [T.still2, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.6, 3.4, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const groundY = () => (K.P ? K.H * 0.56 : K.H * 0.66);
+
+  const rng = K.createRng("earth-spin-0055");
+  const TREES = Array.from({ length: 7 }, (_, i) => [i / 7 + rng() * 0.06, 0.8 + rng() * 0.5, rng() > 0.5 ? 1 : 0]);
+  const LANDS = [[0, 0.72, 0.28], [1.2, 0.55, 0.25], [2.3, 0.72, 0.22], [3.3, 0.45, 0.24], [4.4, 0.7, 0.27], [5.4, 0.32, 0.16]];
+
+  // ── Local characters & props ──────────────────────────────────────────────
+  // A little kid, feet at (0,0) in local space, standing "up" (-y). s = scale (1 ≈ 200 px tall).
+  function kid(x, y, s, rot = 0, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, wave = 0, t = 0 } = o;
+    if (s <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(s, s);
+    g.lineCap = "round";
+    // legs
+    g.strokeStyle = "#3A3470"; g.lineWidth = 16;
+    g.beginPath(); g.moveTo(-14, -60); g.lineTo(-16, -4); g.moveTo(14, -60); g.lineTo(16, -4); g.stroke();
+    K.ellipse(-20, -2, 16, 8, K.C.INK); K.ellipse(20, -2, 16, 8, K.C.INK);
+    // arms (one waves)
+    g.strokeStyle = "#F4C49A"; g.lineWidth = 13;
+    g.beginPath(); g.moveTo(-30, -108); g.lineTo(-52, -66); g.stroke();
+    const wa = -0.6 - 1.4 * wave - 0.35 * wave * sin(t * 10);
+    g.beginPath(); g.moveTo(30, -108); g.lineTo(30 + cos(wa) * 46, -108 + sin(wa) * 46); g.stroke();
+    // shirt
+    K.roundRect(-34, -122, 68, 70, 24, K.C.CORAL, K.C.INK, 6);
+    K.roundRect(-34, -84, 68, 10, 4, K.C.GOLD);
+    // head + hair
+    K.disc(0, -166, 46, "#F4C49A");
+    g.lineWidth = 6; g.strokeStyle = K.C.INK;
+    g.beginPath(); g.arc(0, -166, 46, 0, K.TAU); g.stroke();
+    g.fillStyle = "#5A3A2A";
+    g.beginPath(); g.arc(0, -170, 47, PI * 1.05, PI * 1.95); g.quadraticCurveTo(10, -190, -44, -176); g.closePath(); g.fill();
+    K.face(0, -158, 0.28, { mouth, blink, look });
+    g.restore();
+  }
+  // A tiny house, base at (0,0), standing "up".
+  function house(x, y, s, rot) {
+    if (s <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+    K.roundRect(-34, -48, 68, 50, 6, "#FFF1D6", K.C.INK, 6);
+    g.beginPath(); g.moveTo(-46, -44); g.lineTo(0, -88); g.lineTo(46, -44); g.closePath();
+    g.fillStyle = K.C.PURPLE; g.fill(); g.lineWidth = 6; g.strokeStyle = K.C.INK; g.lineJoin = "round"; g.stroke();
+    K.roundRect(-24, -36, 18, 16, 3, "#7FD6FF", K.C.INK, 3);
+    K.roundRect(6, -30, 15, 32, 3, K.C.CORAL, K.C.INK, 3);
+    g.restore();
+  }
+  // Earth seen from above the North Pole. The outer edge is the equator. ang = spin angle (decreasing = counter-clockwise).
+  function earthTop(x, y, R, ang, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, k = 1, ring = 0 } = o;
+    R *= k;
+    if (R <= 1) return;
+    const g = K.g;
+    K.glow(x, y, R * 1.45, "#7FD6FF", 0.25);
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, K.TAU); g.fillStyle = K.C.OCEAN; g.fill();
+    g.clip();
+    for (const [a0, d, r] of LANDS) {
+      const a = ang + a0;
+      const px = x + cos(a) * R * d, py = y + sin(a) * R * d;
+      K.ellipse(px, py, R * r, R * r * 0.72, K.C.LAND, a);
+      K.ellipse(px - R * r * 0.2, py - R * r * 0.18, R * r * 0.45, R * r * 0.28, K.C.LAND_HI, a);
+    }
+    K.ellipse(x, y, R * 0.2, R * 0.18, "#F2FBFF", ang); // North Pole ice, centre
+    const grd = g.createRadialGradient(x - R * 0.4, y - R * 0.45, R * 0.1, x, y, R * 1.6);
+    grd.addColorStop(0, "rgba(255,255,255,0.2)");
+    grd.addColorStop(0.55, "rgba(255,255,255,0)");
+    grd.addColorStop(1, "rgba(10,6,40,0.4)");
+    g.fillStyle = grd; g.fillRect(x - R * 2, y - R * 2, R * 4, R * 4);
+    g.restore();
+    g.beginPath(); g.arc(x, y, R, 0, K.TAU); g.lineWidth = max(3, R * 0.04); g.strokeStyle = K.C.OCEAN_RIM; g.stroke();
+    if (ring > 0.01) {
+      g.save(); g.globalAlpha *= ring; g.setLineDash([L(20), L(14)]); g.lineWidth = L(8); g.strokeStyle = K.C.GOLD;
+      g.beginPath(); g.arc(x, y, R * 1.0, 0, K.TAU); g.stroke(); g.restore();
+    }
+    K.face(x, y + R * 0.12, R / 220, { mouth, blink, look, lookY });
+  }
+  // Something standing on the edge (equator) of the top-down Earth.
+  const rimPt = (x, y, R, a, d = 0.98) => [x + cos(a) * R * d, y + sin(a) * R * d];
+  // Curved spin arrows (counter-clockwise) just outside a circle.
+  function spinArrows(x, y, R, t, alpha, color = K.C.GOLD) {
+    if (alpha <= 0.01) return;
+    for (const base of [0.35, PI + 0.35]) {
+      const pts = [];
+      for (let i = 0; i <= 14; i++) { const a = base - i * 0.07; pts.push([x + cos(a) * R, y + sin(a) * R]); }
+      const [x0, y0] = pts[pts.length - 2], [x1, y1] = pts[pts.length - 1];
+      K.flowLine(pts.slice(0, -1), t, color, alpha, 9);
+      K.arrow(x0, y0, x1 + (x1 - x0) * 1.5, y1 + (y1 - y0) * 1.5, L(16), color, alpha);
+    }
+  }
+  // Speed gauge. v in [0,1] = needle position. Centre (x,y), radius r.
+  function gauge(x, y, r, v, k = 1) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    g.beginPath(); g.arc(0, 0, r, PI, 0); g.closePath();
+    g.fillStyle = "#FFF6E3"; g.fill(); g.lineWidth = L(8); g.strokeStyle = K.C.INK; g.stroke();
+    const bands = [K.C.MINT, K.C.LEMON, K.C.ORANGE, K.C.CORAL];
+    bands.forEach((c, i) => {
+      g.beginPath(); g.arc(0, 0, r * 0.82, PI + (i / 4) * PI, PI + ((i + 1) / 4) * PI);
+      g.lineWidth = r * 0.16; g.strokeStyle = c; g.stroke();
+    });
+    const a = PI + K.clamp(v) * PI;
+    g.lineCap = "round"; g.lineWidth = L(12); g.strokeStyle = K.C.INK;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(a) * r * 0.72, sin(a) * r * 0.72); g.stroke();
+    K.disc(0, 0, r * 0.11, K.C.INK);
+    g.restore();
+  }
+  // Cartoon car with a kid looking out of the window. Centre-bottom at (x, y). wheel = wheel turn angle.
+  function car(x, y, s, wheel, o = {}) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.ellipse(0, 6, 230, 18, "rgba(10,6,40,0.25)");
+    // cabin
+    g.beginPath(); g.moveTo(-120, -130); g.quadraticCurveTo(-100, -215, 0, -215); g.quadraticCurveTo(90, -215, 130, -130); g.closePath();
+    g.fillStyle = K.C.CYAN; g.fill(); g.lineWidth = 8; g.strokeStyle = K.C.INK; g.stroke();
+    // window with the kid
+    g.save();
+    g.beginPath(); g.moveTo(-95, -136); g.quadraticCurveTo(-80, -196, 0, -196); g.quadraticCurveTo(70, -196, 105, -136); g.closePath();
+    g.fillStyle = "#D8F6FF"; g.fill(); g.clip();
+    kid(-10, -45, 0.7, 0, o);
+    g.restore();
+    g.beginPath(); g.moveTo(-95, -136); g.quadraticCurveTo(-80, -196, 0, -196); g.quadraticCurveTo(70, -196, 105, -136); g.closePath();
+    g.lineWidth = 7; g.strokeStyle = K.C.INK; g.stroke();
+    // body
+    K.roundRect(-220, -140, 440, 110, 44, K.C.CORAL, K.C.INK, 8);
+    K.roundRect(170, -112, 38, 22, 10, K.C.LEMON, K.C.INK, 5); // headlight
+    K.roundRect(-30, -110, 50, 10, 5, "rgba(22,18,58,0.4)");  // door handle
+    // wheels
+    for (const wx of [-130, 130]) {
+      K.disc(wx, -30, 50, K.C.INK);
+      K.disc(wx, -30, 24, "#B7C2D8");
+      g.save(); g.translate(wx, -30); g.rotate(wheel);
+      g.strokeStyle = K.C.INK; g.lineWidth = 6;
+      g.beginPath(); g.moveTo(-22, 0); g.lineTo(22, 0); g.moveTo(0, -22); g.lineTo(0, 22); g.stroke();
+      g.restore();
+    }
+    g.restore();
+  }
+  function tree(x, y, s, kind) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.roundRect(-12, -70, 24, 72, 6, "#8B5A3C", K.C.INK, 5);
+    if (kind) { K.disc(0, -110, 62, "#3FB463"); K.disc(-26, -128, 30, "#6FE08A"); }
+    else {
+      g.beginPath(); g.moveTo(-60, -60); g.lineTo(0, -190); g.lineTo(60, -60); g.closePath();
+      g.fillStyle = "#2F9E58"; g.fill(); g.lineWidth = 5; g.strokeStyle = K.C.INK; g.stroke();
+    }
+    g.restore();
+  }
+  // Wind swirl (the air riding along).
+  function swirl(x, y, r, rot, t, alpha) {
+    if (alpha <= 0.01) return;
+    const pts = [];
+    for (let i = 0; i <= 18; i++) { const a = rot - i * 0.3; const rr = r * (1 - i / 26); pts.push([x + cos(a) * rr, y + sin(a) * rr]); }
+    K.flowLine(pts, t, "#E8FBFF", alpha, 7);
+  }
+
+  // Earth placement & spin used in all the top-down shots
+  const EX = () => K.cx, EY = () => Y(0), ER = () => L(220);
+  const W_SPIN = 0.22; // steady spin rate (rad/s) — same speed in every shot
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: quick guess — how fast is the ground under you moving?
+    {
+      start: 0, end: T.sup,
+      bg: (t) => K.skyBackground(t, { ground: K.P ? 0.56 : 0.66 }),
+      draw: (t) => {
+        const gy = groundY();
+        const kk = K.pop(t, 0.15, 0.5);
+        kid(X(K.P ? -150 : -260), gy + L(18), L(1.6) * kk, 0, { mouth: t < T.how ? "smile" : "wow", blink: blinkAt(t, 0.4), look: 1 });
+        // ground arrows: "under you"
+        const ak = K.pop(t, T.ground ?? at("đất"), 0.4);
+        K.arrow(X(K.P ? -150 : -260), gy + L(150), X(K.P ? -150 : -260), gy + L(55), L(16), K.C.GOLD, ak);
+        // gauge with a curious wobbling needle
+        const gk = K.pop(t, T.how, 0.45);
+        const v = 0.5 + 0.45 * sin(t * 5.5) * K.smoothstep(T.how, T.how + 0.3, t) + 0.5 * ease(t, T.now + 0.2, 0.4);
+        gauge(X(K.P ? 190 : 260), Y(K.P ? -40 : -10), L(150), K.clamp(v), gk);
+        if (gk > 0.5) for (let i = 0; i < 3; i++) K.sparkle(X(K.P ? 190 : 260) + L(150) * cos(-PI / 2 + (i - 1) * 0.9), Y(K.P ? -40 : -10) - L(170) + L(18) * sin(t * 4 + i), L(14) * gk, "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("ĐOÁN NHANH!", t, 0.3, T.how);
+        K.headline("NHANH CỠ NÀO?", t, T.how, T.sup);
+      },
+    },
+    // 2 · Super fast! At the equator Earth carries you about 1,000 mph.  → So why don't we feel it?
+    {
+      start: T.sup, end: T.picture,
+      draw: (t) => {
+        const k = K.pop(t, T.sup, 0.5);
+        const ang = -PI / 2 + 0.75 - W_SPIN * (t - T.sup);
+        const R = ER();
+        const puzzled = t >= T.so;
+        earthTop(EX(), EY(), R, ang, { k, mouth: puzzled ? "flat" : (t < T.thousand ? "wow" : "grin"), blink: blinkAt(t, 0.5), look: puzzled ? -0.6 : cos(ang) * 0.6, lookY: puzzled ? -0.6 : sin(ang) * 0.6, ring: K.fadeWindow(t, T.equator - 0.1, T.so, 0.3) });
+        spinArrows(EX(), EY(), R * 1.42, t, K.smoothstep(T.sup + 0.3, T.sup + 0.8, t) * (1 - 0.6 * K.smoothstep(T.so, T.so + 0.3, t)));
+        const [kx, ky] = rimPt(EX(), EY(), R * k, ang);
+        kid(kx, ky, L(0.7) * K.pop(t, T.sup + 0.2, 0.4), ang + PI / 2, { mouth: puzzled ? "worry" : "grin", blink: blinkAt(t, 1.2) });
+        // speed streaks trailing the kid
+        const sk = K.smoothstep(T.thousand - 0.2, T.thousand + 0.3, t) * (1 - K.smoothstep(T.so - 0.2, T.so + 0.2, t));
+        for (let i = 1; i <= 3; i++) {
+          const pts = [];
+          for (let j = 0; j <= 6; j++) { const a = ang + 0.08 + j * 0.05; pts.push([EX() + cos(a) * R * (1.1 + i * 0.12), EY() + sin(a) * R * (1.1 + i * 0.12)]); }
+          K.flowLine(pts, t, "#FFFFFF", sk * 0.85, 7);
+        }
+        if (t > T.thousand) K.burst(kx, ky, t, T.thousand, L(110), "#FFF6C8");
+        // question marks over Earth at "so why don't we feel it?"
+        if (puzzled) {
+          const qk = K.pop(t, T.so + 0.1, 0.4);
+          const g = K.g;
+          g.save();
+          g.font = `900 ${L(110) * qk}px ${K.FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+          g.lineWidth = L(14); g.strokeStyle = K.C.INK; g.fillStyle = K.C.CYAN;
+          for (const [dx, dy, d] of [[-1.4, -0.15, 0], [1.1, -0.95, 0.5]]) {
+            const qx = EX() + dx * R, qy = EY() + dy * R + L(10) * sin(t * 4 + d * 3);
+            g.strokeText("?", qx, qy); g.fillText("?", qx, qy);
+          }
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("SIÊU NHANH!", t, T.sup + 0.1, T.so);
+        K.headline("SAO CHẲNG THẤY GÌ?", t, T.so, T.picture, K.C.CYAN);
+        const R = ER();
+        K.label("XÍCH ĐẠO", EX(), EY() + R * 1.42 + L(55), t, T.equator - 0.05, T.thousand - 0.1, { size: 62 * K.S, color: K.C.GOLD });
+        K.label("1.670 KM/H!", EX(), EY() + R * 1.42 + L(55), t, T.thousand - 0.05, T.so, { size: 74 * K.S, color: K.C.WHITE });
+      },
+    },
+    // 3 · Picture a car on a smooth, straight road. Close your eyes… it feels still!
+    {
+      start: T.picture, end: T.earth2,
+      bg: (t) => K.skyBackground(t, { ground: K.P ? 0.56 : 0.66 }),
+      draw: (t) => {
+        const gy = groundY();
+        const g = K.g;
+        const drive = (t - T.picture) * 420 * K.u * K.S;
+        // trees slide past (we are riding along)
+        for (const [fx, sc, kind] of TREES) {
+          const span = K.W + 400 * K.u;
+          const x = ((fx * span - drive) % span + span) % span - 200 * K.u;
+          tree(x, gy + L(6), L(sc), kind);
+        }
+        // road
+        g.fillStyle = "#59607A"; g.fillRect(-K.W, gy, K.W * 3, L(120));
+        g.fillStyle = "#3E4560"; g.fillRect(-K.W, gy + L(112), K.W * 3, L(14));
+        for (let i = -2; i < 14; i++) {
+          const x = ((i * 200 * K.u - drive) % (200 * K.u * 12) + 200 * K.u * 12) % (200 * K.u * 12) - 400 * K.u;
+          K.roundRect(x, gy + L(52), L(90), L(14), L(7), "#FFF6C8");
+        }
+        const ck = K.pop(t, T.car - 0.1, 0.5);
+        const eyes = t >= T.close + 0.2 ? 1 : 0;
+        car(K.cx + L(K.P ? 10 : 0), gy + L(62), L(K.P ? 1.5 : 1.25) * ck, -drive / (50 * K.u * K.S), {
+          mouth: t >= T.feels1 ? "grin" : "smile", blink: eyes ? 1 : blinkAt(t, 0.3), look: 0.4,
+        });
+        // smooth ride: calm wavy-free line above the car
+        const sk = K.smoothstep(T.smooth1 - 0.1, T.smooth1 + 0.4, t);
+        K.flowLine([[K.cx - L(330), gy - L(300)], [K.cx + L(330), gy - L(300)]], t, "#FFFFFF", sk * 0.8 * (1 - K.smoothstep(T.close - 0.2, T.close + 0.1, t)), 8);
+        if (t > T.still1) K.burst(K.cx, gy - L(190), t, T.still1, L(200), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("ĐI ÊM RU", t, T.picture + 0.1, T.close);
+        K.headline("NHƯ NGỒI YÊN!", t, T.close, T.earth2);
+      },
+    },
+    // 4 · Earth is like that, only smoother: steady speed, no bumps or brakes
+    {
+      start: T.earth2, end: T.and3,
+      draw: (t) => {
+        const k = K.pop(t, T.earth2, 0.5);
+        const ang = -PI / 2 + 0.6 - W_SPIN * (t - T.earth2);
+        const ex = K.P ? EX() : X(-230), ey = K.P ? Y(-60) : EY();
+        const R = ER() * (K.P ? 0.85 : 1);
+        earthTop(ex, ey, R, ang, { k, mouth: t < T.smoother ? "smile" : "grin", blink: blinkAt(t, 0.9), look: K.P ? 0 : 0.6, lookY: K.P ? 0.6 : 0 });
+        spinArrows(ex, ey, R * 1.4 * k, t, k);
+        const [kx, ky] = rimPt(ex, ey, R * k, ang);
+        kid(kx, ky, L(0.6) * k, ang + PI / 2, { mouth: "smile", blink: blinkAt(t, 2) });
+        // steady gauge: needle holds still
+        const gx = K.P ? EX() : X(330), gyy = K.P ? Y(330) : Y(60);
+        const gk = K.pop(t, T.steady1 - 0.2, 0.45);
+        gauge(gx, gyy, L(K.P ? 120 : 150), 0.62 + 0.004 * sin(t * 2), gk);
+        // bumpy line smooths out flat (no bumps, no brakes)
+        const flat = K.smoothstep(T.bumps + 0.2, T.brakes + 0.5, t);
+        const bk = K.pop(t, T.bumps - 0.1, 0.4);
+        if (bk > 0.01) {
+          const pts = [];
+          const w = L(K.P ? 260 : 300), y0 = gyy + L(70);
+          for (let i = 0; i <= 40; i++) {
+            const f = i / 40;
+            pts.push([gx - w / 2 + f * w, y0 + (1 - flat) * L(26) * sin(f * 26) * (i % 2 ? 1 : 0.6)]);
+          }
+          const g = K.g;
+          g.save(); g.globalAlpha *= bk; g.lineWidth = L(10); g.strokeStyle = K.lerpColor("#FFB13C", "#56FFE8", flat); g.lineCap = "round"; g.lineJoin = "round";
+          g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("CÒN ÊM HƠN!", t, T.earth2 + 0.1, T.steady1 - 0.2);
+        K.headline("XOAY ĐỀU ĐỀU", t, T.steady1 - 0.2, T.and3, K.C.CYAN);
+      },
+    },
+    // 5 · It carries everything along: you, your house, even the air
+    {
+      start: T.and3, end: T.your2,
+      draw: (t) => {
+        const k = K.pop(t, T.and3, 0.5);
+        const ang = -PI / 2 + 0.85 - W_SPIN * (t - T.and3);
+        const R = ER();
+        earthTop(EX(), EY(), R, ang, { k, mouth: "grin", blink: blinkAt(t, 0.2), lookY: -0.7 });
+        spinArrows(EX(), EY(), R * 1.62, t, K.smoothstep(T.carries - 0.2, T.carries + 0.3, t) * 0.9);
+        // air: a soft blanket around Earth + swirls and a cloud riding along
+        const airK = K.smoothstep(T.air - 0.3, T.air + 0.3, t);
+        K.glow(EX(), EY(), R * 1.55, "#CFF6FF", 0.18 + 0.25 * airK);
+        const [kx, ky] = rimPt(EX(), EY(), R * k, ang);
+        kid(kx, ky, L(0.7) * K.pop(t, T.carries, 0.4), ang + PI / 2, { mouth: "grin", blink: blinkAt(t, 1.4), wave: K.smoothstep(T.you3, T.you3 + 0.3, t) * (1 - K.smoothstep(T.your2 - 0.6, T.your2, t)), t });
+        const ha = ang - 0.55;
+        const [hx, hy] = rimPt(EX(), EY(), R * k, ha);
+        house(hx, hy, L(1.0) * K.pop(t, T.carries + 0.25, 0.4), ha + PI / 2);
+        const ca = ang + 0.6;
+        const [cxp, cyp] = rimPt(EX(), EY(), R * k, ca, 1.3);
+        K.cloud(cxp, cyp, L(42) * K.pop(t, T.carries + 0.5, 0.4), "#FFFFFF", 0.95);
+        for (const off of [1.6, 3.2, 4.6]) {
+          const [sx, sy] = rimPt(EX(), EY(), R, ang + off, 1.3);
+          swirl(sx, sy, L(40), ang + off, t, airK * 0.9);
+        }
+      },
+      ui: (t) => {
+        K.headline("MANG THEO HẾT!", t, T.and3 + 0.1, T.your2);
+        const R = ER();
+        const ang = -PI / 2 + 0.85 - W_SPIN * (t - T.and3);
+        const [kx, ky] = rimPt(EX(), EY(), R, ang, 1.62);
+        const [hx, hy] = rimPt(EX(), EY(), R, ang - 0.55, 1.55);
+        K.label("BẠN", kx, ky, t, T.you3 - 0.05, T.your2 - 0.1, { size: 56 * K.S, color: K.C.CORAL });
+        K.label("NHÀ", hx - L(K.P ? 30 : 60), hy, t, T.house - 0.05, T.your2 - 0.1, { size: 56 * K.S, color: K.C.LEMON });
+        K.label("KHÔNG KHÍ", EX(), EY() + R * 1.45 + L(70), t, T.air - 0.05, T.your2 - 0.1, { size: 70 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 6 · Your body keeps gliding along with it → inertia
+    {
+      start: T.your2, end: T.smooth2,
+      draw: (t) => {
+        const g = K.g;
+        const glide = ease(t, T.your2, T.smooth2 - T.your2) * L(K.P ? 220 : 380);
+        const big = L(2200);
+        const ox = K.cx - L(K.P ? 110 : 190) + glide;
+        const top = Y(K.P ? 170 : 150);
+        // a big slice of Earth's surface (huge circle) sliding along with the kid
+        g.save();
+        g.beginPath(); g.arc(ox, top + big, big, 0, K.TAU);
+        g.fillStyle = K.C.LAND; g.fill(); g.lineWidth = L(10); g.strokeStyle = "#2E8A4E"; g.stroke();
+        g.restore();
+        for (let i = -6; i <= 6; i++) {
+          const a = -PI / 2 + i * 0.07;
+          const bx = ox + cos(a) * big * 0.985, by = top + big + sin(a) * big * 0.985;
+          K.ellipse(bx, by, L(26), L(12), K.C.LAND_HI, a + PI / 2);
+        }
+        const kk = K.pop(t, T.your2, 0.45);
+        kid(ox, top + L(4), L(1.5) * kk, 0, { mouth: t < T.inertia ? "smile" : "grin", blink: blinkAt(t, 0.7), look: 0.7 });
+        tree(ox + L(250), top + L(16), L(0.9) * kk, 1);
+        // matching arrows: the ground and the body move together
+        const ak = K.pop(t, T.keeps ?? at("cứ"), 0.4);
+        K.arrow(ox - L(120), Y(K.P ? -240 : -200), ox + L(140), Y(K.P ? -240 : -200), L(20), K.C.GOLD, ak);
+        K.arrow(ox - L(120), top + L(110), ox + L(140), top + L(110), L(20), K.C.CYAN, ak);
+        for (let i = 0; i < 3; i++) K.flowLine([[ox - L(200 + i * 30), Y(-60 + i * 60)], [ox - L(300 + i * 30), Y(-60 + i * 60)]], t, "#FFFFFF", 0.6 * ak, 6);
+        if (t > T.inertia) K.burst(ox, Y(-60), t, T.inertia, L(220), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("CỨ TRÔI THEO", t, T.your2 + 0.1, T.scientists);
+        K.headline("QUÁN TÍNH!", t, T.scientists, T.smooth2, K.C.CYAN);
+      },
+    },
+    // 7 · Smooth and steady feels still!
+    {
+      start: T.smooth2, end: T.end + 1,
+      draw: (t) => {
+        const k = K.pop(t, T.smooth2, 0.5);
+        const ang = -PI / 2 + 0.3 - W_SPIN * (t - T.smooth2);
+        const R = ER();
+        const sq = 0.05 * K.bump(t, T.still2, 0.35);
+        const g = K.g;
+        g.save(); g.translate(EX(), EY()); g.scale(1 + sq, 1 - sq); g.translate(-EX(), -EY());
+        earthTop(EX(), EY(), R, ang, { k, mouth: "grin", blink: blinkAt(t, 0.9) });
+        const [kx, ky] = rimPt(EX(), EY(), R * k, ang);
+        kid(kx, ky, L(0.75) * k, ang + PI / 2, { mouth: "grin", blink: blinkAt(t, 1.8), wave: 1, t });
+        g.restore();
+        spinArrows(EX(), EY(), R * 1.42, t, k);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * K.TAU + t * 0.5;
+          K.sparkle(EX() + cos(a) * R * 1.6, EY() + sin(a) * R * 1.55, L(18) * K.pop(t, T.still2 + i * 0.05, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("ÊM VÀ ĐỀU", t, T.smooth2 + 0.1, T.end + 1);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

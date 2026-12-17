@@ -13,7 +13,7 @@ const epFile = path.join(dir, "episode.json");
 const ep = fs.existsSync(epFile) ? JSON.parse(fs.readFileSync(epFile, "utf8")) : {};
 const voice = arg("--voice", ep.voice || DEFAULT_VOICE);
 const rate = arg("--rate", ep.rate || DEFAULT_RATE);
-const narration = fs.readFileSync(path.join(dir, "narration.txt"), "utf8").trim().replace(/\s+/g, " ");
+const narration = fs.readFileSync(path.join(dir, "narration.txt"), "utf8").normalize("NFC").trim().replace(/\s+/g, " ");
 fs.mkdirSync(path.join(dir, "out"), { recursive: true });
 
 run(python(), [
@@ -25,15 +25,16 @@ run(python(), [
 // Edge TTS word boundaries drop punctuation; walk the script tokens to put it back for captions.
 const cap = JSON.parse(fs.readFileSync(path.join(dir, "out/captions.json"), "utf8"));
 if (cap.engine !== "edge-tts") throw new Error(`TTS fell back to "${cap.engine}" (offline?) - no real voice; fix network and re-run`);
-const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const norm = (s) => s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""); // Unicode-aware (Vietnamese)
 const tokens = narration.split(" ");
 let i = 0, rest = "";
-const words = cap.words.map((w) => {
+const words = cap.words.map((w0) => {
+  const w = { ...w0, text: w0.text.normalize("NFC") };
   let tok = rest || tokens[i] || "";
   const nw = norm(w.text);
   let display = w.text;
-  if (norm(tok) === nw) { display = tok.replace(/^[^A-Za-z0-9]+/, ""); rest = ""; i++; }
-  else if (norm(tok).startsWith(nw)) { rest = tok.slice(tok.toLowerCase().indexOf(w.text.toLowerCase()) + w.text.length); }
+  if (norm(tok) === nw) { display = tok.replace(/^[^\p{L}\p{N}]+/u, ""); rest = ""; i++; }
+  else if (norm(tok).startsWith(nw)) { rest = tok.slice(tok.normalize("NFC").toLowerCase().indexOf(w.text.normalize("NFC").toLowerCase()) + w.text.length); }
   else { rest = ""; i++; }
   return [display, w.start, w.end];
 });

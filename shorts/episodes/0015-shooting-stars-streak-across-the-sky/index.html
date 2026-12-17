@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do shooting stars streak across the sky? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, atan2, hypot } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,                    // "Look at one tiny grain of sugar."
+    small: at("something"),     // "Something that small can light up the whole night sky!"
+    space: at("out"),           // "Out in space, little bits of rock and dust float around, many smaller than sand."
+    earth: at("as"),            // "As Earth zooms along, it bumps into them."
+    dive: at("whoosh"),         // "Whoosh! One little speck dives into our air, way faster than a jet."
+    squish: at("the", 2),       // "The air in front of it gets squished so hard it glows hot."
+    streak: at("the", 3),       // "The speck shines and leaves a bright streak, then burns up high above us."
+    surprise: at("here's"),     // "Here's the surprise: it isn't a star at all! Scientists call that streak a meteor."
+    outro: at("tiny", 2),       // "Tiny speck, big light!"
+  };
+
+  const st = K.createEpisode({ id: "0015-shooting-stars-streak-across-the-sky", title: "Why do shooting stars streak across the sky?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("grain"), "pop"], [at("sugar"), "click"],
+      [T.small, "whoosh"], [at("light") - 0.5, "riser"], [at("sky"), "chime"],
+      [T.space, "whoosh"], [at("bits"), "pop"], [at("dust"), "pop"], [at("sand"), "pop"],
+      [T.earth, "whoosh"], [at("bumps"), "pop"],
+      [T.dive, "whoosh"], [at("speck"), "pop"], [at("jet"), "click"],
+      [T.squish, "whoosh"], [at("squished"), "pop"], [at("glows") - 0.4, "riser"], [at("hot"), "chime"],
+      [T.streak, "whoosh"], [at("streak"), "pop"], [at("burns"), "chime"],
+      [T.surprise, "whoosh"], [at("surprise") - 0.3, "riser"], [at("star"), "pop"], [at("meteor"), "chime"],
+      [T.outro, "whoosh"], [at("light", 2), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("shooting-stars-0015");
+  const DUST = Array.from({ length: 46 }, () => [rng(), rng(), rng(), rng()]);
+  const AIR = Array.from({ length: 60 }, () => [rng(), rng(), rng()]);
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const RV = [1, 0.82, 1.06, 0.9, 1.12, 0.86, 0.98];
+
+  // ── Characters & props ─────────────────────────────────────────────────────
+  // The hero: a little speck of space rock. hot 0 → 1 makes it glow orange-white.
+  function speck(x, y, R, o = {}) {
+    const { hot = 0, faceOpts = { mouth: "smile" }, alpha = 1, sx = 1, sy = 1, rot = 0 } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    if (hot > 0.01) {
+      K.glow(x, y, R * 3.2, "#FF9A3C", 0.75 * hot);
+      K.glow(x, y, R * 1.8, "#FFF3B0", 0.8 * hot);
+    }
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(sx, sy);
+    K.body(0, 0, R, {
+      lump: 0.12, seed: 3.1, fill: lerpColor("#9A8676", "#FFB65C", hot), rim: lerpColor("#5B4846", "#E0702A", hot),
+      faceOn: true, faceOpts: { ...faceOpts, look: faceOpts.look ?? 0 },
+    });
+    g.restore();
+  }
+
+  // Glowing meteor trail: head at (hx,hy), tail pointing along angle `ang` (tail direction), length len.
+  function trail(hx, hy, ang, len, w, alpha = 1, warm = 1) {
+    if (alpha <= 0.01 || len < 2) return;
+    const tx = hx + cos(ang) * len, ty = hy + sin(ang) * len;
+    const nx = -sin(ang), ny = cos(ang);
+    g.save();
+    g.globalAlpha *= alpha;
+    for (const [ww, col, a] of [[w * 2.6, lerpColor("#7FD8FF", "#FF8A3C", warm), 0.35], [w, "#FFF6C8", 1]]) {
+      const grd = g.createLinearGradient(hx, hy, tx, ty);
+      grd.addColorStop(0, withAlpha(col, a));
+      grd.addColorStop(1, withAlpha(col, 0));
+      g.fillStyle = grd;
+      g.beginPath();
+      g.moveTo(hx + nx * ww / 2, hy + ny * ww / 2);
+      g.lineTo(tx, ty);
+      g.lineTo(hx - nx * ww / 2, hy - ny * ww / 2);
+      g.arc(hx, hy, ww / 2, atan2(-ny, -nx), atan2(ny, nx), false);
+      g.closePath();
+      g.fill();
+    }
+    K.glow(hx, hy, w * 3.2, "#FFE7A0", 0.8);
+    K.disc(hx, hy, w * 0.55, "#FFFFFF");
+    g.restore();
+  }
+
+  // A huge Earth seen up close (only its top edge on screen): ocean, a few lands, soft shading. No ice cap.
+  function planetEdge(x, y, R) {
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, TAU);
+    g.fillStyle = C.OCEAN; g.fill();
+    g.clip();
+    for (const [dx, dy, rx, ry] of [[-0.42, -0.93, 0.2, 0.09], [0.12, -0.97, 0.13, 0.06], [0.5, -0.88, 0.18, 0.1]]) {
+      K.ellipse(x + dx * R, y + dy * R, rx * R, ry * R, C.LAND);
+      K.ellipse(x + dx * R - rx * R * 0.25, y + dy * R - ry * R * 0.25, rx * R * 0.45, ry * R * 0.35, C.LAND_HI);
+    }
+    const grd = g.createRadialGradient(x, y - R * 0.6, R * 0.2, x, y, R);
+    grd.addColorStop(0, "rgba(255,255,255,0.10)"); grd.addColorStop(1, "rgba(10,6,40,0.35)");
+    g.fillStyle = grd; g.fillRect(x - R, y - R, R * 2, R * 2);
+    g.restore();
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, TAU);
+    g.lineWidth = Math.max(3, 14 * K.u); g.strokeStyle = C.OCEAN_RIM; g.stroke();
+    g.restore();
+  }
+
+  // Night landscape: starry sky + soft rolling hills.
+  const hillY = () => (K.P ? K.H * 0.66 : K.H * 0.8);
+  function nightBg(t) {
+    K.spaceBackground(t);
+    const hy = hillY();
+    g.fillStyle = "#2A2160";
+    g.beginPath();
+    g.moveTo(0, K.H);
+    g.lineTo(0, hy - 40 * K.u);
+    for (let i = 0; i <= 30; i++) g.lineTo((i / 30) * K.W, hy - (30 + 40 * sin(i * 0.5 + 1)) * K.u);
+    g.lineTo(K.W, K.H);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#1E1849";
+    g.beginPath();
+    g.moveTo(0, K.H);
+    g.lineTo(0, hy + 30 * K.u);
+    g.quadraticCurveTo(K.W * 0.4, hy - 50 * K.u, K.W, hy + 50 * K.u);
+    g.lineTo(K.W, K.H);
+    g.closePath();
+    g.fill();
+  }
+
+  // A kid on a hill, seen from behind, looking up.
+  function kidBack(x, y, R) {
+    if (R < 1) return;
+    K.ellipse(x, y + R * 1.5, R * 1.05, R * 0.75, "#56C7F0");
+    K.disc(x - R * 0.98, y + R * 0.05, R * 0.2, "#F6C59A");
+    K.disc(x + R * 0.98, y + R * 0.05, R * 0.2, "#F6C59A");
+    K.disc(x, y + R * 0.75, R * 0.35, "#F6C59A");
+    K.disc(x, y, R, "#3E2A1E");
+    K.ellipse(x - R * 0.3, y - R * 0.45, R * 0.3, R * 0.14, "rgba(255,255,255,0.18)", -0.5);
+  }
+
+  // Sugar grain: a little white crystal cube with a face.
+  function sugarGrain(x, y, s, faceOpts) {
+    g.save();
+    g.translate(x, y);
+    const a = 100 * s;
+    // top face
+    g.fillStyle = "#FFFFFF";
+    g.beginPath(); g.moveTo(-a, -a * 0.6); g.lineTo(0, -a * 1.1); g.lineTo(a, -a * 0.6); g.lineTo(0, -a * 0.1); g.closePath(); g.fill();
+    // left / right faces
+    g.fillStyle = "#E3EAF6";
+    g.beginPath(); g.moveTo(-a, -a * 0.6); g.lineTo(0, -a * 0.1); g.lineTo(0, a * 1.0); g.lineTo(-a, a * 0.5); g.closePath(); g.fill();
+    g.fillStyle = "#C9D3E8";
+    g.beginPath(); g.moveTo(a, -a * 0.6); g.lineTo(0, -a * 0.1); g.lineTo(0, a * 1.0); g.lineTo(a, a * 0.5); g.closePath(); g.fill();
+    g.strokeStyle = "#8A93B8";
+    g.lineWidth = 6 * s;
+    g.lineJoin = "round";
+    g.beginPath(); g.moveTo(-a, -a * 0.6); g.lineTo(0, -a * 1.1); g.lineTo(a, -a * 0.6); g.lineTo(a, a * 0.5); g.lineTo(0, a * 1.0); g.lineTo(-a, a * 0.5); g.closePath(); g.stroke();
+    g.beginPath(); g.moveTo(-a, -a * 0.6); g.lineTo(0, -a * 0.1); g.lineTo(a, -a * 0.6); g.moveTo(0, -a * 0.1); g.lineTo(0, a); g.stroke();
+    g.restore();
+    K.face(x, y + 30 * s, 0.55 * s, faceOpts);
+  }
+
+  // Magnifying glass ring.
+  function magnifier(x, y, R, k) {
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = C.INK; g.lineWidth = 64 * k;
+    g.beginPath(); g.moveTo(x + R * 0.72, y + R * 0.72); g.lineTo(x + R * 1.25, y + R * 1.25); g.stroke();
+    g.strokeStyle = "#C0533A"; g.lineWidth = 46 * k;
+    g.stroke();
+    g.lineWidth = 34 * k; g.strokeStyle = C.INK;
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.lineWidth = 22 * k; g.strokeStyle = "#FFD349";
+    g.stroke();
+    g.restore();
+  }
+
+  // Small cartoon jet.
+  function jet(x, y, s) {
+    if (s < 0.01) return;
+    g.save();
+    g.translate(x, y);
+    g.fillStyle = "#FFFFFF";
+    g.strokeStyle = C.INK; g.lineWidth = 5 * s;
+    g.beginPath(); g.moveTo(-60 * s, -5 * s); g.lineTo(-90 * s, -38 * s); g.lineTo(-70 * s, -38 * s); g.lineTo(-30 * s, -8 * s); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0, 0, 90 * s, 18 * s, 0, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-10 * s, 4 * s); g.lineTo(-40 * s, 44 * s); g.lineTo(-18 * s, 44 * s); g.lineTo(25 * s, 4 * s); g.closePath(); g.fill(); g.stroke();
+    for (let i = 0; i < 4; i++) K.disc(10 * s + i * 16 * s, -4 * s, 4 * s, "#56C7F0");
+    g.restore();
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Look at one tiny grain of sugar.
+    { start: T.hook, end: T.small,
+      bg: (t) => {
+        const grd = g.createLinearGradient(0, 0, 0, K.H);
+        grd.addColorStop(0, "#FFE3B8"); grd.addColorStop(1, "#F5B98A");
+        g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+        // wooden table
+        const ty = K.P ? K.H * 0.56 : K.H * 0.66;
+        g.fillStyle = "#C98A55"; g.fillRect(0, ty, K.W, K.H - ty);
+        g.fillStyle = "#B57643";
+        for (let i = 0; i < 4; i++) g.fillRect(0, ty + (40 + i * 90) * K.u, K.W, 8 * K.u);
+      },
+      draw: (t) => {
+        const k = kk();
+        const ty = K.P ? K.H * 0.56 : K.H * 0.66;
+        const zoom = Easing.easeOutBack(clamp((t - at("look")) / 0.6));
+        // tiny real-size grain on table
+        K.disc(K.cx + 30 * k, ty - 6 * k, 7 * k, "#FFFFFF");
+        // magnified view
+        const mx = K.cx, my = K.cy - 60 * k, R = 230 * k * zoom;
+        if (R > 2) {
+          g.save();
+          g.beginPath(); g.arc(mx, my, R, 0, TAU); g.clip();
+          g.fillStyle = "#FFF5E6"; g.fillRect(mx - R, my - R, R * 2, R * 2);
+          sugarGrain(mx, my + 10 * k, 1.05 * k * zoom, { mouth: t < at("sugar") ? "smile" : "grin", blink: blinkAt(t, at("sugar") + 0.3), lookY: 0.2 });
+          K.sparkle(mx + 90 * k, my - 100 * k, 22 * k * (0.6 + 0.4 * sin(t * 6)));
+          g.restore();
+          magnifier(mx, my, R, k * zoom);
+          // little guide lines from real grain to lens
+          g.save();
+          g.setLineDash([12 * k, 12 * k]);
+          g.strokeStyle = withAlpha(C.INK, 0.35 * zoom); g.lineWidth = 4 * k;
+          g.beginPath(); g.moveTo(K.cx + 30 * k, ty - 10 * k); g.lineTo(mx - R * 0.3, my + R * 0.95); g.stroke();
+          g.restore();
+        }
+      },
+      ui: (t) => K.headline("ONE TINY GRAIN", t, at("one") - 0.1, T.small, C.CORAL) },
+
+    // 2. Something that small can light up the whole night sky!
+    { start: T.small, end: T.space,
+      bg: nightBg,
+      draw: (t) => {
+        const k = kk();
+        const q = Easing.easeInOutCubic(clamp((t - at("light") + 0.2) / 1.1));
+        const x0 = K.cx + (K.P ? 460 : 820) * k, y0 = K.cy - (K.P ? 520 : 420) * k;
+        const x1 = K.cx - (K.P ? 300 : 520) * k, y1 = K.cy + (K.P ? 40 : 20) * k;
+        const hx = lerp(x0, x1, q), hy = lerp(y0, y1, q);
+        const ang = atan2(y0 - y1, x0 - x1);
+        const len = hypot(hx - x0, hy - y0);
+        if (q > 0) trail(hx, hy, ang, min(len, 700 * k), 18 * k, 1 - smoothstep(0.85, 1, q) * 0.6);
+        if (q > 0.99) K.sparkle(hx, hy, 30 * k * (1 - clamp((t - at("sky") - 0.4) / 0.5)));
+        kidBack(K.cx + (K.P ? 150 : 640) * k, hillY() - 60 * k, 60 * k * K.pop(t, T.small, 0.4));
+        K.burst(K.cx + (K.P ? 150 : 640) * k, hillY() - 140 * k, t, at("sky"), 70 * k, C.LEMON);
+      },
+      ui: (t) => K.headline("LIGHTS UP THE SKY!", t, at("light") - 0.1, T.space) },
+
+    // 3. Out in space, little bits of rock and dust float around, many smaller than sand.
+    { start: T.space, end: T.earth,
+      draw: (t) => {
+        const k = kk();
+        const nd = Math.round(DUST.length * smoothstep(at("bits") - 0.3, at("dust") + 0.3, t));
+        DUST.slice(0, nd).forEach(([a, b, c, d], i) => {
+          const x = K.cx + (a - 0.5) * (K.P ? 1000 : 1700) * k + sin(t * 0.6 + i) * 20 * k;
+          const y = K.cy + (b - 0.5) * (K.P ? 900 : 720) * k + cos(t * 0.5 + i) * 16 * k;
+          if (hypot(x - K.cx, y - K.cy) < 230 * k) return;
+          if (c > 0.6) K.rockPoly(x, y, (10 + 18 * d) * k, RV, t * (0.3 + d) + i, "#9A8676");
+          else K.disc(x, y, (3 + 4 * d) * k, "rgba(230,215,200,0.75)");
+        });
+        const cmp = smoothstep(at("smaller") - 0.2, at("smaller") + 0.3, t);
+        const sx = K.cx + (K.P ? 150 : 200) * k * cmp, hx = K.cx - (K.P ? 150 : 160) * k * cmp;
+        // grain of sand for comparison
+        if (cmp > 0.01) {
+          K.body(sx, K.cy + 10 * k, 140 * k * Easing.easeOutBack(cmp), { lump: 0.06, seed: 1.4, fill: "#F2C879", rim: "#B88A3E" });
+        }
+        const R = lerp(130, 70, cmp) * k * K.pop(t, at("little") - 0.1, 0.45);
+        speck(hx, K.cy + 10 * k + sin(t * 2) * 8 * k + cmp * 50 * k, R, {
+          rot: sin(t * 0.8) * 0.15,
+          faceOpts: { mouth: t < at("smaller") ? "smile" : "grin", blink: blinkAt(t, at("rock") + 0.2, at("sand") + 0.4), look: cmp * 0.8 },
+        });
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("ROCK AND DUST", t, at("bits") - 0.1, at("many"));
+        K.headline("SMALLER THAN SAND!", t, at("many"), T.earth);
+        K.label("SAND", K.cx + (K.P ? 150 : 200) * k, K.cy + 220 * k, t, at("sand") - 0.1, T.earth, { size: K.P ? 60 : 54, color: "#F2C879" });
+      } },
+
+    // 4. As Earth zooms along, it bumps into them.
+    { start: T.earth, end: T.dive,
+      draw: (t) => {
+        const k = kk();
+        const q = (t - T.earth) / (T.dive - T.earth);
+        const ex = K.cx + lerp(K.P ? 220 : 380, K.P ? -120 : -200, q) * k, ey = K.cy + 20 * k;
+        const R = (K.P ? 190 : 175) * k;
+        // orbit path
+        K.flowLine([[K.cx + 900 * k, ey + 60 * k], [K.cx, ey], [K.cx - 900 * k, ey + 60 * k]], t, "#FFFFFF", 0.35, 6);
+        // specks ahead of Earth
+        DUST.slice(0, 18).forEach(([a, b, c, d], i) => {
+          const x = K.cx + (a - 0.75) * (K.P ? 700 : 1000) * k, y = ey + (b - 0.5) * 360 * k;
+          const inAir = x > ex - R * 1.15;
+          if (inAir) {
+            if (t > at("bumps") - 0.2 && hypot(x - ex, y - ey) < R * 1.2) {
+              K.sparkle(x, y, 18 * k * (0.6 + 0.4 * sin(t * 9 + i)), "#FFE7A0");
+            }
+            return;
+          }
+          K.rockPoly(x, y, (8 + 12 * d) * k, RV, t + i, "#9A8676");
+        });
+        // atmosphere halo
+        K.glow(ex, ey, R * 1.35, "#7FD8FF", 0.45);
+        K.body(ex, ey, R, { spin: t * 0.6, faceOn: true, faceOpts: { mouth: t < at("bumps") ? "smile" : "wow", blink: blinkAt(t, T.earth + 0.5), look: -0.8 } });
+        K.arrow(ex + R * 0.4, ey - R * 1.4, ex - R * 0.6, ey - R * 1.4, 22 * k, C.CYAN, smoothstep(at("zooms") - 0.1, at("zooms") + 0.2, t));
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("EARTH ZOOMS ALONG", t, T.earth + 0.1, T.dive);
+      } },
+
+    // 5. Whoosh! One little speck dives into our air, way faster than a jet.
+    { start: T.dive, end: T.squish,
+      draw: (t) => {
+        const k = kk();
+        const BR = 1700 * k;
+        const surf = K.cy + (K.P ? 330 : 270) * k;
+        const ecx = K.cx, ecy = surf + BR;
+        // atmosphere layers
+        K.disc(ecx, ecy, BR + 230 * k, "rgba(127,216,255,0.16)");
+        K.disc(ecx, ecy, BR + 130 * k, "rgba(127,216,255,0.22)");
+        planetEdge(ecx, ecy, BR);
+        // jet low in the air, slow
+        const jx = K.cx - (K.P ? 330 : 560) * k + (t - T.dive) * 35 * k, jy = surf - 70 * k;
+        jet(jx, jy, 0.75 * k * K.pop(t, at("jet") - 0.6, 0.4));
+        // speck diving in from top-right, fast
+        const q = Easing.easeInCubic(clamp((t - at("dives") + 0.4) / 1.6));
+        const x0 = K.cx + (K.P ? 420 : 700) * k, y0 = K.cy - (K.P ? 520 : 400) * k;
+        const x1 = K.cx - (K.P ? 40 : 80) * k, y1 = surf - 190 * k;
+        const hx = lerp(x0, x1, q), hy = lerp(y0, y1, q);
+        const ang = atan2(y0 - y1, x0 - x1);
+        const inAir = smoothstep(0.55, 1, q);
+        if (q > 0.02) trail(hx, hy, ang, hypot(hx - x0, hy - y0) * 0.9, 16 * k, 0.4 + 0.6 * inAir, inAir);
+        speck(hx, hy, 72 * k * K.pop(t, at("speck") - 0.2, 0.35), {
+          hot: inAir * 0.8, rot: -0.4,
+          faceOpts: { mouth: q < 0.5 ? "grin" : "wow", blink: blinkAt(t, at("one", 2) + 0.2), look: -0.7, lookY: 0.6 },
+        });
+        // speed lines
+        const sl = smoothstep(at("way") - 0.2, at("way"), t);
+        if (sl > 0) for (let i = 0; i < 4; i++) {
+          const off = (i - 1.5) * 34 * k;
+          const nx = -sin(ang), ny = cos(ang);
+          const px = hx + cos(ang) * (120 + i * 30) * k + nx * off, py = hy + sin(ang) * (120 + i * 30) * k + ny * off;
+          g.save(); g.strokeStyle = withAlpha("#FFFFFF", 0.7 * sl); g.lineWidth = 6 * k; g.lineCap = "round";
+          g.beginPath(); g.moveTo(px, py); g.lineTo(px + cos(ang) * 90 * k, py + sin(ang) * 90 * k); g.stroke(); g.restore();
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        const surf = K.cy + (K.P ? 330 : 270) * k;
+        K.headline("WHOOSH!", t, T.dive, at("way"), C.CYAN);
+        K.headline("WAY FASTER!", t, at("way"), T.squish);
+        K.label("OUR AIR", K.cx + (K.P ? 300 : 560) * k, surf - 150 * k, t, at("air") - 0.1, T.squish, { size: K.P ? 54 : 50, color: "#9BE6FF" });
+        K.label("JET", K.cx - (K.P ? 330 : 560) * k + (at("jet") - T.dive) * 35 * k, surf - 150 * k, t, at("jet"), T.squish, { size: K.P ? 54 : 50 });
+      } },
+
+    // 6. The air in front of it gets squished so hard it glows hot.
+    { start: T.squish, end: T.streak,
+      bg: (t) => {
+        const grd = g.createLinearGradient(0, 0, 0, K.H);
+        grd.addColorStop(0, "#1A3A7A"); grd.addColorStop(1, "#2B5FA8");
+        g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+        K.stars(t, 0.4);
+      },
+      draw: (t) => {
+        const k = kk();
+        const R = 150 * k;
+        const sx = K.cx + 120 * k, sy = K.cy;
+        const front = sx - R * 1.05;
+        const sq = smoothstep(at("squished") - 0.2, at("squished") + 0.4, t);
+        const hot = smoothstep(at("glows") - 0.3, at("hot"), t);
+        // air bits rushing toward the front (we ride along with the speck)
+        AIR.forEach(([a, b, c], i) => {
+          const s = (a + (t - T.squish) * (0.45 + 0.25 * c)) % 1;
+          const e = 1 - (1 - s) ** (1 + 2 * sq);
+          const x = lerp(K.cx - (K.P ? 560 : 900) * k, front - 10 * k, e);
+          const spread = (b - 0.5) * 2;
+          const y = sy + spread * lerp(R * 1.8, R * 0.95, e * sq);
+          const col = lerpColor("#BFF3FF", "#FFB65C", hot * e * e);
+          K.disc(x, y, (7 + 4 * c) * k * (1 + e * sq * 0.4), withAlpha(col, 0.9));
+        });
+        // squished, glowing cap of air in front
+        const capA = sq;
+        if (capA > 0.01) {
+          g.save();
+          g.globalAlpha *= capA;
+          g.lineCap = "round";
+          for (const [lw, col] of [[56 * k, lerpColor("#7FD8FF", "#FF8A3C", hot)], [22 * k, lerpColor("#E8FCFF", "#FFF6C8", hot)]]) {
+            g.strokeStyle = col; g.lineWidth = lw;
+            g.beginPath(); g.arc(sx + R * 0.35, sy, R * 1.5, PI * 0.72, PI * 1.28); g.stroke();
+          }
+          g.restore();
+          if (hot > 0.01) K.glow(front - 20 * k, sy, R * 2.2, "#FF9A3C", 0.6 * hot);
+        }
+        // hot glow trail behind
+        if (hot > 0.01) trail(sx, sy, 0, (K.P ? 520 : 820) * k, 120 * k * hot, hot, 1);
+        const wob = K.bump(t, at("squished"), 0.4);
+        speck(sx, sy, R, {
+          hot: hot * 0.7, sx: 1 - 0.06 * wob, sy: 1 + 0.06 * wob,
+          faceOpts: { mouth: t < at("squished") ? "smile" : t < at("glows") ? "wow" : "grin", look: -0.9, blink: blinkAt(t, T.squish + 0.4, at("hot") + 0.3) },
+        });
+        K.arrow(K.cx + (K.P ? 380 : 620) * k, sy - R * 1.7, K.cx - (K.P ? 160 : 260) * k, sy - R * 1.7, 20 * k, C.LEMON, smoothstep(T.squish, T.squish + 0.3, t) * (1 - hot));
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("SQUISHED AIR", t, at("squished") - 0.1, at("glows"), C.CYAN);
+        K.headline("IT GLOWS HOT!", t, at("glows"), T.streak, C.ORANGE);
+        K.label("AIR", K.cx - (K.P ? 330 : 560) * k, K.cy - 260 * k, t, at("air", 2), at("glows"), { size: K.P ? 60 : 54, color: "#BFF3FF" });
+      } },
+
+    // 7. The speck shines and leaves a bright streak, then burns up high above us.
+    { start: T.streak, end: T.surprise,
+      bg: nightBg,
+      draw: (t) => {
+        const k = kk();
+        const q = Easing.easeInOutCubic(clamp((t - at("shines") + 0.2) / (at("burns") + 0.6 - at("shines"))));
+        const x0 = K.cx + (K.P ? 440 : 760) * k, y0 = K.cy - (K.P ? 560 : 420) * k;
+        const x1 = K.cx - (K.P ? 330 : 560) * k, y1 = K.cy - (K.P ? 120 : 90) * k;
+        const hx = lerp(x0, x1, q), hy = lerp(y0, y1, q);
+        const ang = atan2(y0 - y1, x0 - x1);
+        const fade = 1 - smoothstep(at("burns") + 0.4, at("above") + 0.2, t);
+        const shrink = 1 - smoothstep(at("burns"), at("above") + 0.1, t);
+        trail(hx, hy, ang, min(hypot(hx - x0, hy - y0), 760 * k), 20 * k * (0.4 + 0.6 * shrink), 0.25 + 0.75 * fade);
+        if (shrink > 0.05) speck(hx, hy, 46 * k * shrink, { hot: 0.9, rot: -0.3, faceOpts: { mouth: "grin", look: -0.8, lookY: 0.5 } });
+        const pf = clamp((t - at("above") + 0.2) / 0.8);
+        if (pf > 0 && pf < 1) for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * TAU;
+          K.sparkle(x1 + cos(a) * 40 * k * pf, y1 + sin(a) * 40 * k * pf, 12 * k * (1 - pf), "#FFE7A0");
+        }
+        // clouds far below the streak
+        K.cloud(K.cx - 120 * k, hillY() - 190 * k, 60 * k, "#6E64B0", 0.8);
+        K.cloud(K.cx + 300 * k, hillY() - 230 * k, 48 * k, "#6E64B0", 0.7);
+        kidBack(K.cx + (K.P ? 140 : 640) * k, hillY() - 60 * k, 60 * k);
+        // "high above" bracket
+        const hb = smoothstep(at("high") - 0.2, at("high") + 0.2, t);
+        if (hb > 0.01) {
+          const bx = K.cx - (K.P ? 420 : 760) * k;
+          K.arrow(bx, hillY() - 120 * k, bx, y1 + 40 * k, 14 * k, C.WHITE, hb);
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("A BRIGHT STREAK", t, at("bright") - 0.2, at("burns"));
+        K.headline("BURNS UP HIGH", t, at("burns"), T.surprise, C.ORANGE);
+      } },
+
+    // 8. Here's the surprise: it isn't a star at all! Scientists call that streak a meteor.
+    { start: T.surprise, end: T.outro,
+      draw: (t) => {
+        const k = kk();
+        // a real star: far, far away, a giant sun
+        const sx = K.cx + (K.P ? 230 : 420) * k, sy = K.cy - (K.P ? 300 : 230) * k;
+        const sk = K.pop(t, at("star") - 0.3, 0.45);
+        K.glow(sx, sy, 160 * k * sk, "#FFF3B0", 0.6);
+        K.sun(sx, sy, 70 * k, t, sk, { mouth: t < at("all") ? "smile" : "grin", blink: blinkAt(t, at("all") + 0.2) });
+        // the meteor streak, close to Earth
+        // Earth's edge at the bottom: the meteor happens in OUR air, the star is far away
+        const ER = 1600 * k, eTop = K.cy + (K.P ? 330 : 300) * k;
+        K.disc(K.cx, eTop + ER, ER + 70 * k, "rgba(127,216,255,0.22)");
+        planetEdge(K.cx, eTop + ER, ER);
+        const mq = Easing.easeOutCubic(clamp((t - T.surprise - 0.05) / (at("call") + 0.6 - T.surprise)));
+        const ax = K.cx + (K.P ? 380 : 620) * k, ay = K.cy - (K.P ? 60 : 80) * k;
+        const bx = K.cx - (K.P ? 250 : 380) * k, by = eTop - (K.P ? 90 : 80) * k;
+        const hx = lerp(ax, bx, mq), hy = lerp(ay, by, mq);
+        const ang = atan2(ay - by, ax - bx);
+        if (mq > 0) trail(hx, hy, ang, min(hypot(hx - ax, hy - ay) + 120 * k, 560 * k), 22 * k, 1);
+        speck(hx, hy, 40 * k * K.pop(t, T.surprise, 0.35), { hot: 0.9, rot: -0.3,
+          faceOpts: { mouth: t < at("star") ? "smile" : t < at("meteor") ? "wow" : "grin", look: -0.8, lookY: 0.4, blink: blinkAt(t, at("scientists")) } });
+        K.burst(hx, hy, t, at("meteor"), 90 * k, C.LEMON);
+        K.burst(sx, sy, t, at("star"), 130 * k, "#FFF6C8");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("SURPRISE!", t, at("surprise") - 0.2, at("scientists"), C.PINK);
+        K.headline("A METEOR!", t, at("scientists"), T.outro);
+        K.label("STAR", K.cx + (K.P ? 230 : 420) * k, K.cy - (K.P ? 140 : 80) * k, t, at("star"), T.outro, { size: K.P ? 56 : 50, color: C.GOLD });
+        K.label("METEOR", K.cx - (K.P ? 60 : 120) * k, K.cy + (K.P ? 120 : 90) * k, t, at("meteor") - 0.05, T.outro, { size: K.P ? 64 : 56, color: C.CYAN });
+      } },
+
+    // 9. Tiny speck, big light!
+    { start: T.outro, end: T.end,
+      draw: (t) => {
+        const k = kk();
+        const bq = smoothstep(at("big") - 0.2, at("light", 2) + 0.2, t);
+        const hx = K.cx - 60 * k, hy = K.cy + 40 * k;
+        trail(hx, hy, -0.45, (300 + 500 * bq) * k, (16 + 40 * bq) * k, 1);
+        K.glow(hx, hy, (120 + 260 * bq) * k, "#FFD38A", 0.5 * bq);
+        speck(hx, hy, 70 * k * K.pop(t, T.outro, 0.4), {
+          hot: 0.6 * bq,
+          faceOpts: { mouth: "grin", blink: blinkAt(t, T.outro + 1.4), look: -0.4 },
+        });
+        K.burst(hx, hy, t, at("light", 2), 200 * k, C.LEMON);
+      },
+      ui: (t) => {
+        K.headline("TINY SPECK, BIG LIGHT!", t, T.outro, T.end, C.GOLD, K.P ? 76 : 76);
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

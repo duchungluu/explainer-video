@@ -1,0 +1,14 @@
+{
+  "id": "0005-mars-red",
+  "question": "Why is Mars red?",
+  "gist": "Mars is covered in dust and rocks containing iron that has rusted, giving the planet a reddish color.",
+  "age": "4-6",
+  "category": "space",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.984
+}

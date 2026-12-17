@@ -1,0 +1,14 @@
+{
+  "id": "0009-we-sometimes-see-the-moon-in-the",
+  "question": "Why can we sometimes see the Moon in the daytime?",
+  "gist": "The Moon is bright and is above the horizon for part of each day, so it can be up while the Sun is.",
+  "age": "4-6",
+  "category": "space",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.16
+}

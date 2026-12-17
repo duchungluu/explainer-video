@@ -1,0 +1,17 @@
+{
+  "id": "0003-the-sun-so-hot",
+  "lang": "vi",
+  "source": "shorts/episodes/0003-the-sun-so-hot",
+  "sourceVideoId": "Z81EBZPiCqs",
+  "question": "Why is the Sun so hot?",
+  "gist": "Deep inside the Sun, gravity squeezes gas so hard that atoms join together and release enormous heat and light.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 35.568
+}

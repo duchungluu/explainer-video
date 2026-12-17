@@ -6,10 +6,21 @@ import os from "node:os";
 import path from "node:path";
 
 export const YT_DIR = path.join(os.homedir(), ".youtube");
-export const CLIENT_FILE = process.env.YT_CLIENT_FILE || path.join(YT_DIR, "client_secret.json");
-export const TOKEN_FILE = process.env.YT_TOKEN_FILE || path.join(YT_DIR, "token-daddyexplainkid.json");
-// The channel's permanent ID (handles and titles can be renamed in Studio). DaddyWhy? = UCD72gXNgAV4sJuSBZf_uwhg
-export const EXPECTED_CHANNEL_ID = process.env.YT_EXPECTED_CHANNEL_ID || "UCD72gXNgAV4sJuSBZf_uwhg";
+// One entry per language track (DW_LANG). Channel IDs are permanent; handles and titles can be renamed in Studio.
+// A track may have its own OAuth client (its own Google Cloud project = its own 10k/day upload quota):
+// drop it at ~/.youtube/client_secret-<lang>.json and it is used automatically.
+export const CHANNELS = {
+  en: { id: "UCD72gXNgAV4sJuSBZf_uwhg", token: "token-daddyexplainkid.json", name: "DaddyWhy?" },
+  vi: { id: "UCViDNsYf7Nq40RG85r7n_IQ", token: "token-daddywhy-vi.json", name: "Ba Ơi Tại Sao?" },
+};
+export const LANG = (process.env.DW_LANG || "en").toLowerCase();
+const CH = CHANNELS[LANG];
+if (!CH) throw new Error(`no YouTube channel configured for DW_LANG=${LANG}`);
+const ownClient = path.join(YT_DIR, `client_secret-${LANG}.json`);
+export const CLIENT_FILE = process.env.YT_CLIENT_FILE || (fs.existsSync(ownClient) ? ownClient : path.join(YT_DIR, "client_secret.json"));
+export const TOKEN_FILE = process.env.YT_TOKEN_FILE || path.join(YT_DIR, CH.token);
+export const EXPECTED_CHANNEL_ID = process.env.YT_EXPECTED_CHANNEL_ID || CH.id;
+export const CHANNEL_NAME = CH.name;
 export const SCOPES = ["https://www.googleapis.com/auth/youtube"];
 
 export function loadClient() {
@@ -34,7 +45,7 @@ export async function accessToken() {
     body: new URLSearchParams({ client_id: client.id, client_secret: client.secret, refresh_token: t.refresh_token, grant_type: "refresh_token" }),
   });
   const j = await res.json();
-  if (!res.ok) throw new Error(`token refresh failed: ${j.error} ${j.error_description ?? ""} (run: node tools/youtube/auth.mjs)`);
+  if (!res.ok) throw new Error(`token refresh failed: ${j.error} ${j.error_description ?? ""} (run: DW_LANG=${LANG} node tools/youtube/auth.mjs)`);
   saveToken({ ...t, access_token: j.access_token, expires_at: Date.now() + j.expires_in * 1000 });
   return j.access_token;
 }

@@ -1,0 +1,14 @@
+{
+  "id": "0019-the-sun-disappear-in-an-eclipse",
+  "question": "Why does the Sun disappear in an eclipse?",
+  "gist": "The Moon passes exactly between us and the Sun, blocking its light for a few minutes.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.192
+}

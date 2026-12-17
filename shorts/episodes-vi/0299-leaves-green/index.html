@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Tại sao lá cây có màu xanh? · Ba Ơi Tại Sao?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, atan2 } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    rainbow: at("ánh", 2),     // "Sunlight looks white, but it's really a rainbow…"
+    inside: at("bên"),           // "Inside every leaf is a green helper called chlorophyll."
+    gobble: at("diệp", 2),   // "Chlorophyll gobbles up red light and blue light."
+    food: at("chiếc", 2),             // "The leaf uses that energy to make sugary food…"
+    green: at("nhưng", 2),             // "But chlorophyll isn't good at catching green light."
+    bounce: at("vậy"),               // "So the green light bounces off the leaf, right into your eyes!"
+    photo: at("các"),        // "Scientists call this food-making trick photosynthesis."
+    end2: at("màu", 6),           // "Green is the color leaves give back!"
+  };
+
+  const st = K.createEpisode({ id: "0299-leaves-green", title: "Tại sao lá cây có màu xanh?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.15, "pop"], [at("siêu"), "chime"], [at("thức", 1), "pop"],
+      [T.rainbow, "whoosh"], [at("cầu"), "pop"], [at("trộn"), "click"],
+      [T.inside, "whoosh"], [at("bạn", 1), "pop"], [at("diệp", 1), "marker"],
+      [at("đỏ") + 0.25, "pop"], [at("xanh", 2) + 0.25, "pop"],
+      [T.food, "whoosh"], [at("năng", 2), "chime"], [at("ngọt"), "pop"], [at("không", 1), "click"], [at("nước"), "click"],
+      [T.green, "whoosh"], [at("xanh", 3) + 0.1, "click"],
+      [T.bounce - 0.6, "riser"], [T.bounce, "whoosh"], [at("mắt"), "chime"],
+      [T.photo, "whoosh"], [at("quang"), "chime"],
+      [T.end2, "whoosh"], [at("trả"), "pop"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("leaves-green-0299");
+  const SPECKS = Array.from({ length: 26 }, () => [rng(), rng(), rng(), rng()]);
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const RAINBOW = ["#FF4D5E", "#FF9F3C", "#FFE14D", "#5BE06A", "#3FA9FF", "#8B5CF6"];
+  const RED = "#FF4D5E", BLUE = "#3F8CFF", GREENL = "#5BEA6A";
+
+  // ── Inside-the-leaf backdrop: soft green cells with drifting chloroplasts ──
+  function leafInside(t) {
+    const { W, H, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#D8F7C2");
+    grd.addColorStop(1, "#8FDB86");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    const cw = 300 * u, ch = 220 * u;
+    g.save();
+    g.strokeStyle = "rgba(255,255,255,0.6)";
+    g.lineWidth = 10 * u;
+    for (let row = -1; row * ch < H + ch; row++) {
+      const off = (row % 2) * cw * 0.5;
+      for (let col = -1; col * cw < W + cw; col++) {
+        g.beginPath();
+        g.roundRect(col * cw + off + 8 * u, row * ch + 8 * u, cw - 16 * u, ch - 16 * u, 60 * u);
+        g.stroke();
+      }
+    }
+    g.restore();
+    for (const [a, b, c, d] of SPECKS) {
+      const x = ((a + t * 0.01 * (0.5 + c)) % 1) * W, y = b * H + sin(t * (0.6 + d) + a * 9) * 10 * u;
+      const r = (24 + 18 * c) * u;
+      K.ellipse(x, y, r * 1.5, r, "#4CC45E", a * 3);
+      K.ellipse(x, y, r * 0.9, r * 0.45, "#2E9E48", a * 3);
+    }
+    K.glow(W / 2, K.cy, max(W, H) * 0.5, "#FFFFFF", 0.35);
+  }
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  function leafPath(R) {
+    g.beginPath();
+    g.moveTo(0, R);
+    g.bezierCurveTo(1.0 * R, 0.75 * R, 1.05 * R, -0.55 * R, 0, -1.3 * R);
+    g.bezierCurveTo(-1.05 * R, -0.55 * R, -1.0 * R, 0.75 * R, 0, R);
+    g.closePath();
+  }
+  // Leafy, the hero: a plump leaf with veins, a stem and a face.
+  function leaf(x, y, R, o = {}) {
+    const { rot = 0, sx = 1, sy = 1, faceOpts = { mouth: "smile" }, faceOn = true, glowCol = null, glowA = 0, alpha = 1, stem = true } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    if (glowCol && glowA > 0.01) K.glow(x, y, R * 2.2, glowCol, 0.6 * glowA);
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(sx, sy);
+    if (stem) {
+      g.strokeStyle = "#2E8B3E";
+      g.lineCap = "round";
+      g.lineWidth = 0.11 * R;
+      g.beginPath();
+      g.moveTo(0, 0.85 * R);
+      g.quadraticCurveTo(0.05 * R, 1.25 * R, 0.18 * R, 1.55 * R);
+      g.stroke();
+    }
+    leafPath(R);
+    const grd = g.createLinearGradient(-R, -R, R, R);
+    grd.addColorStop(0, "#8BEA6B");
+    grd.addColorStop(1, "#2FAE4E");
+    g.fillStyle = grd;
+    g.fill();
+    g.save();
+    g.clip();
+    g.strokeStyle = "rgba(220,255,190,0.75)";
+    g.lineWidth = 0.045 * R;
+    g.beginPath();
+    g.moveTo(0, 0.95 * R);
+    g.lineTo(0, -1.15 * R);
+    for (const vy of [0.55, 0.0, -0.55]) {
+      g.moveTo(0, vy * R);
+      g.quadraticCurveTo(0.35 * R, (vy - 0.1) * R, 0.75 * R, (vy - 0.38) * R);
+      g.moveTo(0, vy * R);
+      g.quadraticCurveTo(-0.35 * R, (vy - 0.1) * R, -0.75 * R, (vy - 0.38) * R);
+    }
+    g.stroke();
+    K.ellipse(-0.42 * R, -0.55 * R, 0.18 * R, 0.1 * R, "rgba(255,255,255,0.4)", -0.9);
+    g.restore();
+    leafPath(R);
+    g.lineWidth = max(3, 0.045 * R);
+    g.strokeStyle = "#1C7A36";
+    g.stroke();
+    if (faceOn) K.face(0, 0.02 * R, R / 235, faceOpts);
+    g.restore();
+  }
+  // Chlorophyll helper: a little green blob with a face.
+  function helper(x, y, R, faceOpts, o = {}) {
+    K.body(x, y, R, { fill: "#43CC63", rim: "#1C7A36", faceOn: true, faceOpts, n: 2.3, ...o });
+  }
+  function lightBall(x, y, r, color, alpha = 1) {
+    if (r < 0.5 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, r * 2.6, color, 0.65);
+    K.disc(x, y, r, color);
+    K.disc(x - 0.3 * r, y - 0.3 * r, 0.32 * r, "rgba(255,255,255,0.75)");
+    g.lineWidth = max(2, 0.12 * r);
+    g.strokeStyle = withAlpha(C.INK, 0.5);
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    g.restore();
+  }
+  function sugar(x, y, s, t, faceOpts = { mouth: "smile" }) {
+    if (s < 1) return;
+    K.glow(x, y, s * 1.6, "#FFF6C8", 0.6);
+    K.roundRect(x - s / 2, y - s / 2, s, s, s * 0.18, "#FFFFFF", "#C9B98F", max(2, s * 0.05));
+    K.roundRect(x - s / 2 + s * 0.1, y - s / 2 + s * 0.08, s * 0.3, s * 0.12, s * 0.06, "rgba(230,220,190,0.7)");
+    K.face(x, y + s * 0.02, s / 330, { cheeks: true, ...faceOpts });
+    K.sparkle(x + s * 0.62, y - s * 0.55, s * 0.18 * (0.7 + 0.3 * sin(t * 6)), C.GOLD);
+  }
+  function kid(x, y, R, faceOpts) {
+    if (!(R > 0.5)) return;
+    K.disc(x, y + R * 1.25, R * 0.75, "#FF8A5B"); // shirt
+    K.disc(x, y, R, "#F6C59A");
+    g.save();
+    g.lineWidth = max(3, R * 0.045);
+    g.strokeStyle = "#C98A5E";
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.restore();
+    g.fillStyle = "#5A3825";
+    g.beginPath();
+    g.arc(x, y - R * 0.05, R * 1.02, PI * 1.05, PI * 1.95);
+    g.quadraticCurveTo(x + R * 0.3, y - R * 0.55, x - R * 0.1, y - R * 0.62);
+    g.quadraticCurveTo(x - R * 0.6, y - R * 0.5, x - R * 0.98, y - R * 0.3);
+    g.closePath();
+    g.fill();
+    K.face(x, y + R * 0.15, R / 230, faceOpts);
+  }
+  function rays(x0, y0, x1, y1, t, a = 1) {
+    const k = kk();
+    for (const off of [-1, 0, 1]) {
+      const nx = -(y1 - y0), ny = x1 - x0, L = Math.hypot(nx, ny) || 1;
+      const ox = (nx / L) * off * 55 * k, oy = (ny / L) * off * 55 * k;
+      K.flowLine([[x0 + ox, y0 + oy], [x1 + ox, y1 + oy]], t, C.GOLD, 0.85 * a, 12);
+    }
+  }
+  // A ball travelling a straight segment; q in [0,1].
+  const along = (p0, p1, q) => [lerp(p0[0], p1[0], q), lerp(p0[1], p1[1], q)];
+
+  // ── Layouts ────────────────────────────────────────────────────────────────
+  const hookSun = () => { const k = kk(); return K.P ? [K.W * 0.8, K.cy - 260 * k, 85 * k] : [K.cx + 520 * k, K.cy - 170 * k, 90 * k]; };
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: Leafy has a superpower — making food from sunlight.
+    { start: T.hook, end: T.rainbow,
+      draw: (t) => {
+        const k = kk();
+        const R = 230 * k * K.pop(t, 0.1, 0.5);
+        const x = K.cx, y = K.cy + 40 * k;
+        const flex = K.bump(t, at("siêu"), 0.5);
+        const sunK = K.pop(t, at("tự") - 0.2, 0.45);
+        const [sx, sy, sR] = hookSun();
+        K.sun(sx, sy, sR, t, sunK, { mouth: "smile", blink: blinkAt(t, 2.2) });
+        const ra = smoothstep(at("ánh", 1) - 0.2, at("ánh", 1) + 0.2, t);
+        if (ra > 0.01) rays(sx - sR * 0.8, sy + sR * 0.6, x + 0.4 * R, y - 0.5 * R, t, ra);
+        leaf(x, y, R, {
+          rot: 0.06 * sin(t * 2), sx: 1 + 0.12 * flex, sy: 1 - 0.06 * flex, glowCol: C.GOLD, glowA: ra,
+          faceOpts: { mouth: t < at("siêu") ? "smile" : t < at("thức", 1) ? "wow" : "grin", blink: blinkAt(t, 1.5), look: 0.4 * sunK, lookY: -0.3 * sunK },
+        });
+        K.burst(x, y, t, at("siêu"), R * 1.1, C.LEMON);
+        const fk = K.pop(t, at("thức", 1), 0.4);
+        if (fk > 0.01) sugar(K.P ? x - 330 * k : x - 420 * k, y - 80 * k, 120 * k * fk, t);
+      },
+      ui: (t) => K.headline("SIÊU NĂNG LỰC!", t, at("siêu"), T.rainbow) },
+
+    // 2. Sunlight looks white, but it's a rainbow of colors mixed together.
+    { start: T.rainbow, end: T.inside,
+      draw: (t) => {
+        const k = kk();
+        const sun = K.P ? [K.W * 0.16, K.cy - 40 * k, 95 * k] : [K.cx - 650 * k, K.cy, 105 * k];
+        const lf = K.P ? [K.W * 0.83, K.cy - 40 * k, 130 * k] : [K.cx + 640 * k, K.cy, 165 * k];
+        const x0 = sun[0] + sun[2] * 1.2, x1 = lf[0] - lf[2] * 0.7, y = sun[1];
+        const grow = Easing.easeOutCubic(clamp((t - T.rainbow - 0.1) / 0.6));
+        const xe = lerp(x0, x1, grow);
+        const spread = smoothstep(at("cầu") - 0.15, at("cầu") + 0.35, t) * (1 - 0.75 * smoothstep(at("trộn"), at("nhau") + 0.3, t));
+        const gap = 42 * k, bw = 40 * k;
+        // white beam
+        g.save();
+        g.globalAlpha = 1 - spread;
+        K.roundRect(x0, y - bw * 1.6, xe - x0, bw * 3.2, bw * 0.6, "#FFFFFF", "rgba(22,18,58,0.35)", 4 * k);
+        g.restore();
+        // rainbow stripes, fanning apart
+        if (spread > 0.01) {
+          RAINBOW.forEach((col, i) => {
+            const off = (i - 2.5) * gap * spread * 1.15;
+            g.save();
+            g.globalAlpha = min(1, spread * 1.4);
+            K.roundRect(x0, y + off - bw / 2, xe - x0, bw, bw / 2, col, "rgba(22,18,58,0.35)", 3 * k);
+            g.restore();
+          });
+        }
+        K.sun(sun[0], sun[1], sun[2], t, 1, { mouth: "smile", blink: blinkAt(t, T.rainbow + 1.6) });
+        leaf(lf[0], lf[1], lf[2], { rot: -0.15 + 0.05 * sin(t * 2), faceOpts: { mouth: spread > 0.5 ? "wow" : "smile", look: -0.8, blink: blinkAt(t, T.rainbow + 2.5) } });
+        if (spread > 0.5) for (let i = 0; i < 3; i++) K.sparkle(lerp(x0, xe, 0.25 + i * 0.25), y - 3.4 * gap + sin(t * 4 + i) * 8 * k, 20 * k, "#FFF6C8");
+      },
+      ui: (t) => {
+        const k = kk();
+        const y = K.cy + (K.P ? 230 : 230) * k;
+        K.headline("CẦU VỒNG ẨN GIẤU!", t, at("cầu") - 0.1, T.inside);
+        K.label("ÁNH NẮNG", K.cx, y, t, T.rainbow + 0.2, at("cầu") - 0.1, { size: K.P ? 70 : 64 });
+      } },
+
+    // 3. Zoom inside the leaf: meet chlorophyll, the green helper.
+    { start: T.inside, end: T.gobble, bg: leafInside,
+      draw: (t) => {
+        const k = kk();
+        // the leaf swells past the camera as we dive in
+        const dive = Easing.easeInCubic(clamp((t - T.inside) / 0.7));
+        leaf(K.cx, K.cy, lerp(230, 2400, dive) * k, { alpha: 1 - smoothstep(0.55, 1, dive), faceOpts: { mouth: "wow" } });
+        const hk = K.pop(t, at("bạn", 1) - 0.1, 0.5);
+        helper(K.cx, K.cy, 170 * k * hk, { mouth: t < at("diệp", 1) ? "smile" : "grin", blink: blinkAt(t, at("bạn", 1) + 1.6), lookY: 0.2 });
+        if (hk > 0.5) K.burst(K.cx, K.cy, t, at("bạn", 1) + 0.1, 210 * k, "#FFFFFF");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("BÊN TRONG CHIẾC LÁ", t, T.inside + 0.3, T.gobble, C.WHITE);
+        K.label("DIỆP LỤC", K.cx, K.cy + 270 * k, t, at("diệp", 1) - 0.05, T.gobble, { size: K.P ? 76 : 66, color: C.LEMON });
+      } },
+
+    // 4. Chlorophyll gobbles up red light and blue light.
+    { start: T.gobble, end: T.food, cut: false, bg: leafInside,
+      draw: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy, R = 170 * k;
+        const mouth = [x, y + 0.45 * R];
+        const tr = at("đỏ"), tb = at("xanh", 2);
+        const qr = clamp((t - (tr - 0.45)) / 0.7), qb = clamp((t - (tb - 0.45)) / 0.7);
+        const fromR = [x - (K.P ? 420 : 600) * k, y - 380 * k], fromB = [x + (K.P ? 420 : 600) * k, y - 380 * k];
+        const eatR = K.bump(t, tr + 0.25, 0.35), eatB = K.bump(t, tb + 0.25, 0.35);
+        const near = (q) => q > 0.35 && q < 1;
+        const full = smoothstep(tb + 0.25, tb + 0.8, t);
+        if (full > 0.01) K.glow(x, y, R * 2.4, C.GOLD, 0.45 * full);
+        helper(x, y, R * (1 + 0.1 * (eatR + eatB)), {
+          mouth: near(qr) || near(qb) ? "wow" : (t > tr + 0.25 ? "grin" : "smile"),
+          look: near(qr) ? -0.7 : near(qb) ? 0.7 : 0, lookY: near(qr) || near(qb) ? -0.5 : 0, blink: blinkAt(t, T.gobble + 0.4),
+        });
+        const [rx, ry] = along(fromR, mouth, Easing.easeInCubic(qr));
+        lightBall(rx, ry, 46 * k * (1 - smoothstep(0.85, 1, qr)), RED, qr > 0 ? 1 : 0);
+        const [bx, by] = along(fromB, mouth, Easing.easeInCubic(qb));
+        lightBall(bx, by, 46 * k * (1 - smoothstep(0.85, 1, qb)), BLUE, qb > 0 ? 1 : 0);
+        K.burst(x, y + 0.3 * R, t, tr + 0.25, R * 0.9, RED);
+        K.burst(x, y + 0.3 * R, t, tb + 0.25, R * 0.9, BLUE);
+      },
+      ui: (t) => K.headline("ĐỎ & XANH DƯƠNG", t, at("đỏ") - 0.1, T.food) },
+
+    // 5. The leaf uses that energy to make sugary food from air and water.
+    { start: T.food, end: T.green,
+      draw: (t) => {
+        const k = kk();
+        const R = 200 * k, x = K.cx, y = K.cy;
+        const sunP = K.P ? [K.W * 0.17, K.cy - 330 * k, 80 * k] : [K.cx - 600 * k, K.cy - 250 * k, 85 * k];
+        K.sun(sunP[0], sunP[1], sunP[2], t, 1, { mouth: "smile", blink: blinkAt(t, T.food + 2) });
+        const en = smoothstep(at("năng", 2) - 0.2, at("năng", 2) + 0.3, t);
+        rays(sunP[0] + sunP[2], sunP[1] + sunP[2] * 0.6, x - 0.3 * R, y - 0.6 * R, t, 0.4 + 0.6 * en);
+        // air bubbles drifting in from the side
+        const airK = smoothstep(at("không", 1) - 0.3, at("không", 1) + 0.1, t);
+        for (let i = 0; i < 4; i++) {
+          const q = ((t - at("không", 1) + 0.3) * 0.5 + i * 0.25) % 1;
+          if (airK < 0.01 || t < at("không", 1) - 0.3) continue;
+          const bx = lerp(x - (K.P ? 470 : 640) * k, x - 0.4 * R, q), by = y + 20 * k + (i - 1.5) * 45 * k + sin(t * 3 + i) * 12 * k;
+          g.save();
+          g.globalAlpha *= airK * (1 - smoothstep(0.8, 1, q));
+          g.lineWidth = 7 * k; g.strokeStyle = "#FFFFFF";
+          g.beginPath(); g.arc(bx, by, (26 + 8 * (i % 2)) * k, 0, TAU); g.stroke();
+          K.disc(bx - 6 * k, by - 6 * k, 5 * k, "#FFFFFF");
+          g.restore();
+        }
+        // water drops climbing up the stem
+        const wK = smoothstep(at("nước") - 0.2, at("nước") + 0.15, t);
+        for (let i = 0; i < 3; i++) {
+          const q = ((t - at("nước")) * 0.7 + i / 3) % 1;
+          if (wK < 0.01 || t < at("nước") - 0.2) continue;
+          const dx = x + 0.18 * R * (1 - q), dy = y + lerp(1.75 * R, 0.6 * R, q);
+          g.save();
+          g.globalAlpha *= wK * (1 - smoothstep(0.75, 1, q));
+          K.ellipse(dx, dy, 22 * k, 28 * k, "#4FC3FF");
+          K.disc(dx - 5 * k, dy - 6 * k, 5 * k, "rgba(255,255,255,0.8)");
+          g.restore();
+        }
+        leaf(x, y, R, {
+          rot: 0.05 * sin(t * 2), glowCol: C.GOLD, glowA: en,
+          sx: 1 + 0.08 * K.bump(t, at("ngọt"), 0.4),
+          faceOpts: { mouth: t < at("năng", 2) ? "smile" : "grin", blink: blinkAt(t, T.food + 1.2, T.food + 3.4), look: t > at("ngọt") ? 0.6 : -0.3 },
+        });
+        if (en > 0.01) for (let i = 0; i < 5; i++) {
+          const a = t * 1.2 + i * (TAU / 5);
+          K.sparkle(x + cos(a) * R * 0.95, y + sin(a) * R * 1.15, 18 * k * en * (0.6 + 0.4 * sin(t * 6 + i)), C.LEMON);
+        }
+        const sk = K.pop(t, at("ngọt"), 0.45);
+        const sxp = x + (K.P ? 330 : 430) * k, syp = y - 40 * k + sin(t * 3) * 8 * k;
+        if (sk > 0.01) {
+          K.arrow(x + 0.75 * R, y - 0.05 * R, sxp - 85 * k, syp, 14 * k, C.GOLD, sk);
+          sugar(sxp, syp, 120 * k * sk, t, { mouth: "grin" });
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("LÀM THỨC ĂN!", t, T.food + 0.2, T.green);
+        K.label("THỨC ĂN", K.cx + (K.P ? 330 : 430) * k, K.cy + 95 * k, t, at("thức", 2), T.green, { size: K.P ? 62 : 56, color: C.GOLD });
+        K.label("KHÔNG KHÍ", K.cx - (K.P ? 350 : 500) * k, K.cy + 170 * k, t, at("không", 1), T.green, { size: K.P ? 62 : 56 });
+        K.label("NƯỚC", K.cx + (K.P ? 250 : 260) * k, K.cy + 330 * k, t, at("nước"), T.green, { size: K.P ? 62 : 56, color: C.CYAN });
+      } },
+
+    // 6. But chlorophyll isn't good at catching green light — it slips off.
+    { start: T.green, end: T.bounce, bg: leafInside,
+      draw: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy, R = 170 * k;
+        const hitT = at("xanh", 3) + 0.15;
+        const from = [x - (K.P ? 420 : 560) * k, y - 400 * k], hit = [x - 0.15 * R, y - 1.02 * R], to = [x + (K.P ? 400 : 620) * k, y - 300 * k];
+        let p, vis = 1;
+        if (t < hitT) {
+          const q = clamp((t - (at("bắt") - 0.35)) / (hitT - at("bắt") + 0.35));
+          p = along(from, hit, (q * q));
+          vis = t > at("bắt") - 0.35 ? 1 : 0;
+        } else {
+          const q = Easing.easeOutCubic(clamp((t - hitT) / 0.8));
+          p = along(hit, to, q);
+          p[1] -= sin(q * PI) * 60 * k;
+        }
+        const reach = smoothstep(at("bắt") - 0.1, hitT, t) * (1 - smoothstep(hitT + 0.1, hitT + 0.5, t));
+        const hop = K.bump(t, hitT - 0.05, 0.35);
+        helper(x, y - 30 * k * hop, R, {
+          mouth: t < at("bắt") ? "smile" : t < hitT + 0.1 ? "wow" : "flat",
+          look: t < hitT ? -0.6 * reach : 0.8, lookY: -0.7 * (reach + (t > hitT ? 0.6 : 0)), blink: blinkAt(t, T.green + 0.5),
+        });
+        lightBall(p[0], p[1], 46 * k, GREENL, vis);
+        if (t > hitT) K.burst(hit[0], hit[1], t, hitT, 70 * k, GREENL);
+        // little "boing" streaks
+        if (t > hitT && t < hitT + 0.9) K.flowLine([hit, [lerp(hit[0], p[0], 0.85), lerp(hit[1], p[1], 0.85)]], t, GREENL, 0.7, 8);
+      },
+      ui: (t) => K.headline("XANH LÁ? KHÓ BẮT LẮM", t, at("xanh", 3) - 0.2, T.bounce, C.WHITE, K.P ? 80 : 74) },
+
+    // 7. Green light bounces off the leaf, right into your eyes. That's why leaves look green.
+    { start: T.bounce, end: T.photo,
+      draw: (t) => {
+        const k = kk();
+        const sunP = K.P ? [K.W * 0.17, K.cy - 330 * k, 78 * k] : [K.cx - 720 * k, K.cy - 260 * k, 82 * k];
+        const lf = K.P ? [K.cx - 170 * k, K.cy - 30 * k, 155 * k] : [K.cx - 230 * k, K.cy + 10 * k, 170 * k];
+        const kd = K.P ? [K.cx + 270 * k, K.cy + 330 * k, 115 * k] : [K.cx + 520 * k, K.cy + 60 * k, 130 * k];
+        K.sun(sunP[0], sunP[1], sunP[2], t, 1, { mouth: "smile", blink: blinkAt(t, T.bounce + 2.4) });
+        const src = [sunP[0] + sunP[2] * 0.8, sunP[1] + sunP[2] * 0.8];
+        const hitP = [lf[0] - 0.1 * lf[2], lf[1] - 0.2 * lf[2]];
+        const eye = [kd[0] - 0.25 * kd[2], kd[1] - 0.1 * kd[2]];
+        const greenOn = smoothstep(at("xanh", 4) - 0.1, at("xanh", 4) + 0.2, t);
+        const kidK = K.pop(t, T.bounce + 0.15, 0.45);
+        const lookGreen = at("xanh", 5);
+        leaf(lf[0], lf[1], lf[2], {
+          rot: 0.05 * sin(t * 2), glowCol: GREENL, glowA: 0.4 * greenOn + 0.6 * K.bump(t, lookGreen, 0.9),
+          faceOpts: { mouth: t < at("bật") ? "smile" : "grin", look: 0.6, lookY: 0.3, blink: blinkAt(t, T.bounce + 1.6, T.bounce + 4.2) },
+        });
+        kid(kd[0], kd[1], kd[2] * kidK, {
+          mouth: t < at("mắt") ? "smile" : t < at("đó", 2) ? "wow" : "grin",
+          look: -0.7, lookY: -0.4, blink: blinkAt(t, T.bounce + 3.4),
+        });
+        // a steady stream of light: red/blue get caught, green bounces to the kid's eyes
+        const cols = [RED, GREENL, BLUE];
+        for (let i = 0; i < 9; i++) {
+          const col = cols[i % 3];
+          const ph = (t - T.bounce) * 0.55 + i / 9;
+          const q = ph % 1;
+          if ((t - T.bounce) * 0.55 + i / 9 < 1 && i / 9 > (t - T.bounce) * 0.55) continue; // stream fills in from the start
+          const isG = col === GREENL;
+          if (isG && greenOn < 0.01) continue;
+          let p, a = 1;
+          if (q < 0.5) p = along(src, hitP, q / 0.5);
+          else if (isG) p = along(hitP, eye, (q - 0.5) / 0.5);
+          else { p = hitP; a = 1 - (q - 0.5) / 0.12; }
+          if (a <= 0.01) continue;
+          lightBall(p[0], p[1], 26 * k * (isG ? 1 : max(0.2, a)), col, a * (isG ? greenOn : 1));
+        }
+        if (greenOn > 0.01) K.flowLine([hitP, eye], t, GREENL, 0.55 * greenOn, 9);
+        K.burst(eye[0], eye[1], t, at("mắt"), 90 * k, GREENL);
+      },
+      ui: (t) => {
+        K.headline("XANH LÁ BẬT RA", t, at("bật") - 0.1, at("đó", 2), C.LEMON, K.P ? 84 : 78);
+        K.headline("LÁ CÂY MÀU XANH!", t, at("đó", 2), T.photo, GREENL, K.P ? 84 : 78);
+      } },
+
+    // 8. Scientists call this food-making trick photosynthesis.
+    { start: T.photo, end: T.end2,
+      draw: (t) => {
+        const k = kk();
+        const R = 210 * k, x = K.cx, y = K.cy + 20 * k;
+        const sunP = K.P ? [K.W * 0.18, K.cy - 320 * k, 80 * k] : [K.cx - 560 * k, K.cy - 240 * k, 85 * k];
+        K.sun(sunP[0], sunP[1], sunP[2], t, 1, { mouth: "grin", blink: blinkAt(t, T.photo + 1.8) });
+        rays(sunP[0] + sunP[2], sunP[1] + sunP[2] * 0.6, x - 0.3 * R, y - 0.6 * R, t, 1);
+        const pk = K.bump(t, at("quang"), 0.6);
+        leaf(x, y, R * (1 + 0.1 * pk), {
+          rot: 0.05 * sin(t * 2), glowCol: C.GOLD, glowA: 0.5 + 0.5 * pk,
+          faceOpts: { mouth: t < at("quang") ? "smile" : "grin", blink: blinkAt(t, T.photo + 0.9), look: 0.2 },
+        });
+        // a little row of food cubes stacking up
+        const n = Math.floor(clamp((t - at("phép")) / 0.35, 0, 3.999));
+        for (let i = 0; i < 3; i++) {
+          const kq = i < n ? K.pop(t, at("phép") + i * 0.35, 0.35) : (i === n ? K.pop(t, at("phép") + i * 0.35, 0.35) : 0);
+          if (kq <= 0.01) continue;
+          sugar(x + (K.P ? 330 : 440) * k, y + (110 - i * 120) * k, 95 * k * kq, t, { mouth: "smile", blink: blinkAt(t, T.photo + 2 + i * 0.3) });
+        }
+        K.burst(x, y, t, at("quang"), R * 1.2, C.LEMON);
+      },
+      ui: (t) => {
+        K.headline("QUANG HỢP", t, at("quang") - 0.15, T.end2, C.GOLD, K.P ? 86 : 80);
+        K.label("LÀM THỨC ĂN", K.cx, K.topY() + (K.P ? 0 : 0), t, at("làm", 2) - 0.05, at("quang") - 0.2, { size: K.P ? 80 : 72, color: C.WHITE });
+      } },
+
+    // 9. Green is the color leaves give back!
+    { start: T.end2, end: T.end + 1,
+      draw: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy + 30 * k;
+        // a happy sprout: stem + two side leaves + hero leaf on top
+        g.save();
+        g.strokeStyle = "#2E8B3E"; g.lineWidth = 26 * k; g.lineCap = "round";
+        g.beginPath(); g.moveTo(x, y + 430 * k); g.quadraticCurveTo(x - 20 * k, y + 250 * k, x, y + 120 * k); g.stroke();
+        g.restore();
+        const wave = sin(t * 2.5);
+        leaf(x - 165 * k, y + 280 * k, 95 * k, { rot: -1.0 + 0.06 * wave, stem: false, faceOpts: { mouth: "grin", blink: blinkAt(t, T.end2 + 1.1) } });
+        leaf(x + 165 * k, y + 250 * k, 95 * k, { rot: 1.0 - 0.06 * wave, stem: false, faceOpts: { mouth: "smile", blink: blinkAt(t, T.end2 + 1.9) } });
+        // green rings radiating outward (the light leaves give back)
+        for (let i = 0; i < 4; i++) {
+          const q = ((t - T.end2) * 0.6 + i / 4) % 1;
+          g.save();
+          g.globalAlpha = 0.55 * (1 - q) * smoothstep(T.end2, T.end2 + 0.4, t);
+          g.strokeStyle = GREENL; g.lineWidth = 12 * k;
+          g.beginPath(); g.arc(x, y - 20 * k, (200 + 330 * q) * k, 0, TAU); g.stroke();
+          g.restore();
+        }
+        const back = K.bump(t, at("trả"), 0.45);
+        leaf(x, y - 20 * k, 185 * k, {
+          rot: 0.05 * sin(t * 2), sx: 1 + 0.1 * back, sy: 1 - 0.05 * back, glowCol: GREENL, glowA: 0.6,
+          faceOpts: { mouth: "grin", blink: blinkAt(t, T.end2 + 1.5), lookY: -0.1 },
+        });
+        for (let i = 0; i < 6; i++) {
+          const a = t * 0.7 + i * (TAU / 6);
+          K.sparkle(x + cos(a) * 300 * k, y - 20 * k + sin(a) * 300 * k, 20 * k * (0.6 + 0.4 * sin(t * 5 + i)), "#E9FFD8");
+        }
+      },
+      ui: (t) => K.headline("TRẢ LẠI MÀU XANH!", t, T.end2 + 0.1, T.end + 1, GREENL) },
+  ];
+
+  K.run(st, SCENES, { background: K.skyBackground });
+</script></body></html>

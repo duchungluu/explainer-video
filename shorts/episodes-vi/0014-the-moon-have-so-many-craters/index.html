@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Tại sao Mặt Trăng có nhiều hố thế? · Ba Ơi Tại Sao?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, hypot, atan2, exp, abs } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    guess: at("đoán"), dents1: at("lõm"), moon1: at("trăng"), space1: at("đá"), rocks1: at("trụ"),
+    meet: at("đây"), luna1: at("luna"), moon2: at("trăng", 2),
+    rocks2: at("đá", 2), zoom: at("vèo"), sometimes: at("thỉnh"), boop: at("bụp"), bumps: at("va"),
+    each: at("mỗi"), scoops: at("khoét"), bowl: at("bát"), crater: at("hố"),
+    on2: at("trên", 2), earth: at("trái"), wind1: at("gió"), rain1: at("mưa"), smooth: at("mài"), away: at("cũ"),
+    but: at("nhưng"), air: at("khí"), dents2: at("lõm", 3), stay: at("yên"),
+    rocks3: at("đá", 3), billions: at("tỉ"), add: at("thêm"),
+    many: at("có", 2), craters: at("hố", 3), older: at("già"), dinosaurs: at("khủng"),
+    luna4: at("luna", 5), keeps: at("giữ"), bump2: at("va", 5),
+  };
+
+  // Scene-6 impacts (spread between "Rocks have" and "Many"), pinned relative to words.
+  const N6 = 8;
+  const IMP6 = Array.from({ length: N6 }, (_, i) => K.lerp(T.rocks3 + 0.35, T.many - 0.45, i / (N6 - 1)));
+
+  const st = K.createEpisode({
+    id: "0014-the-moon-have-so-many-craters", title: "Tại sao Mặt Trăng có nhiều hố thế?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.25, "pop"], [T.dents1, "pop"], [T.space1 - 0.6, "riser"], [T.rocks1, "chime"],
+      [T.meet, "whoosh"], [T.luna1, "pop"],
+      [T.rocks2, "whoosh"], [T.boop, "pop"],
+      [T.each, "whoosh"], [T.scoops, "pop"], [T.crater, "chime"],
+      [T.on2, "whoosh"], [T.rain1, "pop"], [T.but, "pop"], [T.stay, "chime"],
+      [T.rocks3, "whoosh"], ...IMP6.filter((_, i) => i % 2 === 0).map((x) => [x, "pop", 0.6]), [T.add, "chime"],
+      [T.many, "whoosh"], [T.dinosaurs, "pop"],
+      [T.luna4, "whoosh"], [T.bump2, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+
+  // ── Craters (unit coords on Luna's disc; kept away from her face) ────────
+  const rng = K.createRng("moon-craters-0014");
+  const inFace = (x, y) => (x / 0.7) ** 2 + ((y - 0.2) / 0.5) ** 2 < 1;
+  const CR = [];
+  let guard = 0;
+  while (CR.length < 22 && guard++ < 2000) {
+    const a = rng() * K.TAU, d = 0.35 + rng() * 0.62, r = 0.07 + rng() * 0.1;
+    const x = cos(a) * d, y = sin(a) * d;
+    if (inFace(x, y) || CR.some(([cx, cy, cr]) => hypot(cx - x, cy - y) < cr + r + 0.03)) continue;
+    CR.push([x, y, r]);
+  }
+  // 0..5 = always there, 6 = the "boop" crater, 7..14 = scene-6 impacts, rest = final extras
+  const BASE = 6, BOOP = 6, S6 = 7;
+
+  function crater(x, y, r, k = 1) {
+    if (k <= 0.01) return;
+    r *= k;
+    K.disc(x, y, r * 1.12, "#ECE9F7");            // raised bright rim
+    K.disc(x, y, r, "#A29DBD");                    // bowl
+    K.disc(x + r * 0.22, y + r * 0.22, r * 0.66, "#B9B4D3"); // sunlit floor
+  }
+
+  // Luna: the hero. craters(t) → list of [index, grow k]. squash = 0..1 boop bump.
+  function luna(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", blink = 0, look = 0, lookY = 0, squash = 0, show = [], ring = 0 } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(k * (1 + 0.06 * squash), k * (1 - 0.06 * squash));
+    K.glow(0, 0, R * 1.7, "#E9E4FF", 0.25);
+    K.disc(0, 0, R, K.C.MOON);
+    g.save();
+    g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.clip();
+    for (const [i, ck] of show) {
+      const [cx, cy, cr] = CR[i];
+      crater(cx * R, cy * R, cr * R, ck);
+      if (ring > 0.01) { g.lineWidth = R * 0.025; g.strokeStyle = K.withAlpha(K.C.GOLD, ring); g.beginPath(); g.arc(cx * R, cy * R, cr * R * 1.45, 0, K.TAU); g.stroke(); }
+    }
+    const grd = g.createRadialGradient(-R * 0.4, -R * 0.45, R * 0.1, 0, 0, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.25)");
+    grd.addColorStop(0.6, "rgba(255,255,255,0)");
+    grd.addColorStop(1, "rgba(30,20,70,0.35)");
+    g.fillStyle = grd; g.fillRect(-R, -R, 2 * R, 2 * R);
+    g.restore();
+    g.lineWidth = R * 0.05; g.strokeStyle = "#8D88AB";
+    g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.stroke();
+    K.face(0, R * 0.12, (R * 1.4) / 200, { mouth, blink, look, lookY });
+    g.restore();
+  }
+  const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+  const full = (ids) => ids.map((i) => [i, 1]);
+
+  // A friendly little space rock.
+  const ROCKV = [1, 0.82, 1.05, 0.9, 1.1, 0.86, 0.98, 0.8];
+  function rock(x, y, r, rot, t, o = {}) {
+    const { k = 1, mouth = "grin", blink = 0, alpha = 1 } = o;
+    if (k <= 0.01 || alpha <= 0.01) return;
+    K.rockPoly(x, y, r * k, ROCKV, rot, K.C.ROCK, alpha);
+    const g = K.g; g.save(); g.globalAlpha *= alpha;
+    K.face(x, y + r * k * 0.12, (r * k) / 165, { mouth, blink });
+    g.restore();
+  }
+  // Rock flying to a target, arriving at tHit (gone after). Returns nothing.
+  function incoming(t, tHit, tx, ty, dir, dist, r, dur = 0.9) {
+    const p = (t - (tHit - dur)) / dur;
+    if (p < 0 || p >= 1) return;
+    const e = K.Easing.easeInCubic(p);
+    const sx = tx + cos(dir) * dist, sy = ty + sin(dir) * dist;
+    const x = K.lerp(sx, tx, e), y = K.lerp(sy, ty, e);
+    K.flowLine([[sx + (x - sx) * 0.4, sy + (y - sy) * 0.4], [x, y]], t, "#FFE9B8", 0.6, 6);
+    rock(x, y, r, t * 3, t, { mouth: "grin" });
+  }
+  function puff(x, y, t, t0, R) {
+    const q = K.clamp((t - t0) / 0.6);
+    if (q <= 0 || q >= 1) return;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * K.TAU + 0.3;
+      const d = R * (0.3 + 0.9 * K.Easing.easeOutCubic(q));
+      K.disc(x + cos(a) * d, y + sin(a) * d, R * 0.16 * (1 - q), "rgba(230,226,245,0.9)");
+    }
+    K.burst(x, y, t, t0, R * 0.8, "#FFF6C8");
+  }
+
+  // Ground with an optional crater, side view. depth > 0 = bowl. Draws a filled ground band.
+  function ground(x0, x1, top, bottom, bx, bw, depth, rim, fill, edge, faceOn = null) {
+    const g = K.g;
+    g.beginPath();
+    g.moveTo(x0, bottom);
+    const N = 80;
+    for (let i = 0; i <= N; i++) {
+      const x = K.lerp(x0, x1, i / N), q = (x - bx) / bw;
+      let y = top;
+      if (abs(q) < 1) y += depth * (1 - q * q);
+      y -= rim * exp(-(((abs(q) - 1) / 0.22) ** 2));
+      g.lineTo(x, y);
+    }
+    g.lineTo(x1, bottom);
+    g.closePath();
+    g.fillStyle = fill; g.fill();
+    g.lineWidth = L(7); g.strokeStyle = edge; g.stroke();
+  }
+
+  // Small cute long-neck dinosaur (local art).
+  function dino(x, y, s, t, o = {}) {
+    const { mouth = "wow", blink = 0, k = 1 } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    s *= k;
+    g.save();
+    g.translate(x, y);
+    const col = "#6FD98A", rim = "#2F8F55";
+    const wag = 0.18 * sin(t * 4);
+    g.lineCap = "round";
+    // tail
+    g.strokeStyle = rim; g.lineWidth = s * 0.42;
+    g.beginPath(); g.moveTo(-s * 0.6, s * 0.05); g.quadraticCurveTo(-s * 1.2, s * 0.1, -s * 1.5, -s * (0.25 + wag)); g.stroke();
+    g.strokeStyle = col; g.lineWidth = s * 0.3; g.stroke();
+    // legs
+    for (const lx of [-0.45, -0.15, 0.2, 0.5]) K.roundRect(lx * s - s * 0.12, s * 0.15, s * 0.24, s * 0.5, s * 0.1, lx < 0 ? rim : col, rim, L(5));
+    // body
+    K.ellipse(0, 0, s * 0.85, s * 0.48, col);
+    g.lineWidth = L(6); g.strokeStyle = rim; g.beginPath(); g.ellipse(0, 0, s * 0.85, s * 0.48, 0, 0, K.TAU); g.stroke();
+    // spots
+    K.disc(-s * 0.25, -s * 0.15, s * 0.1, "#A6EFB3"); K.disc(s * 0.15, -s * 0.22, s * 0.08, "#A6EFB3");
+    // neck
+    g.strokeStyle = rim; g.lineWidth = s * 0.4;
+    g.beginPath(); g.moveTo(s * 0.5, -s * 0.15); g.quadraticCurveTo(s * 0.95, -s * 0.6, s * 0.95, -s * 1.15); g.stroke();
+    g.strokeStyle = col; g.lineWidth = s * 0.28; g.stroke();
+    // head
+    K.ellipse(s * 1.0, -s * 1.3, s * 0.4, s * 0.32, col);
+    g.lineWidth = L(6); g.strokeStyle = rim; g.beginPath(); g.ellipse(s * 1.0, -s * 1.3, s * 0.4, s * 0.32, 0, 0, K.TAU); g.stroke();
+    K.face(s * 1.02, -s * 1.32, s / 420, { mouth, blink, lookY: -0.8, look: 0.4 });
+    g.restore();
+  }
+
+  const DUST = Array.from({ length: 14 }, () => [rng(), rng(), rng()]);
+  const RAIN = Array.from({ length: 14 }, () => [rng(), rng()]);
+  const QMARK = [[-330, -230, 0], [320, -180, 0.2], [-280, 230, 0.4]];
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: take a guess… space rocks!
+    {
+      start: 0, end: T.meet,
+      draw: (t) => {
+        const k = K.pop(t, 0.15, 0.5);
+        const y = Y(-10) + L(10) * sin(t * 1.6);
+        const ring = K.fadeWindow(t, T.dents1, T.space1, 0.25) * (0.6 + 0.4 * sin(t * 9));
+        luna(K.cx, y, L(220), t, { k, mouth: t < T.rocks1 ? "wow" : "grin", blink: blinkAt(t, 0.4), lookY: -0.4, look: t < T.space1 ? 0.5 : -0.3, show: full(range(0, BASE)), ring });
+        // three little space rocks pop in, waving hello
+        for (const [dx, dy, d] of [[-330, -260, 0], [330, -200, 0.12], [300, 250, 0.24]]) {
+          rock(X(dx), Y(dy) + L(12) * sin(t * 3 + d * 10), L(62), 0.4 * sin(t * 2 + d * 5), t, { k: K.pop(t, T.space1 + d, 0.45), blink: blinkAt(t, d * 4) });
+        }
+      },
+      ui: (t) => {
+        K.headline("ĐOÁN THỬ XEM!", t, 0.3, T.space1);
+        K.headline("ĐÁ VŨ TRỤ!", t, T.space1, T.meet, K.C.ORANGE);
+        for (const [dx, dy, d] of QMARK) K.label("?", X(dx), Y(dy), t, T.guess + d, T.space1, { size: 120 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 2 · Meet Luna
+    {
+      start: T.meet, end: T.rocks2,
+      draw: (t) => {
+        const hop = K.bump(t, T.luna1, 0.45) * L(40);
+        luna(K.cx, Y(-10) - hop, L(220), t, { k: K.pop(t, T.meet, 0.5), mouth: "grin", blink: blinkAt(t, 1.2), lookY: 0.2, show: full(range(0, BASE)) });
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.3 + t * 0.4;
+          K.sparkle(K.cx + cos(a) * L(320), Y(-10) + sin(a) * L(290), L(18) * K.pop(t, T.luna1 + i * 0.06, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("ĐÂY LÀ LUNA!", t, T.meet + 0.05, T.rocks2);
+        K.label("MẶT TRĂNG", K.cx, Y(330), t, T.moon2, T.rocks2, { size: 70 * K.S, color: K.C.MOON });
+      },
+    },
+    // 3 · Rocks zoom around in space… boop! one bumps into Luna
+    {
+      start: T.rocks2, end: T.each,
+      draw: (t) => {
+        const R = L(190), lx = K.cx, ly = Y(20);
+        // rocks zooming past (not hitting)
+        for (let i = 0; i < 3; i++) {
+          const t0 = T.rocks2 + i * 0.55, p = (t - t0) / 2.6;
+          if (p > 0 && p < 1) {
+            const y0 = Y(-330 + i * 120), dirx = i % 2 ? -1 : 1;
+            const x = K.cx + dirx * K.lerp(-L(700), L(700), p), yy = y0 + L(60) * sin(p * 3 + i);
+            K.flowLine([[x - dirx * L(200), yy], [x - dirx * L(60), yy]], t, "#FFE9B8", 0.5, 6);
+            rock(x, yy, L(40 + 8 * i), t * 2 + i, t, { blink: blinkAt(t, i) });
+          }
+        }
+        const [cxu, cyu] = CR[BOOP];
+        const tx = lx + cxu * R, ty = ly + cyu * R;
+        const dir = atan2(cyu, cxu) - 0.5;
+        incoming(t, T.boop, tx, ty, dir, L(620), L(52), 1.1);
+        const sq = K.bump(t, T.boop, 0.4);
+        const ck = K.pop(t, T.boop, 0.35);
+        const show = [...full(range(0, BASE)), [BOOP, ck]];
+        luna(lx, ly, R, t, { mouth: t < T.boop - 0.5 ? "smile" : t < T.boop + 0.5 ? "wow" : "grin", blink: blinkAt(t, 0.9), look: t < T.boop ? cos(dir) * 0.8 : 0, lookY: t < T.boop ? sin(dir) * 0.8 : 0, squash: sq, show });
+        puff(tx, ty, t, T.boop, L(110));
+      },
+      ui: (t) => {
+        K.headline("VÈO, VÈO!", t, T.rocks2 + 0.1, T.boop);
+        K.headline("BỤP!", t, T.boop, T.each, K.C.CYAN, K.P ? 120 : 100);
+      },
+    },
+    // 4 · Each bump scoops out a round bowl: a crater (side view of Luna's ground)
+    {
+      start: T.each, end: T.on2,
+      draw: (t) => {
+        const x0 = -L(40), x1 = K.W + L(40), top = Y(110), bottom = Y(340);
+        const tHit = T.scoops;
+        const grow = K.Easing.easeOutBack(K.clamp((t - tHit) / 0.6));
+        // falling rock
+        const p = (t - (tHit - 0.75)) / 0.75;
+        if (p > -0.6 && p < 1) {
+          const e = K.Easing.easeInCubic(K.clamp(p));
+          const ry = K.lerp(Y(-420), top - L(40), e);
+          K.flowLine([[K.cx, ry - L(240)], [K.cx, ry - L(70)]], t, "#FFE9B8", 0.6 * K.clamp(p + 0.6), 7);
+          rock(K.cx, ry, L(62), t * 2, t, { mouth: "grin", k: K.pop(t, T.each, 0.35) });
+        }
+        ground(x0, x1, top, bottom, K.cx, L(220), L(120) * grow, L(26) * grow, K.C.MOON, "#8D88AB");
+        // Luna's face on her ground, below the bowl
+        K.face(K.cx, top + L(185), L(0.75), { mouth: t < tHit ? "smile" : t < tHit + 0.7 ? "wow" : "grin", blink: blinkAt(t, 0.3), lookY: -0.9 });
+        puff(K.cx, top, t, tHit, L(150));
+        // little dust bits arc out of the bowl
+        const q = K.clamp((t - tHit) / 0.9);
+        if (q > 0 && q < 1) for (let i = 0; i < 8; i++) {
+          const s = i % 2 ? 1 : -1, v = 0.5 + (i % 4) * 0.25;
+          K.disc(K.cx + s * L(260) * v * q, top - L(260) * v * (q - q * q) * 2.2, L(10), "#D2CFE2");
+        }
+        // bowl outline arrow hint
+        const bk = K.smoothstep(T.bowl - 0.1, T.bowl + 0.3, t);
+        if (bk > 0.01) {
+          const pts = Array.from({ length: 30 }, (_, i) => { const qq = -1 + (2 * i) / 29; return [K.cx + qq * L(220), top + L(120) * (1 - qq * qq) - L(18)]; });
+          K.flowLine(pts, t, K.C.GOLD, 0.9 * bk, 8);
+        }
+      },
+      ui: (t) => {
+        K.headline("BÁT TRÒN", t, T.bowl - 0.15, T.crater);
+        K.headline("HỐ VA CHẠM!", t, T.crater, T.on2, K.C.CYAN);
+      },
+    },
+    // 5 · Earth: wind and rain smooth bowls away. Luna: no air, no weather, dents stay
+    {
+      start: T.on2, end: T.rocks3,
+      draw: (t) => {
+        const g = K.g;
+        const pw = L(K.P ? 470 : 520), gap = L(K.P ? 30 : 60), ph = L(560);
+        const py = Y(-250);
+        const slide = K.Easing.easeInOutCubic(K.clamp((t - (T.but - 0.45)) / 0.45));
+        const ex = K.lerp(K.cx - pw / 2, K.cx - gap / 2 - pw, slide), lx = K.cx + gap / 2;
+        const ek = K.pop(t, T.on2, 0.45), lk = K.pop(t, T.but, 0.45);
+        const gTop = py + ph * 0.62;
+        // Earth panel
+        if (ek > 0.01) {
+          g.save();
+          g.translate(ex + pw / 2, py + ph / 2); g.scale(ek, ek); g.translate(-(ex + pw / 2), -(py + ph / 2));
+          g.save();
+          g.beginPath(); g.roundRect(ex, py, pw, ph, L(40)); g.clip();
+          const sky = g.createLinearGradient(0, py, 0, gTop);
+          sky.addColorStop(0, "#5FD3F5"); sky.addColorStop(1, "#BDF4FF");
+          g.fillStyle = sky; g.fillRect(ex, py, pw, ph);
+          const smooth = K.Easing.easeInOutCubic(K.clamp((t - T.wind1) / (T.away + 0.3 - T.wind1)));
+          K.cloud(ex + pw * 0.35, py + ph * 0.16, L(55));
+          K.cloud(ex + pw * 0.72, py + ph * 0.12, L(42));
+          // wind lines
+          const wk = K.smoothstep(T.wind1 - 0.2, T.wind1 + 0.2, t);
+          for (let i = 0; i < 3; i++) {
+            const yy = py + ph * (0.3 + i * 0.07);
+            K.flowLine([[ex + pw * 0.08, yy], [ex + pw * 0.5, yy - L(10)], [ex + pw * 0.92, yy]], t * 1.6 + i, K.C.WHITE, 0.8 * wk, 6);
+          }
+          // rain
+          const rk = K.smoothstep(T.rain1 - 0.2, T.rain1 + 0.2, t);
+          for (const [a, b] of RAIN) {
+            const rx = ex + pw * (0.1 + 0.8 * a), ry = py + ph * (0.22 + 0.42 * ((b + t * 0.9) % 1));
+            g.save(); g.globalAlpha *= rk; K.ellipse(rx, ry, L(6), L(13), "#2FA8E8"); g.restore();
+          }
+          ground(ex - L(10), ex + pw + L(10), gTop, py + ph + L(10), ex + pw / 2, pw * 0.32, L(90) * (1 - smooth), L(22) * (1 - smooth), "#5CD67A", "#3FB463");
+          K.roundRect(ex - L(10), gTop + L(80), pw + L(20), ph, 0, "#B4865A");
+          g.restore();
+          K.roundRect(ex, py, pw, ph, L(40), "rgba(0,0,0,0)", K.C.INK, L(8));
+          g.restore();
+        }
+        // Luna panel
+        if (lk > 0.01) {
+          g.save();
+          g.translate(lx + pw / 2, py + ph / 2); g.scale(lk, lk); g.translate(-(lx + pw / 2), -(py + ph / 2));
+          g.save();
+          g.beginPath(); g.roundRect(lx, py, pw, ph, L(40)); g.clip();
+          g.fillStyle = "#17143F"; g.fillRect(lx, py, pw, ph);
+          for (const [a, b, c] of DUST) K.disc(lx + pw * a, py + ph * 0.55 * b, L(2 + 4 * c), "rgba(255,255,255,0.8)");
+          ground(lx - L(10), lx + pw + L(10), gTop, py + ph + L(10), lx + pw / 2, pw * 0.32, L(90), L(22), K.C.MOON, "#8D88AB");
+          // Luna's face on her ground
+          const stayK = t > T.stay ? "grin" : "smile";
+          K.face(lx + pw / 2, gTop + L(150), L(0.55), { mouth: stayK, blink: blinkAt(t, 0.7) });
+          g.restore();
+          K.roundRect(lx, py, pw, ph, L(40), "rgba(0,0,0,0)", K.C.INK, L(8));
+          // gold ring on the dent that stays
+          const sk = K.smoothstep(T.dents2 - 0.1, T.stay + 0.1, t);
+          if (sk > 0.01) {
+            g.lineWidth = L(8); g.strokeStyle = K.withAlpha(K.C.GOLD, sk);
+            g.beginPath(); g.ellipse(lx + pw / 2, gTop + L(30), pw * 0.4, L(85), 0, 0, K.TAU); g.stroke();
+          }
+          K.burst(lx + pw / 2, gTop + L(20), t, T.stay, L(140), "#FFF6C8");
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        const pw = L(K.P ? 470 : 520), gap = L(K.P ? 30 : 60), py = Y(-250);
+        const slide = K.Easing.easeInOutCubic(K.clamp((t - (T.but - 0.45)) / 0.45));
+        const ex = K.lerp(K.cx, K.cx - gap / 2 - pw / 2, slide), lx = K.cx + gap / 2 + pw / 2;
+        K.headline("MÀI PHẲNG", t, T.smooth - 0.1, T.but, K.C.SKY);
+        K.headline("KHÔNG GIÓ, KHÔNG MƯA", t, T.air - 0.1, T.dents2);
+        K.headline("LÕM NẰM YÊN!", t, T.dents2, T.rocks3, K.C.CYAN);
+        K.label("TRÁI ĐẤT", ex, py + L(70), t, T.earth, T.rocks3, { size: 54 * K.S, color: K.C.LAND });
+        K.label("LUNA", lx, py + L(70), t, T.but + 0.1, T.rocks3, { size: 54 * K.S, color: K.C.MOON });
+      },
+    },
+    // 6 · Rocks have bumped her for billions of years → the dents add up
+    {
+      start: T.rocks3, end: T.many,
+      draw: (t) => {
+        const R = L(220), lx = K.cx, ly = Y(-10);
+        let sq = 0;
+        const show = full(range(0, BASE + 1));
+        IMP6.forEach((ti, i) => {
+          const idx = S6 + i, [cxu, cyu] = CR[idx];
+          const tx = lx + cxu * R, ty = ly + cyu * R;
+          incoming(t, ti, tx, ty, atan2(cyu, cxu) + (i % 2 ? 0.4 : -0.4), L(560), L(34), 0.7);
+          show.push([idx, K.pop(t, ti, 0.3)]);
+          sq = max(sq, K.bump(t, ti, 0.3) * 0.7);
+          puff(tx, ty, t, ti, L(70));
+        });
+        luna(lx, ly, R, t, { mouth: t < T.add ? "smile" : "grin", blink: blinkAt(t, 0.2), squash: sq, show });
+        // spinning "time" swirl behind: fast-forward ring
+        const fk = K.smoothstep(T.billions - 0.2, T.billions + 0.3, t) * (1 - K.smoothstep(T.many - 0.4, T.many, t));
+        if (fk > 0.01) {
+          const pts = Array.from({ length: 50 }, (_, i) => { const a = (i / 49) * PI * 1.6 + t * 2; return [lx + cos(a) * R * 1.45, ly + sin(a) * R * 1.45]; });
+          K.flowLine(pts, t * 2, K.C.CYAN, 0.5 * fk, 7);
+          const [ax, ay] = pts[pts.length - 2], [bx, by] = pts[pts.length - 1];
+          K.arrow(ax, ay, bx + (bx - ax) * 2, by + (by - ay) * 2, L(14), K.C.CYAN, fk);
+        }
+      },
+      ui: (t) => {
+        K.headline("HÀNG TỈ NĂM", t, T.billions - 0.1, T.add, K.C.ORANGE);
+        K.headline("HỐ CỨ THÊM!", t, T.add - 0.1, T.many, K.C.CYAN);
+      },
+    },
+    // 7 · Many craters are older than the dinosaurs
+    {
+      start: T.many, end: T.luna4,
+      draw: (t) => {
+        const show = full(range(0, S6 + N6));
+        const R = L(160), lx = X(160), ly = Y(-200);
+        luna(lx, ly, R, t, { k: K.pop(t, T.many, 0.45), mouth: t < T.older ? "smile" : "grin", blink: blinkAt(t, 1.1), look: -0.6, lookY: 0.6, show });
+        // a little grassy hill on Earth, far below the Moon
+        const g = K.g;
+        const dk = K.pop(t, T.older - 0.3, 0.5);
+        const hk = K.pop(t, T.craters + 0.2, 0.5);
+        if (hk > 0.01) {
+          g.save();
+          g.translate(X(-150), Y(330)); g.scale(hk, hk); g.translate(-X(-150), -Y(330));
+          K.ellipse(X(-150), Y(330), L(380), L(110), "#3FB463");
+          K.ellipse(X(-150), Y(345), L(360), L(95), "#5CD67A");
+          for (const [fx, fy, fc] of [[-300, 320, "#FFD349"], [-40, 350, "#FF8FB1"], [40, 310, "#FFFFFF"]]) K.disc(X(fx), Y(fy), L(12), fc);
+          g.restore();
+        }
+        dino(X(-210), Y(185), L(140), t, { k: dk, mouth: t < T.dinosaurs + 0.3 ? "wow" : "grin", blink: blinkAt(t, 0.5) });
+        K.burst(lx, ly, t, T.dinosaurs, R * 1.3, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("GIÀ HƠN KHỦNG LONG", t, T.older - 0.1, T.luna4, K.C.ORANGE, K.P ? 78 : 72);
+        K.label("BAO NHIÊU LÀ HỐ", K.cx, Y(-420), t, T.craters, T.older - 0.15, { size: 64 * K.S, color: K.C.MOON });
+      },
+    },
+    // 8 · Luna keeps every bump!
+    {
+      start: T.luna4, end: T.end + 1,
+      draw: (t) => {
+        const show = full(range(0, CR.length)).map(([i]) => [i, i < S6 + N6 ? 1 : K.pop(t, T.keeps + (i - S6 - N6) * 0.08, 0.3)]);
+        const hop = K.bump(t, T.bump2, 0.45) * L(30);
+        luna(K.cx, Y(-10) - hop, L(230), t, { k: K.pop(t, T.luna4, 0.45), mouth: "grin", blink: blinkAt(t, 0.3), show });
+        for (const [dx, dy, c] of DUST) K.sparkle(K.cx + (dx - 0.5) * L(900), Y(-380) + dy * L(760), L(8 + 12 * c) * K.pop(t, T.bump2 + c * 0.3, 0.3), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("GIỮ MỌI VẾT VA!", t, T.keeps - 0.1, T.end + 1);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

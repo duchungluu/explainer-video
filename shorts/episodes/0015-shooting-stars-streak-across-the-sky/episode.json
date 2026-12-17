@@ -1,0 +1,14 @@
+{
+  "id": "0015-shooting-stars-streak-across-the-sky",
+  "question": "Why do shooting stars streak across the sky?",
+  "gist": "They are tiny bits of space rock that burn up with a glowing streak as they rush into Earth's air.",
+  "age": "4-6",
+  "category": "space",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.384
+}

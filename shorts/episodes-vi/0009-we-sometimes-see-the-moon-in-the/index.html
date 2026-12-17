@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Vì sao đôi khi ban ngày vẫn thấy Mặt Trăng? · Ba Ơi Tại Sao?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    meet: at("đây"), morning: at("sáng"), sun: at("trời", 2), mo2: at("mo", 2), how: at("sao"),
+    as: at("vì"), spins: at("quay"), mo3: at("mo", 3), rises: at("mọc"), across: at("ngang"), sets: at("lặn"),
+    just: at("giống"), sun2: at("trời", 4),
+    mo4: at("mo", 4), half: at("nửa"), day2: at("ngày", 2), sometimes: at("đôi"), daytime: at("ban"),
+    mo5: at("mo", 5), sunlight: at("nắng"), bouncing: at("dội"), bright: at("sáng", 3), blue2: at("xanh", 2),
+    bonus: at("thêm"), moonrise: at("trăng", 2), fifty: at("năm"), later: at("mỗi", 2),
+    dayEnd: at("dù"), night: at("đêm"), look: at("tìm"), mo6: at("mo", 6),
+  };
+
+  const st = K.createEpisode({
+    id: "0009-we-sometimes-see-the-moon-in-the", title: "Vì sao đôi khi ban ngày vẫn thấy Mặt Trăng?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.25, "pop"], [T.morning, "chime", 0.6],
+      [T.sun - 0.15, "whoosh"], [T.sun, "pop"], [T.mo2, "pop"], [T.how, "marker"],
+      [T.as, "whoosh"], [T.spins, "pop"],
+      [T.mo3, "whoosh"], [T.rises, "pop"], [T.sets, "click"], [T.sun2, "pop"],
+      [T.mo4, "whoosh"], [T.half, "pop"], [T.sometimes - 0.4, "riser"], [T.daytime, "chime"],
+      [T.mo5, "whoosh"], [T.sunlight, "pop"], [T.bouncing, "pop"], [T.bright, "chime", 0.7],
+      [T.bonus, "whoosh"], [T.moonrise, "pop"], [T.fifty, "data_tick"], [T.later, "click"],
+      [T.dayEnd, "whoosh"], [T.look, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const horizonY = () => K.H * 0.68;
+
+  const rng = K.createRng("daytime-moon-0009");
+  const NIGHT_STARS = Array.from({ length: 40 }, () => [rng(), rng(), rng()]);
+
+  // ── Local backgrounds ─────────────────────────────────────────────────────
+  // Blue day sky (no grass: hills are drawn inside the shot so the Moon can sink behind them).
+  function skyOnly(t) {
+    const g = K.g;
+    const grd = g.createLinearGradient(0, 0, 0, K.H * 0.7);
+    grd.addColorStop(0, "#5FD3F5");
+    grd.addColorStop(1, "#BDF4FF");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, K.W, K.H);
+    for (let i = 0; i < 3; i++) K.cloud(((i * 0.37 + t * 0.012 * (1 + i * 0.3)) % 1.3 - 0.15) * K.W, K.H * (0.1 + 0.09 * i), (55 + 20 * (i % 2)) * K.u, "#FFFFFF", 0.8);
+  }
+  // Half day, half night (the ending).
+  function splitSky(t) {
+    skyOnly(t);
+    const g = K.g;
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, "#17143F");
+    grd.addColorStop(1, "#3A2F7E");
+    g.fillStyle = grd;
+    g.fillRect(K.W / 2, 0, K.W / 2, K.H);
+    for (const [a, b, c] of NIGHT_STARS) {
+      const tw = 0.55 + 0.45 * sin(t * (1.5 + 2 * c) + a * 30);
+      K.sparkle(K.W / 2 + a * K.W / 2, b * K.H * 0.66, (6 + 10 * c) * K.u * tw, "#FFF6C8");
+    }
+  }
+  // Rolling green hills along the horizon (drawn in the shot, on top of anything that sets).
+  function hills() {
+    const g = K.g, hy = horizonY();
+    g.fillStyle = "#3FB463";
+    g.beginPath();
+    g.moveTo(-K.W * 0.2, K.H * 1.2);
+    for (let i = 0; i <= 30; i++) g.lineTo(-K.W * 0.2 + (i / 30) * K.W * 1.4, hy + sin(i * 0.8) * 16 * K.u);
+    g.lineTo(K.W * 1.2, K.H * 1.2);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#5CD67A";
+    g.fillRect(-K.W * 0.2, hy + 26 * K.u, K.W * 1.4, K.H);
+  }
+
+  // ── Mo: our Moon, mostly lit, with a soft unlit crescent on the side away from the Sun ──
+  // (A Moon seen in daytime is usually only partly lit; the dark part blends into the sky.)
+  function mo(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, shade = "rgba(140,205,235,0.72)", k = 1, glowA = 0.35 } = o;
+    R *= k;
+    if (R <= 1) return;
+    const g = K.g;
+    K.glow(x, y, R * 1.6, "#FFFFFF", glowA);
+    K.moon(x, y, R, 1, null);
+    g.save();
+    g.beginPath(); g.arc(x, y, R * 0.985, 0, K.TAU); g.clip();
+    g.beginPath();
+    g.arc(x, y, R, -PI / 2, PI / 2);
+    g.ellipse(x, y, R * 0.62, R, 0, PI / 2, -PI / 2, true);
+    g.closePath();
+    g.fillStyle = shade;
+    g.fill();
+    g.restore();
+    K.face(x, y + R * 0.12, (R * 1.4) / 200, { mouth, blink, look, lookY });
+  }
+
+  // A small kid on the hill, looking up toward Mo.
+  function kid(x, y, R, t, o = {}) {
+    const g = K.g;
+    // body
+    K.roundRect(x - R * 0.55, y + R * 0.75, R * 1.1, R * 1.3, R * 0.45, K.C.CORAL, K.C.INK, max(2, R * 0.07));
+    // head
+    K.disc(x, y, R, "#F6C79A");
+    g.lineWidth = max(2, R * 0.06); g.strokeStyle = "#8A5A3C";
+    g.beginPath(); g.arc(x, y, R, 0, K.TAU); g.stroke();
+    // hair tuft
+    K.ellipse(x - R * 0.1, y - R * 0.82, R * 0.75, R * 0.35, "#5A3A2A", -0.15);
+    K.face(x, y + R * 0.1, R / 220, { mouth: o.mouth || "smile", blink: o.blink || 0, look: 0.8, lookY: -0.9 });
+  }
+
+  // A friendly clock; minutes = how far the minute hand has moved past 12.
+  function clock(x, y, R, minutes, k = 1) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y); g.scale(k, k);
+    K.disc(0, 0, R * 1.08, K.C.INK);
+    K.disc(0, 0, R, "#FFF8E6");
+    // the swept wedge (time passing)
+    const a0 = -PI / 2, a1 = a0 + (minutes / 60) * K.TAU;
+    if (minutes > 0.2) {
+      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 0.9, a0, a1); g.closePath();
+      g.fillStyle = K.withAlpha(K.C.CYAN, 0.55); g.fill();
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * K.TAU;
+      K.disc(cos(a) * R * 0.82, sin(a) * R * 0.82, R * (i % 3 ? 0.035 : 0.06), K.C.INK);
+    }
+    g.lineCap = "round"; g.strokeStyle = K.C.INK;
+    g.lineWidth = R * 0.08;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(a1) * R * 0.72, sin(a1) * R * 0.72); g.stroke();
+    const h = -PI / 2 + (minutes / 720) * K.TAU + PI * 0.75;
+    g.lineWidth = R * 0.1;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(h) * R * 0.45, sin(h) * R * 0.45); g.stroke();
+    K.disc(0, 0, R * 0.08, K.C.CORAL);
+    g.restore();
+  }
+
+  // Spin arrows around a round thing (Earth).
+  function spinArrows(x, y, rx, ry, t, alpha) {
+    if (alpha <= 0.01) return;
+    for (const base of [0.15, PI + 0.15]) {
+      const pts = [];
+      for (let i = 0; i <= 16; i++) { const a = base + i * 0.07; pts.push([x + cos(a) * rx, y + sin(a) * ry]); }
+      const [x0, y0] = pts[pts.length - 2], [x1, y1] = pts[pts.length - 1];
+      K.flowLine(pts.slice(0, -1), t, K.C.GOLD, alpha, 9);
+      K.arrow(x0, y0, x1 + (x1 - x0) * 1.5, y1 + (y1 - y0) * 1.5, L(16), K.C.GOLD, alpha);
+    }
+  }
+
+  // Sky arc used by the rise/glide/set beat. p: 0 = rising edge (left), 1 = setting edge (right).
+  const arcRx = () => (K.P ? L(350) : L(700));
+  const arcRy = () => (K.P ? L(640) : L(500));
+  const arcPt = (p) => {
+    const a = PI - p * PI;
+    return [K.cx + cos(a) * arcRx(), horizonY() + L(20) - sin(a) * arcRy()];
+  };
+  const SUN_POS = () => [X(K.P ? -320 : -640), Y(K.P ? -300 : -250)];
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: meet Mo, out in a morning sky
+    {
+      start: 0, end: T.sun - 0.15,
+      draw: (t) => {
+        const k = K.pop(t, 0.2, 0.55);
+        const bob = sin(t * 2.2) * L(14);
+        mo(K.cx, Y(-20) + bob, L(210), { k, mouth: t < T.morning ? "grin" : "smile", blink: blinkAt(t, 1.2), look: -0.3, lookY: -0.2 });
+        K.burst(K.cx, Y(-20), t, T.morning, L(250), "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("CHÀO MO!", t, 0.3, T.sun - 0.15);
+        K.label("MẶT TRĂNG", K.cx, Y(300), t, T.meet + 1.1, T.sun - 0.2, { size: 64 * K.S, color: K.C.WHITE });
+      },
+    },
+    // 2 · The Sun is up… and Mo is up too. How?
+    {
+      start: T.sun - 0.15, end: T.as,
+      draw: (t) => {
+        const [sx, sy] = SUN_POS();
+        K.sun(sx, sy, L(110), t, K.pop(t, T.sun, 0.5), { mouth: "smile", blink: blinkAt(t, 0.4) });
+        const mk = K.pop(t, T.mo2 - 0.1, 0.5);
+        const wow = t >= T.how - 0.1;
+        const jump = L(40) * K.bump(t, T.how - 0.1, 0.4);
+        mo(X(K.P ? 230 : 420), Y(K.P ? 40 : -20) - jump, L(150), { k: mk, mouth: wow ? "wow" : "grin", blink: blinkAt(t, 0.9), look: -0.6 });
+      },
+      ui: (t) => {
+        const [sx, sy] = SUN_POS();
+        K.label("MẶT TRỜI", sx, sy + L(190), t, T.sun + 0.2, T.as, { size: 60 * K.S, color: K.C.GOLD });
+        K.label("MO", X(K.P ? 230 : 420), Y(K.P ? 40 : -20) + L(215), t, T.mo2 + 0.1, T.as, { size: 60 * K.S });
+        K.headline("CẢ HAI ĐỀU LÊN!", t, T.sun, T.how - 0.1);
+        K.headline("SAO THẾ?", t, T.how - 0.1, T.as, K.C.CYAN);
+      },
+    },
+    // 3 · Earth spins…
+    {
+      start: T.as, end: T.mo3, bg: K.spaceBackground,
+      draw: (t) => {
+        const k = K.pop(t, T.as, 0.5);
+        const spin = (t - T.as) * 1.8;
+        K.glow(K.cx, Y(0), L(330), "#7FD6FF", 0.25);
+        K.body(K.cx, Y(0), L(220) * k, { spin, faceOn: true, faceOpts: { mouth: "grin", blink: blinkAt(t, 0.2) } });
+        spinArrows(K.cx, Y(0), L(300), L(115), t, K.smoothstep(T.spins - 0.2, T.spins + 0.3, t));
+        const a = -0.5 - (t - T.as) * 0.35;
+        mo(K.cx + cos(a) * L(K.P ? 380 : 520), Y(0) + sin(a) * L(K.P ? 380 : 300), L(60), { k, shade: "rgba(23,20,63,0.75)", glowA: 0.2, blink: blinkAt(t, 1.4) });
+      },
+      ui: (t) => K.headline("TRÁI ĐẤT QUAY", t, T.as + 0.1, T.mo3),
+    },
+    // 4 · …so Mo rises, glides across, and sets — just like the Sun
+    {
+      start: T.mo3, end: T.mo4, bg: skyOnly,
+      draw: (t) => {
+        // Sun's path (dashed) and the Sun following it, shown at "just like the Sun"
+        const sk = K.smoothstep(T.just - 0.1, T.just + 0.3, t);
+        const pts = Array.from({ length: 41 }, (_, i) => arcPt(i / 40));
+        K.flowLine(pts, t, "#FFFFFF", 0.55, 8);
+        if (sk > 0.01) {
+          const ps = K.lerp(0.02, 0.3, ease(t, T.just, T.mo4 - T.just + 0.3));
+          const [sx, sy] = arcPt(ps);
+          K.sun(sx, sy, L(80), t, sk, { mouth: "smile", blink: blinkAt(t, 0.3) });
+        }
+        // Mo along the arc
+        let p;
+        if (t < T.rises) p = -0.06;
+        else if (t < T.across) p = K.lerp(-0.06, 0.5, ease(t, T.rises, T.across - T.rises + 0.2));
+        else p = K.lerp(0.5, 1.08, ease(t, T.across + 0.2, T.just - T.across - 0.2));
+        const [mx, my] = arcPt(p);
+        const mood = t < T.rises ? "smile" : t < T.sets ? "grin" : "smile";
+        mo(mx, my, L(95), { mouth: mood, blink: blinkAt(t, 0.7), look: p < 0.5 ? 0.5 : -0.2 });
+        hills();
+        // rise / set arrows at the edges
+        const [lx, ly] = arcPt(0.08), [rx, ry] = arcPt(0.92);
+        K.arrow(lx + L(120), ly + L(40), lx + L(150), ly - L(60), L(14), K.C.GOLD, K.fadeWindow(t, T.rises - 0.1, T.across, 0.25));
+        K.arrow(rx - L(150), ry - L(60), rx - L(120), ry + L(40), L(14), K.C.CORAL, K.fadeWindow(t, T.sets - 0.1, T.sun2, 0.25));
+      },
+      ui: (t) => {
+        K.headline("MỌC…", t, T.rises - 0.1, T.across - 0.05);
+        K.headline("LƯỚT QUA…", t, T.across - 0.05, T.sets - 0.05);
+        K.headline("…RỒI LẶN!", t, T.sets - 0.05, T.just);
+        K.headline("NHƯ MẶT TRỜI", t, T.just, T.mo4, K.C.ORANGE);
+      },
+    },
+    // 5 · Mo is up about half of each day — sometimes that half includes daytime
+    {
+      start: T.mo4, end: T.mo5, bg: skyOnly,
+      draw: (t) => {
+        const bw = K.P ? L(900) : L(1300), bh = L(110);
+        const x0 = K.cx - bw / 2, dayY = Y(K.P ? 60 : 40), moY = dayY + bh + L(50);
+        const g = K.g;
+        hills();
+        // The day strip: day half (gold) + night half (navy)
+        const sk = K.pop(t, T.mo4 + 0.05, 0.45);
+        g.save();
+        g.translate(K.cx, dayY + bh / 2); g.scale(sk, sk); g.translate(-K.cx, -(dayY + bh / 2));
+        g.save();
+        g.beginPath(); g.roundRect(x0, dayY, bw, bh, bh / 2); g.clip();
+        g.fillStyle = K.C.GOLD; g.fillRect(x0, dayY, bw / 2, bh);
+        g.fillStyle = "#231E5C"; g.fillRect(x0 + bw / 2, dayY, bw / 2, bh);
+        for (let i = 0; i < 6; i++) K.sparkle(x0 + bw * (0.56 + i * 0.075), dayY + bh * (0.3 + 0.4 * (i % 2)), L(12), "#FFF6C8");
+        g.restore();
+        g.lineWidth = L(7); g.strokeStyle = K.C.INK;
+        g.beginPath(); g.roundRect(x0, dayY, bw, bh, bh / 2); g.stroke();
+        K.sun(x0 + bw * 0.1, dayY + bh / 2, L(34), t, 1, null);
+        g.restore();
+        // Mo's "up" bar: first all in the night, then it slides so part of it is in the day
+        const grow = ease(t, T.half - 0.1, 0.6);
+        const slide = ease(t, T.sometimes - 0.1, 1.0);
+        const a = K.lerp(0.5, 0.22, slide), len = 0.5 * grow;
+        if (grow > 0.01) {
+          const mx = x0 + bw * a, mw = bw * len;
+          // overlap glow with daytime
+          const ov = max(0, min(a + len, 0.5) - a);
+          if (ov > 0.01) {
+            const glowK = K.smoothstep(T.daytime - 0.2, T.daytime + 0.3, t);
+            K.roundRect(x0 + bw * a, dayY - L(14), bw * ov, moY + bh * 0.8 - dayY + L(28), L(26), K.withAlpha("#FFFFFF", 0.45 * glowK), K.C.WHITE, L(6) * glowK);
+          }
+          K.roundRect(mx, moY, mw, bh * 0.8, bh * 0.4, "#D2CFE2", K.C.INK, L(7));
+          mo(mx + mw - L(5), moY + bh * 0.4, L(50), { blink: blinkAt(t, 0.5), mouth: t > T.daytime ? "grin" : "smile", look: -0.5 });
+        }
+        // Big Mo watching from above
+        mo(K.cx, dayY - L(K.P ? 270 : 230), L(K.P ? 140 : 110), { k: K.pop(t, T.mo4, 0.45), mouth: t > T.daytime ? "grin" : t > T.sometimes ? "wow" : "smile", blink: blinkAt(t, 1.6), lookY: 0.7 });
+        K.burst(x0 + bw * 0.36, dayY + bh, t, T.daytime, L(140), "#FFFFFF");
+      },
+      ui: (t) => {
+        const bw = K.P ? L(900) : L(1300), bh = L(110);
+        const x0 = K.cx - bw / 2, dayY = Y(K.P ? 60 : 40);
+        K.headline("TRÊN TRỜI NỬA NGÀY", t, T.half - 0.1, T.daytime - 0.1);
+        K.headline("CÓ KHI VÀO BAN NGÀY!", t, T.daytime - 0.1, T.mo5, K.C.WHITE, K.P ? 74 : 80);
+        K.label("NGÀY", x0 + bw * 0.3, dayY + bh / 2, t, T.mo4 + 0.3, T.mo5, { size: 56 * K.S, color: K.C.WHITE });
+        K.label("ĐÊM", x0 + bw * 0.78, dayY - L(40), t, T.mo4 + 0.3, T.mo5, { size: 56 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 6 · Sunlight bounces off Mo's rocks — bright enough to see in a blue sky
+    {
+      start: T.mo5, end: T.bonus, bg: skyOnly,
+      draw: (t) => {
+        const [sx, sy] = SUN_POS();
+        const mx = X(K.P ? 240 : 420), my = Y(K.P ? -140 : -170);
+        const kx = X(K.P ? -60 : -60), ky = horizonY() - L(K.P ? 150 : 135);
+        K.sun(sx, sy, L(100), t, K.pop(t, T.mo5, 0.45), { mouth: "smile", blink: blinkAt(t, 0.8) });
+        // light from the Sun to Mo
+        const inK = K.smoothstep(T.sunlight - 0.1, T.sunlight + 0.3, t);
+        for (const d of [-0.5, 0, 0.5]) K.flowLine([[sx + L(140), sy + d * L(80)], [mx - L(120), my + d * L(80)]], t, "#FFE680", 0.9 * inK, 9);
+        // bounced light from Mo down to the kid
+        const outK = K.smoothstep(T.bouncing - 0.05, T.bouncing + 0.35, t);
+        for (const d of [-1, 0, 1]) K.flowLine([[mx - L(40) + d * L(40), my + L(110)], [kx + L(40) + d * L(25), ky - L(60)]], t, "#FFFFFF", 0.9 * outK, 8);
+        const bright = K.smoothstep(T.bright - 0.2, T.bright + 0.3, t);
+        mo(mx, my, L(130), { mouth: t > T.bright ? "grin" : "smile", blink: blinkAt(t, 2.1), look: -0.7, lookY: 0.3, glowA: 0.35 + 0.4 * bright });
+        K.burst(mx, my, t, T.bright, L(170), "#FFFFFF");
+        hills();
+        kid(kx, ky, L(60), t, { mouth: t > T.bright ? "grin" : "smile", blink: blinkAt(t, 0.2) });
+      },
+      ui: (t) => {
+        K.headline("NẮNG DỘI LẠI", t, T.sunlight - 0.1, T.bright - 0.1, K.C.GOLD, K.P ? 84 : 80);
+        K.headline("MO SÁNG QUÁ!", t, T.bright - 0.1, T.bonus);
+      },
+    },
+    // 7 · Bonus: moonrise comes about fifty minutes later each day
+    {
+      start: T.bonus, end: T.dayEnd, bg: skyOnly,
+      draw: (t) => {
+        const mx = X(K.P ? -190 : -330), rise = ease(t, T.moonrise - 0.1, 1.2);
+        const my = horizonY() + L(60) - rise * L(170);
+        mo(mx, my, L(120), { mouth: t > T.moonrise ? "grin" : "smile", blink: blinkAt(t, 0.6), look: 0.6, lookY: -0.2 });
+        hills();
+        const minutes = 50 * ease(t, T.fifty - 0.05, T.later - T.fifty + 0.5);
+        clock(X(K.P ? 210 : 330), Y(K.P ? -120 : -90), L(160), minutes, K.pop(t, T.bonus + 0.1, 0.45));
+        K.burst(X(K.P ? 210 : 330), Y(K.P ? -120 : -90), t, T.later + 0.4, L(190), K.C.CYAN);
+      },
+      ui: (t) => {
+        K.headline("ĐIỀU THÚ VỊ!", t, T.bonus, T.moonrise - 0.05, K.C.CYAN);
+        K.headline("TRĂNG MỌC", t, T.moonrise - 0.05, T.dayEnd);
+        K.label("+50 PHÚT", X(K.P ? 210 : 330), Y(K.P ? -120 : -90) + L(230), t, T.fifty + 0.1, T.dayEnd, { size: 60 * K.S, color: K.C.CYAN });
+        K.label("MỖI NGÀY", X(K.P ? 210 : 330), Y(K.P ? -120 : -90) + L(305), t, T.later + 0.2, T.dayEnd, { size: 52 * K.S });
+      },
+    },
+    // 8 · Day or night, look for Mo!
+    {
+      start: T.dayEnd, end: T.end + 1, bg: splitSky,
+      draw: (t) => {
+        K.sun(X(K.P ? -360 : -720), Y(K.P ? -330 : -280), L(70), t, K.pop(t, T.dayEnd, 0.4), { mouth: "smile", blink: blinkAt(t, 0.5) });
+        const sq = 0.06 * K.bump(t, T.look, 0.35) + 0.05 * K.bump(t, T.mo6, 0.35);
+        const g = K.g, y = Y(-10);
+        g.save();
+        g.translate(K.cx, y); g.scale(1 + sq, 1 - sq); g.translate(-K.cx, -y);
+        mo(K.cx, y + sin(t * 2) * L(10), L(200), { k: K.pop(t, T.dayEnd, 0.5), mouth: "grin", blink: blinkAt(t, 1.0), glowA: 0.5, shade: "rgba(30,26,80,0.55)" });
+        g.restore();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * K.TAU + t * 0.5;
+          K.sparkle(K.cx + cos(a) * L(300), y + sin(a) * L(290), L(20) * K.pop(t, T.look + i * 0.05, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("NGÀY HAY ĐÊM", t, T.dayEnd, T.look - 0.05);
+        K.headline("HÃY TÌM MO!", t, T.look - 0.05, T.end + 1);
+        K.label("NGÀY", X(K.P ? -280 : -520), Y(K.P ? 330 : 300), t, T.dayEnd + 0.2, T.end + 1, { size: 64 * K.S, color: K.C.GOLD });
+        K.label("ĐÊM", X(K.P ? 280 : 520), Y(K.P ? 330 : 300), t, T.night, T.end + 1, { size: 64 * K.S, color: K.C.CYAN });
+      },
+    },
+  ];
+  K.run(st, SCENES, { background: K.skyBackground });
+</script></body></html>

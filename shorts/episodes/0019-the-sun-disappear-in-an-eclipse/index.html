@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does the Sun disappear in an eclipse? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    trick: at("trick"), hide: at("hide"), sun1: at("sun"),
+    the2: at("the", 2), still: at("still"), hidden: at("hidden"),
+    the3: at("the", 3), wider: at("wider"), but: at("but"), farther: at("farther"), away: at("away"),
+    so: at("so"), earth1: at("earth"), same: at("same"), size: at("size"),
+    sometimes: at("sometimes"), slides: at("slides"), exactly: at("exactly"), between: at("between"),
+    its: at("its"), shadow: at("shadow"), lands: at("lands"), small: at("small"),
+    and2: at("and", 2), goes: at("goes"), dark: at("dark"), minutes: at("minutes"),
+    scientists: at("scientists"), total: at("total"), eclipse1: at("eclipse"),
+    grownups: at("grownups"), glasses: at("glasses"),
+    then: at("then"), moves: at("moves"), hello: at("hello"), sunLast: at("sun", 5), few: at("few"),
+  };
+
+  const st = K.createEpisode({
+    id: "0019-the-sun-disappear-in-an-eclipse", title: "Why does the Sun disappear in an eclipse?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.2, "pop"], [T.trick, "marker"], [T.hide - 0.2, "pop"], [T.sun1, "chime"],
+      [T.still, "pop"], [T.hidden, "click"],
+      [T.the3, "whoosh"], [T.wider, "pop"], [T.but, "whoosh", 0.7], [T.farther, "pop"],
+      [T.so, "whoosh"], [T.same, "chime"],
+      [T.sometimes, "whoosh"], [T.between - 0.6, "riser"], [T.between, "pop"],
+      [T.shadow, "sub_drop", 0.7], [T.small, "pop"],
+      [T.and2, "whoosh"], [T.dark, "radar_ping"],
+      [T.scientists, "whoosh"], [T.total, "chime"],
+      [T.grownups, "whoosh"], [T.glasses, "pop"],
+      [T.then, "whoosh"], [T.hello, "pop"], [T.sunLast, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const SHADE = "rgba(14,10,52,";
+
+  // ── Local characters & props ──────────────────────────────────────────────
+  // Moon character. dark = 0 normal sunny cartoon Moon, 1 = its night side faces us (as in a real eclipse).
+  // half = 1 shades only the right half (sunlight coming from the left, side-view diagrams).
+  function moonChar(x, y, R, o = {}) {
+    const { dark = 0, half = 0, faceOpts = { mouth: "smile" } } = o;
+    if (R <= 1) return;
+    const g = K.g;
+    K.moon(x, y, R, 1, null);
+    g.save();
+    g.beginPath(); g.arc(x, y, R * 1.02, 0, K.TAU); g.clip();
+    if (dark > 0.01) { g.fillStyle = SHADE + (0.72 * dark) + ")"; g.fillRect(x - R, y - R, 2 * R, 2 * R); }
+    if (half > 0.01) {
+      const sg = g.createLinearGradient(x - R * 0.08, y, x + R * 0.12, y);
+      sg.addColorStop(0, SHADE + "0)"); sg.addColorStop(1, SHADE + (0.6 * half) + ")");
+      g.fillStyle = sg; g.fillRect(x - R * 0.08, y - R, R * 1.2, 2 * R);
+    }
+    g.restore();
+    if (faceOpts) K.face(x, y + R * 0.12, (R * 1.4) / 200, faceOpts);
+  }
+
+  // A Sun with the Moon sliding over it. off = Moon offset in Sun radii (0 = exactly centred → total eclipse).
+  function eclipseView(x, y, R, t, o = {}) {
+    const { off = 0, offY = 0, dark = 1, sunFace = { mouth: "smile" }, moonFace = { mouth: "grin" }, sunK = 1 } = o;
+    const total = 1 - K.smoothstep(0.02, 0.35, Math.hypot(off, offY));
+    K.sun(x, y, R, t, sunK, sunFace);
+    // soft glowing ring around the hidden Sun (only when it is fully covered)
+    if (total > 0.01) {
+      K.glow(x, y, R * 1.75, "#FFF6DA", 0.55 * total);
+      const g = K.g;
+      g.save();
+      g.globalAlpha *= total;
+      g.lineWidth = L(10); g.strokeStyle = "#FFF6DA";
+      g.beginPath(); g.arc(x, y, R * 1.04, 0, K.TAU); g.stroke();
+      g.restore();
+    }
+    moonChar(x + off * R, y + offY * R, R * 1.01, { dark, faceOpts: moonFace });
+  }
+
+  // Earth with a face (no spin trick needed).
+  function earth(x, y, R, t, o = {}) {
+    if (R <= 1) return;
+    K.glow(x, y, R * 1.5, "#7FD6FF", 0.22);
+    K.body(x, y, R, { spin: t * 0.25 + 0.5 });
+    if (o.shade) {
+      const g = K.g;
+      g.save();
+      g.beginPath(); g.arc(x, y, R, 0, K.TAU); g.clip();
+      const sg = g.createLinearGradient(x - R * 0.08, y, x + R * 0.12, y);
+      sg.addColorStop(0, SHADE + "0)"); sg.addColorStop(1, SHADE + "0.45)");
+      g.fillStyle = sg; g.fillRect(x - R * 0.08, y - R, R * 1.2, 2 * R);
+      g.restore();
+    }
+    K.face(x, y + R * 0.1, R / 200, o.faceOpts || { mouth: "smile" });
+  }
+
+  // ── Night-ish sky on the ground (d = 0 daytime → 1 eclipse darkness) ─────────
+  const HOUSE = () => ({ x: X(K.P ? -250 : -560), y: K.P ? K.H * 0.64 : K.H * 0.8 });
+  function groundBg(t, d) {
+    const g = K.g, H = K.H, W = K.W;
+    const gy = K.P ? H * 0.64 : H * 0.8;
+    const grd = g.createLinearGradient(0, 0, 0, gy);
+    grd.addColorStop(0, K.lerpColor("#5FD3F5", "#16134A", d));
+    grd.addColorStop(1, K.lerpColor("#BDF4FF", "#4A3C8C", d));
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    if (d > 0.05) K.stars(t, d);
+    g.fillStyle = K.lerpColor("#3FB463", "#1F4A3A", d);
+    g.beginPath(); g.moveTo(0, H);
+    for (let i = 0; i <= 24; i++) g.lineTo((i / 24) * W, gy + sin(i * 0.9) * 14 * K.u);
+    g.lineTo(W, H); g.closePath(); g.fill();
+    g.fillStyle = K.lerpColor("#5CD67A", "#2A5E45", d);
+    g.fillRect(0, gy + 26 * K.u, W, H);
+  }
+  function house(t, d) {
+    const h = HOUSE(), s = L(1);
+    const g = K.g;
+    K.roundRect(h.x - 110 * s, h.y - 150 * s, 220 * s, 160 * s, 10 * s, K.lerpColor("#FFB13C", "#7A5A3A", d * 0.7), K.C.INK, 6 * s);
+    g.fillStyle = K.lerpColor("#FF5770", "#8A3446", d * 0.7);
+    g.beginPath(); g.moveTo(h.x - 140 * s, h.y - 140 * s); g.lineTo(h.x, h.y - 260 * s); g.lineTo(h.x + 140 * s, h.y - 140 * s); g.closePath(); g.fill();
+    g.lineWidth = 6 * s; g.strokeStyle = K.C.INK; g.stroke();
+    // window lights up when it gets dark
+    const win = K.lerpColor("#BDF4FF", "#FFE680", d);
+    if (d > 0.4) K.glow(h.x - 45 * s, h.y - 85 * s, 90 * s, "#FFE680", 0.5 * d);
+    K.roundRect(h.x - 75 * s, h.y - 115 * s, 60 * s, 60 * s, 6 * s, win, K.C.INK, 5 * s);
+    K.roundRect(h.x + 25 * s, h.y - 95 * s, 50 * s, 95 * s, 6 * s, "#7A4A2A", K.C.INK, 5 * s);
+  }
+  // A grown-up wearing eclipse glasses (cardboard frame + dark lenses).
+  function grownUp(x, y, R, t) {
+    const g = K.g;
+    // body
+    K.roundRect(x - R * 0.85, y + R * 0.8, R * 1.7, R * 1.9, R * 0.6, "#7B4FC9", K.C.INK, L(6));
+    // head + hair
+    K.disc(x, y, R, "#F4C29A");
+    g.save(); g.beginPath(); g.arc(x, y, R * 1.02, 0, K.TAU); g.lineWidth = L(6); g.strokeStyle = K.C.INK; g.stroke(); g.restore();
+    g.fillStyle = "#5A3A2A";
+    g.beginPath(); g.arc(x, y - R * 0.12, R * 1.04, PI * 1.05, PI * 1.95); g.closePath(); g.fill();
+    const s = R / 200;
+    K.face(x, y + R * 0.12, s, { mouth: "grin" });
+    // glasses over the eyes
+    const ey = y + R * 0.12 - 18 * s;
+    const lift = L(8) * K.bump(t, T.glasses, 0.4);
+    K.roundRect(x - 125 * s, ey - 48 * s - lift, 250 * s, 96 * s, 22 * s, "#FFB13C", K.C.INK, L(5));
+    for (const side of [-1, 1]) K.ellipse(x + side * 64 * s, ey - lift, 44 * s, 34 * s, "#141026");
+    g.save(); g.lineWidth = L(8); g.strokeStyle = "#FFB13C";
+    g.beginPath(); g.moveTo(x - 125 * s, ey - lift); g.lineTo(x - R * 0.98, ey - 10 * s); g.moveTo(x + 125 * s, ey - lift); g.lineTo(x + R * 0.98, ey - 10 * s); g.stroke();
+    g.restore();
+    K.disc(x - 80 * s, ey - 14 * s - lift, 7 * s, "rgba(255,255,255,0.5)");
+    K.disc(x + 48 * s, ey - 14 * s - lift, 7 * s, "rgba(255,255,255,0.5)");
+  }
+
+  // ── Side-view diagram: Sun (left) → Moon → Earth (right) ─────────────────────
+  const DIA = () => K.P
+    ? { sx: L(-40), sR: L(230), mx: X(40), mR: L(48), ex: X(330), eR: L(120) }
+    : { sx: X(-900), sR: L(200), mx: X(-60), mR: L(52), ex: X(560), eR: L(150) };
+  function diagram(t, o = {}) {
+    const d = DIA(), y = Y(0), g = K.g;
+    const { moonY = 0, shadow = 0, earthFace = { mouth: "smile" } } = o;
+    K.sun(d.sx, y, d.sR, t, 1, K.P ? null : { mouth: "smile", blink: blinkAt(t, 0.8) });
+    // sunlight streaming right, above and below the Moon
+    for (const r of [-1.25, -0.7, 0.7, 1.25]) K.flowLine([[d.sx + d.sR * 1.5, y + r * d.eR], [d.ex - d.eR * 0.6, y + r * d.eR * 0.9]], t, "#FFE680", 0.6, 6);
+    // alignment line
+    const al = K.smoothstep(T.exactly, T.between, t) * (1 - shadow);
+    if (al > 0.01) K.flowLine([[d.sx + d.sR * 1.1, y], [d.ex - d.eR * 1.05, y]], t, "#FFFFFF", 0.7 * al, 6);
+    earth(d.ex, y, d.eR, t, { shade: true, faceOpts: earthFace });
+    if (shadow > 0.01) {
+      // wide soft shadow (penumbra) and the small dark shadow (umbra) that just reaches Earth
+      const tipX = d.ex - d.eR * 0.96;
+      const lerpX = (k) => K.lerp(d.mx, tipX, k);
+      const reach = shadow;
+      g.save();
+      g.fillStyle = SHADE + "0.28)";
+      g.beginPath(); g.moveTo(d.mx, y - d.mR); g.lineTo(lerpX(reach), y - K.lerp(d.mR, d.eR * 0.5, reach)); g.lineTo(lerpX(reach), y + K.lerp(d.mR, d.eR * 0.5, reach)); g.lineTo(d.mx, y + d.mR); g.closePath(); g.fill();
+      g.fillStyle = SHADE + "0.6)";
+      g.beginPath(); g.moveTo(d.mx, y - d.mR); g.lineTo(lerpX(reach), y - d.mR * (1 - reach) - L(4) * reach); g.lineTo(lerpX(reach), y + d.mR * (1 - reach) + L(4) * reach); g.lineTo(d.mx, y + d.mR); g.closePath(); g.fill();
+      g.restore();
+      // the small dark spot on Earth
+      const sp = K.smoothstep(0.85, 1, reach);
+      if (sp > 0.01) {
+        g.save(); g.beginPath(); g.arc(d.ex, y, d.eR, 0, K.TAU); g.clip();
+        K.ellipse(tipX + d.eR * 0.04, y, d.eR * 0.12 * sp, d.eR * 0.2 * sp, "rgba(10,6,40,0.85)");
+        g.restore();
+        K.glow(tipX, y, d.eR * 0.5, "#FFFFFF", 0.25 * K.bump(t, T.small, 0.6));
+      }
+    }
+    moonChar(d.mx, y + moonY, d.mR, { half: 1, faceOpts: { mouth: shadow > 0.5 ? "grin" : "smile", blink: blinkAt(t, 1.2), look: 0.6 } });
+  }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: the Moon has a super trick — it can hide the whole Sun
+    {
+      start: 0, end: T.still,
+      draw: (t) => {
+        const R = L(170);
+        const mk = K.pop(t, 0.12, 0.5);
+        const sk = K.pop(t, T.hide - 0.25, 0.5);
+        const slide = ease(t, T.hide, T.sun1 + 0.35 - T.hide);
+        const off = K.lerp(K.P ? 1.9 : 2.2, 0, slide);
+        if (sk > 0.01) eclipseView(K.cx, Y(0), R, t, {
+          off, dark: slide, sunK: sk,
+          sunFace: { mouth: "smile", blink: blinkAt(t, 0.8), look: 0.4 },
+          moonFace: { mouth: slide > 0.9 ? "grin" : "smile", blink: blinkAt(t, 0.3), look: -0.4 * (1 - slide) },
+        });
+        else {
+          const g = K.g;
+          g.save(); g.translate(X(K.P ? 323 : 374), Y(0)); g.scale(mk, mk);
+          moonChar(0, 0, R * 1.01, { faceOpts: { mouth: t < T.trick ? "smile" : "grin", blink: blinkAt(t, 0.3) } });
+          g.restore();
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * K.TAU + t * 0.8;
+            K.sparkle(X(K.P ? 323 : 374) + cos(a) * R * 1.3, Y(0) + sin(a) * R * 1.3, L(18) * K.pop(t, T.trick + i * 0.06, 0.3), "#FFF6C8");
+          }
+        }
+        if (t > T.sun1) K.burst(K.cx, Y(0), t, T.sun1, R * 1.3, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("MOON TRICK!", t, 0.3, T.hide - 0.1);
+        K.headline("SUN HIDDEN!", t, T.sun1 - 0.1, T.still);
+      },
+    },
+    // 2 · The Sun is still shining, just hidden (it peeks out, then ducks back)
+    {
+      start: T.still, end: T.the3, cut: false,
+      draw: (t) => {
+        const R = L(170);
+        const peek = ease(t, T.still - 0.1, 0.45) * (1 - ease(t, T.hidden, 0.45));
+        eclipseView(K.cx, Y(0), R, t, {
+          off: 0.95 * peek, dark: 1 - 0.3 * peek,
+          sunFace: { mouth: "grin", blink: 0, look: -1 },
+          moonFace: { mouth: "grin", blink: blinkAt(t, 0.3), look: -0.8 * peek },
+        });
+      },
+      ui: (t) => {
+        K.headline("STILL SHINING!", t, T.still, T.the3);
+      },
+    },
+    // 3 · The Sun is about 400 times wider … but also about 400 times farther away
+    {
+      start: T.the3, end: T.so,
+      draw: (t) => {
+        const far = ease(t, T.but, T.farther + 0.3 - T.but);
+        const sk = K.pop(t, T.the3, 0.5);
+        const sR = K.lerp(L(K.P ? 250 : 270), L(K.P ? 42 : 50), far);
+        const sx = K.lerp(X(K.P ? -90 : -200), X(K.P ? 400 : 960), far);
+        const sy = K.lerp(Y(-40), Y(K.P ? -330 : -250), far);
+        // Earth + Moon (small) on the left in the "farther" part
+        const ek = K.pop(t, T.but + 0.2, 0.5);
+        const ex = X(K.P ? -380 : -900), ey = Y(K.P ? 280 : 240);
+        const mx = K.lerp(X(K.P ? 350 : 470), ex + L(K.P ? 140 : 170), far);
+        const my = K.lerp(Y(K.P ? 300 : 250), ey - L(60), far);
+        if (far > 0.05) {
+          K.flowLine([[mx, my], [sx, sy]], t, "#FFE680", 0.7 * far, 7);
+          K.flowLine([[ex, ey], [mx, my]], t, "#BDEBFF", 0.8 * far, 7);
+        }
+        K.sun(sx, sy, sR, t, sk, { mouth: far > 0.5 ? "smile" : "grin", blink: blinkAt(t, 0.8), look: 0.6 });
+        // the "400 times wider" measuring arrows across the Sun
+        const ar = K.clamp((t - T.wider + 0.1) / 0.4) * (1 - far);
+        if (ar > 0.01) {
+          K.arrow(sx, sy + sR * 0.62, sx - sR * 0.95 * ar, sy + sR * 0.62, L(14), K.C.CYAN, ar);
+          K.arrow(sx, sy + sR * 0.62, sx + sR * 0.95 * ar, sy + sR * 0.62, L(14), K.C.CYAN, ar);
+        }
+        if (ek > 0.01) earth(ex, ey, L(K.P ? 85 : 95) * ek, t, { faceOpts: { mouth: "smile", blink: blinkAt(t, 1.5), look: 0.7 } });
+        moonChar(mx, my, L(36), { faceOpts: { mouth: far > 0.5 ? "grin" : "wow", blink: blinkAt(t, 0.3), look: -0.8 } });
+      },
+      ui: (t) => {
+        K.headline("400× WIDER", t, T.wider - 0.2, T.but);
+        K.headline("400× FARTHER", t, T.farther - 0.2, T.so, K.C.CYAN);
+        const far = ease(t, T.but, T.farther + 0.3 - T.but);
+        K.label("MOON", K.lerp(X(K.P ? 350 : 470), X(K.P ? -240 : -730), far), K.lerp(Y(K.P ? 390 : 340), Y(K.P ? 140 : 100), far) , t, T.wider + 0.3, T.farther - 0.3, { size: 50 * K.S, color: "#D2CFE2" });
+        K.label("FAR, FAR AWAY", X(K.P ? 160 : 600), Y(K.P ? -150 : -100), t, T.away - 0.1, T.so, { size: 52 * K.S, color: K.C.GOLD });
+      },
+    },
+    // 4 · So from Earth, they look almost the same size
+    {
+      start: T.so, end: T.sometimes,
+      draw: (t) => {
+        const R = L(K.P ? 120 : 130);
+        const gap = L(K.P ? 200 : 240);
+        const k1 = K.pop(t, T.so + 0.1, 0.45), k2 = K.pop(t, T.earth1 + 0.2, 0.45);
+        const ex = K.cx, ey = Y(K.P ? 340 : 300);
+        earth(ex, ey, L(K.P ? 140 : 120) * K.pop(t, T.so, 0.5), t, { faceOpts: { mouth: t < T.same ? "smile" : "wow", blink: blinkAt(t, 1.1) } });
+        const sq = 0.08 * K.bump(t, T.same, 0.35) + 0.08 * K.bump(t, T.size, 0.35);
+        const yy = Y(K.P ? -170 : -140);
+        K.g.save(); K.g.translate(K.cx, yy); K.g.scale(1 + sq, 1 - sq); K.g.translate(-K.cx, -yy);
+        K.sun(K.cx + gap, yy, R, t, k2, { mouth: "grin", blink: blinkAt(t, 0.8) });
+        K.g.save(); K.g.translate(K.cx - gap, yy); K.g.scale(k1, k1);
+        moonChar(0, 0, R, { faceOpts: { mouth: "grin", blink: blinkAt(t, 0.3) } });
+        K.g.restore();
+        // equals sign
+        const eq = K.pop(t, T.same - 0.1, 0.35);
+        if (eq > 0.01) {
+          for (const dy of [-1, 1]) K.roundRect(K.cx - L(36) * eq, yy + dy * L(20) - L(9), L(72) * eq, L(18), L(9), K.C.WHITE, K.C.INK, L(5));
+        }
+        K.g.restore();
+        if (t > T.same) for (const side of [-1, 1]) K.burst(K.cx + side * gap, yy, t, T.same, R * 1.1, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("SAME SIZE!", t, T.same - 0.25, T.sometimes);
+        K.label("EARTH", X(K.P ? 250 : 250), Y(K.P ? 360 : 330), t, T.earth1 - 0.1, T.same - 0.1, { size: 52 * K.S, color: "#BDEBFF" });
+      },
+    },
+    // 5 · Sometimes the Moon slides exactly between Earth and the Sun
+    {
+      start: T.sometimes, end: T.its,
+      draw: (t) => {
+        const s = ease(t, T.slides - 0.2, T.between - T.slides + 0.3);
+        diagram(t, { moonY: L(K.P ? -380 : -330) * (1 - s), earthFace: { mouth: "smile", blink: blinkAt(t, 1.4) } });
+        if (t > T.between) K.burst(DIA().mx, Y(0), t, T.between, DIA().mR * 1.5, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("IN A LINE!", t, T.exactly - 0.1, T.its);
+        const d = DIA();
+        K.label("SUN", K.P ? L(110) : d.sx, Y(K.P ? 310 : 270), t, T.sometimes + 0.2, T.its, { size: 52 * K.S, color: K.C.GOLD });
+        K.label("MOON", d.mx, Y(K.P ? 200 : 170), t, T.between - 0.2, T.its, { size: 48 * K.S, color: "#D2CFE2" });
+        K.label("EARTH", d.ex, Y(K.P ? 220 : 240), t, T.sometimes + 0.2, T.its, { size: 52 * K.S, color: "#BDEBFF" });
+      },
+    },
+    // 6 · Its shadow lands on a small part of Earth …
+    {
+      start: T.its, end: T.and2, cut: false,
+      draw: (t) => {
+        const sh = ease(t, T.shadow - 0.1, T.lands + 0.3 - T.shadow);
+        diagram(t, { shadow: sh, earthFace: { mouth: t < T.small ? "smile" : "wow", blink: blinkAt(t, 1.4), look: -0.6 } });
+      },
+      ui: (t) => {
+        K.headline("MOON SHADOW", t, T.shadow - 0.2, T.and2);
+        const d = DIA();
+        K.label("SHADOW", K.lerp(d.mx, d.ex, 0.5), Y(K.P ? -170 : -160), t, T.lands, T.and2, { size: 50 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 7 · … and the daytime sky goes dark for a few minutes
+    {
+      start: T.and2, end: T.scientists,
+      bg: (t) => groundBg(t, ease(t, T.goes - 0.2, T.dark + 0.4 - T.goes)),
+      draw: (t) => {
+        const d = ease(t, T.goes - 0.2, T.dark + 0.4 - T.goes);
+        house(t, d);
+        // the Sun high up, being covered (nobody here is looking at it)
+        const ex = K.P ? K.W * 0.74 : K.W * 0.78, ey = K.P ? K.H * 0.3 : K.H * 0.3;
+        eclipseView(ex, ey, L(K.P ? 80 : 75), t, { off: 0.9 * (1 - d), dark: 1, sunFace: null, moonFace: null });
+        // a sleepy little bird on the roof tucks in when it gets dark
+        const h = HOUSE();
+        const bx = h.x + L(70), by = h.y - L(205);
+        K.body(bx, by, L(34), { fill: "#FF5770", rim: "#A8304A", faceOn: false });
+        K.face(bx, by + L(4), L(34) / 200 * 2.2, { mouth: d > 0.6 ? "flat" : "smile", blink: K.smoothstep(0.5, 0.9, d) });
+        K.g.fillStyle = "#FFB13C";
+        K.g.beginPath(); K.g.moveTo(bx + L(30), by); K.g.lineTo(bx + L(50), by + L(6)); K.g.lineTo(bx + L(30), by + L(12)); K.g.closePath(); K.g.fill();
+        // clock: a few minutes
+        const ck = K.pop(t, T.few - 0.1, 0.4);
+        if (ck > 0.01) {
+          const cx = X(K.P ? 200 : 180), cy = Y(K.P ? 60 : 40), r = L(80) * ck;
+          K.disc(cx, cy, r * 1.08, K.C.INK); K.disc(cx, cy, r, "#FFFFFF");
+          const g = K.g; g.save(); g.lineCap = "round"; g.strokeStyle = K.C.INK;
+          g.lineWidth = L(9) * ck;
+          const a = -PI / 2 + (t - T.few) * 2.2;
+          g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + cos(a) * r * 0.75, cy + sin(a) * r * 0.75); g.stroke();
+          g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + r * 0.45, cy); g.stroke();
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("SKY GOES DARK", t, T.goes - 0.2, T.scientists, K.C.CYAN);
+        K.label("A FEW MINUTES", X(K.P ? 200 : 180), Y(K.P ? 190 : 170), t, T.few, T.scientists, { size: 46 * K.S, color: K.C.WHITE });
+      },
+    },
+    // 8 · Scientists call this a total solar eclipse
+    {
+      start: T.scientists, end: T.grownups,
+      draw: (t) => {
+        const R = L(K.P ? 190 : 170);
+        const k = K.pop(t, T.scientists, 0.5);
+        const g = K.g;
+        g.save(); g.translate(K.cx, Y(0)); g.scale(k, k); g.translate(-K.cx, -Y(0));
+        eclipseView(K.cx, Y(0), R, t, { off: 0, dark: 1, sunFace: null, moonFace: { mouth: t < T.total ? "smile" : "grin", blink: blinkAt(t, 0.3) } });
+        g.restore();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * K.TAU + t * 0.5;
+          K.sparkle(K.cx + cos(a) * R * 1.75, Y(0) + sin(a) * R * 1.75, L(16) * K.pop(t, T.total + i * 0.05, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("TOTAL SOLAR ECLIPSE", t, T.total - 0.2, T.grownups, K.C.GOLD, K.P ? 74 : 80);
+      },
+    },
+    // 9 · Grown-ups watch with special eclipse glasses
+    {
+      start: T.grownups, end: T.then,
+      bg: (t) => groundBg(t, 0.85),
+      draw: (t) => {
+        const k = K.pop(t, T.grownups, 0.5);
+        const R = L(K.P ? 150 : 140);
+        const x = K.cx, y = Y(K.P ? -40 : -60);
+        const g = K.g;
+        g.save(); g.translate(x, y); g.scale(k, k); g.translate(-x, -y);
+        grownUp(x, y, R, t);
+        g.restore();
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * K.TAU + t * 0.7 + 0.4;
+          K.sparkle(x + cos(a) * R * 1.45, y + sin(a) * R * 1.0, L(16) * K.pop(t, T.glasses + i * 0.06, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("SPECIAL GLASSES", t, T.grownups + 0.1, T.then);
+        K.label("ECLIPSE GLASSES", K.cx, Y(K.P ? -300 : -280), t, T.glasses - 0.3, T.then, { size: 52 * K.S, color: K.C.ORANGE });
+      },
+    },
+    // 10 · Then the Moon moves on. Hello again, Sun!
+    {
+      start: T.then, end: T.end + 1,
+      draw: (t) => {
+        const R = L(K.P ? 170 : 160);
+        const mv = ease(t, T.moves - 0.2, T.hello - T.moves + 0.2);
+        const sq = 0.08 * K.bump(t, T.hello, 0.35) + 0.08 * K.bump(t, T.sunLast, 0.35);
+        const g = K.g;
+        g.save(); g.translate(K.cx, Y(0)); g.scale(1 + sq, 1 - sq); g.translate(-K.cx, -Y(0));
+        // the Sun is back …
+        K.sun(K.cx, Y(0), R, t, 1, { mouth: t < T.hello ? "smile" : "grin", blink: blinkAt(t, 0.9), look: 0.5 * mv });
+        const ring = 1 - K.smoothstep(0, 0.15, mv);
+        if (ring > 0.01) K.glow(K.cx, Y(0), R * 1.75, "#FFF6DA", 0.55 * ring);
+        g.restore();
+        // … while the Moon carries on along its path
+        moonChar(K.lerp(K.cx, X(K.P ? 330 : 560), mv), K.lerp(Y(0), Y(K.P ? 330 : 260), mv), K.lerp(R * 1.01, R * 0.55, mv),
+          { dark: 1 - mv, faceOpts: { mouth: "grin", blink: blinkAt(t, 0.3), look: -0.6 * mv } });
+        if (t > T.hello) K.burst(K.cx, Y(0), t, T.hello, R * 1.5, "#FFF6C8");
+        if (t > T.sunLast) K.burst(K.cx, Y(0), t, T.sunLast, R * 1.2, "#FFE680");
+      },
+      ui: (t) => {
+        K.headline("HELLO AGAIN, SUN!", t, T.hello - 0.2, T.end + 1);
+      },
+    },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

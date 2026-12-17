@@ -1,0 +1,14 @@
+{
+  "id": "0006-astronauts-float-in-space",
+  "question": "Why do astronauts float in space?",
+  "gist": "Astronauts and their spacecraft are constantly falling around Earth together, so nothing pushes them down and they feel weightless.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 34.392
+}

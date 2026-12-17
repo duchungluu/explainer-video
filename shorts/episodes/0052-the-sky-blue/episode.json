@@ -1,0 +1,14 @@
+{
+  "id": "0052-the-sky-blue",
+  "question": "Why is the sky blue?",
+  "gist": "Air scatters the blue part of sunlight around the sky more than the other colors.",
+  "age": "4-6",
+  "category": "earth",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.92
+}

@@ -4,7 +4,8 @@
 import fs from "node:fs";
 import { yt, myChannel } from "./lib.mjs";
 
-const cfg = JSON.parse(fs.readFileSync(new URL("../../shorts/factory/channel.json", import.meta.url), "utf8"));
+const LANG = (process.env.DW_LANG || "en").toLowerCase();
+const cfg = JSON.parse(fs.readFileSync(new URL(`../../shorts/factory/${LANG === "en" ? "channel.json" : `channel-${LANG}.json`}`, import.meta.url), "utf8"));
 const c = await myChannel();
 const body = {
   id: c.id,

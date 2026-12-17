@@ -5,13 +5,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import { FACTORY, REPO, arg, episodeDir, getQuestion, updateQuestion, run, rel, env } from "./lib.mjs";
+import { FACTORY, REPO, loadBank, arg, episodeDir, getQuestion, updateQuestion, run, rel, env } from "./lib.mjs";
+import { hookFor } from "./hooks.mjs";
 
 const q = getQuestion(process.argv[2]);
 const dir = episodeDir(q);
 fs.mkdirSync(path.join(dir, "out"), { recursive: true });
 const epFile = path.join(dir, "episode.json");
-if (!fs.existsSync(epFile)) fs.writeFileSync(epFile, JSON.stringify({ id: q.id, question: q.question, gist: q.gist, age: q.age, category: q.category }, null, 2) + "\n");
+if (!fs.existsSync(epFile)) fs.writeFileSync(epFile, JSON.stringify({ id: q.id, question: q.question, gist: q.gist, age: q.age, category: q.category, hook: hookFor(loadBank().questions.filter((x) => x.status !== "todo").length) }, null, 2) + "\n");
 
 const prompt = fs.readFileSync(path.join(FACTORY, "EPISODE_PROMPT.md"), "utf8")
   .replaceAll("{{ID}}", q.id).replaceAll("{{QUESTION}}", q.question).replaceAll("{{GIST}}", q.gist || "")

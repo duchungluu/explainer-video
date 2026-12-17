@@ -1,0 +1,23 @@
+{
+  "queries": [
+    "why does saturn have rings",
+    "what are saturn's rings made of",
+    "how did saturn get its rings"
+  ],
+  "title": "Why Does Saturn Have Rings? Billions of Ice Chunks 🪐",
+  "description": "Why does Saturn have rings, and what are Saturn's rings made of? They are billions of chunks of ice and rock, from sand-sized bits to house-sized blocks, all circling the planet together.\nEach chunk orbits Saturn like its own tiny moon, and how Saturn got its rings is still being studied: one idea is that an icy moon came too close and broke apart.\n\n🤔 A new \"why\" question answered every day. Subscribe to DaddyWhy?\n\n#saturn #planets #astronomy #scienceforkids #shorts",
+  "tags": [
+    "why does saturn have rings",
+    "what are saturn's rings made of",
+    "how did saturn get its rings",
+    "saturn rings",
+    "saturn for kids",
+    "planet rings",
+    "solar system for kids",
+    "astronomy for kids",
+    "space science",
+    "science shorts",
+    "daddywhy"
+  ],
+  "notes": "Ring origin is an open question; narration frames the broken-up icy moon as 'one idea' and says scientists are still finding out. Ring chunks are drawn mostly icy with some rocky ones (real rings are overwhelmingly water ice with a little rock/dust). Chunk sizes 'tiny as sand' to 'big as a house' match the commonly cited range (dust/sand grains up to house-sized/mountain-sized in some estimates). Hero planet is drawn without rings during the 'one idea' beat so the rings can visibly form from the moon's pieces; the shards then spread along the ring. Fixed a crash from the earlier attempt (negative ellipse radius at t=0 blocked READY)."
+}

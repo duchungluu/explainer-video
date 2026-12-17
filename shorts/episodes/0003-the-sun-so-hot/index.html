@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why is the Sun so hot? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, abs } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    sunny: at("sunny"), floor: at("floor"), touch: at("touch"), feels: at("feels"), warm: at("warm"),
+    that: at("that"), warmth: at("warmth"), sun1: at("sun"),
+    sun2: at("sun", 2), giant: at("giant"), glowing: at("glowing"), so1: at("so"), big: at("big"),
+    million: at("million"), inside: at("inside"),
+    its: at("its"), gravity: at("gravity"), squeezes: at("squeezes"), middle: at("middle"), hard: at("hard"),
+    deep: at("deep"), center: at("center"), atoms: at("atoms"), squished: at("squished"),
+    crash: at("crash"), join1: at("join"), together: at("together"),
+    every: at("every"), join2: at("join", 2), burst: at("burst"), heat: at("heat"), light: at("light"),
+    scientists: at("scientists"), nuclear: at("nuclear"), fusion: at("fusion"),
+    squeeze: at("squeeze"), join3: at("join", 3), shine: at("shine"),
+  };
+
+  const st = K.createEpisode({
+    id: "0003-the-sun-so-hot", title: "Why is the Sun so hot?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [T.sunny, "pop"], [T.touch, "pop"], [T.warm, "chime", 0.6],
+      [T.that, "whoosh"], [T.sun1, "pop"],
+      [T.sun2 - 0.15, "whoosh"], [T.glowing, "pop"], [T.big, "pop"], [T.million - 0.5, "riser"], [T.million, "data_tick"], [T.inside, "pop"],
+      [T.its, "whoosh"], [T.squeezes, "pop"], [T.hard, "sub_drop"],
+      [T.deep, "whoosh"], [T.atoms, "pop"], [T.squished, "click"], [T.crash, "stamp"], [T.join1, "chime"],
+      [T.every, "whoosh"], [T.burst, "pop"], [T.heat, "pop"], [T.light, "chime", 0.7],
+      [T.scientists, "whoosh"], [T.nuclear - 0.4, "riser"], [T.fusion, "chime"],
+      [T.squeeze, "whoosh"], [T.join3, "pop"], [T.shine, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+
+  const rng = K.createRng("sun-hot-0003");
+  const GRANULES = Array.from({ length: 22 }, () => [rng() * K.TAU, Math.sqrt(rng()) * 0.85, 0.08 + rng() * 0.1, rng()]);
+  const DOTS = [];
+  for (let i = -12; i <= 12; i++) for (let j = -12; j <= 12; j++) if (i * i + j * j <= 132) DOTS.push([i / 12, j / 12, rng()]);
+  const POPS = Array.from({ length: 7 }, () => [rng() * K.TAU, 0.45 + rng() * 0.4, rng()]);
+
+  const ATOM_FILL = "#FF8FB1", ATOM_RIM = "#C9406E", BIG_FILL = "#B98CFF", BIG_RIM = "#6A3FC0";
+  const SKIN = "#F6C59A", SKIN_RIM = "#C98A5E";
+
+  // ── Local characters & props ──────────────────────────────────────────────
+  // The hero Sun: kit sun (rays + glow) with bubbling gas granules and a face on top.
+  function bigSun(x, y, R, t, o = {}) {
+    const { k = 1, sx = 1, sy = 1, mouth = "smile", blink = 0, look = 0, lookY = 0, granules = 1, glowBoost = 0 } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    if (glowBoost > 0.01) K.glow(x, y, R * (2.4 + glowBoost), "#FFE680", 0.55 * glowBoost);
+    g.save();
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.sun(0, 0, R, t, k, null);
+    if (granules > 0.01) {
+      g.save();
+      g.scale(k, k);
+      g.beginPath(); g.arc(0, 0, R * 0.96, 0, K.TAU); g.clip();
+      for (const [a, d, r, p] of GRANULES) {
+        const aa = a + t * 0.15 * (p - 0.5);
+        const rr = R * r * (0.8 + 0.25 * sin(t * 2.2 + p * 9));
+        K.disc(cos(aa) * d * R, sin(aa) * d * R, rr, K.withAlpha(p > 0.5 ? "#FFF0A0" : "#FFB13C", 0.45 * granules));
+      }
+      g.restore();
+      g.save();
+      g.scale(k, k);
+      K.face(0, R * 0.08, R / 200, { mouth, blink, look, lookY });
+      g.restore();
+    }
+    g.restore();
+  }
+  // Inward "squeeze" arrows around a circle.
+  function squeezeArrows(x, y, r0, r1, t, alpha, n = 8, color = K.C.CYAN) {
+    if (alpha <= 0.01) return;
+    const pulse = 0.08 * (0.5 + 0.5 * sin(t * 7));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * K.TAU + PI / n;
+      const ra = r0 * (1 - pulse), rb = r1 * (1 - pulse);
+      K.arrow(x + cos(a) * ra, y + sin(a) * ra, x + cos(a) * rb, y + sin(a) * rb, L(18), color, alpha);
+    }
+  }
+  // A tiny atom character: round blob with its own small face.
+  function atom(x, y, R, o = {}) {
+    const { fill = ATOM_FILL, rim = ATOM_RIM, mouth = "smile", blink = 0, look = 0, sx = 1, sy = 1, k = 1 } = o;
+    if (k <= 0.01 || R <= 1) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(sx * k, sy * k);
+    K.glow(0, 0, R * 1.7, fill, 0.35);
+    K.disc(0, 0, R, fill);
+    K.glow(-R * 0.35, -R * 0.4, R * 0.7, "#FFFFFF", 0.4);
+    g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.lineWidth = max(3, R * 0.07); g.strokeStyle = rim; g.stroke();
+    K.face(0, R * 0.08, R / 150, { mouth, blink, look });
+    g.restore();
+  }
+  // Wavy rising "warm" lines.
+  function heatWaves(x, y, w, h, t, alpha, color = K.C.ORANGE) {
+    if (alpha <= 0.01) return;
+    for (let i = 0; i < 3; i++) {
+      const px = x + (i - 1) * w;
+      const pts = [];
+      for (let j = 0; j <= 14; j++) {
+        const q = j / 14;
+        pts.push([px + sin(q * PI * 3 - t * 5 + i) * L(14), y - q * h]);
+      }
+      K.flowLine(pts, t, color, alpha, 9);
+    }
+  }
+  // A cartoon hand reaching in from the right edge (palm down, fingertips at x,y).
+  function hand(x, y, s, k) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    const off = (1 - k) * L(600);
+    g.save();
+    g.translate(x + off, y);
+    g.scale(s, s);
+    // sleeve + arm going off to the right
+    K.roundRect(130, -46, 2600, 92, 40, "#7B4FC9", K.C.INK, 7);
+    K.roundRect(50, -38, 110, 76, 30, SKIN, SKIN_RIM, 6);
+    // palm
+    K.roundRect(-10, -50, 120, 100, 44, SKIN, SKIN_RIM, 6);
+    // fingers
+    for (const [fy, len] of [[-34, 88], [-10, 100], [14, 96], [36, 80]]) K.roundRect(-len + 20, fy - 11, len, 22, 11, SKIN, SKIN_RIM, 5);
+    // thumb on top
+    K.roundRect(10, -72, 70, 26, 13, SKIN, SKIN_RIM, 5);
+    g.restore();
+  }
+  // Indoor room for the hook: warm wall, window (blue sky + cloud, no Sun in view), wooden floor.
+  const floorY = () => Y(60);
+  const WIN = () => ({ x: X(K.P ? -250 : -420), y: Y(-200), w: L(240), h: L(220) });
+  function roomBackground(t) {
+    const g = K.g, W = K.W, H = K.H;
+    const grd = g.createLinearGradient(0, 0, 0, floorY());
+    grd.addColorStop(0, "#FFE7C2"); grd.addColorStop(1, "#FFD9A6");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    const fy = floorY();
+    g.fillStyle = "#D99A5B"; g.fillRect(0, fy, W, H - fy);
+    g.strokeStyle = "#B97A40"; g.lineWidth = L(5);
+    for (let i = 1; i < 9; i++) { const yy = fy + i * L(70); g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke(); }
+    g.fillStyle = "#A8693A"; g.fillRect(0, fy - L(14), W, L(18));
+    // window
+    const w = WIN();
+    g.save();
+    g.beginPath(); g.roundRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h, L(18)); g.clip();
+    const sky = g.createLinearGradient(0, w.y - w.h / 2, 0, w.y + w.h / 2);
+    sky.addColorStop(0, "#5FD3F5"); sky.addColorStop(1, "#C9F3FF");
+    g.fillStyle = sky; g.fillRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h);
+    K.cloud(w.x - w.w * 0.1 + sin(t * 0.4) * L(10), w.y + w.h * 0.1, L(34));
+    g.restore();
+    g.lineWidth = L(18); g.strokeStyle = "#FFF6E8";
+    g.beginPath(); g.roundRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h, L(18)); g.stroke();
+    g.beginPath(); g.moveTo(w.x, w.y - w.h / 2); g.lineTo(w.x, w.y + w.h / 2); g.moveTo(w.x - w.w / 2, w.y); g.lineTo(w.x + w.w / 2, w.y); g.stroke();
+    g.lineWidth = L(5); g.strokeStyle = K.C.INK;
+    g.beginPath(); g.roundRect(w.x - w.w / 2 - L(9), w.y - w.h / 2 - L(9), w.w + L(18), w.h + L(18), L(24)); g.stroke();
+  }
+  // The sunny spot on the floor (a sunbeam from the window) with a little face.
+  const SPOT = () => ({ x: X(K.P ? 80 : 120), y: Y(210), rx: L(210), ry: L(78) });
+  function sunbeam(t, k, mouth, blink) {
+    const g = K.g, w = WIN(), s = SPOT();
+    g.save();
+    g.globalAlpha = 0.35 * k;
+    g.fillStyle = "#FFF3A6";
+    g.beginPath();
+    g.moveTo(w.x - w.w / 2, w.y - w.h / 2);
+    g.lineTo(w.x + w.w / 2, w.y - w.h / 2);
+    g.lineTo(s.x + s.rx, s.y);
+    g.lineTo(s.x - s.rx, s.y + s.ry * 0.3);
+    g.closePath();
+    g.fill();
+    g.restore();
+    if (k <= 0.01) return;
+    g.save();
+    g.translate(s.x, s.y);
+    g.scale(k, k);
+    K.glow(0, 0, s.rx * 1.3, "#FFE680", 0.5);
+    K.ellipse(0, 0, s.rx, s.ry, "#FFE98A", -0.06);
+    K.ellipse(-s.rx * 0.2, -s.ry * 0.2, s.rx * 0.6, s.ry * 0.5, "#FFF6C8", -0.06);
+    K.face(0, -s.ry * 0.05, s.ry / 150, { mouth, blink, cheeks: true });
+    g.restore();
+  }
+  // Little Earth with a face.
+  function earth(x, y, R, t, o = {}) {
+    K.glow(x, y, R * 1.6, "#7FD6FF", 0.25);
+    K.body(x, y, R, { spin: t * 0.4, faceOn: o.face !== false, faceOpts: o });
+  }
+  // Sun cut open: layered rings with a white-hot core.
+  function sunCutaway(x, y, R, t) {
+    K.glow(x, y, R * 1.8, K.C.ORANGE, 0.45);
+    K.disc(x, y, R, "#FF9A2E");
+    K.disc(x, y, R * 0.72, "#FFC23C");
+    K.disc(x, y, R * 0.45, "#FFE680");
+    K.glow(x, y, R * 0.5, "#FFFFFF", 0.7);
+    const g = K.g;
+    g.beginPath(); g.arc(x, y, R, 0, K.TAU); g.lineWidth = max(3, R * 0.03); g.strokeStyle = "#E0701C"; g.stroke();
+  }
+
+  const SUNX = () => K.cx, SUNY = () => Y(-10);
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: a sunny spot on the floor. Touch it. Warm!
+    {
+      start: 0, end: T.that, bg: roomBackground,
+      draw: (t) => {
+        const k = K.pop(t, T.sunny - 0.1, 0.5);
+        const warmK = K.smoothstep(T.warm - 0.2, T.warm + 0.4, t);
+        sunbeam(t, k, t < T.warm ? "smile" : "grin", blinkAt(t, 0.7));
+        const s = SPOT();
+        const hk = ease(t, T.touch - 0.15, 0.45);
+        hand(s.x + s.rx * 0.35, s.y - s.ry * 0.25, L(0.85), hk);
+        heatWaves(s.x - s.rx * 0.2, s.y - s.ry * 0.9, L(70), L(150), t, warmK);
+        K.burst(s.x, s.y, t, T.warm, s.rx * 0.9, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("SUNNY SPOT!", t, T.sunny, T.feels);
+        K.headline("FEELS WARM!", t, T.feels, T.that, K.C.ORANGE);
+      },
+    },
+    // 2 · That warmth traveled all the way from the Sun
+    {
+      start: T.that, end: T.sun2 - 0.15,
+      draw: (t) => {
+        const sx = X(K.P ? -270 : -480), sy = Y(-40), ex = X(K.P ? 300 : 480), ey = Y(60);
+        const sk = K.pop(t, T.that, 0.5), ek = K.pop(t, T.that + 0.2, 0.5);
+        bigSun(sx, sy, L(120), t, { k: sk, mouth: "smile", blink: blinkAt(t, 0.2), look: 0.8 });
+        earth(ex, ey, L(70) * ek, t, { mouth: t < T.sun1 ? "smile" : "grin", blink: blinkAt(t, 1.3), look: -0.8 });
+        const lk = K.smoothstep(T.warmth, T.warmth + 0.4, t);
+        for (const dy of [-0.5, 0, 0.5]) {
+          const x0 = sx + L(180), y0 = sy + dy * L(90), x1 = ex - L(95), y1 = ey + dy * L(60);
+          const pts = [];
+          for (let j = 0; j <= 20; j++) { const q = j / 20; pts.push([K.lerp(x0, x1, q), K.lerp(y0, y1, q) + sin(q * PI * 4 - t * 4) * L(10)]); }
+          K.flowLine(pts, t, "#FFE680", 0.9 * lk, 8);
+          const q = ((t - T.warmth) * 0.7 + (dy + 0.5) * 0.33) % 1;
+          if (lk > 0.5) K.sparkle(K.lerp(x0, x1, q), K.lerp(y0, y1, q), L(18), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("FROM THE SUN!", t, T.that + 0.1, T.sun2 - 0.15);
+        K.label("SUN", X(K.P ? -270 : -480), Y(K.P ? 150 : 140), t, T.sun1 - 0.1, T.sun2 - 0.15, { size: 60 * K.S, color: K.C.GOLD });
+        K.label("EARTH", X(K.P ? 300 : 480), Y(K.P ? 190 : 175), t, T.sun1, T.sun2 - 0.15, { size: 56 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 3 · A giant ball of glowing gas — a million Earths could fit inside
+    {
+      start: T.sun2 - 0.15, end: T.its,
+      draw: (t) => {
+        const R = L(K.P ? 220 : 200);
+        const k = K.pop(t, T.sun2 - 0.1, 0.55);
+        const ex = X(K.P ? 330 : 470), ey = Y(K.P ? 240 : 200);
+        const fillK = K.clamp((t - T.million) / (T.inside - T.million + 0.3));
+        bigSun(SUNX(), SUNY(), R, t, {
+          k, mouth: t < T.big ? "smile" : t < T.million ? "grin" : "wow", blink: blinkAt(t, 0.9),
+          granules: K.smoothstep(T.glowing - 0.3, T.glowing + 0.3, t) * 0.8 + 0.2, look: t > T.big ? 0.7 : 0, lookY: t > T.big ? 0.5 : 0,
+        });
+        // a million tiny Earths fill the Sun (a sweep of little blue dots)
+        if (fillK > 0) {
+          const g = K.g;
+          g.save();
+          g.beginPath(); g.arc(SUNX(), SUNY(), R * 0.96, 0, K.TAU); g.clip();
+          for (const [a, b, c] of DOTS) {
+            const d = (a + 1) * 0.5 * 0.7 + c * 0.3;
+            const kk = K.pop(fillK, d, 0.15);
+            if (kk > 0.01) K.disc(SUNX() + a * R, SUNY() + b * R, L(6.5) * kk, K.withAlpha(K.C.OCEAN, 0.85));
+          }
+          g.restore();
+          if (fillK > 0.2) K.face(SUNX(), SUNY() + R * 0.08, R / 200, { mouth: "wow", blink: 0, look: 0.6, lookY: 0.4 });
+        }
+        // one little Earth for scale
+        const ek = K.pop(t, T.big, 0.45);
+        if (ek > 0.01) earth(ex, ey, L(22) * ek, t, { face: false });
+      },
+      ui: (t) => {
+        K.headline("BALL OF GAS", t, T.sun2, T.so1);
+        K.headline("A MILLION EARTHS!", t, T.so1, T.its, K.C.CYAN, K.P ? 84 : 76);
+        K.label("EARTH", X(K.P ? 330 : 470), Y(K.P ? 300 : 260), t, T.big + 0.1, T.its, { size: 48 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 4 · Gravity squeezes everything toward the middle, super hard
+    {
+      start: T.its, end: T.deep,
+      draw: (t) => {
+        const R = L(200);
+        const sq = 0.07 * K.bump(t, T.squeezes, 0.5) + 0.1 * K.bump(t, T.hard - 0.1, 0.6);
+        const ak = K.smoothstep(T.gravity - 0.1, T.gravity + 0.3, t);
+        squeezeArrows(SUNX(), SUNY(), R * (1.85 - 0.15 * sq * 10), R * 1.22, t, ak);
+        bigSun(SUNX(), SUNY(), R, t, {
+          k: 1, sx: 1 - sq, sy: 1 - sq, mouth: t < T.squeezes ? "smile" : t < T.hard ? "wow" : "flat", blink: blinkAt(t, 0.4),
+        });
+        K.burst(SUNX(), SUNY(), t, T.hard, R * 0.8, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("GRAVITY SQUEEZES!", t, T.gravity - 0.1, T.deep, K.C.CYAN, K.P ? 84 : 76);
+      },
+    },
+    // 5 · Deep in the center, atoms get squished, crash and join together
+    {
+      start: T.deep, end: T.every,
+      draw: (t) => {
+        const z = ease(t, T.deep, T.atoms - T.deep);
+        const R = L(200) * K.lerp(1, 2.9, z);
+        sunCutaway(SUNX(), SUNY(), R, t);
+        const ak = K.pop(t, T.atoms, 0.4);
+        const r = L(K.P ? 58 : 52);
+        // approach → touch at "crash" → merge at "join"
+        const approach = ease(t, T.atoms, T.crash - T.atoms);
+        const merge = ease(t, T.join1 - 0.1, 0.45);
+        const gap = K.lerp(L(K.P ? 260 : 300), r * 1.0, approach) * (1 - merge);
+        const jig = (1 - approach) * L(8);
+        const squash = 0.18 * K.bump(t, T.crash, 0.35);
+        if (merge < 0.98) {
+          atom(SUNX() - gap + sin(t * 17) * jig, SUNY() + cos(t * 13) * jig, r, { k: ak * (1 - merge), mouth: t < T.squished ? "smile" : "wow", blink: blinkAt(t, 0.3), look: 0.8, sx: 1 - squash, sy: 1 + squash });
+          atom(SUNX() + gap + sin(t * 15) * jig, SUNY() + cos(t * 11) * jig, r, { k: ak * (1 - merge), mouth: t < T.squished ? "smile" : "wow", blink: blinkAt(t, 1.6), look: -0.8, sx: 1 - squash, sy: 1 + squash });
+        }
+        if (merge > 0.02) atom(SUNX(), SUNY(), r * 1.3, { k: K.Easing.easeOutBack(merge), fill: BIG_FILL, rim: BIG_RIM, mouth: "grin", blink: blinkAt(t, 2.1) });
+        // pressure arrows on both sides
+        const pk = K.smoothstep(T.squished - 0.2, T.squished + 0.2, t) * (1 - merge);
+        for (const s of [-1, 1]) K.arrow(SUNX() + s * L(K.P ? 440 : 560), SUNY(), SUNX() + s * (gap + r * 1.6), SUNY(), L(20), K.C.CYAN, pk);
+        K.burst(SUNX(), SUNY(), t, T.crash, r * 1.4, "#FFFFFF");
+        K.burst(SUNX(), SUNY(), t, T.join1, r * 2.0, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("DEEP IN THE CENTER", t, T.deep, T.crash, K.C.GOLD, K.P ? 80 : 76);
+        K.headline("JOIN TOGETHER!", t, T.crash, T.every, K.C.PINK);
+        const r = L(K.P ? 58 : 52);
+        K.label("ATOM", X(K.P ? -200 : -260), Y(K.P ? 150 : 130), t, T.atoms + 0.2, T.crash - 0.2, { size: 54 * K.S, color: K.C.WHITE });
+        K.label("ATOM", X(K.P ? 200 : 260), Y(K.P ? 150 : 130), t, T.atoms + 0.3, T.crash - 0.2, { size: 54 * K.S, color: K.C.WHITE });
+      },
+    },
+    // 6 · Every join gives off a burst of heat and light
+    {
+      start: T.every, end: T.scientists, cut: false,
+      draw: (t) => {
+        const R = L(200) * 2.9;
+        sunCutaway(SUNX(), SUNY(), R, t);
+        const r = L(K.P ? 58 : 52) * 1.3;
+        // light rays streaming out
+        const lk = K.smoothstep(T.burst - 0.2, T.burst + 0.3, t);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * K.TAU + t * 0.2;
+          const pts = [[SUNX() + cos(a) * r * 1.5, SUNY() + sin(a) * r * 1.5], [SUNX() + cos(a) * L(430), SUNY() + sin(a) * L(430)]];
+          K.flowLine(pts, t * 2, i % 2 ? "#FFFFFF" : "#FFE680", 0.9 * lk, 9);
+        }
+        // heat waves rising
+        heatWaves(SUNX(), SUNY() - r * 1.6, L(110), L(170), t, K.smoothstep(T.heat - 0.2, T.heat + 0.3, t), K.C.CORAL);
+        // other atoms joining all around the core
+        for (const [a, d, p] of POPS) {
+          const t0 = T.every + 0.2 + p * 2.6;
+          K.burst(SUNX() + cos(a) * d * L(420), SUNY() + sin(a) * d * L(380), t, t0, L(40), "#FFF6C8");
+          K.disc(SUNX() + cos(a) * d * L(420), SUNY() + sin(a) * d * L(380), L(16) * K.bump(t, t0, 0.5), "#FFFFFF");
+        }
+        const pulse = 0.08 * K.bump(t, T.burst, 0.4) + 0.08 * K.bump(t, T.light, 0.4);
+        atom(SUNX(), SUNY(), r, { fill: BIG_FILL, rim: BIG_RIM, mouth: t < T.burst ? "grin" : "wow", blink: blinkAt(t, 0.5), sx: 1 + pulse, sy: 1 + pulse });
+        K.burst(SUNX(), SUNY(), t, T.burst, r * 1.8, "#FFF6C8");
+        K.burst(SUNX(), SUNY(), t, T.light, r * 2.2, "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("HEAT AND LIGHT!", t, T.every, T.scientists, K.C.GOLD);
+        K.label("HEAT", X(K.P ? -270 : -420), Y(K.P ? -200 : -170), t, T.heat - 0.05, T.scientists, { size: 64 * K.S, color: K.C.CORAL });
+        K.label("LIGHT", X(K.P ? 270 : 420), Y(K.P ? -200 : -170), t, T.light - 0.05, T.scientists, { size: 64 * K.S, color: K.C.WHITE });
+      },
+    },
+    // 7 · Scientists call this nuclear fusion: atom + atom → bigger atom + energy
+    {
+      start: T.scientists, end: T.squeeze,
+      draw: (t) => {
+        const r = L(K.P ? 72 : 76);
+        const k1 = K.pop(t, T.scientists, 0.4), k2 = K.pop(t, T.scientists + 0.25, 0.4), k3 = K.pop(t, T.fusion, 0.5);
+        const xA = X(K.P ? -370 : -520), xB = X(K.P ? -150 : -230), xC = X(K.P ? 290 : 390), y = Y(0);
+        atom(xA, y, r, { k: k1, mouth: "smile", blink: blinkAt(t, 0.2), look: 0.8 });
+        plus(X(K.P ? -260 : -375), y, L(30) * k2);
+        atom(xB, y, r, { k: k2, mouth: "smile", blink: blinkAt(t, 1.2), look: -0.8 });
+        K.arrow(X(K.P ? -60 : -110), y, X(K.P ? 160 : 230), y, L(22), K.C.GOLD, K.smoothstep(T.nuclear - 0.2, T.nuclear + 0.2, t));
+        K.glow(xC, y, r * 3, "#FFE680", 0.5 * k3);
+        atom(xC, y, r * 1.3, { k: k3, fill: BIG_FILL, rim: BIG_RIM, mouth: "grin", blink: blinkAt(t, 2.0) });
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * K.TAU + t * 0.8;
+          K.sparkle(xC + cos(a) * r * 2.0, y + sin(a) * r * 2.0, L(16) * k3, "#FFF6C8");
+        }
+        K.burst(xC, y, t, T.fusion, r * 1.8, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("NUCLEAR FUSION", t, T.nuclear - 0.1, T.squeeze, K.C.CYAN, K.P ? 84 : 80);
+      },
+    },
+    // 8 · Squeeze, join, shine!
+    {
+      start: T.squeeze, end: T.end + 1,
+      draw: (t) => {
+        const R = L(190);
+        const sq = 0.1 * K.bump(t, T.squeeze, 0.5);
+        const shineK = K.smoothstep(T.shine - 0.1, T.shine + 0.4, t);
+        squeezeArrows(SUNX(), SUNY(), R * 1.85, R * 1.25, t, K.fadeWindow(t, T.squeeze - 0.1, T.join3, 0.2));
+        bigSun(SUNX(), SUNY(), R, t, {
+          sx: 1 - sq, sy: 1 - sq, mouth: t < T.shine ? "smile" : "grin", blink: blinkAt(t, 0.8), glowBoost: shineK,
+        });
+        // two atoms meet at the Sun's heart on "join"
+        const mk = K.fadeWindow(t, T.join3 - 0.25, T.shine + 0.1, 0.15);
+        const gap = K.lerp(L(110), 0, ease(t, T.join3 - 0.2, 0.4));
+        if (mk > 0.01) {
+          atom(SUNX() - gap, SUNY() + R * 1.7, L(34), { k: mk, look: 1 });
+          atom(SUNX() + gap, SUNY() + R * 1.7, L(34), { k: mk, look: -1 });
+        }
+        K.burst(SUNX(), SUNY() + R * 1.7, t, T.join3 + 0.15, L(60), "#FFFFFF");
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * K.TAU + t * 0.4;
+          K.sparkle(SUNX() + cos(a) * R * 1.7, SUNY() + sin(a) * R * 1.6, L(20) * K.pop(t, T.shine + i * 0.04, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("SQUEEZE!", t, T.squeeze, T.join3, K.C.CYAN);
+        K.headline("JOIN!", t, T.join3, T.shine, K.C.PINK);
+        K.headline("SHINE!", t, T.shine, T.end + 1, K.C.GOLD);
+      },
+    },
+  ];
+  function plus(x, y, s) {
+    if (s <= 0.5) return;
+    K.roundRect(x - s, y - s * 0.3, s * 2, s * 0.6, s * 0.3, K.C.WHITE, K.C.INK, L(5));
+    K.roundRect(x - s * 0.3, y - s, s * 0.6, s * 2, s * 0.3, K.C.WHITE, K.C.INK, L(5));
+    K.roundRect(x - s * 0.95, y - s * 0.25, s * 1.9, s * 0.5, s * 0.25, K.C.WHITE);
+  }
+  K.run(st, SCENES);
+</script></body></html>

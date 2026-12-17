@@ -1,0 +1,14 @@
+{
+  "id": "0035-anything-escape-a-black-hole",
+  "question": "Why can't anything escape a black hole?",
+  "gist": "A black hole's gravity is so strong that even light cannot get away from it.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.888
+}

@@ -1,0 +1,14 @@
+{
+  "id": "0021-jupiter-so-big",
+  "question": "Why is Jupiter so big?",
+  "gist": "When the planets formed, Jupiter gathered up most of the gas left over around the young Sun.",
+  "age": "4-6",
+  "category": "space",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.088
+}

@@ -15,8 +15,30 @@ import { TAU, lerp, clamp, smoothstep, Easing, createRng, withAlpha, lerpColor }
 
 export { TAU, lerp, clamp, smoothstep, Easing, createRng, withAlpha, lerpColor };
 
+// Guard: float rounding at fade/scale ends can give tiny negative radii (e.g. -3e-14), which make
+// arc()/ellipse() throw and kill a whole render. Clamp negatives to 0 for every episode.
+if (globalThis.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.__dwArcGuard) {
+  const P = CanvasRenderingContext2D.prototype, arc0 = P.arc, ell0 = P.ellipse;
+  P.arc = function (x, y, r, ...rest) { return arc0.call(this, x, y, r > 0 ? r : 0, ...rest); };
+  P.ellipse = function (x, y, rx, ry, ...rest) { return ell0.call(this, x, y, rx > 0 ? rx : 0, ry > 0 ? ry : 0, ...rest); };
+  const rr0 = P.roundRect;
+  if (rr0) P.roundRect = function (x, y, w, h, r, ...rest) {
+    const c = (v) => (typeof v === "number" ? (v > 0 ? v : 0) : v);
+    return rr0.call(this, x, y, w, h, Array.isArray(r) ? r.map(c) : c(r), ...rest);
+  };
+  P.__dwArcGuard = true;
+}
+
 const { sin, cos, PI, abs, pow, max, min } = Math;
-export const FONT = '"Arial Rounded MT Bold", "Nunito", "Segoe UI", Arial, sans-serif';
+// Language from <html lang>. Arial Rounded has no Vietnamese diacritics, so "vi" episodes use the bundled
+// Nunito (OFL, rounded, full Vietnamese) and the first frame waits for it to load (see run()).
+export const LANG = (globalThis.document?.documentElement?.lang || "en").toLowerCase();
+const VI = LANG.startsWith("vi");
+export const FONT = VI ? '"DW Nunito", "Segoe UI", Arial, sans-serif' : '"Arial Rounded MT Bold", "Nunito", "Segoe UI", Arial, sans-serif';
+const fontReady = VI && globalThis.FontFace
+  ? new FontFace("DW Nunito", "url(/shorts/_kit/fonts/Nunito.ttf)", { weight: "200 1000" }).load()
+      .then((f) => { document.fonts.add(f); }, (e) => console.error("kidkit: Nunito failed to load", e))
+  : Promise.resolve();
 export const C = {
   INK: "#16123A", GOLD: "#FFD349", CORAL: "#FF5770", CYAN: "#56FFE8", WHITE: "#FFFFFF", PINK: "#ED278F",
   MINT: "#A5D6BE", LEMON: "#F8FD55", PURPLE: "#7B4FC9", ORANGE: "#FFB13C",
@@ -88,10 +110,10 @@ export function frameSetup() {
 
 // Find the time a word is spoken: wordAt("ball") → start seconds of the first "ball" (nth for repeats).
 export function wordAt(WORDS, word, nth = 1) {
-  const k = word.toLowerCase();
+  const k = word.normalize("NFC").toLowerCase();
   let seen = 0;
   for (const [text, start] of WORDS) {
-    if (text.toLowerCase().replace(/[^a-z0-9']/g, "") === k && ++seen === nth) return start;
+    if (text.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}']/gu, "") === k && ++seen === nth) return start;
   }
   throw new Error(`word "${word}" (#${nth}) not in narration`);
 }
@@ -133,6 +155,7 @@ export function sparkle(x, y, r, color = "#FFF6C8") {
   g.fill();
 }
 export function glow(x, y, r, color, alpha = 0.5) {
+  if (!(r > 0.5) || !(alpha > 0.001)) return; // eased radii can dip below 0 (easeOutBack/elastic), which throws
   const grd = g.createRadialGradient(x, y, 0, x, y, r);
   grd.addColorStop(0, withAlpha(color, alpha));
   grd.addColorStop(1, withAlpha(color, 0));
@@ -505,7 +528,7 @@ export function drawCaption(t) {
 // ── Main loop ────────────────────────────────────────────────────────────────
 // SCENES: [{ start, end, cut = true, bg(t)?, draw(t), ui(t)? }]. cut:false = continuous shot (no punch/flash).
 export function run(stage, SCENES, { background = spaceBackground } = {}) {
-  stage.start((t) => {
+  fontReady.then(() => stage.start((t) => {
     frameSetup();
     g.save();
     g.lineCap = "round";
@@ -528,5 +551,5 @@ export function run(stage, SCENES, { background = spaceBackground } = {}) {
     sc.ui?.(t);
     drawCaption(t);
     g.restore();
-  });
+  }));
 }

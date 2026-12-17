@@ -1,0 +1,14 @@
+{
+  "id": "0004-stars-twinkle",
+  "question": "Why do stars twinkle?",
+  "gist": "Starlight wobbles as it passes through moving layers of air in Earth's atmosphere, so the star seems to flicker.",
+  "age": "4-6",
+  "category": "space",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.12
+}

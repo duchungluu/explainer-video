@@ -1,0 +1,17 @@
+{
+  "id": "0055-we-feel-the-earth-spinning",
+  "lang": "vi",
+  "source": "shorts/episodes/0055-we-feel-the-earth-spinning",
+  "sourceVideoId": null,
+  "question": "Why don't we feel the Earth spinning?",
+  "gist": "Earth spins smoothly at a steady speed and carries us and the air along, so nothing pushes us around.",
+  "age": "8-10",
+  "category": "earth",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 40.056
+}

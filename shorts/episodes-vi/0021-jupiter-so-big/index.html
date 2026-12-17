@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Vì sao sao Mộc lại to thế? · Ba Ơi Tại Sao?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, sqrt } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,                 // "See that tiny blue dot next to giant Jupiter? That's our Earth!"
+    how: at("vậy"),           // "So how did Jupiter get so huge?"
+    ago: at("ngày"),         // "Long ago, the young Sun was wrapped in a big cloud of gas and dust."
+    far: at("ở"),          // "Far from the Sun, it was cold enough for ice, so one baby planet grew extra fast."
+    pull: at("nó", 1),      // "The bigger it got, the harder its gravity pulled."
+    gulp: at("ực"),        // "Gulp! It swallowed more gas than any other planet."
+    reveal: at("em", 2),   // "That baby was Jupiter!"
+    giant: at("các", 1), // "Scientists call it a gas giant,"
+    heavy: at("và", 2),     // "and it's heavier than all the other planets put together."
+    end0: at("sao", 4),  // "Jupiter grabbed the most gas!"
+  };
+
+  const st = K.createEpisode({ id: "0021-jupiter-so-big", title: "Vì sao sao Mộc lại to thế?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.2, "pop"], [at("chấm"), "radar_ping"], [at("trái"), "pop"],
+      [T.how, "whoosh"], [at("thế"), "riser"],
+      [T.ago, "whoosh"], [at("mặt", 1), "chime"], [at("mây"), "pop"], [at("bụi"), "pop"],
+      [T.far, "whoosh"], [at("băng"), "pop"], [at("hành", 1), "pop"], [at("lớn", 2), "riser"],
+      [T.pull, "whoosh"], [at("hấp"), "sub_drop"],
+      [T.gulp, "pop"], [at("nuốt"), "riser"], [at("khác", 1), "pop"],
+      [T.reveal - 0.4, "riser"], [at("mộc", 3), "chime"],
+      [T.giant, "whoosh"], [at("lồ", 2), "stamp"],
+      [T.heavy, "whoosh"], [at("nặng"), "click"], [at("lại"), "sub_drop"],
+      [T.end0, "whoosh"], [at("nhiều", 2) - 0.3, "riser"], [at("khí", 4), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("jupiter-big-0021");
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  // Jupiter palette
+  const JUP = "#F2C894", JUP_RIM = "#9C5E34";
+  const BANDS = [[-0.78, 0.12, "#E8B07A"], [-0.5, 0.1, "#FBE3C2"], [-0.28, 0.13, "#D9935C"], [0.3, 0.15, "#D98F55"], [0.55, 0.09, "#FBE3C2"], [0.8, 0.12, "#E3A56E"]];
+  const GAS = "#F7B9C9", DUST = "#C9A78C";
+
+  // Disk particles around the young Sun: [radius frac, angle, size, isDust]
+  const DISK = Array.from({ length: 260 }, () => [0.18 + sqrt(rng()) * 0.95, rng() * TAU, 0.4 + rng() * 1.2, rng() < 0.35]);
+  // Gas puffs that stream into the growing planet: [angle, start offset, size]
+  const PUFFS = Array.from({ length: 34 }, () => [rng() * TAU, rng(), 0.6 + rng() * 0.8]);
+  // Icy pebbles that stick to the baby planet
+  const PEBBLES = Array.from({ length: 16 }, () => [rng() * TAU, rng(), 0.6 + rng() * 0.7]);
+  const SNOW = Array.from({ length: 22 }, () => [rng(), rng(), 0.6 + rng() * 0.6, rng() * TAU]);
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  // Jupiter: banded, with a cute Great Red Spot. bands = 0..1 (fades bands in as the gas piles up)
+  function jupiter(x, y, R, t, o = {}) {
+    if (R < 1) return;
+    const { faceOpts = { mouth: "smile" }, sx = 1, sy = 1, bands = 1, alpha = 1, fill = JUP } = o;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.glow(0, 0, R * 1.7, "#FFC98A", 0.25);
+    K.disc(0, 0, R, fill);
+    g.save();
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+    if (bands > 0.01) {
+      g.globalAlpha *= bands;
+      for (const [yy, h, col] of BANDS) {
+        g.fillStyle = col;
+        g.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const xx = -R * 1.1 + (i / 40) * R * 2.2;
+          const wv = sin(i * 0.6 + t * 0.8 + yy * 9) * R * 0.015;
+          i ? g.lineTo(xx, (yy - h / 2) * R + wv) : g.moveTo(xx, (yy - h / 2) * R + wv);
+        }
+        for (let i = 40; i >= 0; i--) {
+          const xx = -R * 1.1 + (i / 40) * R * 2.2;
+          g.lineTo(xx, (yy + h / 2) * R + sin(i * 0.5 - t * 0.7) * R * 0.015);
+        }
+        g.closePath();
+        g.fill();
+      }
+      // Great Red Spot
+      K.ellipse(R * 0.42, R * 0.44, R * 0.2, R * 0.11, "#D2603F");
+      K.ellipse(R * 0.42, R * 0.44, R * 0.11, R * 0.055, "#E8865F");
+      g.globalAlpha /= bands;
+    }
+    const grd = g.createRadialGradient(-R * 0.4, -R * 0.45, R * 0.1, 0, 0, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.3)");
+    grd.addColorStop(0.55, "rgba(255,255,255,0)");
+    grd.addColorStop(1, "rgba(60,20,40,0.45)");
+    g.fillStyle = grd;
+    g.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+    g.restore();
+    g.lineWidth = max(3, R * 0.035);
+    g.strokeStyle = JUP_RIM;
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    if (faceOpts) K.face(0, -R * 0.05, max(R, 90 * K.u) / 215, faceOpts);
+    g.restore();
+  }
+
+  // Tiny Earth (true-ish scale next to Jupiter: about 1/11 the width).
+  function earth(x, y, r) {
+    if (r < 0.8) return;
+    K.glow(x, y, r * 3, "#9FE3FF", 0.45);
+    K.disc(x, y, r, C.OCEAN);
+    K.ellipse(x - r * 0.3, y - r * 0.2, r * 0.38, r * 0.28, C.LAND);
+    K.ellipse(x + r * 0.35, y + r * 0.3, r * 0.25, r * 0.2, C.LAND);
+    g.lineWidth = max(2, r * 0.12); g.strokeStyle = C.OCEAN_RIM;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+  }
+
+  // Baby planet: an icy-rocky core with a face.
+  function baby(x, y, R, faceOpts, o = {}) {
+    if (R < 1) return;
+    K.body(x, y, R, { fill: "#B9C9E6", rim: "#5B6F99", lump: 0.05, seed: 2.3, faceOn: false, ...o });
+    g.save();
+    g.beginPath(); g.arc(x, y, R * 0.98, 0, TAU); g.clip();
+    K.disc(x - R * 0.35, y + R * 0.35, R * 0.2, "#8E9CC2");
+    K.disc(x + R * 0.45, y - R * 0.3, R * 0.15, "#E9F6FF");
+    K.disc(x + R * 0.1, y + R * 0.6, R * 0.12, "#8E9CC2");
+    g.restore();
+    if (faceOpts) K.face(x, y + R * 0.05, max(R, 60 * K.u) / 210, faceOpts);
+  }
+
+  function snowflake(x, y, r, rot, alpha) {
+    if (alpha <= 0.01 || r < 1) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y); g.rotate(rot);
+    g.strokeStyle = "#E6F7FF"; g.lineWidth = max(2, r * 0.16); g.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      g.rotate(TAU / 6);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(r, 0);
+      g.moveTo(r * 0.55, 0); g.lineTo(r * 0.8, r * 0.22);
+      g.moveTo(r * 0.55, 0); g.lineTo(r * 0.8, -r * 0.22);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function puff(x, y, r, col, alpha) {
+    alpha *= smoothstep(K.topY() + 40 * K.u, K.topY() + 120 * K.u, y); // keep puffs off the headline
+    if (alpha <= 0.01 || r < 1) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.disc(x, y, r, col);
+    K.disc(x - r * 0.6, y + r * 0.2, r * 0.7, col);
+    K.disc(x + r * 0.6, y + r * 0.15, r * 0.75, col);
+    g.restore();
+  }
+
+  // The swirling disk of gas and dust around the young Sun.
+  function disk(x, y, Rd, t, { alpha = 1, flat = 0.42, spin = 0.25 } = {}) {
+    if (alpha <= 0.01) return;
+    const k = kk();
+    g.save();
+    g.globalAlpha *= alpha;
+    // soft gas haze
+    for (let i = 0; i < 3; i++) {
+      g.save();
+      g.translate(x, y); g.scale(1, flat);
+      K.glow(0, 0, Rd * (1.15 - i * 0.25), i === 0 ? "#B07BD6" : GAS, 0.28);
+      g.restore();
+    }
+    for (const [r, a0, s, dust] of DISK) {
+      const a = a0 + t * spin * Math.pow(0.5 / r, 1.5);
+      const px = x + cos(a) * r * Rd, py = y + sin(a) * r * Rd * flat;
+      if (dust) K.disc(px, py, (3 + 3 * s) * k, DUST);
+      else K.disc(px, py, (5 + 7 * s) * k, withAlpha(GAS, 0.55));
+    }
+    g.restore();
+  }
+
+  // A balance scale: tilt > 0 means the left pan is lower.
+  function balance(x, y, w, tilt, k) {
+    const a = tilt * 0.28;
+    // stand
+    K.roundRect(x - 70 * k, y + 250 * k, 140 * k, 26 * k, 12 * k, "#7B4FC9", C.INK, 6 * k);
+    K.roundRect(x - 13 * k, y, 26 * k, 260 * k, 10 * k, "#9C77E0", C.INK, 6 * k);
+    const lx = x - cos(a) * w, ly = y - sin(a) * w;
+    const rx = x + cos(a) * w, ry = y + sin(a) * w;
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = C.INK; g.lineWidth = 24 * k;
+    g.beginPath(); g.moveTo(lx, ly); g.lineTo(rx, ry); g.stroke();
+    g.strokeStyle = "#C9B2F2"; g.lineWidth = 13 * k;
+    g.stroke();
+    g.restore();
+    K.disc(x, y, 18 * k, C.GOLD);
+    return [[lx, ly], [rx, ry]];
+  }
+  function pan(x, y, w, k) {
+    g.save();
+    g.strokeStyle = "#E6DAFF"; g.lineWidth = 5 * k;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x - w * 0.8, y + 110 * k); g.moveTo(x, y); g.lineTo(x + w * 0.8, y + 110 * k); g.stroke();
+    g.restore();
+    g.beginPath();
+    g.ellipse(x, y + 110 * k, w, 26 * k, 0, 0, PI);
+    g.closePath();
+    g.fillStyle = "#9C77E0"; g.fill();
+    g.lineWidth = 6 * k; g.strokeStyle = C.INK; g.stroke();
+    return y + 110 * k;
+  }
+
+  // Other planets for the balance (sizes roughly in order, not to scale).
+  const OTHERS = [["#B7A89A", 0.38], ["#F1C97A", 0.62], [C.OCEAN, 0.66], ["#E0734A", 0.48], ["#EAD39C", 1.0], ["#9FE3EE", 0.8], ["#5B7BEA", 0.78]];
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const RJ = () => (K.P ? 240 : 230) * kk();
+  const earthPos = () => [K.cx + RJ() + (K.P ? 110 : 170) * kk(), K.cy + 40 * kk()];
+
+  const SCENES = [
+    // 1. See that tiny blue dot next to giant Jupiter? That's our Earth!
+    { start: T.hook, end: T.how,
+      draw: (t) => {
+        const k = kk(), R = RJ() * K.pop(t, 0.1, 0.6);
+        const jx = K.cx - (K.P ? 70 : 110) * k;
+        jupiter(jx, K.cy, R, t, { faceOpts: { mouth: t < at("trái") ? "smile" : "grin", look: t > at("chấm") ? 0.9 : 0, blink: blinkAt(t, 1.2, at("trái") + 0.4) } });
+        const [ex, ey] = earthPos();
+        const er = (RJ() / 11) * K.pop(t, at("chấm") - 0.1, 0.4) * (1 + 0.25 * K.bump(t, at("trái"), 0.4));
+        earth(ex, ey, er);
+        // pulsing ring around the dot
+        const q = ((t - at("chấm")) % 1.1) / 1.1;
+        if (t > at("chấm")) {
+          g.save();
+          g.strokeStyle = withAlpha(C.CYAN, 0.8 * (1 - q)); g.lineWidth = 5 * k;
+          g.beginPath(); g.arc(ex, ey, er + 18 * k + q * 50 * k, 0, TAU); g.stroke();
+          g.restore();
+        }
+        if (t > at("trái")) K.arrow(ex, ey - 150 * k, ex, ey - 45 * k, 14 * k, C.CYAN, smoothstep(at("trái") - 0.1, at("trái") + 0.2, t));
+      },
+      ui: (t) => {
+        const k = kk(), [ex, ey] = earthPos();
+        K.headline("SAO MỘC KHỔNG LỒ", t, at("khổng", 1) - 0.1, T.how);
+        K.label("TRÁI ĐẤT", ex, ey - 195 * k, t, at("trái") - 0.05, T.how, { size: K.P ? 56 : 50, color: "#9FE3FF" });
+      } },
+
+    // 2. So how did Jupiter get so huge?
+    { start: T.how, end: T.ago, cut: false,
+      draw: (t) => {
+        const k = kk();
+        const z = Easing.easeInOutCubic(clamp((t - T.how) / 0.8));
+        const jx = K.cx - lerp(K.P ? 70 : 110, 0, z) * k;
+        const sq = K.bump(t, at("thế"), 0.45);
+        jupiter(jx, K.cy, RJ() * lerp(1, 1.08, z), t, { sx: 1 + 0.05 * sq, sy: 1 - 0.04 * sq, faceOpts: { mouth: "wow", look: sin(t * 2.2) * 0.7, lookY: -0.4, blink: blinkAt(t, T.how + 0.9) } });
+        const [ex, ey] = earthPos();
+        earth(lerp(ex, ex + 30 * k, z), ey, RJ() / 11);
+      },
+      ui: (t) => {
+        const R = RJ() * 1.08;
+        K.headline("SAO LỚN THẾ?", t, T.how + 0.05, T.ago);
+        K.label("?", K.cx - R * 1.15, K.cy - R * 0.8 + 10 * kk() * sin(t * 3), t, at("vậy") - 0.1, T.ago, { size: 120, color: C.CYAN });
+        K.label("?", K.cx + R * 1.12, K.cy - R * 0.95 + 10 * kk() * sin(t * 3 + 1), t, at("thế") - 0.1, T.ago, { size: 96, color: C.LEMON });
+      } },
+
+    // 3. Long ago, the young Sun was wrapped in a big cloud of gas and dust.
+    { start: T.ago, end: T.far,
+      draw: (t) => {
+        const k = kk();
+        const Rd = (K.P ? 470 : 640) * k;
+        const da = smoothstep(at("mây") - 0.3, at("mây") + 0.4, t);
+        disk(K.cx, K.cy, Rd * lerp(0.6, 1, da), t, { alpha: da });
+        K.sun(K.cx, K.cy, 85 * k, t, K.pop(t, at("mặt", 1) - 0.25, 0.5), { mouth: t < at("bọc") ? "smile" : "grin", blink: blinkAt(t, at("mây") + 0.5) });
+      },
+      ui: (t) => {
+        const k = kk(), Rd = (K.P ? 470 : 640) * k;
+        K.headline("NGÀY XƯA…", t, T.ago + 0.05, at("mây"), C.WHITE);
+        K.headline("KHÍ + BỤI", t, at("mây"), T.far);
+        K.label("MẶT TRỜI TRẺ", K.cx, K.cy - 175 * k, t, at("mặt", 1), at("mây"), { size: K.P ? 52 : 46, color: C.GOLD });
+        K.label("KHÍ", K.cx - Rd * 0.62, K.cy - Rd * 0.3, t, at("khí", 1) - 0.05, T.far, { size: K.P ? 56 : 50, color: GAS });
+        K.label("BỤI", K.cx + Rd * 0.6, K.cy + Rd * 0.32, t, at("bụi") - 0.05, T.far, { size: K.P ? 56 : 50, color: "#E6CDB6" });
+      } },
+
+    // 4. Far from the Sun, it was cold enough for ice, so one baby planet grew extra fast.
+    { start: T.far, end: T.pull,
+      draw: (t) => {
+        const k = kk();
+        const pan0 = Easing.easeInOutCubic(clamp((t - T.far) / 1.0));
+        const sx = lerp(K.cx, K.cx - (K.P ? 470 : 760) * k, pan0);
+        const Rd = (K.P ? 470 : 640) * k * lerp(1, 1.7, pan0);
+        disk(sx, K.cy, Rd, t, { alpha: 0.7, flat: 0.42 });
+        K.sun(sx, K.cy, 85 * k, t, 1, { mouth: "smile" });
+        // cold, icy zone
+        const ic = smoothstep(at("lạnh") - 0.2, at("băng") + 0.2, t);
+        const bx = K.cx + (K.P ? 150 : 240) * k, by = K.cy;
+        K.glow(bx, by, 380 * k, "#8FD8FF", 0.35 * ic);
+        for (const [fx, fy, s, r0] of SNOW) {
+          const x = bx + (fx - 0.5) * (K.P ? 640 : 900) * k, y = by + (fy - 0.5) * 520 * k + sin(t * 1.5 + r0) * 10 * k;
+          snowflake(x, y, 16 * k * s, r0 + t * 0.6, ic * 0.9);
+        }
+        // the baby planet appears and grows as icy pebbles stick to it
+        const grow = smoothstep(at("lớn", 2) - 0.1, T.pull - 0.1, t);
+        const R = (40 + 75 * grow) * k * K.pop(t, at("hành", 1) - 0.15, 0.45);
+        for (const [a, o, s] of PEBBLES) {
+          const ph = ((t - at("lớn", 2) + o * 1.2) % 1.2) / 1.2;
+          if (t < at("lớn", 2) - 0.3) continue;
+          const d = lerp(300, 0, ph) * k + R;
+          snowflake(bx + cos(a) * d, by + sin(a) * d * 0.8, 13 * k * s, a + t, 1 - ph * 0.6);
+        }
+        baby(bx, by, R, { mouth: t < at("lớn", 2) ? "smile" : "grin", blink: blinkAt(t, at("hành", 1) + 0.6, at("nhanh") + 0.3) });
+      },
+      ui: (t) => {
+        const k = kk(), bx = K.cx + (K.P ? 150 : 240) * k;
+        K.headline("LẠNH VÀ CÓ BĂNG", t, at("lạnh") - 0.1, at("hành", 1), "#BFEAFF");
+        K.headline("LỚN THẬT NHANH!", t, at("lớn", 2), T.pull);
+        K.label("BĂNG", bx + (K.P ? 210 : 330) * k, K.cy - 210 * k, t, at("băng") - 0.05, at("hành", 1) + 0.3, { size: K.P ? 56 : 50, color: "#BFEAFF" });
+        K.label("HÀNH TINH EM BÉ", bx, K.cy + 195 * k, t, at("hành", 1), T.pull, { size: K.P ? 52 : 46, color: C.WHITE });
+      } },
+
+    // 5. The bigger it got, the harder its gravity pulled.
+    { start: T.pull, end: T.gulp,
+      draw: (t) => {
+        const k = kk();
+        const R = (125 + 30 * smoothstep(T.pull, T.gulp, t)) * k;
+        const pk = smoothstep(at("lực") - 0.2, at("hấp") + 0.3, t);
+        // gas all around, drifting inward
+        for (const [a, o, s] of PUFFS) {
+          const ph = ((t * 0.35 + o) % 1);
+          const d = lerp(460, 170, ph * pk + (1 - pk) * 0.1) * k;
+          puff(K.cx + cos(a) * d * (K.P ? 0.9 : 1.3), K.cy + sin(a) * d * 0.75, 18 * k * s, GAS, 0.55);
+        }
+        const sq = K.bump(t, at("kéo"), 0.45);
+        baby(K.cx, K.cy, R, { mouth: t < at("hấp") ? "smile" : "grin", blink: blinkAt(t, T.pull + 0.5, at("kéo") + 0.4) });
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * TAU + 0.2;
+          const r0 = R + (K.P ? 300 : 340) * k, len = lerp(60, 170, pk) * k;
+          const ax = (v) => K.cx + cos(a) * v * (K.P ? 1 : 1.2), ay = (v) => K.cy + sin(a) * v * 0.8;
+          K.arrow(ax(r0), ay(r0), ax(r0 - len), ay(r0 - len), (11 + 5 * sq) * k, C.CYAN, pk);
+        }
+      },
+      ui: (t) => K.headline("LỰC HẤP DẪN", t, at("hấp") - 0.1, T.gulp) },
+
+    // 6. Gulp! It swallowed more gas than any other planet.
+    { start: T.gulp, end: T.reveal,
+      draw: (t) => {
+        const k = kk();
+        const fill = Easing.easeInOutCubic(clamp((t - at("nuốt")) / (T.reveal - at("nuốt"))));
+        const core = 155 * k;
+        const Rg = lerp(core, RJ() * 0.95, fill);
+        const gp = K.bump(t, T.gulp, 0.5);
+        // small neighbor planets get only a little gas
+        const nx = K.cx + (K.P ? 350 : 560) * k, ny = K.cy + (K.P ? 270 : 150) * k;
+        const nb = K.pop(t, at("mọi") - 0.2, 0.45);
+        for (const [dx, dy, r] of [[0, 0, 34], [K.P ? -190 : -1000, K.P ? 40 : 10, 26]]) {
+          const xx = nx + dx * k, yy = ny + dy * k;
+          K.disc(xx, yy, (r + 8) * k * nb, withAlpha(GAS, 0.45));
+          K.body(xx, yy, r * k * nb, { fill: "#B9C9E6", rim: "#5B6F99" });
+        }
+        // gas streams in
+        for (const [a, o, s] of PUFFS) {
+          const ph = ((t * 0.9 + o) % 1);
+          const d = lerp(520, 0, ph) * k + Rg * 0.9;
+          puff(K.cx + cos(a) * d * (K.P ? 0.9 : 1.3), K.cy + sin(a) * d * 0.8, 20 * k * s * (1 - ph * 0.5), GAS, 0.7 * (1 - ph * 0.3));
+        }
+        // gas envelope grows around the core
+        jupiter(K.cx, K.cy, Rg * (1 + 0.08 * gp), t, { bands: fill, alpha: smoothstep(at("nuốt") - 0.2, at("nuốt") + 0.3, t) * 0.92, faceOpts: null, fill: "#F6CFA6" });
+        const showFace = t < at("nuốt") ? 1 : 0;
+        if (showFace) baby(K.cx, K.cy, core * (1 + 0.1 * gp), { mouth: "wow", blink: 0 });
+        else K.face(K.cx, K.cy - Rg * 0.05, max(Rg, 90 * K.u) / 215, { mouth: t < at("khác", 1) ? "wow" : "grin", blink: blinkAt(t, at("hơn", 1) + 0.1) });
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("ỰC!", t, T.gulp, at("nuốt"), C.CORAL);
+        K.headline("NHIỀU KHÍ NHẤT", t, at("nhiều", 1), T.reveal);
+        const nx = K.cx + (K.P ? 350 : 560) * k, ny = K.cy + (K.P ? 270 : 150) * k;
+        K.label("MỘT CHÚT", nx - (K.P ? 40 : 0) * k, ny + 95 * k, t, at("mọi") - 0.05, T.reveal, { size: K.P ? 44 : 40, color: GAS });
+      } },
+
+    // 7. That baby was Jupiter!
+    { start: T.reveal, end: T.giant, cut: false,
+      draw: (t) => {
+        const k = kk(), R = RJ() * (0.95 + 0.07 * K.bump(t, at("mộc", 3), 0.5));
+        jupiter(K.cx, K.cy, R, t, { faceOpts: { mouth: "grin", blink: blinkAt(t, T.reveal + 0.3) } });
+        K.burst(K.cx, K.cy, t, at("mộc", 3), R * 1.35, C.LEMON);
+      },
+      ui: (t) => K.headline("SAO MỘC!", t, at("mộc", 3) - 0.1, T.giant) },
+
+    // 8. Scientists call it a gas giant,
+    { start: T.giant, end: T.heavy,
+      draw: (t) => {
+        const k = kk(), R = RJ();
+        const s = K.bump(t, at("lồ", 2), 0.45);
+        jupiter(K.cx, K.cy, R, t, { sx: 1 + 0.05 * s, sy: 1 - 0.04 * s, faceOpts: { mouth: t < at("lồ", 2) ? "smile" : "grin", look: -0.3, blink: blinkAt(t, T.giant + 0.5) } });
+        // swirling gas bands (dashed) around it
+        const pa = smoothstep(at("khí", 3) - 0.2, at("khí", 3) + 0.3, t);
+        for (const rr of [1.2, 1.35]) {
+          const pts = [];
+          for (let i = 0; i <= 30; i++) { const a = PI * 1.05 + (i / 30) * PI * 0.9; pts.push([K.cx + cos(a) * R * rr, K.cy + sin(a) * R * rr]); }
+          K.flowLine(pts, t, GAS, 0.8 * pa, 8);
+        }
+      },
+      ui: (t) => K.headline("KHÍ KHỔNG LỒ", t, at("khí", 3) - 0.1, T.heavy) },
+
+    // 9. and it's heavier than all the other planets put together.
+    { start: T.heavy, end: T.end0,
+      draw: (t) => {
+        const k = kk();
+        const by = K.cy - (K.P ? 120 : 140) * k;
+        const w = (K.P ? 330 : 360) * k;
+        const tilt = smoothstep(at("lại") - 0.3, at("lại") + 0.5, t) * 1 - 0.0;
+        const wob = 0.1 * sin((t - at("lại")) * 9) * max(0, 1 - (t - at("lại")) * 1.2) * (t > at("lại") ? 1 : 0);
+        const [[lx, ly], [rx, ry]] = balance(K.cx, by, w, tilt + wob, k);
+        const pw = (K.P ? 160 : 170) * k;
+        const lp = pan(lx, ly, pw, k), rp = pan(rx, ry, pw * 1.05, k);
+        // Jupiter in the left pan
+        const RJs = 125 * k * K.pop(t, at("nặng") - 0.2, 0.45);
+        jupiter(lx, lp - RJs * 0.92, RJs, t, { faceOpts: { mouth: t < at("lại") ? "smile" : "grin", blink: blinkAt(t, at("nặng") + 0.6) } });
+        // all the other planets piled in the right pan
+        const op = K.pop(t, at("tất") - 0.15, 0.45);
+        const spots = [[-0.62, 0], [-0.3, 0], [0.02, 0], [0.34, 0], [0.64, 0], [-0.22, -1], [0.3, -1]];
+        OTHERS.forEach(([col, sz], i) => {
+          const r = (22 + 26 * sz) * k * op;
+          const [fx, row] = spots[i];
+          const x = rx + fx * pw * 1.05, y = rp - r * 0.9 + row * 78 * k;
+          K.disc(x, y, r, col);
+          g.lineWidth = 4 * k; g.strokeStyle = C.INK;
+          g.beginPath(); g.arc(x, y, max(0, r), 0, TAU); g.stroke();
+          if (i === 4 && r > 4) { g.strokeStyle = "#D9BE8E"; g.lineWidth = 6 * k; g.beginPath(); g.ellipse(x, y, r * 1.55, r * 0.35, -0.15, 0, TAU); g.stroke(); }
+        });
+      },
+      ui: (t) => {
+        const k = kk(), by = K.cy - (K.P ? 120 : 140) * k, w = (K.P ? 330 : 360) * k;
+        K.headline("NẶNG HƠN TẤT CẢ!", t, at("nặng") - 0.1, T.end0, C.GOLD, K.P ? 84 : 76);
+        K.label("CÁC HÀNH TINH", K.cx + w, by + (K.P ? 330 : 300) * k, t, at("các", 2) - 0.1, T.end0, { size: K.P ? 44 : 42, color: C.WHITE });
+      } },
+
+    // 10. Jupiter grabbed the most gas!
+    { start: T.end0, end: T.end + 1,
+      draw: (t) => {
+        const k = kk(), R = RJ() * (1 + 0.05 * K.bump(t, at("nhiều", 2), 0.5));
+        for (const [a, o, s] of PUFFS.slice(0, 16)) {
+          const aa = a + t * 0.5;
+          puff(K.cx + cos(aa) * R * 1.45, K.cy + sin(aa) * R * 1.25, 16 * k * s, GAS, 0.5);
+        }
+        jupiter(K.cx, K.cy, R, t, { faceOpts: { mouth: "grin", blink: blinkAt(t, T.end0 + 1.3, T.end0 + 2.6) } });
+        K.burst(K.cx, K.cy, t, at("khí", 4), R * 1.35, C.LEMON);
+      },
+      ui: (t) => K.headline("VUA GOM KHÍ!", t, at("gom") - 0.1, T.end + 1) },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+  "id": "0299-leaves-green",
+  "lang": "vi",
+  "source": "shorts/episodes/0299-leaves-green",
+  "sourceVideoId": "G5gGEKDx3MI",
+  "question": "Why are leaves green?",
+  "gist": "Leaves contain chlorophyll, which soaks up red and blue light for making food and bounces green light back to our eyes.",
+  "age": "4-6",
+  "category": "plants",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 41.232
+}

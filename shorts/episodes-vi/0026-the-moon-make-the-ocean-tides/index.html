@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Tại sao Mặt Trăng tạo ra thủy triều? · Ba Ơi Tại Sao?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, abs, pow } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    imagine: at("tưởng"), tiny: at("nhỏ"), drop: at("giọt"), ocean: at("dương"),
+    far1: at("xa"), space: at("gian"), moon1: at("trăng"), tugging: at("kéo"), gravity: at("hấp"),
+    the3: at("mặt", 2), hardest: at("mạnh"), closest: at("gần"), piles: at("dồn"), bulge1: at("phồng"),
+    earth1: at("trái"), less: at("yếu"), far2: at("kia"), least: at("yếu", 2),
+    left: at("bỏ"), behind: at("sau"), second: at("thứ"), bulge2: at("phồng", 2),
+    scientists: at("các"), stretch: at("giãn"), tidal: at("thủy"),
+    as: at("khi"), spins: at("quay"), both: at("cả"), bulges1: at("phồng", 3),
+    two1: at("hai", 3), tides1: at("triều", 2), day: at("ngày"),
+    two2: at("hai", 4), bulges2: at("phồng", 4), two3: at("hai", 5), tides2: at("triều", 3),
+  };
+
+  const st = K.createEpisode({
+    id: "0026-the-moon-make-the-ocean-tides", title: "Tại sao Mặt Trăng tạo ra thủy triều?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [T.imagine + 0.15, "pop"], [T.ocean, "click"],
+      [T.far1, "whoosh"], [T.moon1, "pop"], [T.tugging, "radar_ping", 0.7], [T.gravity, "chime"],
+      [T.the3, "whoosh"], [T.hardest, "pop"], [T.piles - 0.5, "riser"], [T.bulge1, "pop"],
+      [T.earth1, "click"], [T.far2, "pop"], [T.least, "click"], [T.behind - 0.5, "riser"], [T.second, "chime"],
+      [T.scientists, "whoosh"], [T.stretch, "pop"], [T.tidal, "marker"],
+      [T.as, "whoosh"], [T.bulges1, "pop"], [T.tides1, "pop"], [T.day, "chime"],
+      [T.two2, "whoosh"], [T.bulges2, "pop"], [T.tides2, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.6, 3.4, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const WATER = "#5BCBFF", WATER_RIM = "#E6FAFF";
+
+  // ── Local characters & props ──────────────────────────────────────────────
+  // The hero: a water drop with a face. Tip points up; sq < 1 squashes, > 1 stretches.
+  function waterDrop(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, sq = 1, alpha = 1, tint = "#8BE0FF" } = o;
+    if (R <= 1 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.scale(1 / Math.sqrt(sq), sq);
+    const d = 1.75 * R, a = Math.acos(R / d);
+    g.beginPath();
+    g.moveTo(0, -d);
+    g.quadraticCurveTo(cos(-PI / 2 + a) * R * 0.75, -d * 0.55, cos(-PI / 2 + a) * R, sin(-PI / 2 + a) * R);
+    g.arc(0, 0, R, -PI / 2 + a, -PI / 2 - a + K.TAU);
+    g.quadraticCurveTo(cos(-PI / 2 - a) * R * 0.75, -d * 0.55, 0, -d);
+    g.closePath();
+    const grd = g.createLinearGradient(0, -d, 0, R);
+    grd.addColorStop(0, tint);
+    grd.addColorStop(1, "#2FA8E8");
+    g.fillStyle = grd;
+    g.fill();
+    g.lineWidth = max(3, R * 0.08);
+    g.strokeStyle = "#1A5FA0";
+    g.stroke();
+    K.ellipse(-R * 0.5, -R * 0.45, R * 0.14, R * 0.3, "rgba(255,255,255,0.55)", 0.5);
+    K.face(0, R * 0.12, R / 175, { mouth, blink, look, lookY });
+    g.restore();
+  }
+
+  // Radius of the ocean layer at angle th (measured from the Moon direction).
+  const waterR = (R, th, near, far, t = 0) =>
+    R * (1.07 + 0.38 * near * pow(max(0, cos(th)), 2) + 0.38 * far * pow(max(0, -cos(th)), 2)) + R * 0.012 * sin(10 * th + t * 3);
+
+  // Ocean layer around Earth with two possible bulges (near = toward the Moon, far = opposite).
+  function oceanLayer(x, y, R, near, far, t, ang = 0, stretch = 1) {
+    const g = K.g;
+    g.save();
+    g.beginPath();
+    const N = 160;
+    for (let i = 0; i <= N; i++) {
+      const th = (i / N) * K.TAU;
+      const r = waterR(R, th, near * stretch, far * stretch, t);
+      const px = x + r * cos(th + ang), py = y + r * sin(th + ang);
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.closePath();
+    g.fillStyle = WATER;
+    g.fill();
+    g.lineWidth = L(14); g.strokeStyle = K.C.INK; g.stroke();
+    g.lineWidth = L(6); g.strokeStyle = WATER_RIM; g.stroke();
+    g.restore();
+  }
+
+  // Side-view Earth with a face (sitting inside its ocean layer).
+  function earth(x, y, R, t, o = {}) {
+    if (R <= 1) return;
+    K.glow(x, y, R * 1.7, "#7FD6FF", 0.2);
+    oceanLayer(x, y, R, o.near ?? 0, o.far ?? 0, t, o.ang ?? 0, o.stretch ?? 1);
+    K.body(x, y, R, { spin: o.spin ?? t * 0.2 + 0.4, faceOn: true, faceOpts: o.faceOpts || { mouth: "smile", blink: blinkAt(t) } });
+  }
+
+  // Top-down Earth (looking down on the North Pole): the picture itself rotates by rot.
+  function earthTop(x, y, R, t, rot, o = {}) {
+    const g = K.g;
+    K.glow(x, y, R * 1.7, "#7FD6FF", 0.2);
+    oceanLayer(x, y, R, o.near ?? 1, o.far ?? 1, t);
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    K.body(0, 0, R, { spin: 0.5 });
+    g.restore();
+    K.face(x, y + R * 0.1, R / 200, o.faceOpts || { mouth: "smile", blink: blinkAt(t) });
+  }
+
+  function moonChar(x, y, R, t, k = 1, faceOpts) {
+    K.glow(x, y, R * 2.2, "#E9E4FF", 0.28 * k);
+    K.moon(x, y, R, k, faceOpts || { mouth: "smile", blink: blinkAt(t, 1.3) });
+  }
+
+  // Invisible gravity pull drawn as dashed lines from the Moon toward a target.
+  function pullLines(mx, my, tx, ty, t, alpha, spread) {
+    for (const k of [-1, 0, 1]) {
+      const nx = -(ty - my), ny = tx - mx, n = Math.hypot(nx, ny) || 1;
+      const ox = (nx / n) * spread * k, oy = (ny / n) * spread * k;
+      K.flowLine([[mx + ox * 0.3, my + oy * 0.3], [(mx + tx) / 2 + ox, (my + ty) / 2 + oy], [tx + ox * 0.4, ty + oy * 0.4]], -t, K.C.LEMON, alpha * (k ? 0.55 : 0.9), 7);
+    }
+  }
+
+  // Twilight ocean backdrop for the hook.
+  function oceanBg(t) {
+    const g = K.g, W = K.W, H = K.H;
+    const sea = K.P ? H * 0.5 : H * 0.58;
+    const grd = g.createLinearGradient(0, 0, 0, sea);
+    grd.addColorStop(0, "#2B2A78");
+    grd.addColorStop(1, "#8F7BD8");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    K.stars(t, 0.6);
+    const sg = g.createLinearGradient(0, sea, 0, H);
+    sg.addColorStop(0, "#3FB6F0"); sg.addColorStop(1, "#103E86");
+    g.fillStyle = sg;
+    g.beginPath(); g.moveTo(0, H);
+    for (let i = 0; i <= 40; i++) g.lineTo((i / 40) * W, sea + sin(i * 0.8 + t * 2) * 12 * K.u);
+    g.lineTo(W, H); g.closePath(); g.fill();
+    for (let r = 0; r < 4; r++) {
+      const yy = sea + (60 + r * 110) * K.u;
+      g.save(); g.globalAlpha = 0.35 - r * 0.06; g.strokeStyle = "#E6FAFF"; g.lineWidth = 6 * K.u; g.lineCap = "round";
+      for (let i = 0; i < 5; i++) {
+        const xx = (((i * 0.23 + r * 0.11 + t * 0.03 * (r % 2 ? 1 : -1)) % 1 + 1) % 1) * W;
+        g.beginPath(); g.arc(xx, yy, 40 * K.u, PI * 1.15, PI * 1.85); g.stroke();
+      }
+      g.restore();
+    }
+  }
+
+  // ── Positions ─────────────────────────────────────────────────────────────
+  const SIDE = () => ({ ex: X(K.P ? -160 : -240), ey: Y(20), R: L(K.P ? 205 : 190), mx: X(K.P ? 360 : 470), my: Y(20), mR: L(K.P ? 80 : 95) });
+  const TOP = () => ({ ex: X(K.P ? -90 : -170), ey: Y(30), R: L(K.P ? 195 : 185), mx: X(K.P ? 370 : 470), my: Y(30), mR: L(K.P ? 70 : 85) });
+  const ROW = () => SIDE().ey + SIDE().R * 1.6; // y of the "pull strength" arrows
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: you are a tiny drop of water in the ocean.
+    {
+      start: 0, end: T.far1, bg: oceanBg,
+      draw: (t) => {
+        const sea = K.P ? K.H * 0.5 : K.H * 0.58;
+        const k = K.pop(t, T.imagine + 0.15, 0.5);
+        const bob = sin(t * 2.6) * L(14);
+        const R = L(150) * k;
+        const sq = 1 + 0.12 * K.bump(t, T.imagine + 0.15, 0.5) - 0.08 * K.bump(t, T.ocean, 0.4);
+        // ripple ring where the drop pops up
+        const rq = K.clamp((t - (T.imagine + 0.15)) / 1.2);
+        if (rq > 0 && rq < 1) {
+          const g = K.g;
+          g.save(); g.globalAlpha = 1 - rq; g.strokeStyle = "#E6FAFF"; g.lineWidth = L(8);
+          g.beginPath(); g.ellipse(K.cx, sea + L(40), L(120 + 260 * rq), L(26 + 50 * rq), 0, 0, K.TAU); g.stroke(); g.restore();
+        }
+        waterDrop(K.cx, sea - L(70) + bob, R, { mouth: t < T.ocean ? "grin" : "smile", sq, blink: blinkAt(t), look: sin(t) * 0.3 });
+        K.burst(K.cx, sea - L(120), t, T.imagine + 0.3, L(200));
+        // the Moon is quietly up there already
+        moonChar(X(K.P ? 320 : 640), Y(K.P ? -280 : -280), L(55), t, K.pop(t, 0.6, 0.6), { mouth: "smile", blink: blinkAt(t, 2) });
+      },
+      ui: (t) => K.headline("BẠN LÀ GIỌT NƯỚC", t, T.tiny, T.far1),
+    },
+    // 2. Far out in space, the Moon tugs on the drop with gravity.
+    {
+      start: T.far1, end: T.the3,
+      draw: (t) => {
+        const zoom = ease(t, T.far1, 1.0);
+        const ex = X(K.P ? -120 : -330), ey = Y(K.P ? 160 : 90), R = L(K.P ? 170 : 175) * K.lerp(0.6, 1, zoom);
+        const mx = X(K.P ? 270 : 440), my = Y(K.P ? -300 : -200), mR = L(80);
+        const mk = K.pop(t, T.moon1 - 0.2, 0.5);
+        const tug = K.smoothstep(T.tugging, T.tugging + 0.6, t);
+        // drop sits on Earth's ocean on the Moon-facing side
+        const a = Math.atan2(my - ey, mx - ex);
+        if (tug > 0) pullLines(mx, my, ex + cos(a) * R, ey + sin(a) * R, t, tug, L(70));
+        earth(ex, ey, R, t, { near: 0.25 * tug, ang: a, faceOpts: { mouth: t > T.gravity ? "wow" : "smile", blink: blinkAt(t), look: 0.6, lookY: -0.5 } });
+        moonChar(mx, my, mR, t, mk, { mouth: t > T.tugging ? "grin" : "smile", blink: blinkAt(t, 1.3), look: -0.6, lookY: 0.5 });
+        const lift = L(26) * tug + L(8) * sin(t * 5) * tug;
+        const dr = L(48) * K.pop(t, T.far1 + 0.3, 0.5);
+        const dd = waterR(R, 0, 0.25 * tug, 0, t) + dr * 0.55 + lift;
+        waterDrop(ex + cos(a) * dd, ey + sin(a) * dd, dr, { mouth: t > T.tugging ? "wow" : "smile", look: 0.7, lookY: -0.7, sq: 1 + 0.12 * tug, blink: blinkAt(t, 0.7) });
+      },
+      ui: (t) => K.headline("LỰC HẤP DẪN!", t, T.gravity - 0.15, T.the3),
+    },
+    // 3. The Moon pulls hardest on the closest water → first bulge.
+    {
+      start: T.the3, end: T.earth1,
+      draw: (t) => {
+        const s = SIDE();
+        const near = ease(t, T.piles, 1.0);
+        const tug = K.smoothstep(T.hardest, T.hardest + 0.5, t);
+        if (tug > 0) pullLines(s.mx, s.my, s.ex + waterR(s.R, 0, near, 0, t), s.ey, t, tug, L(50));
+        earth(s.ex, s.ey, s.R, t, { near, faceOpts: { mouth: t > T.bulge1 ? "wow" : "smile", blink: blinkAt(t), look: 0.7 } });
+        moonChar(s.mx, s.my, s.mR, t, 1, { mouth: "grin", blink: blinkAt(t, 1.3), look: -0.7 });
+        const dr = L(40);
+        waterDrop(s.ex + waterR(s.R, 0, near, 0, t) - dr * 1.05, s.ey - dr * 0.1, dr, { mouth: near > 0.6 ? "grin" : "smile", look: 0.7, sq: 1 + 0.15 * K.bump(t, T.bulge1, 0.5), blink: blinkAt(t, 0.7) });
+        if (tug > 0) K.arrow(s.ex + waterR(s.R, 0, near, 0, t) + L(18), s.ey + L(60), s.mx - s.mR - L(10), s.ey + L(60), L(20), K.C.GOLD, tug);
+      },
+      ui: (t) => {
+        K.headline("NƯỚC GẦN NHẤT", t, T.hardest - 0.1, T.bulge1 - 0.05);
+        K.headline("CHỖ PHỒNG!", t, T.bulge1, T.earth1, K.C.CYAN);
+      },
+    },
+    // 4. Earth is pulled less, far water least → it gets left behind: second bulge.
+    {
+      start: T.earth1, end: T.scientists, cut: false,
+      draw: (t) => {
+        const s = SIDE();
+        const far = ease(t, T.left, 1.1);
+        const near = 1;
+        const nearX = s.ex + waterR(s.R, 0, near, far, t), farX = s.ex - waterR(s.R, PI, near, far, t);
+        earth(s.ex, s.ey, s.R, t, { near, far, faceOpts: { mouth: t > T.second ? "grin" : t > T.least ? "wow" : "smile", blink: blinkAt(t), look: t > T.far2 && t < T.second ? -0.8 : 0.5 } });
+        moonChar(s.mx, s.my, s.mR, t, 1, { mouth: "grin", blink: blinkAt(t, 1.3), look: -0.7 });
+        const dr = L(40);
+        waterDrop(nearX - dr * 1.05, s.ey - dr * 0.1, dr, { mouth: "grin", look: 0.7, blink: blinkAt(t, 0.7) });
+        // a buddy drop on the far side
+        const bk = K.pop(t, T.far2, 0.45);
+        waterDrop(farX + dr * 1.05, s.ey - dr * 0.1, dr * bk, { mouth: t > T.second ? "grin" : "smile", look: -0.6, tint: "#B4ECFF", blink: blinkAt(t, 2.1), sq: 1 + 0.15 * K.bump(t, T.second, 0.5) });
+        // pull-strength row: most (near water), less (Earth's middle), least (far water)
+        const ry = ROW();
+        const row = [[nearX - dr, 150, T.the3 - 1, K.C.GOLD], [s.ex, 95, T.earth1, K.C.ORANGE], [farX + dr, 50, T.least - 0.1, K.C.CYAN]];
+        for (const [x0, len, t0, col] of row) {
+          const k = K.clamp((t - t0) / 0.45);
+          if (k <= 0) continue;
+          K.flowLine([[x0, s.ey + s.R * 0.95], [x0, ry - L(30)]], t, "#FFFFFF", 0.35 * k, 4);
+          K.arrow(x0 - L(10), ry, x0 - L(10) + L(len) * K.Easing.easeOutBack(k), ry, L(22), col, k);
+        }
+        K.burst(farX, s.ey, t, T.second, L(80));
+      },
+      ui: (t) => {
+        const s = SIDE(), ry = ROW() + L(80);
+        const near = 1, far = ease(t, T.left, 1.1);
+        const nearX = s.ex + waterR(s.R, 0, near, far, t) - L(40), farX = s.ex - waterR(s.R, PI, near, far, t) + L(40);
+        const sz = K.P ? 52 : 48;
+        K.label("MẠNH", nearX + L(55), ry, t, T.earth1, T.scientists, { size: sz, color: K.C.GOLD });
+        K.label("VỪA", s.ex + L(35), ry, t, T.earth1 + 0.1, T.scientists, { size: sz, color: K.C.ORANGE });
+        K.label("YẾU", farX + L(15), ry, t, T.least - 0.1, T.scientists, { size: sz, color: K.C.CYAN });
+        K.headline("CHỖ PHỒNG THỨ 2!", t, T.behind, T.scientists, K.C.CYAN);
+      },
+    },
+    // 5. That stretch is the tidal force.
+    {
+      start: T.scientists, end: T.as, cut: false,
+      draw: (t) => {
+        const s = SIDE();
+        const stretch = 1 + 0.12 * K.bump(t, T.stretch, 0.6) + 0.04 * sin((t - T.scientists) * 4) * K.smoothstep(T.stretch, T.stretch + 0.4, t);
+        const nearX = s.ex + waterR(s.R, 0, stretch, stretch, t), farX = s.ex - waterR(s.R, PI, stretch, stretch, t);
+        earth(s.ex, s.ey, s.R, t, { near: 1, far: 1, stretch, faceOpts: { mouth: "grin", blink: blinkAt(t) } });
+        moonChar(s.mx, s.my, s.mR, t, 1, { mouth: "grin", blink: blinkAt(t, 1.3), look: -0.7 });
+        const dr = L(40);
+        waterDrop(nearX - dr * 1.05, s.ey - dr * 0.1, dr, { mouth: "grin", look: 0.7, blink: blinkAt(t, 0.7) });
+        waterDrop(farX + dr * 1.05, s.ey - dr * 0.1, dr, { mouth: "grin", look: -0.6, tint: "#B4ECFF", blink: blinkAt(t, 2.1) });
+        // stretch arrows: both ends pulled apart along the Earth–Moon line
+        const k = K.clamp((t - T.stretch) / 0.45);
+        const ay = s.ey + s.R * 1.6;
+        K.arrow(s.ex + L(30), ay, s.ex + L(30) + L(K.P ? 150 : 190) * k, ay, L(22), K.C.GOLD, k);
+        K.arrow(s.ex - L(30), ay, s.ex - L(30) - L(K.P ? 150 : 190) * k, ay, L(22), K.C.GOLD, k);
+        K.disc(s.ex, ay, L(16) * k, K.C.GOLD);
+      },
+      ui: (t) => K.headline("LỰC THỦY TRIỀU", t, T.tidal - 0.1, T.as, K.C.LEMON),
+    },
+    // 6. Earth spins (seen from above the North Pole) through both bulges → two high tides a day.
+    {
+      start: T.as, end: T.two2,
+      draw: (t) => {
+        const o = TOP();
+        // Earth spins counter-clockwise seen from above the North Pole (decreasing screen angle).
+        const tA = T.bulges1 + 0.1, tB = T.tides1;
+        const a = -((t - tA) / (tB - tA)) * PI;
+        earthTop(o.ex, o.ey, o.R, t, a + 0.3, { faceOpts: { mouth: cos(a) ** 2 > 0.85 ? "grin" : "smile", blink: blinkAt(t) } });
+        moonChar(o.mx, o.my, o.mR, t, 1, { mouth: "smile", blink: blinkAt(t, 1.3), look: -0.7 });
+        // curved spin arrow hint
+        const g = K.g;
+        g.save(); g.globalAlpha = 0.6; g.strokeStyle = K.C.WHITE; g.lineWidth = L(6); g.setLineDash([L(14), L(12)]);
+        g.beginPath(); g.arc(o.ex, o.ey, o.R * 1.55, PI * 0.62, PI * 0.88); g.stroke(); g.restore();
+        // the hero drop rides a beach that turns with Earth
+        const high = cos(a) ** 2;
+        const dr = L(36);
+        const rr = waterR(o.R, a, 1, 1, t) + dr * 0.15;
+        waterDrop(o.ex + cos(a) * rr, o.ey + sin(a) * rr, dr, { mouth: high > 0.85 ? "grin" : "smile", sq: 1 + 0.12 * high, blink: blinkAt(t, 0.7) });
+        K.burst(o.ex + cos(a) * rr, o.ey + sin(a) * rr, t, tA, L(60));
+        K.burst(o.ex + cos(a) * rr, o.ey + sin(a) * rr, t, tB, L(60));
+      },
+      ui: (t) => {
+        const o = TOP();
+        const sz = K.P ? 54 : 50;
+        const tA = T.bulges1 + 0.1, tB = T.tides1;
+        K.label("TRIỀU LÊN 1", o.ex + o.R * (K.P ? 1.0 : 1.3), o.ey - o.R * 1.55, t, tA - 0.15, tA + 1.0, { size: sz, color: K.C.CYAN });
+        K.label("TRIỀU LÊN 2", o.ex - o.R * 1.0, o.ey + o.R * 1.6, t, tB - 0.15, T.two2, { size: sz, color: K.C.CYAN });
+        K.headline("2 LẦN MỖI NGÀY!", t, T.two1, T.two2);
+      },
+    },
+    // 7. Takeaway: two bulges, two high tides.
+    {
+      start: T.two2, end: T.end,
+      draw: (t) => {
+        const o = TOP();
+        const p1 = 0.08 * K.bump(t, T.bulges2, 0.5), p2 = 0.08 * K.bump(t, T.tides2, 0.5);
+        earthTop(o.ex, o.ey, o.R, t, -t * 0.25, { near: 1 + p1, far: 1 + p1, faceOpts: { mouth: "grin", blink: blinkAt(t) } });
+        moonChar(o.mx, o.my, o.mR, t, 1, { mouth: "grin", blink: K.bump(t, T.tides2 + 0.3, 0.35) });
+        const dr = L(40);
+        const nX = o.ex + waterR(o.R, 0, 1, 1, t), fX = o.ex - waterR(o.R, PI, 1, 1, t);
+        waterDrop(nX - dr * 0.9, o.ey - dr * 0.1, dr * (1 + p2), { mouth: "grin", look: 0.6, blink: blinkAt(t, 0.7) });
+        waterDrop(fX + dr * 0.9, o.ey - dr * 0.1, dr * (1 + p2), { mouth: "grin", look: -0.6, tint: "#B4ECFF", blink: blinkAt(t, 2.1) });
+        K.burst(nX, o.ey, t, T.bulges2, L(70));
+        K.burst(fX, o.ey, t, T.bulges2, L(70));
+        K.burst(o.ex, o.ey, t, T.tides2, o.R * 1.5);
+        K.glow(o.ex, o.ey, o.R * 2.2, K.C.GOLD, 0.25 * K.smoothstep(T.tides2, T.tides2 + 0.5, t));
+      },
+      ui: (t) => K.headline("2 PHỒNG, 2 TRIỀU", t, T.two2 + 0.05, T.end),
+    },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

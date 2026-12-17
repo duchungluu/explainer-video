@@ -14,8 +14,11 @@ Episode folder: `{{DIR}}` (it already contains `episode.json`)
 
 ## 1. Write the narration → `{{DIR}}/narration.txt`
 - 75–100 words (about 30–42 s spoken), one paragraph. Use American English. The audience is 4–18: keep the core answer in short sentences a young kid follows, and add ONE "bonus" fact or real term near the end that older kids and teens find cool (e.g. "scientists call this hydrostatic equilibrium"). Never talk down; no baby talk. Pitch the depth to the question's target age ({{AGE}}).
-- **0–3 s hook:** a surprising "what if" or a funny wrong idea that the video then fixes (like "What if the Earth was a giant cube? It can't be. Here's why!"). Never "Hi kids" or "Today we'll learn".
+- **0–3 s hook: use the hook style in `{{DIR}}/episode.json` → `hook`** (each episode gets a different one by rotation, so the channel never opens the same way twice). Keep it warm, curious and positive.
+  **Banned:** "Nope!", "No!", "Wrong!", "It can't be", "Think again", setting up a silly wrong idea just to knock it down, red X marks or "NOPE" headlines. If the topic has a common misconception, turn it into a surprise ("Here's the surprise: …"), not a rejection.
+  Also avoid generic openers ("Hi kids", "Today we'll learn", "Have you ever wondered"). Don't reuse the opening line of an earlier episode. Check with `head -c 90 shorts/episodes/*/narration.txt`.
 - One idea, explained as cause → effect with something kids can picture. Each sentence should be something you can draw.
+- Keep the whole script upbeat: explain what IS happening rather than what isn't.
 - End on a satisfying one-line takeaway (≤ 6 words is ideal) or a tiny bonus fact.
 - Must be scientifically correct. Simplify, but never say something false, and avoid popular myths. If the gist looks wrong, fix it and note that in meta.json `notes`.
 - Write numbers as words when they're spoken ("four point five billion").

@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Tại sao sao Hỏa có màu đỏ? · Ba Ơi Tại Sao?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    ask: at("vì"),          // "What makes a whole planet red?"
+    rocks: at("sao", 3),     // "Mars is covered in dusty rocks with lots of iron inside."
+    rust: at("ngày"),         // "Long ago, that iron mixed with a little water and air, and it slowly rusted,"
+    bike: at("giống"),         // "just like an old bike left out in the rain. Rust is reddish brown!"
+    wind: at("rồi", 2),         // "Then strong winds blew the rusty dust all over the planet."
+    coat: at("giờ"),          // "Now a thin coat of red dust covers almost everything."
+    under: at("bên", 2),  // "Underneath, many rocks are darker gray!"
+    oxide: at("các"),  // "Scientists call this rust iron oxide."
+    end0: at("sao", 4),      // "Mars is a rusty planet!"
+  };
+
+  const st = K.createEpisode({ id: "0005-mars-red", title: "Tại sao sao Hỏa có màu đỏ?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("thấy"), "radar_ping"], [at("đỏ"), "pop"], [at("đó") - 0.5, "riser"], [at("hỏa"), "chime"],
+      [T.ask, "whoosh"], [at("đỏ", 2), "pop"],
+      [T.rocks, "whoosh"], [at("đá"), "pop"], [at("sắt"), "chime"],
+      [T.rust, "whoosh"], [at("nước"), "pop"], [at("khí"), "pop"], [at("gỉ") - 0.6, "riser"], [at("gỉ"), "chime"],
+      [T.bike, "whoosh"], [at("xe"), "pop"], [at("gỉ", 2), "stamp"],
+      [T.wind, "whoosh"], [at("gió"), "riser"], [at("hành", 2), "chime"],
+      [T.coat, "whoosh"], [at("lớp"), "pop"], [T.under, "click"], [at("xám"), "pop"],
+      [T.oxide, "whoosh"], [at("gỉ", 4), "pop"], [at("sắt", 3), "chime"],
+      [T.end0, "whoosh"], [at("gỉ", 5), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("mars-red-0005");
+  const DUST = Array.from({ length: 70 }, () => [rng(), rng(), rng()]);
+  const RAIN = Array.from({ length: 50 }, () => [rng(), rng(), rng()]);
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  const RUST = "#C0472C", RUST_RIM = "#7A2616", GRAY = "#8C8892", GRAY_RIM = "#4D4852", IRON = "#D5DCE6";
+  const MARS = "#E2643E", MARS_RIM = "#8E2E1E";
+
+  // ── Characters & props ─────────────────────────────────────────────────────
+  // Mars, the hero. red = 0 dull grey-brown → 1 rusty red.
+  function mars(x, y, R, o = {}) {
+    const { red = 1, faceOpts = { mouth: "smile" }, spin = 0, alpha = 1, faceOn = true, storm = 0, t = 0 } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, R * 1.7, lerpColor("#9C8A7E", "#FF7A4D", red), 0.35);
+    K.disc(x, y, R, lerpColor("#8E8279", MARS, red));
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
+    // dark markings + craters drift with the spin
+    for (const [lon, lat, r] of [[0.2, -0.25, 0.32], [1.4, 0.2, 0.26], [2.6, -0.05, 0.3], [3.9, 0.3, 0.22], [5.1, -0.3, 0.28]]) {
+      const a = lon + spin, c = cos(a);
+      if (c < -0.2) continue;
+      const px = x + R * sin(a) * 0.95, py = y + R * lat * 1.5;
+      K.ellipse(px, py, R * r * max(0.25, c), R * r * 0.55, withAlpha(lerpColor("#6E625C", "#A8382A", red), 0.55));
+    }
+    for (const [lon, lat, r] of [[0.9, 0.45, 0.07], [2.1, -0.5, 0.09], [3.3, 0.55, 0.06], [4.4, -0.15, 0.08], [5.7, 0.35, 0.07]]) {
+      const a = lon + spin, c = cos(a);
+      if (c < 0) continue;
+      K.ellipse(x + R * sin(a) * 0.9, y + R * lat, R * r * max(0.3, c), R * r, withAlpha(lerpColor("#5E544F", "#9A3122", red), 0.5));
+    }
+    // swirling dust storm bands
+    if (storm > 0.01) {
+      g.lineCap = "round";
+      for (let i = 0; i < 5; i++) {
+        const yy = y + (i - 2) * R * 0.38;
+        const ph = t * 1.6 + i * 1.3;
+        g.strokeStyle = withAlpha("#FFB37A", 0.45 * storm);
+        g.lineWidth = R * 0.07;
+        g.beginPath();
+        for (let j = 0; j <= 20; j++) {
+          const xx = x - R + (j / 20) * 2 * R;
+          const yo = sin(j * 0.6 + ph) * R * 0.06;
+          j ? g.lineTo(xx, yy + yo) : g.moveTo(xx, yy + yo);
+        }
+        g.stroke();
+      }
+    }
+    // polar cap
+    K.ellipse(x + R * 0.05, y - R * 0.98, R * 0.42, R * 0.17, "#FFF4EC");
+    const grd = g.createRadialGradient(x - R * 0.4, y - R * 0.45, R * 0.1, x, y, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.25)");
+    grd.addColorStop(0.55, "rgba(255,255,255,0)");
+    grd.addColorStop(1, "rgba(40,6,20,0.45)");
+    g.fillStyle = grd;
+    g.fillRect(x - R * 2, y - R * 2, R * 4, R * 4);
+    g.restore();
+    g.lineWidth = max(3, R * 0.045);
+    g.strokeStyle = lerpColor("#5E544F", MARS_RIM, red);
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    if (faceOn) K.face(x, y + R * 0.12, R / 200, faceOpts);
+    g.restore();
+  }
+
+  // Rocky, a Mars rock with iron specks. rust 0 → 1.
+  const SPECKS = [[-0.7, -0.3], [0.7, -0.35], [-0.62, 0.45], [0.66, 0.42], [0, -0.72], [-0.32, -0.6], [0.36, -0.62], [0.05, 0.7]];
+  function rocky(x, y, R, o = {}) {
+    const { rust = 0, specks = 1, base = GRAY, faceOpts = { mouth: "smile" }, sx = 1, sy = 1, faceOn = true } = o;
+    if (R < 1) return;
+    g.save();
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.body(0, 0, R, { lump: 0.07, seed: 2.3, fill: lerpColor(base, "#B5553A", rust), rim: lerpColor(GRAY_RIM, RUST_RIM, rust), faceOn, faceOpts });
+    if (specks > 0.01) SPECKS.forEach(([dx, dy], i) => {
+      const k = Easing.easeOutBack(clamp(specks * 1.4 - i * 0.05));
+      const col = lerpColor(IRON, RUST, clamp(rust * 1.3 - (i % 3) * 0.1));
+      K.disc(dx * R, dy * R, R * 0.075 * k, lerpColor("#5A5560", RUST_RIM, rust));
+      K.disc(dx * R, dy * R, R * 0.058 * k, col);
+      if (rust < 0.4) K.disc(dx * R - R * 0.02, dy * R - R * 0.02, R * 0.02 * k, "#FFFFFF");
+    });
+    g.restore();
+  }
+
+  // Mars landscape backdrop. ground colour can change (grey → red dust).
+  const groundY = () => (K.P ? K.H * 0.6 : K.H * 0.72);
+  function marsBg(t, { ground = RUST, sky0 = "#F4C9A0", sky1 = "#E59A6E" } = {}) {
+    const gy = groundY();
+    const grd = g.createLinearGradient(0, 0, 0, gy);
+    grd.addColorStop(0, sky0);
+    grd.addColorStop(1, sky1);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, K.W, K.H);
+    // pale sun and distant hills
+    K.disc(K.W * 0.82, K.H * (K.P ? 0.1 : 0.14), 34 * K.u, "#FFF3DE");
+    K.glow(K.W * 0.82, K.H * (K.P ? 0.1 : 0.14), 140 * K.u, "#FFFFFF", 0.35);
+    g.fillStyle = lerpColor(ground, "#5B2A22", 0.25);
+    g.beginPath();
+    g.moveTo(0, gy);
+    for (let i = 0; i <= 30; i++) g.lineTo((i / 30) * K.W, gy - (60 + 45 * sin(i * 0.7) + 25 * sin(i * 1.9)) * K.u);
+    g.lineTo(K.W, gy);
+    g.closePath();
+    g.fill();
+    g.fillStyle = ground;
+    g.fillRect(0, gy, K.W, K.H - gy);
+  }
+  function smallRocks(t, col, alpha = 1) {
+    const k = kk(), gy = groundY();
+    rockPolyG(K.cx - (K.P ? 330 : 480) * k, gy - 18 * k, 62 * k, col, alpha, 0.3);
+    rockPolyG(K.cx + (K.P ? 320 : 470) * k, gy - 12 * k, 48 * k, col, alpha, 1.4);
+    rockPolyG(K.cx + (K.P ? 230 : 330) * k, gy + 60 * k, 34 * k, col, alpha, 2.2);
+  }
+  const RV = [1, 0.86, 1.05, 0.92, 1.1, 0.88, 0.97];
+  const rockPolyG = (x, y, r, col, alpha, rot) => K.rockPoly(x, y, r, RV, rot, col, alpha);
+
+  function raindrop(x, y, r, alpha = 1) {
+    g.save();
+    g.globalAlpha *= alpha;
+    g.fillStyle = "#5EC3FF";
+    g.beginPath();
+    g.moveTo(x, y - r * 1.8);
+    g.quadraticCurveTo(x + r, y - r * 0.2, x, y + r);
+    g.quadraticCurveTo(x - r, y - r * 0.2, x, y - r * 1.8);
+    g.fill();
+    g.restore();
+  }
+  function rainStreaks(x0, x1, y0, y1, t, alpha = 1, n = 40) {
+    if (alpha <= 0.01) return;
+    const k = kk();
+    g.save();
+    g.globalAlpha *= alpha;
+    g.strokeStyle = "#7CC8FF";
+    g.lineWidth = 6 * k;
+    g.lineCap = "round";
+    for (const [a, b, c] of RAIN.slice(0, n)) {
+      const x = lerp(x0, x1, a), y = y0 + ((b + t * (0.7 + 0.4 * c)) % 1) * (y1 - y0);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - 5 * k, y + 30 * k); g.stroke();
+    }
+    g.restore();
+  }
+
+  // An old bike. rust 0 → 1 spreads orange-brown patches over the blue paint.
+  const RUST_SPOTS = [[0.18, 0.1], [0.42, 0.55], [0.7, 0.3], [0.86, 0.8], [0.3, 0.85], [0.55, 0.15]];
+  function bike(x, y, s, rust, t) {
+    const wr = 115 * s, wx = 175 * s;
+    const lw = 13 * s;
+    const frame = lerpColor("#2F8FE0", "#3F82BF", rust);
+    const pts = { rearHub: [x - wx, y], frontHub: [x + wx, y], crank: [x - 10 * s, y], seat: [x - 60 * s, y - 145 * s], head: [x + 120 * s, y - 145 * s] };
+    // wheels
+    for (const [hx, hy] of [pts.rearHub, pts.frontHub]) {
+      g.save();
+      g.lineWidth = 16 * s;
+      g.strokeStyle = C.INK;
+      g.beginPath(); g.arc(hx, hy, wr, 0, TAU); g.stroke();
+      g.lineWidth = 5 * s;
+      g.strokeStyle = lerpColor("#C9D1DC", "#B0532F", rust * 0.85);
+      g.beginPath(); g.arc(hx, hy, wr - 12 * s, 0, TAU); g.stroke();
+      g.lineWidth = 2.5 * s;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU;
+        g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + cos(a) * (wr - 14 * s), hy + sin(a) * (wr - 14 * s)); g.stroke();
+      }
+      K.disc(hx, hy, 11 * s, "#5A5560");
+      g.restore();
+    }
+    // frame
+    const seg = (a, b) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+    const frameSegs = [[pts.rearHub, pts.crank], [pts.crank, pts.seat], [pts.seat, pts.rearHub], [pts.seat, pts.head], [pts.crank, pts.head], [pts.head, pts.frontHub]];
+    g.save();
+    g.lineCap = "round";
+    g.lineWidth = lw + 8 * s;
+    g.strokeStyle = C.INK;
+    frameSegs.forEach(([a, b]) => seg(a, b));
+    g.lineWidth = lw;
+    g.strokeStyle = frame;
+    frameSegs.forEach(([a, b]) => seg(a, b));
+    // rust patches along the tubes
+    frameSegs.forEach(([a, b], i) => {
+      const [f, sz] = RUST_SPOTS[i];
+      const k = clamp(rust * 1.5 - i * 0.08);
+      if (k <= 0.01) return;
+      const px = lerp(a[0], b[0], f), py = lerp(a[1], b[1], f);
+      K.ellipse(px, py, 26 * s * k * (0.8 + sz * 0.5), 11 * s * k, "#B5522C", Math.atan2(b[1] - a[1], b[0] - a[0]));
+      K.disc(px + 10 * s * k, py - 2 * s, 4 * s * k, "#8A3A1E");
+    });
+    g.restore();
+    // seat + handlebar
+    K.roundRect(pts.seat[0] - 42 * s, pts.seat[1] - 26 * s, 84 * s, 22 * s, 10 * s, "#3B2A3A", C.INK, 4 * s);
+    g.save();
+    g.lineCap = "round";
+    g.lineWidth = 12 * s;
+    g.strokeStyle = C.INK;
+    seg(pts.head, [pts.head[0] + 10 * s, pts.head[1] - 40 * s]);
+    seg([pts.head[0] - 25 * s, pts.head[1] - 44 * s], [pts.head[0] + 45 * s, pts.head[1] - 40 * s]);
+    g.restore();
+    K.disc(pts.head[0] + 45 * s, pts.head[1] - 40 * s, 10 * s, lerpColor("#FFD349", "#B5522C", rust));
+  }
+
+  // A kid on a hill, seen from behind, looking up at the night sky.
+  function kidBack(x, y, R) {
+    if (R < 1) return;
+    K.ellipse(x, y + R * 1.5, R * 1.05, R * 0.75, "#FF8A5B");
+    K.disc(x - R * 0.98, y + R * 0.05, R * 0.2, "#F6C59A");
+    K.disc(x + R * 0.98, y + R * 0.05, R * 0.2, "#F6C59A");
+    K.disc(x, y + R * 0.75, R * 0.35, "#F6C59A");
+    K.disc(x, y, R, "#5A3825");
+    K.ellipse(x - R * 0.3, y - R * 0.45, R * 0.3, R * 0.14, "rgba(255,255,255,0.18)", -0.5);
+  }
+
+  // Oxygen buddy (small cyan bubble with a face).
+  function oxy(x, y, R, faceOpts) {
+    K.body(x, y, R, { fill: "#7FE6FF", rim: "#2B8FB8", faceOn: true, faceOpts });
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Night sky: a tiny red dot … that's Mars!
+    { start: T.hook, end: T.ask,
+      draw: (t) => {
+        const k = kk();
+        const grow = Easing.easeInOutCubic(clamp((t - at("đó") + 0.15) / 0.75));
+        // hill + kid slide away as we zoom toward Mars
+        const hillY = (K.P ? K.H * 0.66 : K.H * 0.8) + grow * K.H * 0.45;
+        g.fillStyle = "#211A4E";
+        g.beginPath();
+        g.moveTo(0, K.H);
+        g.lineTo(0, hillY + 60 * k);
+        g.quadraticCurveTo(K.W * 0.35, hillY - 70 * k, K.W, hillY + 40 * k);
+        g.lineTo(K.W, K.H);
+        g.closePath();
+        g.fill();
+        const kx = K.cx - (K.P ? 190 : 330) * k;
+        kidBack(kx, hillY - 120 * k, (K.P ? 62 : 58) * k * K.pop(t, 0.15, 0.4));
+        // the red dot
+        const d0 = [K.cx + (K.P ? 170 : 300) * k, K.cy - (K.P ? 200 : 170) * k];
+        const x = lerp(d0[0], K.cx, grow), y = lerp(d0[1], K.cy - 10 * k, grow);
+        const R = lerp(16 * k, 240 * k, grow);
+        const tw = 1 + 0.15 * sin(t * 6);
+        const ping = clamp((t - at("thấy")) / 0.9);
+        if (ping > 0 && ping < 1 && grow < 0.1) {
+          g.save();
+          g.strokeStyle = withAlpha("#FFB37A", 1 - ping);
+          g.lineWidth = 6 * k;
+          g.beginPath(); g.arc(d0[0], d0[1], 20 * k + ping * 90 * k, 0, TAU); g.stroke();
+          g.restore();
+        }
+        if (grow < 0.02) {
+          K.glow(x, y, 70 * k * tw, "#FF7A4D", 0.6);
+          K.disc(x, y, R * tw * K.pop(t, 0.4, 0.4), MARS);
+        } else {
+          mars(x, y, R, { spin: t * 0.25, faceOpts: { mouth: t < at("hỏa") + 0.1 ? "wow" : "grin", blink: blinkAt(t, at("hỏa") + 0.4) }, faceOn: grow > 0.55 });
+        }
+        K.burst(K.cx, K.cy - 10 * k, t, at("hỏa"), 270 * k, C.LEMON);
+      },
+      ui: (t) => {
+        K.headline("CHẤM ĐỎ TÍ XÍU", t, at("tí") - 0.1, at("đó"));
+        K.headline("SAO HỎA ĐÓ!", t, at("đó") + 0.1, T.ask);
+      } },
+
+    // 2. What makes a whole planet red?
+    { start: T.ask, end: T.rocks,
+      draw: (t) => {
+        const k = kk();
+        const tilt = 0.08 * sin(t * 2.2);
+        g.save();
+        g.translate(K.cx, K.cy);
+        g.rotate(tilt);
+        mars(0, 0, 250 * k, { spin: t * 0.25, faceOpts: { mouth: t < at("đỏ", 2) ? "flat" : "wow", look: sin(t * 1.5) * 0.8, lookY: -0.4, blink: blinkAt(t, T.ask + 0.5) } });
+        g.restore();
+        K.burst(K.cx, K.cy, t, at("đỏ", 2), 300 * k, "#FFB37A");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("VÌ SAO ĐỎ?", t, T.ask + 0.1, T.rocks);
+        K.label("?", K.cx - 330 * k, K.cy - 150 * k + 10 * k * sin(t * 3), t, at("cả"), T.rocks, { size: 110, color: C.CYAN });
+        K.label("?", K.cx + 320 * k, K.cy - 60 * k + 10 * k * sin(t * 3 + 1), t, at("hành"), T.rocks, { size: 90, color: C.LEMON });
+      } },
+
+    // 3. Mars is covered in dusty rocks with lots of iron inside.
+    { start: T.rocks, end: T.rust,
+      bg: (t) => marsBg(t, { ground: "#A0715C" }),
+      draw: (t) => {
+        const k = kk(), gy = groundY();
+        smallRocks(t, GRAY);
+        // drifting dust
+        for (const [a, b, c] of DUST.slice(0, 30)) {
+          const x = ((a + t * 0.05 * (0.5 + c)) % 1) * K.W, y = gy - (40 + 260 * b) * k;
+          K.disc(x, y, (3 + 5 * c) * k, withAlpha("#E8B48C", 0.55));
+        }
+        const R = 175 * k * K.pop(t, T.rocks + 0.1, 0.5);
+        const sq = K.bump(t, at("sắt"), 0.4);
+        rocky(K.cx, gy - 150 * k, R, {
+          specks: clamp((t - at("sắt") + 0.2) / 0.5), sx: 1 + 0.08 * sq, sy: 1 - 0.06 * sq,
+          faceOpts: { mouth: t < at("sắt") ? "smile" : "grin", blink: blinkAt(t, T.rocks + 1.0, at("bên") + 0.3), look: t > at("sắt") ? -0.5 : 0, lookY: t > at("sắt") ? -0.5 : 0 },
+        });
+        if (t > at("sắt")) for (let i = 0; i < 4; i++) {
+          const [dx, dy] = SPECKS[i];
+          K.sparkle(K.cx + dx * R * 1.15, gy - 150 * k + dy * R * 1.15, 16 * k * (0.6 + 0.4 * sin(t * 7 + i)), "#FFFFFF");
+        }
+      },
+      ui: (t) => {
+        const k = kk(), gy = groundY();
+        K.headline("ĐÁ VÀ BỤI", t, at("đá") - 0.1, at("sắt"));
+        K.headline("BÊN TRONG CÓ SẮT!", t, at("sắt"), T.rust);
+        K.label("SẮT", K.cx + (K.P ? 260 : 300) * k, gy - 360 * k, t, at("sắt") + 0.1, T.rust, { size: K.P ? 64 : 58, color: IRON });
+      } },
+
+    // 4. Long ago: iron + a little water and air → it slowly rusted.
+    { start: T.rust, end: T.bike,
+      bg: (t) => {
+        const r = smoothstep(at("từ"), at("gỉ") + 0.5, t);
+        marsBg(t, { ground: lerpColor("#8D7F78", "#B0533A", r), sky0: "#D9CFE0", sky1: lerpColor("#BFAFB8", "#E59A6E", r) });
+      },
+      draw: (t) => {
+        const k = kk(), gy = groundY();
+        const r = smoothstep(at("từ"), at("gỉ") + 0.5, t);
+        smallRocks(t, lerpColor(GRAY, "#B0533A", r));
+        // water: falling drops
+        const wq = smoothstep(at("nước") - 0.2, at("nước") + 0.2, t) * (1 - smoothstep(at("gỉ"), at("gỉ") + 0.6, t));
+        if (wq > 0.01) for (const [a, b, c] of RAIN.slice(0, 22)) {
+          const x = K.cx + (a - 0.5) * (K.P ? 700 : 900) * k;
+          const y = lerp(K.cy - 520 * k, gy, (b + t * (0.45 + 0.2 * c)) % 1);
+          raindrop(x, y, 10 * k, wq * 0.9);
+        }
+        // air: swirling flow lines
+        const aq = smoothstep(at("khí") - 0.2, at("khí") + 0.3, t) * (1 - smoothstep(at("gỉ"), at("gỉ") + 0.6, t));
+        if (aq > 0.01) for (const s of [-1, 1]) {
+          const pts = [];
+          for (let i = 0; i <= 24; i++) {
+            const a = (i / 24) * PI * 1.3 + (s > 0 ? PI * 1.1 : -0.1);
+            pts.push([K.cx + cos(a) * 270 * k, gy - 150 * k + sin(a) * 230 * k]);
+          }
+          K.flowLine(pts, t, "#FFFFFF", 0.85 * aq, 9);
+        }
+        const sq = K.bump(t, at("gỉ"), 0.45);
+        rocky(K.cx, gy - 150 * k, 175 * k, {
+          rust: r, sx: 1 + 0.08 * sq, sy: 1 - 0.07 * sq,
+          faceOpts: { mouth: t < at("nước") ? "smile" : t < at("gỉ") ? "wow" : "grin", look: t < at("gỉ") ? 0.6 * sin(t * 1.2) : 0, lookY: -0.6, blink: blinkAt(t, T.rust + 0.8, at("gỉ") + 0.5) },
+        });
+        K.burst(K.cx, gy - 150 * k, t, at("gỉ"), 230 * k, "#FFB37A");
+      },
+      ui: (t) => {
+        const k = kk(), gy = groundY();
+        const s = K.P ? 60 : 54;
+        K.headline("NGÀY XƯA…", t, T.rust + 0.1, at("gỉ"), C.WHITE);
+        K.headline("BỊ GỈ RỒI!", t, at("gỉ"), T.bike);
+        K.label("NƯỚC", K.cx - (K.P ? 270 : 420) * k, gy - 430 * k, t, at("nước"), at("gỉ") + 0.3, { size: s, color: "#8FD8FF" });
+        K.label("KHÔNG KHÍ", K.cx + (K.P ? 280 : 420) * k, gy - 430 * k, t, at("khí"), at("gỉ") + 0.3, { size: s, color: C.WHITE });
+      } },
+
+    // 5. Just like an old bike left out in the rain. Rust is reddish brown!
+    { start: T.bike, end: T.wind,
+      bg: (t) => K.skyBackground(t, { top: "#8E9BB5", bottom: "#C9D2E2", ground: K.P ? 0.6 : 0.72 }),
+      draw: (t) => {
+        const k = kk();
+        const gy = K.P ? K.H * 0.6 : K.H * 0.72;
+        const rq = smoothstep(at("để"), at("gỉ", 2) + 0.3, t);
+        K.cloud(K.cx - 200 * k, K.cy - 420 * k, 110 * k, "#9AA6BF");
+        K.cloud(K.cx + 220 * k, K.cy - 380 * k, 95 * k, "#A9B4CA");
+        rainStreaks(K.cx - 480 * k, K.cx + 480 * k, K.cy - 360 * k, gy, t, 0.85 * (1 - smoothstep(at("gỉ", 2), at("nâu") + 0.3, t) * 0.6));
+        const s = (K.P ? 1.25 : 1.1) * k * K.pop(t, T.bike + 0.1, 0.45);
+        bike(K.cx, gy - 125 * s, s, rq, t);
+      },
+      ui: (t) => {
+        const k = kk();
+        const gy = K.P ? K.H * 0.6 : K.H * 0.72;
+        K.headline("XE ĐẠP CŨ", t, at("xe") - 0.1, at("gỉ", 2), C.WHITE);
+        K.headline("GỈ SÉT!", t, at("gỉ", 2), T.wind, "#FF9A6B", K.P ? 110 : 96);
+        const s = (K.P ? 1.25 : 1.1) * k;
+        K.label("GỈ SÉT", K.cx + 60 * s, gy - 125 * s - 210 * s, t, at("gỉ", 2) + 0.15, T.wind, { size: K.P ? 58 : 52, color: "#FFB37A" });
+      } },
+
+    // 6. Then strong winds blew the rusty dust all over the planet.
+    { start: T.wind, end: T.coat,
+      draw: (t) => {
+        const k = kk();
+        const R = 245 * k;
+        const red = lerp(0.45, 1, smoothstep(at("thổi"), at("hành", 2) + 0.4, t));
+        const storm = smoothstep(at("gió") - 0.3, at("gió") + 0.3, t);
+        mars(K.cx, K.cy, R, { red, storm, t, spin: t * 0.5, faceOpts: { mouth: t < at("gió") ? "smile" : t < at("hành", 2) ? "wow" : "grin", blink: blinkAt(t, T.wind + 0.5, at("hành", 2) + 0.5), look: -0.5 } });
+        // dust streaming around the planet
+        for (const [a, b, c] of DUST) {
+          const ang = a * TAU + t * (1.1 + 0.8 * c) * storm;
+          const rr = R * (1.08 + 0.35 * b);
+          const x = K.cx + cos(ang) * rr, y = K.cy + sin(ang) * rr * 0.92;
+          K.disc(x, y, (4 + 6 * c) * k * storm, withAlpha("#FF9A6B", 0.85));
+        }
+        for (const s of [0, 1, 2]) {
+          const pts = [];
+          for (let i = 0; i <= 20; i++) {
+            const a = (i / 20) * PI * 0.8 + s * (TAU / 3) + t * 0.6;
+            pts.push([K.cx + cos(a) * R * (1.3 + 0.08 * s), K.cy + sin(a) * R * (1.25 + 0.08 * s)]);
+          }
+          K.flowLine(pts, t, "#FFFFFF", 0.7 * storm, 8);
+        }
+        K.burst(K.cx, K.cy, t, at("hành", 2), R * 1.2, C.LEMON);
+      },
+      ui: (t) => K.headline("VÙ VÙ! GIÓ!", t, at("gió") - 0.1, T.coat) },
+
+    // 7a. Now a thin coat of red dust covers almost everything.
+    { start: T.coat, end: T.under,
+      bg: (t) => marsBg(t, { ground: "#6F6A72" }),
+      draw: (t) => coatScene(t),
+      ui: (t) => {
+        const k = kk(), gy = groundY();
+        K.headline("LỚP BỤI ĐỎ MỎNG", t, at("mỏng") - 0.1, T.under);
+        K.label("BỤI ĐỎ", K.cx + (K.P ? 330 : 520) * k, gy - 120 * k, t, at("bụi", 3), T.under, { size: K.P ? 56 : 50, color: "#FFB37A" });
+      } },
+
+    // 7b. Underneath, many rocks are darker gray!
+    { start: T.under, end: T.oxide, cut: false,
+      bg: (t) => marsBg(t, { ground: "#6F6A72" }),
+      draw: (t) => coatScene(t),
+      ui: (t) => {
+        const k = kk(), gy = groundY();
+        K.headline("BÊN DƯỚI MÀU XÁM", t, T.under + 0.05, T.oxide, C.WHITE);
+        K.label("BỤI ĐỎ", K.cx + (K.P ? 330 : 520) * k, gy - 120 * k, t, T.under, T.oxide, { size: K.P ? 56 : 50, color: "#FFB37A" });
+        K.label("ĐÁ XÁM", K.cx, gy + (K.P ? 95 : 85) * k, t, at("xám") - 0.1, T.oxide, { size: K.P ? 56 : 50, color: "#D8D4DE" });
+      } },
+
+    // 8. Scientists call this rust iron oxide.
+    { start: T.oxide, end: T.end0,
+      draw: (t) => {
+        const k = kk();
+        const R = 150 * k;
+        const ix = K.cx, iy = K.cy - 20 * k;
+        const r = smoothstep(at("này") + 0.45, at("sắt", 3) + 0.1, t);   // rusts once both oxygen buddies have joined
+        const comeIn = (t0) => Easing.easeOutBack(clamp((t - t0) / 0.6));
+        const q1 = comeIn(at("gọi") - 0.1), q2 = comeIn(at("này") - 0.05);
+        const off = (K.P ? 1 : 1.4) * 420 * k;
+        const o1 = [lerp(ix - off, ix - R * 1.05, q1), lerp(iy - 260 * k, iy - R * 0.55, q1)];
+        const o2 = [lerp(ix + off, ix + R * 1.05, q2), lerp(iy - 260 * k, iy - R * 0.55, q2)];
+        const hug = K.bump(t, at("sắt", 3), 0.5);
+        K.body(ix, iy, R * (1 + 0.06 * hug), {
+          fill: lerpColor("#A9B2BE", RUST, r), rim: lerpColor("#5A6270", RUST_RIM, r), lump: 0.03, seed: 4, faceOn: true,
+          faceOpts: { mouth: t < at("gọi") ? "smile" : r < 0.5 ? "wow" : "grin", blink: blinkAt(t, T.oxide + 0.7, at("sắt", 3) + 0.6) },
+        });
+        if (q1 > 0.01) oxy(o1[0], o1[1], 62 * k, { mouth: "grin", blink: blinkAt(t, at("sắt", 3) + 0.9) });
+        if (q2 > 0.01) oxy(o2[0], o2[1], 62 * k, { mouth: "grin", blink: blinkAt(t, at("sắt", 3) + 1.1) });
+        K.burst(ix, iy, t, at("sắt", 3), R * 1.4, "#FFB37A");
+      },
+      ui: (t) => {
+        const k = kk();
+        const R = 150 * k, iy = K.cy - 20 * k;
+        K.headline("OXIT SẮT", t, at("oxit") - 0.1, T.end0, C.GOLD, K.P ? 100 : 88);
+        K.label("SẮT", K.cx, iy + R + 70 * k, t, at("gọi"), at("oxit"), { size: K.P ? 60 : 54, color: IRON });
+        K.label("OXY", K.cx + (K.P ? 250 : 330) * k, iy - R - 70 * k, t, at("này"), T.end0, { size: K.P ? 52 : 48, color: "#8FEFFF" });
+        K.label("GỈ SÉT", K.cx, iy + R + 80 * k, t, at("oxit"), T.end0, { size: K.P ? 80 : 70, color: "#FFB37A" });
+      } },
+
+    // 9. Mars is a rusty planet!
+    { start: T.end0, end: T.end + 1,
+      draw: (t) => {
+        const k = kk();
+        const R = 260 * k * (1 + 0.05 * K.bump(t, at("gỉ", 5), 0.5));
+        mars(K.cx, K.cy, R, { spin: t * 0.3, faceOpts: { mouth: "grin", blink: blinkAt(t, T.end0 + 1.6, T.end0 + 3.2) } });
+        for (let i = 0; i < 6; i++) {
+          const a = t * 0.9 + i * (TAU / 6);
+          K.sparkle(K.cx + cos(a) * R * 1.35, K.cy + sin(a) * R * 1.25, 20 * k * (0.6 + 0.4 * sin(t * 5 + i)), i % 2 ? C.LEMON : "#FFB37A");
+        }
+        K.burst(K.cx, K.cy, t, at("gỉ", 5), R * 1.25, C.LEMON);
+      },
+      ui: (t) => K.headline("HÀNH TINH GỈ SÉT!", t, at("gỉ", 5) - 0.2, T.end + 1) },
+  ];
+
+  // Ground cross-section: grey rock with a thin red dust coat on top; at "underneath" the dust is brushed away.
+  function coatScene(t) {
+    const k = kk(), gy = groundY();
+    const coat = Easing.easeOutCubic(clamp((t - T.coat - 0.05) / 1.1));
+    const reveal = Easing.easeInOutCubic(clamp((t - T.under - 0.1) / 0.8));
+    const th = 26 * k * coat;
+    // falling dust onto the scene
+    const fall = 1 - smoothstep(at("thứ"), at("thứ") + 0.6, t);
+    if (fall > 0.01) for (const [a, b, c] of DUST.slice(0, 45)) {
+      const x = a * K.W, y = lerp(-20 * k, gy, (b + t * (0.25 + 0.2 * c)) % 1);
+      K.disc(x, y, (6 + 7 * c) * k, withAlpha("#D9603A", 0.9 * fall * smoothstep(T.coat, T.coat + 0.4, t)));
+    }
+    // red coat on the ground: a gap opens in the middle on "underneath"
+    const gapW = (K.P ? 380 : 560) * k * reveal;
+    g.save();
+    g.globalAlpha = 0.92 * coat;
+    g.fillStyle = "#B5502E";
+    g.fillRect(0, gy - 2 * k, K.W, K.H - gy + 2 * k);
+    g.restore();
+    g.fillStyle = "#D7643A";
+    g.fillRect(0, gy - 2 * k, K.cx - gapW / 2, th + 2 * k);
+    g.fillRect(K.cx + gapW / 2, gy - 2 * k, K.W - K.cx - gapW / 2, th + 2 * k);
+    // the dust is brushed away in a shallow scoop, showing grey rock below
+    if (reveal > 0.01) {
+      g.save();
+      g.beginPath(); g.rect(0, gy - 2 * k, K.W, K.H); g.clip();
+      K.ellipse(K.cx, gy - 2 * k, gapW / 2, (K.P ? 150 : 120) * k * reveal, "#6E6974");
+      g.restore();
+    }
+    // little dust piles pushed to the sides of the gap
+    if (reveal > 0.01) for (const s of [-1, 1]) K.ellipse(K.cx + s * (gapW / 2 + 10 * k), gy, 46 * k * reveal, 22 * k * reveal, "#C7552F");
+    // small rocks: red-dusted on top
+    const rk = [[K.cx - (K.P ? 340 : 520) * k, gy - 30 * k, 60 * k, 0.3], [K.cx + (K.P ? 330 : 520) * k, gy - 24 * k, 50 * k, 1.4]];
+    for (const [x, y, r, rot] of rk) {
+      K.rockPoly(x, y, r, RV, rot, "#6F6A72");
+      g.save();
+      g.beginPath(); g.rect(x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6 * coat); g.clip();
+      K.rockPoly(x, y, r, RV, rot, "#C7552F");
+      g.restore();
+    }
+    // Rocky the rock: grey inside, red dust on top; the dust slides off on "underneath"
+    const R = 165 * k, rx = K.cx, ry = gy - 135 * k;
+    const sq = K.bump(t, at("xám"), 0.45);
+    const fo = { mouth: t < at("lớp") ? "smile" : t < T.under ? "wow" : t < at("xám") ? "wow" : "grin", blink: blinkAt(t, T.coat + 0.6, at("xám") + 0.6), lookY: t < T.under ? -0.7 : 0.4 };
+    rocky(rx, ry, R * (1 + 0.04 * sq), { rust: 0, specks: 0, faceOn: false, base: "#6E6974" });
+    // dusty top layer (clipped to the rock), shrinks away during the reveal
+    g.save();
+    K.shapePath(rx, ry, R * (1 + 0.04 * sq), 2, 0.07, 2.3);
+    g.clip();
+    const dustH = R * 2 * coat * (1 - reveal);
+    g.fillStyle = "#C7552F";
+    g.fillRect(rx - R * 1.2, ry - R * 1.2, R * 2.4, dustH * 1.2);
+    g.restore();
+    K.face(rx, ry + R * 0.1, R / 200, fo);
+    // dust specks sliding off during the reveal
+    if (reveal > 0.01 && reveal < 0.99) for (let i = 0; i < 10; i++) {
+      const s = i % 2 ? 1 : -1;
+      K.disc(rx + s * R * (0.6 + 0.6 * reveal + 0.05 * i), ry - R * 0.4 + R * 1.1 * reveal + i * 4 * k, (5 + i % 4) * k, "#E8835A");
+    }
+  }
+
+  K.run(st, SCENES);
+</script></body></html>

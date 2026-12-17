@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why can't anything escape a black hole? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, exp } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,                 // "Black holes keep a secret: they're totally dark!"
+    ball: at("toss"),        // "Toss a ball up … Toss it faster … Super fast, and it could zoom off into space!"
+    squeeze: at("now"),      // "Now squeeze a giant star into a tiny ball."
+    pull: at("upclose"),     // "Up close, its pull gets so strong that you'd need to go faster than light to get away."
+    race: at("but"),         // "But nothing is faster than light!"
+    stay: at("so", 2),          // "So light that comes too close stays inside."
+    edge: at("scientists"),  // "Scientists call that edge the event horizon."
+    same: at("from"),        // "From far away, a black hole pulls just like any star."
+    far: at("and", 4),       // "And every one is far, far away!"
+  };
+
+  const st = K.createEpisode({ id: "0035-anything-escape-a-black-hole", title: "Why can't anything escape a black hole?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.25, "pop"], [at("secret"), "radar_ping"], [at("dark"), "chime"],
+      [T.ball, "whoosh"], [at("up"), "pop"], [at("down"), "click"],
+      [at("faster"), "pop"], [at("higher"), "click"],
+      [at("zoom") - 0.6, "riser"], [at("zoom"), "whoosh"], [at("space"), "chime"],
+      [T.squeeze, "whoosh"], [at("squeeze"), "riser"], [at("tiny"), "sub_drop"], [at("ball", 2), "pop"],
+      [T.pull, "whoosh"], [at("strong"), "sub_drop"], [at("faster", 2), "marker"],
+      [T.race, "whoosh"], [at("nothing") + 0.1, "riser"], [at("light", 2), "chime"],
+      [T.stay, "whoosh"], [at("close"), "pop"], [at("inside"), "click"],
+      [at("edge") - 0.1, "radar_ping"], [at("horizon"), "chime"],
+      [T.same, "whoosh"], [at("pulls", 2), "pop"], [at("star", 2), "chime"],
+      [T.far, "whoosh"], [at("far", 3) - 0.3, "riser"], [at("away", 3), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const rng = K.createRng("black-hole-0035");
+  const TILT = -0.16, FLAT = 0.3;
+  const SPECKS = Array.from({ length: 22 }, () => [rng() * TAU, 0.35 + rng() * 0.6, rng(), 0.5 + rng()]);
+
+  // ── Local drawings ─────────────────────────────────────────────────────────
+  // Face for the dark hero: like K.face, but with a light mouth so it reads on black.
+  function bhFace(x, y, s, o = {}) {
+    if (!(s > 0.005)) return;
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0 } = o;
+    const ex = 64 * s, ey = -18 * s, er = 30 * s, ML = "#F4ECFF";
+    for (const side of [-1, 1]) {
+      const open = 1 - 0.92 * blink;
+      K.ellipse(x + side * ex, y + ey, er, er * 1.18 * open, C.WHITE);
+      if (open > 0.3) {
+        K.disc(x + side * ex + look * 11 * s, y + ey + 5 * s + lookY * 9 * s, 17 * s, C.INK);
+        K.disc(x + side * ex + look * 11 * s + 6 * s, y + ey - 2 * s + lookY * 9 * s, 6 * s, C.WHITE);
+      }
+      K.ellipse(x + side * 100 * s, y + 34 * s, 22 * s, 13 * s, withAlpha(C.PINK, 0.6));
+    }
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = ML;
+    g.lineWidth = 10 * s;
+    if (mouth === "smile") {
+      g.beginPath(); g.arc(x, y + 22 * s, 38 * s, 0.18 * PI, 0.82 * PI); g.stroke();
+    } else if (mouth === "grin") {
+      g.fillStyle = ML;
+      g.beginPath(); g.arc(x, y + 22 * s, 44 * s, 0.05 * PI, 0.95 * PI); g.closePath(); g.fill();
+      K.ellipse(x, y + 52 * s, 20 * s, 10 * s, C.CORAL);
+    } else if (mouth === "wow") {
+      K.ellipse(x, y + 44 * s, 22 * s, 28 * s, ML);
+      K.ellipse(x, y + 52 * s, 13 * s, 12 * s, C.CORAL);
+    }
+    g.restore();
+  }
+
+  // Glowing ring of warm gas around the hole (one half: "back" or "front").
+  function ringHalf(x, y, Rb, half, alpha, t) {
+    if (alpha <= 0.01 || Rb < 1) return;
+    const [a0, a1] = half === "back" ? [PI, TAU] : [0, PI];
+    g.save();
+    g.globalAlpha *= alpha;
+    for (const [ri, ro, col] of [[1.3, 2.25, "#FF9A3C"], [1.38, 1.95, "#FFC75A"], [1.45, 1.7, "#FFF0A8"]]) {
+      g.beginPath();
+      g.ellipse(x, y, ro * Rb, ro * Rb * FLAT, TILT, a0, a1);
+      g.ellipse(x, y, ri * Rb, ri * Rb * FLAT, TILT, a1, a0, true);
+      g.closePath();
+      g.fillStyle = col;
+      g.fill();
+    }
+    // little swirling glints
+    for (let i = 0; i < 6; i++) {
+      const a = t * 0.9 + i * (TAU / 6);
+      const front = sin(a) > 0;
+      if ((half === "front") !== front) continue;
+      const r = 1.8 * Rb, px = cos(a) * r, py = sin(a) * r * FLAT;
+      K.sparkle(x + px * cos(TILT) - py * sin(TILT), y + px * sin(TILT) + py * cos(TILT), Rb * 0.13, "#FFFFFF");
+    }
+    g.restore();
+  }
+
+  // The hero: a friendly black hole (dark ball + bright rim + gas ring + face).
+  function blackHole(x, y, Rb, t, o = {}) {
+    if (Rb < 1) return;
+    const { ring = 1, faceOpts = { mouth: "smile" }, sx = 1, sy = 1, rim = 1 } = o;
+    K.glow(x, y, Rb * 3.4, "#B784FF", 0.32);
+    K.glow(x, y, Rb * 2.3, C.ORANGE, 0.22 * ring);
+    ringHalf(x, y, Rb, "back", ring, t);
+    g.save();
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.glow(0, 0, Rb * 1.35, "#FFE7A8", 0.55 * rim);
+    K.disc(0, 0, Rb, "#06041A");
+    g.lineWidth = max(2, Rb * 0.07);
+    g.strokeStyle = withAlpha("#FFE7A8", 0.9 * rim);
+    g.beginPath(); g.arc(0, 0, Rb, 0, TAU); g.stroke();
+    if (faceOpts) bhFace(0, -Rb * 0.28, Rb / 235, faceOpts);
+    g.restore();
+    ringHalf(x, y, Rb, "front", ring, t);
+  }
+
+  function ballToy(x, y, r) {
+    if (r < 1) return;
+    K.disc(x, y, r, C.CORAL);
+    g.save();
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip();
+    K.ellipse(x, y, r * 1.1, r * 0.28, C.LEMON, -0.5);
+    g.restore();
+    K.disc(x - r * 0.35, y - r * 0.35, r * 0.25, "rgba(255,255,255,0.55)");
+    g.lineWidth = max(2, r * 0.12); g.strokeStyle = C.INK;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+  }
+
+  function rocket(x, y, s) {
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    // flame
+    K.ellipse(-78, 0, 34 + 6 * sin(x * 0.05), 14, C.ORANGE);
+    K.ellipse(-70, 0, 20, 8, C.LEMON);
+    // fins
+    g.fillStyle = C.CORAL; g.strokeStyle = C.INK; g.lineWidth = 5;
+    for (const sd of [-1, 1]) {
+      g.beginPath(); g.moveTo(-40, sd * 18); g.lineTo(-62, sd * 44); g.lineTo(-20, sd * 20); g.closePath(); g.fill(); g.stroke();
+    }
+    K.roundRect(-55, -22, 95, 44, 20, "#F2F4FF", C.INK, 5);
+    g.beginPath(); g.moveTo(38, -20); g.quadraticCurveTo(80, -4, 82, 0); g.quadraticCurveTo(80, 4, 38, 20); g.closePath();
+    g.fillStyle = C.CORAL; g.fill(); g.stroke();
+    K.disc(8, 0, 11, C.SKY); g.lineWidth = 4; g.beginPath(); g.arc(8, 0, 11, 0, TAU); g.stroke();
+    g.restore();
+  }
+
+  // A beam of light: bright head with a streak behind it (pointing angle a).
+  function beam(x, y, a, len, w, alpha = 1) {
+    if (alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    const tx = x - cos(a) * len, ty = y - sin(a) * len;
+    const grd = g.createLinearGradient(tx, ty, x, y);
+    grd.addColorStop(0, withAlpha("#FFF6C8", 0));
+    grd.addColorStop(1, withAlpha("#FFF6C8", 0.95));
+    g.strokeStyle = grd; g.lineWidth = w; g.lineCap = "round";
+    g.beginPath(); g.moveTo(tx, ty); g.lineTo(x, y); g.stroke();
+    K.glow(x, y, w * 3.2, "#FFF6C8", 0.7);
+    K.sparkle(x, y, w * 1.4, "#FFFFFF");
+    g.restore();
+  }
+
+  function dashedCircle(x, y, r, t, color, alpha, width) {
+    if (alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.setLineDash([16 * K.u, 13 * K.u]);
+    g.lineDashOffset = -t * 50 * K.u;
+    g.strokeStyle = color; g.lineWidth = width;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    g.restore();
+  }
+
+  // ── Ball toss physics (scene 2) ────────────────────────────────────────────
+  const earthPos = () => { const k = kk(); return [K.cx, K.cy + (K.P ? 300 : 260) * k, (K.P ? 190 : 165) * k]; };
+  function ballPos(t) {
+    const k = kk();
+    const [ex, ey, ER] = earthPos();
+    const br = 34 * k, surf = ey - ER - br;
+    const throws = [[at("up") - 0.2, at("toss", 2) - 0.05, 170 * k], [at("faster") - 0.15, at("super") - 0.05, (K.P ? 430 : 300) * k]];
+    for (const [t0, t1, h] of throws) {
+      if (t >= t0 && t < t1) { const q = (t - t0) / (t1 - t0); return [ex, surf - h * 4 * q * (1 - q), q < 0.5 ? -1 : 1]; }
+    }
+    const t3 = at("zoom") - 0.35;
+    if (t >= t3) { const d = t - t3; return [ex, surf - 1500 * k * (1 - exp(-d * 0.9)) - 120 * k * d, -1]; }
+    return [ex, surf, 0];
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const RB = () => (K.P ? 120 : 100) * kk();
+  const SCENES = [
+    // 1. Black holes keep a secret: they're totally dark!
+    { start: T.hook, end: T.ball,
+      draw: (t) => {
+        const Rb = RB() * K.pop(t, 0.1, 0.6);
+        const wig = K.bump(t, at("dark"), 0.45);
+        blackHole(K.cx, K.cy, Rb, t, { sx: 1 + 0.06 * wig, sy: 1 - 0.05 * wig, rim: 1 - 0.5 * wig,
+          faceOpts: { mouth: t < at("totally") ? "smile" : "grin", look: t < at("totally") ? -0.8 * smoothstep(at("secret") - 0.3, at("secret"), t) : 0,
+            blink: blinkAt(t, 0.9, at("dark") + 0.35) } });
+        K.burst(K.cx, K.cy, t, at("dark"), RB() * 2.4, C.LEMON);
+      },
+      ui: (t) => {
+        K.headline("SHH… A SECRET!", t, at("secret") - 0.2, at("totally") - 0.05, C.WHITE);
+        K.headline("TOTALLY DARK!", t, at("totally"), T.ball);
+      } },
+
+    // 2. Toss a ball up… faster… super fast and it zooms off into space.
+    { start: T.ball, end: T.squeeze,
+      draw: (t) => {
+        const k = kk();
+        const [ex, ey, ER] = earthPos();
+        const [bx, by, dir] = ballPos(t);
+        const zoomOut = smoothstep(at("zoom"), at("space") + 0.4, t);
+        K.body(ex, ey, ER, { spin: t * 0.25, faceOn: true, faceOpts: {
+          mouth: t > at("zoom") ? "wow" : t > at("faster") ? "grin" : "smile",
+          lookY: clamp((by - (ey - ER)) / (ER * 1.6), -1, 0.2), blink: blinkAt(t, T.ball + 0.5, at("higher") + 0.2) } });
+        // trail when zooming
+        if (zoomOut > 0.01) K.flowLine([[ex, ey - ER - 10 * k], [bx, by + 30 * k]], t, C.LEMON, 0.8 * (1 - smoothstep(at("space") + 0.3, T.squeeze, t)), 9);
+        ballToy(bx, by, 34 * k);
+        // gravity arrow pointing back down to Earth while the ball flies
+        const fly = dir !== 0 && t < at("zoom") - 0.35 ? 1 : 0;
+        if (fly) K.arrow(bx, by + 40 * k, bx, by + 110 * k, 13 * k, C.CYAN, 1);
+        if (dir === -1 && t >= at("zoom") - 0.35) K.arrow(bx + 60 * k, by + 60 * k, bx + 60 * k, by - 30 * k, 13 * k, C.LEMON, 1 - smoothstep(at("space"), at("space") + 0.4, t));
+        K.burst(bx, max(by, K.P ? 420 : 200), t, at("space"), 70 * k, C.LEMON);
+      },
+      ui: (t) => {
+        const k = kk();
+        const [bx, by, dir] = ballPos(t);
+        K.headline("GRAVITY PULLS BACK", t, at("gravity") - 0.1, at("toss", 2) - 0.05, C.GOLD, K.P ? 80 : 72);
+        K.headline("FASTER = HIGHER", t, at("faster") - 0.05, at("super") - 0.05);
+        K.headline("ZOOM! INTO SPACE", t, at("super"), T.squeeze, C.LEMON);
+        if (t < at("toss", 2)) K.label("GRAVITY", bx + 150 * k, by + 80 * k, t, at("gravity"), at("toss", 2) - 0.1, { size: K.P ? 48 : 44, color: C.CYAN });
+      } },
+
+    // 3. Now squeeze a giant star into a tiny ball.
+    { start: T.squeeze, end: T.pull,
+      draw: (t) => {
+        const k = kk();
+        const q = Easing.easeInOutCubic(clamp((t - at("squeeze") - 0.1) / (at("ball", 2) - at("squeeze"))));
+        const R = lerp(190 * k, RB() * 0.9, q);
+        const starA = 1 - smoothstep(0.65, 0.95, q);
+        const bhA = smoothstep(0.7, 1, q);
+        if (bhA > 0.01) {
+          g.save(); g.globalAlpha = bhA;
+          blackHole(K.cx, K.cy, R, t, { ring: bhA, faceOpts: { mouth: "grin", blink: blinkAt(t, at("ball", 2) + 0.4) } });
+          g.restore();
+        }
+        if (starA > 0.01) {
+          g.save(); g.globalAlpha = starA;
+          const shake = q > 0.05 && q < 0.9 ? 4 * k * sin(t * 60) : 0;
+          K.sun(K.cx + shake, K.cy, R, t, K.pop(t, T.squeeze, 0.45), { mouth: q > 0.05 ? "wow" : "smile", blink: blinkAt(t, T.squeeze + 0.5) });
+          g.restore();
+        }
+        // squeeze arrows pointing in from all sides
+        const ar = smoothstep(at("squeeze") - 0.2, at("squeeze") + 0.2, t) * (1 - smoothstep(at("ball", 2), at("ball", 2) + 0.4, t));
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * TAU + PI / 8;
+          const r0 = R * 1.45 + 110 * k, r1 = R * 1.45 + 20 * k;
+          K.arrow(K.cx + cos(a) * r0, K.cy + sin(a) * r0, K.cx + cos(a) * r1, K.cy + sin(a) * r1, 14 * k, C.CYAN, ar);
+        }
+        K.burst(K.cx, K.cy, t, at("ball", 2), RB() * 2.2, "#E6D6FF");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("SQUEEZE IT TINY!", t, at("squeeze") - 0.1, T.pull);
+        K.label("GIANT STAR", K.cx, K.cy + 345 * k, t, at("giant") - 0.1, at("tiny"), { size: K.P ? 54 : 48, color: C.GOLD });
+        K.label("TINY BALL", K.cx, K.cy + 245 * k, t, at("ball", 2) - 0.05, T.pull, { size: K.P ? 54 : 48, color: "#E6D6FF" });
+      } },
+
+    // 4. Up close, its pull gets so strong… faster than light to get away.
+    { start: T.pull, end: T.race,
+      draw: (t) => {
+        const k = kk(), Rb = RB();
+        const sq = K.bump(t, at("strong"), 0.45);
+        blackHole(K.cx, K.cy, Rb, t, { ring: 0.8, sx: 1 - 0.05 * sq, sy: 1 + 0.05 * sq,
+          faceOpts: { mouth: t < at("strong") ? "smile" : "wow", blink: blinkAt(t, T.pull + 0.4, at("away") + 0.2) } });
+        // pull arrows: weaker far away, stronger up close
+        const grow = smoothstep(at("pull") - 0.2, at("strong") + 0.3, t);
+        const rings = [[3.15, 9, 34, 0.55, 0], [2.4, 15, 70, 1, PI / 8]];
+        for (const [rr, w, len, a0, off] of rings) {
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * TAU + off;
+            const r0 = rr * Rb, L = len * k * lerp(0.4, 1, grow);
+            K.arrow(K.cx + cos(a) * r0, K.cy + sin(a) * r0, K.cx + cos(a) * (r0 - L), K.cy + sin(a) * (r0 - L), w * k, C.CYAN, a0 * smoothstep(T.pull, T.pull + 0.4, t));
+          }
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("SUPER STRONG PULL", t, at("pull") - 0.1, T.race, C.GOLD, K.P ? 84 : 76);
+        K.label("NEED: FASTER THAN LIGHT", K.cx, K.cy + 3.6 * RB(), t, at("faster", 2) - 0.1, T.race, { size: K.P ? 50 : 46, color: C.LEMON });
+      } },
+
+    // 5. But nothing is faster than light!
+    { start: T.race, end: T.stay,
+      draw: (t) => {
+        const k = kk(), d = t - T.race;
+        const span = K.W + 600 * k;
+        const lx = -200 * k + ((d * 1.15 * span) % span);
+        const rx = K.W * 0.12 + d * 210 * k;
+        const ly = K.cy - 110 * k, ry = K.cy + 130 * k;
+        // speed lines
+        for (let i = 0; i < 5; i++) {
+          const y = K.cy - 300 * k + i * 140 * k;
+          K.flowLine([[0, y], [K.W, y]], t * 3, "#FFFFFF", 0.12, 4);
+        }
+        rocket(rx, ry, 1.3 * k);
+        beam(lx, ly, 0, 420 * k, 22 * k, 1);
+      },
+      ui: (t) => {
+        const k = kk(), d = t - T.race;
+        const span = K.W + 600 * k;
+        const lx = -200 * k + ((d * 1.15 * span) % span);
+        const rx = K.W * 0.12 + d * 210 * k;
+        K.headline("NOTHING BEATS LIGHT!", t, T.race + 0.05, T.stay, C.GOLD, K.P ? 80 : 76);
+        K.label("LIGHT", clamp(lx - 120 * k, 120 * k, K.W - 120 * k), K.cy - 200 * k, t, T.race + 0.1, T.stay, { size: K.P ? 54 : 48, color: "#FFF6C8" });
+        K.label("ROCKET", max(rx, 140 * k), K.cy + 240 * k, t, T.race + 0.3, T.stay, { size: K.P ? 46 : 42, color: C.WHITE });
+      } },
+
+    // 6. So light that comes too close stays inside.
+    // 7. Scientists call that edge the event horizon.
+    { start: T.stay, end: T.same,
+      draw: (t) => {
+        const k = kk(), Rb = RB() * 1.25;
+        const d = t - T.stay;
+        const show = smoothstep(T.stay, T.stay + 0.4, t);
+        // escaping light, starting just outside the edge
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * TAU + PI / 8;
+          const r = Rb * 1.18 + ((d * 300 * k + i * 70 * k) % (420 * k));
+          const fade = 1 - smoothstep(Rb * 1.18 + 300 * k, Rb * 1.18 + 420 * k, r);
+          beam(K.cx + cos(a) * r, K.cy + sin(a) * r, a, 55 * k, 9 * k, show * fade);
+        }
+        blackHole(K.cx, K.cy, Rb, t, { ring: 0.3, faceOpts: { mouth: t < at("edge") ? "smile" : "grin", look: t < at("edge") ? 0 : 0.6, lookY: t < at("edge") ? 0 : 0.6,
+          blink: blinkAt(t, T.stay + 0.8, at("horizon") + 0.5) } });
+        // light inside drifts toward the middle and stays in
+        const inA = smoothstep(at("close") - 0.2, at("close") + 0.3, t);
+        for (const [a0, r0, ph, sp] of SPECKS) {
+          const q = (ph + d * 0.35 * sp) % 1;
+          const r = Rb * r0 * (1 - q) * 0.95;
+          const a = a0 + q * 1.2;
+          const y = K.cy + sin(a) * r;
+          K.disc(K.cx + cos(a) * r, y, 5 * k, withAlpha("#FFF6C8", 0.75 * inA * (1 - q)));
+        }
+        // the edge
+        const eA = smoothstep(at("close") - 0.1, at("close") + 0.3, t);
+        const pulse = 1 + 0.4 * K.bump(t, at("edge"), 0.6);
+        K.glow(K.cx, K.cy, Rb * 1.25, C.CYAN, 0.18 * eA * pulse);
+        dashedCircle(K.cx, K.cy, Rb * 1.03, t, C.CYAN, eA, 7 * k * pulse);
+        const hz = smoothstep(at("horizon") - 0.2, at("horizon") + 0.2, t);
+        if (hz > 0.01) {
+          const ax = K.cx + Rb * 1.9, ay = K.cy + Rb * 1.55;
+          K.arrow(ax, ay, K.cx + Rb * 0.8, K.cy + Rb * 0.8, 12 * k, C.CYAN, hz);
+        }
+      },
+      ui: (t) => {
+        const k = kk(), Rb = RB() * 1.25;
+        K.headline("TOO CLOSE? IT STAYS", t, at("too") - 0.1, at("edge") - 0.15, C.GOLD, K.P ? 80 : 74);
+        K.headline("THE EVENT HORIZON", t, at("edge") - 0.1, T.same, C.CYAN, K.P ? 80 : 74);
+        K.label("THE EDGE", K.cx + Rb * 1.9, K.cy + Rb * 1.55 + 60 * k, t, at("edge"), T.same, { size: K.P ? 50 : 44, color: C.CYAN });
+      } },
+
+    // 8. From far away, a black hole pulls just like any star.
+    { start: T.same, end: T.far,
+      draw: (t) => {
+        const k = kk(), dx = (K.P ? 250 : 380) * k, orb = (K.P ? 165 : 170) * k;
+        const pop = K.pop(t, T.same + 0.05, 0.5);
+        for (const side of [-1, 1]) {
+          const x = K.cx + side * dx, y = K.cy;
+          dashedCircle(x, y, orb * pop, t, "#FFFFFF", 0.45, 5 * k);
+          if (side < 0) K.sun(x, y, 50 * k, t, pop, { mouth: "smile", blink: blinkAt(t, T.same + 1.2) });
+          else blackHole(x, y, 30 * k * pop, t, { ring: 1, faceOpts: { mouth: t > at("star", 2) ? "grin" : "smile", blink: blinkAt(t, T.same + 1.8) } });
+          const a = -PI / 2 + (t - T.same) * 1.1;
+          const px = x + cos(a) * orb * pop, py = y + sin(a) * orb * pop;
+          K.body(px, py, 30 * k * pop, { fill: C.MINT, rim: "#3C8A6A", faceOn: false });
+          if (pop > 0.9) {
+            const pa = smoothstep(at("pulls", 2) - 0.2, at("pulls", 2) + 0.2, t);
+            K.arrow(px - cos(a) * 36 * k, py - sin(a) * 36 * k, px - cos(a) * 95 * k, py - sin(a) * 95 * k, 11 * k, C.CYAN, pa);
+          }
+        }
+        K.burst(K.cx, K.cy, t, at("star", 2), 140 * k, C.LEMON);
+      },
+      ui: (t) => {
+        const k = kk(), dx = (K.P ? 250 : 380) * k, orb = (K.P ? 165 : 170) * k;
+        K.headline("FAR AWAY: SAME PULL", t, at("away", 2) - 0.1, T.far, C.GOLD, K.P ? 80 : 74);
+        K.label("STAR", K.cx - dx, K.cy + orb + 70 * k, t, at("star", 2) - 0.6, T.far, { size: K.P ? 46 : 42, color: C.GOLD });
+        K.label("BLACK HOLE", K.cx + dx, K.cy + orb + 70 * k, t, at("black", 2) - 0.1, T.far, { size: K.P ? 46 : 42, color: "#E6D6FF" });
+      } },
+
+    // 9. And every one is far, far away!
+    { start: T.far, end: T.end + 1,
+      draw: (t) => {
+        const k = kk();
+        const out = smoothstep(T.far, at("far", 3) + 0.3, t);
+        const ex = K.cx - (K.P ? 250 : 420) * k, ey = K.cy + (K.P ? 230 : 150) * k;
+        const bx = lerp(K.cx + 120 * k, K.cx + (K.P ? 300 : 500) * k, out), by = lerp(K.cy - 60 * k, K.cy - (K.P ? 300 : 200) * k, out);
+        const pts = [];
+        for (let i = 0; i <= 20; i++) { const q = i / 20; pts.push([lerp(ex + 110 * k, bx - 50 * k, q), lerp(ey - 60 * k, by + 30 * k, q) - sin(q * PI) * 60 * k]); }
+        K.flowLine(pts, t, "#FFFFFF", 0.6 * smoothstep(at("far", 2) - 0.2, at("far", 2) + 0.3, t), 7);
+        blackHole(bx, by, lerp(70, 32, out) * k, t, { ring: 1, faceOpts: { mouth: "grin", blink: blinkAt(t, T.far + 1.0) } });
+        const hop = K.bump(t, at("away", 3), 0.5);
+        K.body(ex, ey - 20 * k * hop, 130 * k * K.pop(t, T.far, 0.5), { spin: t * 0.25, faceOn: true, faceOpts: { mouth: "grin", look: 0.6, lookY: -0.5, blink: blinkAt(t, T.far + 1.6) } });
+        for (let i = 0; i < 6; i++) {
+          const a = t * 0.8 + i * (TAU / 6);
+          K.sparkle(ex + cos(a) * 185 * k, ey + sin(a) * 185 * k, 14 * k * (0.6 + 0.4 * sin(t * 4 + i)), i % 2 ? C.LEMON : "#DFF4FF");
+        }
+        K.burst(ex, ey, t, at("away", 3), 180 * k, C.LEMON);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("FAR, FAR AWAY!", t, at("every") - 0.1, T.end + 1);
+        K.label("US", K.cx - (K.P ? 250 : 420) * k, K.cy + (K.P ? 230 : 150) * k + 175 * k, t, T.far + 0.3, T.end + 1, { size: K.P ? 50 : 44, color: C.WHITE });
+      } },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+  "id": "0056-people-on-the-other-side-of-earth",
+  "question": "Why don't people on the other side of Earth fall off?",
+  "gist": "Gravity pulls everything toward the center of Earth, so down is always toward the ground beneath your feet.",
+  "age": "4-6",
+  "category": "earth",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.192
+}
