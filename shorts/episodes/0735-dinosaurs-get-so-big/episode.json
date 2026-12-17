@@ -1,0 +1,14 @@
+{
+  "id": "0735-dinosaurs-get-so-big",
+  "question": "Why did dinosaurs get so big?",
+  "gist": "Big bodies helped plant eaters reach high leaves and stay safe, and dinosaurs had light hollow bones and efficient lungs.",
+  "age": "4-6",
+  "category": "dinosaurs",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.648
+}

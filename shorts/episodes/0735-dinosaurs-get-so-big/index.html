@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why did dinosaurs get so big? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    big: at("being"),        // "Being big helped plant eaters like Dottie."
+    reach: at("her"),        // "Her long neck reached leaves that smaller animals couldn't."
+    safe: at("and"),         // "And her giant body was too big for most hunters to bother."
+    how: at("but"),          // "But how did such a huge body work?"
+    bones: at("here's"),     // "Here's the surprise: … bones were full of air pockets, so they were strong but light."
+    lungs: at("and", 3),     // "And her lungs worked like a bird's, pushing fresh air through in one direction."
+    sacs: at("scientists"),  // "Scientists call those air pockets air sacs."
+    fin: at("light", 2),     // "Light bones, big breaths, giant dino!"
+  };
+
+  const st = K.createEpisode({ id: "0735-dinosaurs-get-so-big", title: "Why did dinosaurs get so big?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("dottie"), "pop"], [at("stretching"), "riser", 0.5], [at("munch"), "pop"],
+      [T.big, "whoosh"], [at("big"), "pop"], [at("dottie", 2), "chime", 0.6],
+      [T.reach, "whoosh"], [at("reached"), "pop"], [at("smaller"), "click"],
+      [T.safe, "whoosh"], [at("giant"), "sub_drop", 0.6], [at("hunters"), "pop"], [at("bother"), "whoosh", 0.5],
+      [T.how, "whoosh"], [at("huge"), "marker"],
+      [T.bones - 0.4, "riser"], [T.bones, "whoosh"], [at("pockets"), "pop"], [at("strong"), "stamp", 0.6], [at("light"), "chime"],
+      [T.lungs, "whoosh"], [at("bird's"), "pop"], [at("pushing"), "whoosh", 0.4], [at("direction"), "click"],
+      [T.sacs, "radar_ping", 0.6], [at("sacs"), "chime"],
+      [T.fin, "whoosh"], [at("breaths"), "pop"], [at("dino"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("dino-big-0735");
+  const LEAFBITS = Array.from({ length: 14 }, () => [rng(), rng(), rng()]);
+  const FERNS = Array.from({ length: 9 }, () => [rng(), rng(), rng()]);
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  // ── Layout ─────────────────────────────────────────────────────────────────
+  const GF = () => (K.P ? 0.68 : 0.8);          // ground line as fraction of H
+  const groundY = () => K.H * GF() + 18 * K.u;
+  const U0 = () => 165 * kk();                  // Dottie's size unit
+
+  // ── Background: prehistoric meadow ─────────────────────────────────────────
+  function meadow(t) {
+    K.skyBackground(t, { ground: GF(), top: "#7FD8F0", bottom: "#E3F7D8", grass: "#7FCB5A", grassDark: "#5BAA44" });
+    const { W, H, u } = K;
+    // far hills + a friendly volcano-free horizon
+    g.fillStyle = "#A9DB8C";
+    g.beginPath();
+    g.moveTo(0, H * GF());
+    for (let i = 0; i <= 30; i++) g.lineTo((i / 30) * W, H * GF() - (40 + 50 * sin(i * 0.55) + 25 * sin(i * 1.3)) * u);
+    g.lineTo(W, H * GF());
+    g.closePath();
+    g.fill();
+    // little ferns on the ground
+    for (const [a, b, c] of FERNS) fern(a * W, groundY() + (10 + b * 40) * u, (30 + 30 * c) * u);
+  }
+  function fern(x, y, s) {
+    g.save();
+    g.strokeStyle = "#3E8F3A";
+    g.lineWidth = max(2, s * 0.12);
+    for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) {
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + sin(a) * s * 0.6, y - s * 0.8, x + sin(a) * s * 1.1, y - cos(a) * s * 0.9);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  // A tall tree with a leafy canopy (cx, top of canopy) — the treetop leaves Dottie eats.
+  function tree(x, yb, h, r, t) {
+    const k = kk();
+    K.roundRect(x - 30 * k, yb - h, 60 * k, h, 18 * k, "#9A6B45", C.INK, 6 * k);
+    g.save();
+    g.strokeStyle = "#7A5233"; g.lineWidth = 6 * k;
+    for (let i = 1; i < 6; i++) { const y = yb - h * (i / 6); g.beginPath(); g.moveTo(x - 14 * k, y); g.lineTo(x + 6 * k, y - 18 * k); g.stroke(); }
+    g.restore();
+    const cy = yb - h;
+    for (const [dx, dy, rr, col] of [[-0.75, 0.2, 0.6, "#3FA35A"], [0.75, 0.15, 0.62, "#3FA35A"], [0, -0.3, 0.8, "#4DBE68"], [-0.4, 0.35, 0.55, "#58C977"], [0.45, 0.35, 0.55, "#58C977"]]) {
+      K.disc(x + dx * r, cy + dy * r + sin(t * 1.5 + dx) * 3 * k, rr * r + 6 * k, C.INK);
+    }
+    for (const [dx, dy, rr, col] of [[-0.75, 0.2, 0.6, "#3FA35A"], [0.75, 0.15, 0.62, "#3FA35A"], [0, -0.3, 0.8, "#4DBE68"], [-0.4, 0.35, 0.55, "#58C977"], [0.45, 0.35, 0.55, "#58C977"]]) {
+      K.disc(x + dx * r, cy + dy * r + sin(t * 1.5 + dx) * 3 * k, rr * r, col);
+    }
+    for (let i = 0; i < 5; i++) K.ellipse(x + (i - 2) * r * 0.35, cy - r * 0.2 + (i % 2) * r * 0.3, r * 0.12, r * 0.07, "#8FE39A", 0.5);
+  }
+
+  // ── Dottie the long-necked dinosaur (a sauropod) ───────────────────────────
+  // x = hip-ish centre, yb = feet on ground, U = size unit. neck: 0.6 short .. 1.4 stretched.
+  // Faces right. Returns head position so other things can line up with her mouth.
+  function dino(x, yb, U, o = {}) {
+    const { neck = 1, faceOpts = { mouth: "smile" }, fill = "#5CC9A7", rim = "#2E8A6E", belly = "#BFEFD9", spots = "#3FAE8C",
+      xray = 0, walk = 0, sx = 1, alpha = 1, headTilt = 0 } = o;
+    const P = (px, py) => [x + px * U * sx, yb + py * U];
+    g.save();
+    g.globalAlpha *= alpha;
+    const lw = max(4, U * 0.05);
+    const bodyFill = lerpColor(fill, "#2C4F86", xray);
+    const bodyRim = lerpColor(rim, "#9FE3FF", xray);
+    // geometry
+    const neckBase = P(0.85, -1.55);
+    const head = P(0.9 + 0.55 * neck, -1.6 - 2.0 * neck);
+    const ctrl = P(1.5 + 0.1 * neck, -1.6 - 1.2 * neck);
+    // tail
+    const tail = () => {
+      g.beginPath();
+      const [a0x, a0y] = P(-0.9, -1.6), [a1x, a1y] = P(-0.9, -0.85);
+      const [tx, ty] = P(-2.75, -0.55 + 0.08 * sin(walk * 2));
+      const [c1x, c1y] = P(-1.9, -1.6), [c2x, c2y] = P(-1.7, -0.75);
+      g.moveTo(a0x, a0y);
+      g.quadraticCurveTo(c1x, c1y, tx, ty);
+      g.quadraticCurveTo(c2x, c2y, a1x, a1y);
+      g.closePath();
+    };
+    // legs (back pair darker, drawn first)
+    const leg = (px, ph, front) => {
+      const lift = max(0, sin(walk * PI * 2 + ph)) * 0.12;
+      const [lx, ly] = P(px, -1.0);
+      const w = 0.34 * U, h = (1.0 - lift) * U;
+      K.roundRect(lx - w / 2, ly, w, h, w * 0.4, front ? bodyFill : lerpColor(bodyFill, "#16123A", 0.18), bodyRim, lw);
+      if (xray < 0.5) for (let i = -1; i <= 1; i++) K.ellipse(lx + i * w * 0.27, ly + h - w * 0.06, w * 0.11, w * 0.08, "#F4EBD2");
+    };
+    leg(-0.55, PI, false); leg(0.55, 0, false);
+    // neck (thick stroke with outline)
+    const neckPath = () => { g.beginPath(); g.moveTo(...neckBase); g.quadraticCurveTo(...ctrl, ...head); };
+    g.lineCap = "round";
+    neckPath(); g.strokeStyle = bodyRim; g.lineWidth = 0.5 * U + lw * 2; g.stroke();
+    tail(); g.fillStyle = bodyFill; g.fill(); g.lineWidth = lw; g.strokeStyle = bodyRim; g.stroke();
+    // body
+    const [bx, by] = P(0, -1.3);
+    K.ellipse(bx, by, 1.25 * U, 0.78 * U, bodyRim);
+    K.ellipse(bx, by, 1.25 * U - lw, 0.78 * U - lw, bodyFill);
+    neckPath(); g.strokeStyle = bodyFill; g.lineWidth = 0.5 * U; g.stroke();
+    if (xray < 0.5) {
+      // belly + spots
+      K.ellipse(bx + 0.1 * U * sx, by + 0.38 * U, 0.95 * U, 0.3 * U, belly);
+      for (const [px, py, r] of [[-0.6, -1.7, 0.14], [-0.15, -1.85, 0.18], [0.35, -1.78, 0.13], [-0.35, -1.45, 0.1], [0.15, -1.5, 0.09]]) {
+        const [sx2, sy2] = P(px, py);
+        K.ellipse(sx2, sy2, r * U, r * U * 0.7, spots);
+      }
+    }
+    leg(-0.35, 0, true); leg(0.75, PI, true);
+    // head
+    const hr = 0.42 * U;
+    g.save();
+    g.translate(head[0], head[1]);
+    g.rotate(headTilt);
+    K.ellipse(0.12 * U * sx, 0.06 * U, hr * 1.25 + lw, hr * 0.92 + lw, bodyRim);
+    K.ellipse(0.12 * U * sx, 0.06 * U, hr * 1.25, hr * 0.92, bodyFill);
+    K.disc(0.55 * U * sx, -0.02 * U, 0.03 * U, C.INK); // nostril
+    K.face(0, 0.02 * U, hr / 150, { cheeks: true, look: 0.5 * sx, ...faceOpts });
+    g.restore();
+    g.restore();
+    return { head, neckBase, ctrl, body: [bx, by], P };
+  }
+
+  // A smaller plant-eating dino friend (little two-legged herbivore).
+  function smallDino(x, yb, U, o = {}) {
+    const { fill = "#FFB44C", rim = "#C0721E", faceOpts = { mouth: "smile" }, sx = 1, hop = 0 } = o;
+    const y = yb - hop * U;
+    const lw = max(3, U * 0.06);
+    g.save();
+    // tail
+    g.beginPath();
+    g.moveTo(x - 0.3 * U * sx, y - 0.9 * U);
+    g.quadraticCurveTo(x - 1.1 * U * sx, y - 0.9 * U, x - 1.4 * U * sx, y - 0.55 * U);
+    g.quadraticCurveTo(x - 0.9 * U * sx, y - 0.55 * U, x - 0.2 * U * sx, y - 0.5 * U);
+    g.closePath();
+    g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = rim; g.stroke();
+    for (const dx of [-0.2, 0.2]) K.roundRect(x + dx * U * sx - 0.12 * U, y - 0.55 * U, 0.24 * U, 0.55 * U + hop * U, 0.1 * U, fill, rim, lw);
+    K.ellipse(x, y - 0.8 * U, 0.6 * U + lw, 0.45 * U + lw, rim);
+    K.ellipse(x, y - 0.8 * U, 0.6 * U, 0.45 * U, fill);
+    K.ellipse(x + 0.05 * U * sx, y - 0.68 * U, 0.4 * U, 0.2 * U, "#FFE2AE");
+    const hx = x + 0.55 * U * sx, hy = y - 1.35 * U;
+    K.disc(hx, hy, 0.45 * U + lw, rim);
+    K.disc(hx, hy, 0.45 * U, fill);
+    K.face(hx, hy, (0.45 * U) / 150, { look: 0.3 * sx, ...faceOpts });
+    g.restore();
+  }
+
+  // A small, cartoony meat-eater: chubby, short arms, worried face. Faces left by default (sx=-1).
+  function hunter(x, yb, U, o = {}) {
+    const { sx = -1, faceOpts = { mouth: "flat" }, walk = 0 } = o;
+    const fill = "#B48CE0", rim = "#6E49A8", lw = max(3, U * 0.06);
+    g.save();
+    g.beginPath();
+    g.moveTo(x - 0.2 * U * sx, y(-1.0));
+    g.quadraticCurveTo(x - 1.2 * U * sx, y(-1.1), x - 1.6 * U * sx, y(-0.9));
+    g.quadraticCurveTo(x - 1.0 * U * sx, y(-0.65), x - 0.1 * U * sx, y(-0.6));
+    g.closePath();
+    g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = rim; g.stroke();
+    function y(v) { return yb + v * U; }
+    for (const [dx, ph] of [[-0.15, 0], [0.2, PI]]) {
+      const lift = max(0, sin(walk * TAU + ph)) * 0.15;
+      K.roundRect(x + dx * U * sx - 0.13 * U, y(-0.7), 0.26 * U, (0.7 - lift) * U, 0.1 * U, fill, rim, lw);
+    }
+    K.ellipse(x, y(-0.95), 0.55 * U + lw, 0.5 * U + lw, rim, -0.3 * sx);
+    K.ellipse(x, y(-0.95), 0.55 * U, 0.5 * U, fill, -0.3 * sx);
+    K.ellipse(x + 0.1 * U * sx, y(-0.85), 0.32 * U, 0.3 * U, "#E6D6FA");
+    // tiny arms
+    g.strokeStyle = rim; g.lineWidth = 0.1 * U;
+    g.beginPath(); g.moveTo(x + 0.35 * U * sx, y(-1.05)); g.lineTo(x + 0.55 * U * sx, y(-0.9)); g.stroke();
+    const hx = x + 0.45 * U * sx, hy = y(-1.65);
+    K.ellipse(hx + 0.1 * U * sx, hy, 0.55 * U + lw, 0.45 * U + lw, rim);
+    K.ellipse(hx + 0.1 * U * sx, hy, 0.55 * U, 0.45 * U, fill);
+    K.face(hx, hy, (0.45 * U) / 150, { look: 0.4 * sx, ...faceOpts });
+    g.restore();
+  }
+
+  // A little songbird friend.
+  function bird(x, y, s, o = {}) {
+    const { flap = 0, faceOpts = { mouth: "smile" } } = o;
+    if (s < 1) return;
+    const lw = max(3, s * 0.08);
+    K.ellipse(x - s * 0.2, y + s * 0.05, s * 0.55, s * 0.22 + s * 0.25 * flap, "#E0447A", -0.6 + flap);
+    K.disc(x, y, s + lw, "#B8235A");
+    K.disc(x, y, s, "#FF6F9A");
+    K.ellipse(x + s * 0.1, y + s * 0.35, s * 0.55, s * 0.4, "#FFD0DE");
+    g.fillStyle = C.ORANGE;
+    g.beginPath(); g.moveTo(x + s * 0.9, y - s * 0.05); g.lineTo(x + s * 1.35, y + s * 0.08); g.lineTo(x + s * 0.9, y + s * 0.22); g.closePath(); g.fill();
+    K.ellipse(x - s * 0.3, y - s * 0.15, s * 0.45, s * 0.28, "#E0447A", -0.3 - flap * 0.8);
+    K.face(x + s * 0.15, y - s * 0.05, s / 190, { look: 0.5, ...faceOpts });
+  }
+
+  // A neck/back bone (vertebra), cut open to show the air pockets inside.
+  function vertebra(x, y, R, o = {}) {
+    const { holes = 1, faceOpts = { mouth: "smile" } } = o;
+    const bone = "#F6E9C8", rim = "#A88552", lw = max(4, R * 0.04);
+    g.save();
+    // spine on top + side wings
+    g.beginPath();
+    g.moveTo(x - R * 0.28, y - R * 0.2);
+    g.lineTo(x - R * 0.12, y - R * 0.95);
+    g.quadraticCurveTo(x, y - R * 1.08, x + R * 0.12, y - R * 0.95);
+    g.lineTo(x + R * 0.28, y - R * 0.2);
+    g.closePath();
+    g.fillStyle = bone; g.fill(); g.lineWidth = lw; g.strokeStyle = rim; g.stroke();
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(x + s * R * 0.4, y - R * 0.05);
+      g.quadraticCurveTo(x + s * R * 0.85, y - R * 0.35, x + s * R * 0.98, y - R * 0.18);
+      g.quadraticCurveTo(x + s * R * 0.8, y + R * 0.05, x + s * R * 0.42, y + R * 0.2);
+      g.closePath();
+      g.fillStyle = bone; g.fill(); g.stroke();
+    }
+    K.roundRect(x - R * 0.55, y - R * 0.25, R * 1.1, R * 0.95, R * 0.3, bone, rim, lw);
+    // air pockets
+    if (holes > 0.01) {
+      const hp = [[-0.32, 0.0, 0.13], [0.3, 0.02, 0.12], [-0.05, 0.45, 0.1], [-0.36, 0.42, 0.09], [0.34, 0.44, 0.1], [0, -0.62, 0.07], [0, -0.36, 0.08], [-0.72, -0.2, 0.07], [0.72, -0.2, 0.07]];
+      hp.forEach(([dx, dy, r], i) => {
+        const k = K.pop(holes * 1.4 - i * 0.05, 0, 0.6);
+        if (k <= 0.01) return;
+        K.ellipse(x + dx * R, y + dy * R, r * R * k + lw * 0.8, r * R * 0.8 * k + lw * 0.8, rim);
+        K.ellipse(x + dx * R, y + dy * R, r * R * k, r * R * 0.8 * k, "#BFE8FF");
+        K.disc(x + dx * R - r * R * 0.3 * k, y + dy * R - r * R * 0.25 * k, r * R * 0.22 * k, "rgba(255,255,255,0.8)");
+      });
+    }
+    K.face(x, y + R * 0.14, R / 420, { ...faceOpts, cheeks: true });
+    g.restore();
+  }
+
+  // Bird-style breathing inside Dottie: lungs (pink) + air sacs (blue balloons) + one-way loop.
+  function organs(d, U, t, o = {}) {
+    const { sacs = 1, flow = 1, glowSacs = 0, breathe = 0 } = o;
+    const P = d.P;
+    const pulse = 1 + 0.07 * sin(t * 3.2) * breathe;
+    // air sacs (front + back), drawn as soft balloons
+    const sacList = [[-0.5, -1.25, 0.42, 0.34], [-0.05, -1.05, 0.3, 0.26], [0.95, -1.75, 0.22, 0.2]];
+    sacList.forEach(([px, py, rx, ry], i) => {
+      const k = K.pop(sacs * 1.5 - i * 0.15, 0, 0.5) * pulse;
+      if (k <= 0.01) return;
+      const [x, y] = P(px, py);
+      if (glowSacs > 0.01) K.glow(x, y, rx * U * 2.2, "#9FE8FF", 0.7 * glowSacs);
+      K.ellipse(x, y, rx * U * k + 5 * kk(), ry * U * k + 5 * kk(), "#1A6BAE");
+      K.ellipse(x, y, rx * U * k, ry * U * k, "#8FD8FF");
+      K.ellipse(x - rx * U * 0.35 * k, y - ry * U * 0.35 * k, rx * U * 0.22 * k, ry * U * 0.18 * k, "rgba(255,255,255,0.8)");
+    });
+    // lungs
+    const [lx, ly] = P(0.45, -1.42);
+    // windpipe branching into two lungs (kept apart so they don't read as a heart)
+    g.save(); g.strokeStyle = "#FF8FB0"; g.lineWidth = 0.06 * U; g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(lx, ly - 0.45 * U); g.lineTo(lx, ly - 0.15 * U);
+    g.lineTo(lx - 0.14 * U, ly - 0.03 * U); g.moveTo(lx, ly - 0.15 * U); g.lineTo(lx + 0.14 * U, ly - 0.03 * U);
+    g.stroke(); g.restore();
+    for (const dx of [-0.2, 0.2]) {
+      K.ellipse(lx + dx * U, ly + 0.06 * U, 0.14 * U + 5 * kk(), 0.26 * U + 5 * kk(), "#B8235A", dx * 0.8);
+      K.ellipse(lx + dx * U, ly + 0.06 * U, 0.14 * U, 0.26 * U, "#FF8FB0", dx * 0.8);
+    }
+    // one-way loop: in the neck → back sacs → forward through lungs → front sac → out the neck
+    if (flow > 0.01) {
+      const pts = [];
+      const loop = [d.head, d.ctrl, d.neckBase, P(0.3, -1.05), P(-0.5, -1.0), P(-0.75, -1.3), P(-0.4, -1.6), P(0.45, -1.7), P(0.95, -1.75)];
+      // smooth it with Catmull-Rom-ish sampling
+      for (let i = 0; i < loop.length - 1; i++) {
+        const p0 = loop[max(0, i - 1)], p1 = loop[i], p2 = loop[i + 1], p3 = loop[min(loop.length - 1, i + 2)];
+        for (let j = 0; j < 8; j++) {
+          const s = j / 8, s2 = s * s, s3 = s2 * s;
+          const f = (a, b, c, d2) => 0.5 * (2 * b + (-a + c) * s + (2 * a - 5 * b + 4 * c - d2) * s2 + (-a + 3 * b - 3 * c + d2) * s3);
+          pts.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+        }
+      }
+      pts.push(loop[loop.length - 1]);
+      const n = Math.floor(pts.length * clamp(flow));
+      if (n > 1) {
+        K.flowLine(pts.slice(0, n), t, "#FFFFFF", 0.95, 13);
+        const a = pts[n - 2], b = pts[n - 1];
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        K.arrow(b[0] - (b[0] - a[0]) / L * 40 * kk(), b[1] - (b[1] - a[1]) / L * 40 * kk(), b[0] + (b[0] - a[0]) / L * 20 * kk(), b[1] + (b[1] - a[1]) / L * 20 * kk(), 14 * kk(), C.GOLD, 1);
+      }
+    }
+  }
+
+  // Hollow neck bones drawn along Dottie's neck in x-ray.
+  function neckBones(d, U, k, t) {
+    if (k <= 0.01) return;
+    for (let i = 0; i <= 6; i++) {
+      const s = 0.1 + i * 0.13;
+      const [x0, y0] = d.neckBase, [cx2, cy2] = d.ctrl, [x1, y1] = d.head;
+      const x = (1 - s) * (1 - s) * x0 + 2 * (1 - s) * s * cx2 + s * s * x1;
+      const y = (1 - s) * (1 - s) * y0 + 2 * (1 - s) * s * cy2 + s * s * y1;
+      const r = 0.13 * U * K.pop(k * 2 - i * 0.12, 0, 0.5);
+      K.ellipse(x, y, r * 1.15 + 3 * kk(), r + 3 * kk(), "#A88552");
+      K.ellipse(x, y, r * 1.15, r, "#F6E9C8");
+      K.ellipse(x, y, r * 0.5, r * 0.42, "#BFE8FF");
+    }
+    // back bones
+    for (let i = 0; i < 6; i++) {
+      const [x, y] = d.P(-0.85 + i * 0.32, -1.92 + 0.05 * Math.abs(i - 2.5));
+      const r = 0.12 * U * K.pop(k * 2 - 0.8 - i * 0.08, 0, 0.5);
+      K.ellipse(x, y, r * 1.15 + 3 * kk(), r + 3 * kk(), "#A88552");
+      K.ellipse(x, y, r * 1.15, r, "#F6E9C8");
+      K.ellipse(x, y, r * 0.5, r * 0.42, "#BFE8FF");
+    }
+  }
+
+  // Leaves fluttering off a branch when Dottie munches.
+  function munchBits(x, y, t, t0, k) {
+    if (t < t0) return;
+    LEAFBITS.forEach(([a, b, c], i) => {
+      const ph = ((t - t0) * (0.6 + 0.5 * c) + a) % 1;
+      const lx = x + (a - 0.5) * 140 * k + sin(ph * 6 + i) * 20 * k, ly = y + ph * 260 * k;
+      K.ellipse(lx, ly, 16 * k, 9 * k, withAlpha("#4DBE68", 1 - ph), ph * 6 + i);
+    });
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  // Dottie on the left of a tall tree (scenes 1 + 3).
+  const heroX = () => K.cx - (K.P ? 70 : 160) * kk();
+  const treeGeo = (U) => ({ x: heroX() + 2.1 * U, h: 3.85 * U, r: 0.75 * U });
+
+  const SCENES = [
+    // 1. Meet Dottie, stretching up to munch treetop leaves.
+    { start: T.hook, end: T.big,
+      draw: (t) => {
+        const U = U0(), yb = groundY(), x = heroX(), tg = treeGeo(U);
+        tree(tg.x, yb, tg.h, tg.r, t);
+        const p = K.pop(t, 0.1, 0.5);
+        const neck = lerp(0.75, 1.02, Easing.easeInOutCubic(clamp((t - at("stretching")) / 0.9)));
+        const chew = t > at("munch") ? 0.06 * sin((t - at("munch")) * 14) : 0;
+        g.save(); g.translate(x, yb); g.scale(p, p); g.translate(-x, -yb);
+        dino(x, yb, U, { neck, headTilt: chew, faceOpts: { mouth: t > at("munch") ? (sin(t * 14) > 0 ? "grin" : "smile") : (t > at("stretching") ? "wow" : "smile"), blink: blinkAt(t, 1.6) } });
+        g.restore();
+        const d = { x: x + (0.9 + 0.55 * 1.02) * U, y: yb - (1.6 + 2.04) * U };
+        munchBits(d.x + 0.4 * U, d.y, t, at("munch"), kk());
+        K.burst(x, yb - 1.6 * U, t, at("dottie"), U * 1.6, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("MEET DOTTIE", t, 0.3, T.big, C.GOLD);
+      } },
+
+    // 2. Being big helped plant eaters: Dottie grows from small to giant.
+    { start: T.big, end: T.reach,
+      draw: (t) => {
+        const yb = groundY(), k = kk();
+        const grow = lerp(0.45, 1, Easing.easeOutBack(clamp((t - at("big")) / 0.7)));
+        const U = U0() * 0.95 * grow, x = K.cx - 0.1 * U0();
+        dino(x, yb, U, { neck: 0.9, faceOpts: { mouth: t > at("big") + 0.3 ? "grin" : "smile", blink: blinkAt(t, at("dottie", 2)) } });
+        // size arrow beside her
+        const ak = smoothstep(at("big"), at("big") + 0.7, t);
+        const ax = x - 2.3 * U0() * 0.95 - 30 * k;
+        if (ak > 0.01) K.arrow(ax, yb - 10 * k, ax, yb - lerp(0.4, 3.6, ak) * U0() * 0.95 * grow, 24 * k, C.GOLD, 1);
+        K.burst(x, yb - 2 * U, t, at("big"), U * 1.4, "#FFD349");
+        // leafy snack pops for "plant eaters"
+        const pk = K.pop(t, at("plant") - 0.1, 0.45);
+        if (pk > 0.01) for (let i = 0; i < 3; i++) {
+          const lx = x + (2.0 + i * 0.35) * U0() * 0.95 * min(1, 0.6 + 0.4 * grow), ly = yb - (2.7 + 0.35 * (i % 2)) * U0() * 0.95;
+          K.ellipse(lx, ly + sin(t * 3 + i) * 6 * k, 34 * k * pk + 4 * k, 20 * k * pk + 4 * k, "#2E7D3E", 0.4);
+          K.ellipse(lx, ly + sin(t * 3 + i) * 6 * k, 34 * k * pk, 20 * k * pk, "#58C977", 0.4);
+        }
+      },
+      ui: (t) => K.headline("BIG HELPS!", t, at("big") - 0.1, T.reach, C.GOLD) },
+
+    // 3. Her long neck reached leaves that smaller animals couldn't.
+    { start: T.reach, end: T.safe,
+      draw: (t) => {
+        const U = U0(), yb = groundY(), x = heroX(), tg = treeGeo(U), k = kk();
+        tree(tg.x, yb, tg.h, tg.r, t);
+        const neck = lerp(0.85, 1.02, smoothstep(T.reach, at("reached") + 0.3, t));
+        dino(x, yb, U, { neck, headTilt: t > at("leaves", 2) ? 0.05 * sin(t * 12) : 0, faceOpts: { mouth: t > at("leaves", 2) ? "grin" : "smile", blink: blinkAt(t, T.reach + 1.2) } });
+        munchBits(x + (0.9 + 0.55 * neck) * U + 0.4 * U, yb - (1.6 + 2 * neck) * U, t, at("leaves", 2), k);
+        // little friend can't reach: hops, looking up
+        const sk = K.pop(t, at("smaller") - 0.2, 0.45);
+        if (sk > 0.01) {
+          const hop = t > at("animals") ? max(0, sin((t - at("animals")) * 9)) * 0.35 : 0;
+          smallDino(tg.x + (K.P ? 0.85 : 1.1) * U, yb, 0.55 * U * sk, { sx: -1, hop, faceOpts: { mouth: t > at("couldn't") ? "worry" : "wow", lookY: -0.8, blink: blinkAt(t, at("animals") + 0.2) } });
+        }
+        // height arrow from ground to Dottie's mouth
+        const ak = smoothstep(at("reached"), at("reached") + 0.5, t);
+        if (ak > 0.01) {
+          const ax = tg.x + (K.P ? 1.65 : 2.0) * U;
+          K.arrow(ax, yb - 20 * k, ax, yb - lerp(0.3, 3.6, ak) * U, 22 * k, C.GOLD, 1);
+        }
+      },
+      ui: (t) => {
+        K.headline("HIGH LEAVES", t, T.reach + 0.1, T.safe, "#9BEA8F");
+      } },
+
+    // 4. Too big for most hunters to bother.
+    { start: T.safe, end: T.how,
+      draw: (t) => {
+        const U = U0() * 1.05, yb = groundY(), k = kk();
+        const x = K.cx - (K.P ? 0.6 : 0.8) * U;
+        const puff = 1 + 0.04 * K.bump(t, at("giant"), 0.6);
+        dino(x, yb, U * puff, { neck: 0.95, faceOpts: { mouth: "smile", blink: blinkAt(t, T.safe + 1.0, at("bother") + 0.4) } });
+        // a small hunter walks in, looks up… and walks off
+        const hs = 0.62 * U;
+        const tIn = at("hunters") - 0.5, tOut = at("bother") + 0.1;
+        const xin = K.W + 2 * hs, xstop = x + 1.9 * U + (K.P ? 0.0 : 0.6) * U;
+        let hx = lerp(xin, xstop, Easing.easeOutCubic(clamp((t - tIn) / 0.8)));
+        let sx = -1;
+        if (t > tOut) { hx = lerp(xstop, xin, Easing.easeInCubic(clamp((t - tOut) / 1.0))); sx = 1; }
+        const walk = t * 2.2;
+        hunter(hx, yb, hs, { sx, walk, faceOpts: { mouth: t > at("big", 2) ? "worry" : "flat", lookY: t < tOut ? -0.9 : 0, blink: blinkAt(t, at("most")) } });
+        // "so big" lines around Dottie
+        const bk = K.fadeWindow(t, at("giant"), T.how, 0.25);
+        if (bk > 0.01) for (const s of [-1, 1]) {
+          const lx = x + s * 1.5 * U + (s > 0 ? 0 : -1.0 * U);
+          for (let i = 0; i < 3; i++) {
+            g.save(); g.globalAlpha = bk; g.strokeStyle = C.GOLD; g.lineWidth = 9 * k;
+            g.beginPath(); g.moveTo(lx + s * 20 * k, yb - (1.6 + i * 0.35) * U); g.lineTo(lx + s * 60 * k, yb - (1.7 + i * 0.45) * U); g.stroke(); g.restore();
+          }
+        }
+      },
+      ui: (t) => K.headline("TOO BIG TO BOTHER", t, at("giant") - 0.1, T.how, C.GOLD) },
+
+    // 5. But how did such a huge body work?
+    { start: T.how, end: T.bones,
+      draw: (t) => {
+        const U = U0(), yb = groundY(), k = kk();
+        const x = K.cx - 0.1 * U;
+        const wob = 0.03 * sin(t * 5);
+        dino(x, yb, U, { neck: 0.75, headTilt: wob - 0.15, faceOpts: { mouth: "worry", look: -0.6, lookY: 0.5, blink: blinkAt(t, T.how + 0.9) } });
+        // bobbing question marks
+        const qk = K.pop(t, at("huge") - 0.1, 0.4);
+        if (qk > 0.01) for (let i = 0; i < 3; i++) {
+          const qx = x + (-1.4 + i * 1.1) * U, qy = yb - (2.4 + 0.3 * (i % 2)) * U + sin(t * 4 + i) * 10 * k;
+          g.save(); g.translate(qx, qy); g.scale(qk, qk);
+          st.drawText("?", 0, 0, { size: 110 * k, weight: 900, family: K.FONT, color: C.WHITE, align: "center", baseline: "middle", strokeColor: C.INK, strokeWidth: 20 * k, decorative: true });
+          g.restore();
+        }
+      },
+      ui: (t) => K.headline("HOW?", t, T.how + 0.1, T.bones, C.WHITE) },
+
+    // 6. Here's the surprise: hollow, air-filled neck and back bones — strong but light.
+    { start: T.bones, end: T.lungs,
+      bg: (t) => { meadow(t); g.fillStyle = "rgba(22,18,58,0.35)"; g.fillRect(0, 0, K.W, K.H); },
+      draw: (t) => {
+        const k = kk(), yb = groundY();
+        const U = U0() * 0.72, x = K.cx - (K.P ? 1.1 : 2.2) * U;
+        const xr = smoothstep(at("neck") - 0.3, at("neck") + 0.2, t);
+        const d = dino(x, yb, U, { neck: 0.95, xray: xr, faceOpts: { mouth: t > at("surprise") ? "wow" : "smile", blink: blinkAt(t, at("bones") + 0.5) } });
+        neckBones(d, U, clamp((t - at("neck")) / 1.0), t);
+        // magnifier bubble with one big bone
+        const bk = K.pop(t, at("bones") - 0.1, 0.5);
+        if (bk > 0.01) {
+          const bx = K.cx + (K.P ? 190 : 430) * k, by = K.cy - (K.P ? 250 : 170) * k, br = (K.P ? 230 : 200) * k * bk;
+          // pointer from the neck to the bubble
+          const [nx, ny] = [(d.neckBase[0] + d.head[0]) / 2 + 0.2 * U, (d.neckBase[1] + d.head[1]) / 2];
+          g.save(); g.globalAlpha = bk; g.strokeStyle = "#FFFFFF"; g.lineWidth = 6 * k; g.setLineDash([12 * k, 12 * k]);
+          g.beginPath(); g.moveTo(nx, ny); g.lineTo(bx - br * 0.8, by + br * 0.5); g.stroke(); g.restore();
+          K.disc(bx, by, br + 12 * k, C.INK);
+          K.disc(bx, by, br, "#E9F7FF");
+          const lift = smoothstep(at("light"), at("light") + 0.6, t);
+          const bob = lift * (-18 * k + 8 * k * sin(t * 4));
+          const sq = 1 + 0.08 * K.bump(t, at("strong"), 0.4);
+          g.save(); g.translate(bx, by + 20 * k + bob); g.scale(sq, 1 / sq); g.translate(-bx, -(by + 20 * k + bob));
+          vertebra(bx, by + 20 * k + bob, br * 0.72, { holes: clamp((t - at("air") + 0.1) / 0.8), faceOpts: { mouth: t > at("strong") ? "grin" : "smile", blink: blinkAt(t, at("full") + 0.2) } });
+          g.restore();
+          if (lift > 0.01) for (let i = 0; i < 2; i++) K.sparkle(bx + (i ? 1 : -1) * br * 0.75, by - br * 0.55 + sin(t * 5 + i) * 8 * k, 20 * k * lift, "#FFD349");
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("AIR-FILLED BONES", t, T.bones + 0.2, T.lungs, C.CYAN);
+        const bx = K.cx + (K.P ? 190 : 430) * k, by = K.cy - (K.P ? 250 : 170) * k, br = (K.P ? 230 : 200) * k;
+        // portrait: labels sit left of the bubble (the space below it is Dottie's head)
+        const lx = K.P ? K.cx - 300 * k : bx, ly = K.P ? by + br * 0.25 : by + br + 60 * k;
+        K.label("AIR POCKETS", lx, ly, t, at("pockets") - 0.1, at("strong") - 0.05, { size: K.P ? 64 : 56, color: "#BFE8FF" });
+        if (K.P) {
+          K.label("STRONG", lx, ly, t, at("strong") - 0.05, at("light") - 0.05, { size: 70, color: C.GOLD });
+          K.label("LIGHT", lx, ly, t, at("light") - 0.05, T.lungs, { size: 70, color: C.GOLD });
+        } else K.label("STRONG + LIGHT", lx, ly, t, at("strong") - 0.05, T.lungs, { size: 56, color: C.GOLD });
+      } },
+
+    // 7. Lungs like a bird's: fresh air flows through in one direction.
+    { start: T.lungs, end: T.sacs,
+      bg: (t) => { meadow(t); g.fillStyle = "rgba(22,18,58,0.35)"; g.fillRect(0, 0, K.W, K.H); },
+      draw: (t) => {
+        const k = kk(), yb = groundY();
+        const U = U0() * (K.P ? 0.98 : 0.95), x = K.cx - 0.15 * U;
+        const d = dino(x, yb, U, { neck: 0.95, xray: 1, faceOpts: { mouth: t > at("pushing") ? "grin" : "smile", blink: blinkAt(t, T.lungs + 0.8, at("direction")) } });
+        organs(d, U, t, { sacs: clamp((t - at("pushing")) / 0.8), flow: clamp((t - at("pushing") - 0.1) / (at("direction") - at("pushing") + 0.4)), breathe: 1 });
+        // songbird cousin lands on her back on "bird's"
+        const bk = smoothstep(at("like") - 0.3, at("bird's") + 0.1, t);
+        if (bk > 0.01) {
+          const [px, py] = d.P(-0.55, -2.18);
+          const fx = lerp(K.W + 80 * k, px, Easing.easeOutCubic(bk)), fy = lerp(py - 300 * k, py, Easing.easeOutCubic(bk));
+          bird(fx, fy - 50 * k, 52 * k, { flap: bk < 1 ? 0.5 + 0.5 * sin(t * 30) : 0.1 * sin(t * 3), faceOpts: { mouth: "grin", blink: blinkAt(t, at("air", 2)) } });
+        }
+      },
+      ui: (t) => {
+        K.headline("BIRD-LIKE LUNGS", t, at("lungs") - 0.1, T.sacs, "#FF8FB0");
+      } },
+
+    // 8. Scientists call those air pockets "air sacs".
+    { start: T.sacs, end: T.fin, cut: false,
+      bg: (t) => { meadow(t); g.fillStyle = "rgba(22,18,58,0.35)"; g.fillRect(0, 0, K.W, K.H); },
+      draw: (t) => {
+        const k = kk(), yb = groundY();
+        const U = U0() * (K.P ? 0.98 : 0.95), x = K.cx - 0.15 * U;
+        const d = dino(x, yb, U, { neck: 0.95, xray: 1, faceOpts: { mouth: t > at("sacs") ? "grin" : "wow", blink: blinkAt(t, T.sacs + 0.6) } });
+        // little air tubes from the sacs into the hollow bones (the bones' air pockets are part of the sac system)
+        const ck = smoothstep(at("pockets", 2) - 0.2, at("sacs"), t);
+        if (ck > 0.01) {
+          g.save(); g.globalAlpha = ck; g.strokeStyle = "#8FD8FF"; g.lineWidth = 7 * k; g.lineCap = "round";
+          for (const [a, b] of [[[-0.6, -1.4], [-0.53, -1.9]], [[-0.35, -1.4], [-0.21, -1.9]], [[0.95, -1.8], [1.05, -2.25]]]) {
+            const [x0, y0] = d.P(...a), [x1, y1] = d.P(...b);
+            g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+          }
+          g.restore();
+        }
+        neckBones(d, U, 1, t);
+        organs(d, U, t, { sacs: 1, flow: 1, breathe: 1, glowSacs: 0.5 + 0.5 * sin(t * 4) * smoothstep(at("pockets", 2), at("sacs"), t) });
+        const [px, py] = d.P(-0.55, -2.18);
+        bird(px, py - 50 * k, 52 * k, { flap: 0.1 * sin(t * 3), faceOpts: { mouth: "smile", look: 0.5 } });
+      },
+      ui: (t) => {
+        K.headline("AIR SACS", t, at("sacs") - 0.3, T.fin, C.CYAN);
+      } },
+
+    // 9. Light bones, big breaths, giant dino!
+    { start: T.fin, end: T.end,
+      draw: (t) => {
+        const U = U0(), yb = groundY(), x = heroX(), tg = treeGeo(U), k = kk();
+        tree(tg.x, yb, tg.h, tg.r, t);
+        const breath = 1 + 0.03 * K.bump(t, at("breaths"), 0.8);
+        g.save(); g.translate(x, yb); g.scale(breath, breath); g.translate(-x, -yb);
+        dino(x, yb, U, { neck: 1.02, headTilt: 0.05 * sin(t * 10), faceOpts: { mouth: t > at("dino") ? "tongue" : "grin", blink: blinkAt(t, T.fin + 1.4) } });
+        g.restore();
+        munchBits(x + (0.9 + 0.55 * 1.02) * U + 0.4 * U, yb - (1.6 + 2.04) * U, t, T.fin, k);
+        K.burst(x, yb - 1.8 * U, t, at("dino"), U * 1.8, "#FFD349");
+        if (t > at("dino")) for (let i = 0; i < 5; i++) K.sparkle(x + (-2 + i) * 0.8 * U, yb - (2.6 + 0.4 * sin(t * 3 + i)) * U, 22 * k, "#FFF6C8");
+      },
+      ui: (t) => K.headline("GIANT DINO!", t, T.fin + 0.1, T.end, C.GOLD) },
+  ];
+  K.run(st, SCENES, { background: meadow });
+</script></body></html>

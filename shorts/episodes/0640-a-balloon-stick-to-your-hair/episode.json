@@ -1,0 +1,14 @@
+{
+  "id": "0640-a-balloon-stick-to-your-hair",
+  "question": "Why does a balloon stick to your hair?",
+  "gist": "Rubbing moves tiny charges onto the balloon, and the charged balloon pulls on your hair.",
+  "age": "4-6",
+  "category": "electricity",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.304
+}

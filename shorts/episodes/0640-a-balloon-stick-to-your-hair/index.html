@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does a balloon stick to your hair? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, atan2, hypot } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    someone: at("someone"),        // "Someone rubs you on their hair"
+    rub: at("swish", 1) - 0.1,     // "swish, swish, swish!"
+    hair: at("hair", 2) - 0.15,    // "Hair is full of teeny bits called electrons"
+    rubbing: at("rubbing") - 0.2,  // "The rubbing makes some of them hop off…"
+    hop: at("hop", 1),
+    now: at("now") - 0.15,         // "Now you have extra electrons, and the hair has too few."
+    that: at("that") - 0.15,       // "That gives you and the hair opposite charges…"
+    so: at("so") - 0.15,           // "So the hair lifts up and reaches toward you, sticking tight."
+    sci: at("scientists") - 0.15,  // "Scientists call this static electricity…"
+    end2: at("rub", 1) - 0.12,     // "Rub, hop, stick!"
+  };
+
+  const st = K.createEpisode({ id: "0640-a-balloon-stick-to-your-hair", title: "Why does a balloon stick to your hair?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.15, "pop"], [T.someone, "pop"],
+      [at("swish", 1), "whoosh", 0.5], [at("swish", 2), "whoosh", 0.5], [at("swish", 3), "whoosh", 0.5],
+      [T.hair, "whoosh"], [at("teeny"), "pop"], [at("electrons", 1), "marker"],
+      [T.rubbing, "whoosh"], [T.hop, "pop"], [T.hop + 0.22, "pop"], [T.hop + 0.44, "pop"], [T.hop + 0.66, "pop"], [at("onto"), "click"],
+      [T.now, "whoosh"], [at("extra"), "data_tick"], [at("few"), "data_tick"],
+      [T.that, "whoosh"], [at("opposites") - 0.4, "riser"], [at("pull") + 0.45, "pop"],
+      [T.so, "whoosh"], [at("lifts"), "riser"], [at("sticking"), "chime"],
+      [T.sci, "whoosh"], [at("static"), "stamp"], [at("stay"), "click"],
+      [T.end2, "whoosh"], [at("rub", 1) + 0.05, "pop"], [at("hop", 2), "pop"], [at("stick"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+  const g = st.ctx;
+
+  const rng = K.createRng("balloon-0640");
+  const CONFETTI = Array.from({ length: 34 }, () => [rng(), rng(), rng(), (rng() * 5) | 0, rng()]);
+  const PARTY = [C.CORAL, C.GOLD, "#4FC3F7", "#7BD88F", C.PURPLE];
+
+  // ── Party-room background (drawn locally) ──────────────────────────────────
+  function room(t) {
+    const { W, H, P, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#BFE4FF");
+    grd.addColorStop(1, "#F1F9FF");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    K.glow(W / 2, K.cy, max(W, H) * 0.55, "#FFFFFF", 0.55);
+    // confetti dots, drifting slowly
+    for (const [a, b, c, k, d] of CONFETTI) {
+      const x = a * W + sin(t * 0.6 + d * 6) * 12 * u;
+      const y = ((b + t * 0.012 * (0.5 + c)) % 1) * H;
+      g.save();
+      g.globalAlpha = 0.35;
+      g.translate(x, y);
+      g.rotate(d * 6 + t * 0.5);
+      K.roundRect(-10 * u, -5 * u, 20 * u, 10 * u, 4 * u, PARTY[k]);
+      g.restore();
+    }
+    // bunting across the top
+    const y0 = P ? 120 * u : 18 * u, n = P ? 9 : 15, fl = P ? 62 * u : 44 * u;
+    g.save();
+    g.strokeStyle = "#8C6E9E";
+    g.lineWidth = 4 * u;
+    g.beginPath();
+    for (let i = 0; i <= 40; i++) { const k = i / 40; g.lineTo(k * W, y0 + sin(k * PI) * 30 * u); }
+    g.stroke();
+    for (let i = 0; i < n; i++) {
+      const k = (i + 0.5) / n, x = k * W, y = y0 + sin(k * PI) * 30 * u, w = fl * 0.55;
+      g.fillStyle = PARTY[i % 5];
+      g.beginPath();
+      g.moveTo(x - w, y); g.lineTo(x + w, y); g.lineTo(x, y + fl + sin(t * 2 + i) * 3 * u);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+  }
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  // Electron: a teeny cyan dot with a minus sign. Hair spots that lost one get a gold plus.
+  function minusDot(x, y, r, alpha = 1) {
+    if (r < 0.5 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.disc(x, y, r + max(2, r * 0.18), "#127C8C");
+    K.disc(x, y, r, C.CYAN);
+    K.roundRect(x - 0.55 * r, y - 0.14 * r, 1.1 * r, 0.28 * r, 0.12 * r, C.INK);
+    g.restore();
+  }
+  function plusDot(x, y, r, alpha = 1) {
+    if (r < 0.5 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.disc(x, y, r + max(2, r * 0.18), "#B07A00");
+    K.disc(x, y, r, C.GOLD);
+    K.roundRect(x - 0.55 * r, y - 0.14 * r, 1.1 * r, 0.28 * r, 0.12 * r, C.INK);
+    K.roundRect(x - 0.14 * r, y - 0.55 * r, 0.28 * r, 1.1 * r, 0.12 * r, C.INK);
+    g.restore();
+  }
+
+  // Bo the balloon (hero). charges = number of electrons stuck on the lower half (0..7).
+  const BAL_E = [[-0.6, 0.55], [0.6, 0.55], [-0.3, 0.82], [0.3, 0.82], [0, 0.98], [-0.78, 0.18], [0.78, 0.18], [-0.62, 0.86], [0.62, 0.86]];
+  function balloon(x, y, R, o = {}) {
+    const { sx = 1, sy = 1, rot = 0, faceOpts = { mouth: "smile" }, string = 0, charges = 0, jig = 0, t = 0, alpha = 1 } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(sx, sy);
+    if (string > 0.01) {
+      g.strokeStyle = "#8C6E9E";
+      g.lineWidth = max(2, R * 0.025);
+      g.beginPath();
+      g.moveTo(0, 1.26 * R);
+      g.bezierCurveTo(0.3 * R + sin(t * 2) * 0.1 * R, 1.6 * R, -0.3 * R, 1.9 * R, 0.1 * R + sin(t * 1.6) * 0.1 * R, 1.3 * R + 1.1 * R * string);
+      g.stroke();
+    }
+    g.fillStyle = "#C81E36";
+    g.beginPath();
+    g.moveTo(0, 1.12 * R); g.lineTo(0.13 * R, 1.3 * R); g.lineTo(-0.13 * R, 1.3 * R);
+    g.closePath();
+    g.fill();
+    g.beginPath();
+    g.ellipse(0, 0, R, 1.18 * R, 0, 0, TAU);
+    const grd = g.createRadialGradient(-0.35 * R, -0.45 * R, 0.05 * R, 0, 0, 1.3 * R);
+    grd.addColorStop(0, "#FF9AA4");
+    grd.addColorStop(0.45, "#FF4458");
+    grd.addColorStop(1, "#C21C34");
+    g.fillStyle = grd;
+    g.fill();
+    g.lineWidth = max(3, R * 0.035);
+    g.strokeStyle = "#9E1429";
+    g.stroke();
+    K.ellipse(-0.48 * R, -0.55 * R, 0.13 * R, 0.27 * R, "rgba(255,255,255,0.7)", 0.55);
+    K.disc(-0.3 * R, -0.85 * R, 0.05 * R, "rgba(255,255,255,0.7)");
+    K.face(0, 0.02 * R, R / 230, faceOpts);
+    const n = min(BAL_E.length, charges);
+    for (let i = 0; i < n; i++) {
+      const [ax, ay] = BAL_E[i];
+      const w = jig * 0.02 * R;
+      minusDot(ax * R + sin(t * 9 + i * 2) * w, ay * R + cos(t * 8 + i) * w, 0.11 * R, clamp(charges - i));
+    }
+    g.restore();
+  }
+
+  // Kid (seen chest-up). lift 0..1 pulls hair strands up toward (tx, ty).
+  const STRANDS = 13;
+  const strandBase = (x, y, r, i) => {
+    const a = -PI + 0.22 + (i / (STRANDS - 1)) * (PI - 0.44);
+    return [x + cos(a) * 1.02 * r, y - 0.12 * r + sin(a) * 0.95 * r, a];
+  };
+  function kid(x, y, r, o = {}) {
+    const { lift = 0, tx = x, ty = y - 2 * r, spread = 0.6, mess = 0, t = 0, faceOpts = { mouth: "smile" }, plus = 0 } = o;
+    if (r < 1) return;
+    const SK = "#F6C9A4", SK_R = "#C98C66", HAIR = "#7A4426", HAIR_D = "#55301A";
+    // shirt + neck
+    K.roundRect(x - 1.75 * r, y + 0.86 * r, 3.5 * r, K.H, 0.95 * r, "#5C7CFA", "#3A55C9", max(3, r * 0.03));
+    K.roundRect(x - 0.45 * r, y + 0.82 * r, 0.9 * r, 0.22 * r, 0.1 * r, "#FFD349");
+    K.roundRect(x - 0.28 * r, y + 0.6 * r, 0.56 * r, 0.35 * r, 0.1 * r, SK);
+    // ears + head
+    for (const s of [-1, 1]) { K.disc(x + s * r, y + 0.12 * r, 0.18 * r, SK_R); K.disc(x + s * r, y + 0.12 * r, 0.14 * r, SK); }
+    K.disc(x, y, r + max(2, r * 0.03), SK_R);
+    K.disc(x, y, r, SK);
+    // hair cap
+    g.save();
+    g.beginPath();
+    g.ellipse(x, y - 0.12 * r, 1.07 * r, 0.98 * r, 0, PI, TAU);
+    g.closePath();
+    g.fillStyle = HAIR;
+    g.fill();
+    g.restore();
+    for (let k = 0; k < 6; k++) K.disc(x + (k - 2.5) * 0.34 * r, y - 0.22 * r - (k % 2) * 0.05 * r, 0.21 * r, HAIR);
+    K.face(x, y + 0.28 * r, r / 270, faceOpts);
+    // strands
+    g.save();
+    g.lineCap = "round";
+    for (let i = 0; i < STRANDS; i++) {
+      const [bx, by, a] = strandBase(x, y, r, i);
+      const wob = mess * sin(t * 22 + i * 1.7) * 0.5;
+      const ra = a + 0.55 + wob; // resting: curl a little sideways
+      const rx = bx + cos(ra) * 0.38 * r, ry = by + sin(ra) * 0.38 * r;
+      const k = (i / (STRANDS - 1) - 0.5) * 2;
+      const ex = tx + k * spread * r, ey = ty + Math.abs(k) * 0.18 * r;
+      const L = Easing.easeInOutCubic(clamp(lift));
+      const endX = lerp(rx, ex, L), endY = lerp(ry, ey, L);
+      const wv = L * 0.13 * r * sin(t * 3 + i * 1.3);
+      const c1X = lerp(bx + cos(a) * 0.2 * r, lerp(bx, endX, 0.33) + wv + k * 0.25 * r, L);
+      const c1Y = lerp(by + sin(a) * 0.2 * r, lerp(by, endY, 0.33), L);
+      const c2X = lerp(bx + cos(a) * 0.38 * r, lerp(bx, endX, 0.66) - wv + k * 0.1 * r, L);
+      const c2Y = lerp(by + sin(a) * 0.38 * r, lerp(by, endY, 0.66), L);
+      for (const [col, lw] of [[HAIR_D, max(4, r * 0.1)], [HAIR, max(2, r * 0.06)]]) {
+        g.strokeStyle = col;
+        g.lineWidth = lw;
+        g.beginPath(); g.moveTo(bx, by); g.bezierCurveTo(c1X, c1Y, c2X, c2Y, endX, endY); g.stroke();
+      }
+    }
+    g.restore();
+    // gold plus spots where electrons left
+    for (let i = 0; i < 5; i++) {
+      const [bx, by] = strandBase(x, y, r, 1 + i * 2.6);
+      plusDot(lerp(bx, x, 0.22), lerp(by, y - 0.2 * r, 0.25), 0.13 * r, clamp(plus * 5 - i));
+    }
+  }
+
+  // Shared layout: Bo above, the kid below.
+  function lay() {
+    const { u, P, cx, cy } = K;
+    const s = u * (P ? 1 : 0.72);
+    return { s, R: 150 * s, bx: cx, by: cy - (P ? 250 : 175) * u, hr: 150 * s, hx: cx, hy: cy + (P ? 280 : 200) * u };
+  }
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: you're Bo the balloon; a kid rubs you on their hair.
+    { start: 0, end: T.hair,
+      draw: (t) => {
+        const L = lay();
+        const kIn = Easing.easeOutCubic(clamp((t - T.someone) / 0.6));
+        const hy = lerp(K.H + 2 * L.hr, L.hy, kIn);
+        // Bo glides down onto the hair, then rubs side to side
+        const go = Easing.easeInOutCubic(clamp((t - T.someone - 0.4) / (T.rub - T.someone - 0.3)));
+        const rubK = smoothstep(T.rub, T.rub + 0.2, t) * (1 - smoothstep(T.hair - 0.45, T.hair - 0.05, t));
+        const restY = L.hy - L.hr * 1.08 - L.R * 1.12;
+        const R0 = L.R * 1.25;
+        const bob = sin(t * 2.2) * 8 * K.u;
+        const x = L.bx + sin((t - T.rub) * 9.5) * 0.55 * L.hr * rubK;
+        const y = lerp(L.by + 60 * K.u + bob, restY, go);
+        const R = lerp(R0, L.R, go) * K.pop(t, 0.1, 0.5);
+        const squ = 0.07 * rubK * Math.abs(sin((t - T.rub) * 9.5));
+        kid(L.hx, hy, L.hr, { mess: rubK, t, faceOpts: { mouth: rubK > 0.3 ? "grin" : "smile", lookY: -1, blink: blinkAt(t, 3.1) } });
+        if (rubK > 0.05) {
+          for (const s of [-1, 1]) {
+            const ax = L.hx + s * 1.25 * L.hr, ay = restY + 0.9 * L.R;
+            K.flowLine([[ax, ay - 40 * K.u], [ax + s * 40 * K.u, ay], [ax, ay + 40 * K.u]], t, C.WHITE, 0.9 * rubK, 9);
+          }
+        }
+        balloon(x, y, R, { sx: 1 + squ, sy: 1 - squ, t, string: 1 - go,
+          faceOpts: { mouth: rubK > 0.3 ? "tongue" : "grin", blink: blinkAt(t, 1.6), look: rubK ? sin((t - T.rub) * 9.5) * 0.6 : 0, lookY: go * 0.8 } });
+      },
+      ui: (t) => { K.headline("YOU'RE A BALLOON!", t, 0.3, T.someone + 0.6); K.headline("SWISH, SWISH!", t, T.rub, T.hair); } },
+
+    // 2. Magnifier: hair is full of teeny electrons.
+    { start: T.hair, end: T.rubbing,
+      draw: (t) => {
+        const { u, P, cx, cy } = K;
+        const Rm = (P ? 360 : 270) * u * K.pop(t, T.hair, 0.5);
+        if (Rm < 2) return;
+        // handle
+        g.save();
+        g.translate(cx + Rm * 0.72, cy + Rm * 0.72);
+        g.rotate(-PI / 4);
+        K.roundRect(-0.13 * Rm, 0, 0.26 * Rm, 0.6 * Rm, 0.1 * Rm, "#8C5A3C", "#5B3A26", 6 * u);
+        g.restore();
+        K.disc(cx, cy, Rm + 26 * u, "#4B4F8C");
+        K.disc(cx, cy, Rm + 14 * u, "#8E95D6");
+        K.disc(cx, cy, Rm, "#FFF4E2");
+        g.save();
+        g.beginPath(); g.arc(cx, cy, Rm, 0, TAU); g.clip();
+        // giant hair strands
+        const strands = [-0.75, -0.25, 0.25, 0.75];
+        for (const [j, o] of strands.entries()) {
+          const pts = [];
+          for (let i = 0; i <= 24; i++) {
+            const k = i / 24;
+            pts.push([cx + (k - 0.5) * 2.4 * Rm, cy + o * Rm + (k - 0.5) * 0.5 * Rm + sin(k * 5 + j + t * 1.2) * 0.07 * Rm]);
+          }
+          for (const [w, col] of [[0.16, "#55301A"], [0.11, "#7A4426"], [0.03, "#A8683F"]]) {
+            g.strokeStyle = col; g.lineWidth = w * Rm;
+            g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke();
+          }
+        }
+        // electrons sitting on the strands
+        const t0 = at("teeny");
+        for (let i = 0; i < 8; i++) {
+          const j = i % 4, k = (i < 4 ? 0.3 : 0.68) + (j % 2) * 0.1;
+          const ex = cx + (k - 0.5) * 2.4 * Rm, ey = cy + strands[j] * Rm + (k - 0.5) * 0.5 * Rm + sin(k * 5 + j + t * 1.2) * 0.07 * Rm - 0.1 * Rm;
+          const r = 0.1 * Rm * K.pop(t, t0 + i * 0.09, 0.4) * (1 + 0.08 * sin(t * 6 + i));
+          minusDot(ex, ey + sin(t * 4 + i) * 4 * u, r);
+        }
+        g.restore();
+        // glass shine
+        g.save();
+        g.strokeStyle = "rgba(255,255,255,0.6)";
+        g.lineWidth = 14 * u;
+        g.beginPath(); g.arc(cx, cy, Rm * 0.86, PI * 1.1, PI * 1.38); g.stroke();
+        g.restore();
+        K.burst(cx, cy, t, at("electrons", 1), Rm * 0.9, C.CYAN);
+      },
+      ui: (t) => {
+        const { P, u, cx, cy } = K;
+        K.headline("TEENY TINY BITS", t, T.hair + 0.15, T.rubbing);
+        K.label("ELECTRONS", cx, cy + (P ? 360 : 270) * u + (P ? 75 : 55) * u, t, at("electrons", 1), T.rubbing, { size: P ? 70 : 58, color: C.CYAN });
+      } },
+
+    // 3. Rubbing makes electrons hop off the hair and onto Bo.
+    { start: T.rubbing, end: T.now,
+      draw: (t) => {
+        const L = lay();
+        const bob = sin(t * 2.2) * 6 * K.u;
+        const by = L.by + bob;
+        kid(L.hx, L.hy, L.hr, { t, faceOpts: { mouth: t > at("onto") ? "wow" : "smile", lookY: -1, blink: blinkAt(t, T.rubbing + 0.6) } });
+        let landed = 0;
+        const flights = [];
+        for (let i = 0; i < 7; i++) {
+          const [sx0, sy0] = strandBase(L.hx, L.hy, L.hr, 1 + i * 1.75);
+          const sx = lerp(sx0, L.hx, 0.2), sy = lerp(sy0, L.hy - 0.2 * L.hr, 0.2);
+          const [ax, ay] = BAL_E[i];
+          const ex = L.bx + ax * L.R, ey = by + ay * L.R;
+          const q = clamp((t - T.hop - i * 0.22) / 0.55);
+          if (q >= 1) { landed++; continue; }
+          const e = Easing.easeInOutCubic(q);
+          const x = lerp(sx, ex, e), y = lerp(sy, ey, e) - sin(PI * q) * 90 * L.s;
+          flights.push([x, y, q]);
+        }
+        balloon(L.bx, by, L.R, { t, charges: landed, faceOpts: { mouth: t > at("onto") ? "wow" : "grin", lookY: 0.9, blink: blinkAt(t, T.rubbing + 1.2) } });
+        for (const [x, y, q] of flights) {
+          if (q > 0 && q < 1) K.glow(x, y, 40 * L.s, C.CYAN, 0.5);
+          minusDot(x, y, 0.11 * L.R * K.pop(t, T.rubbing + 0.2, 0.4));
+        }
+        for (let i = 0; i < 7; i++) {
+          const [ax, ay] = BAL_E[i];
+          K.burst(L.bx + ax * L.R, by + ay * L.R, t, T.hop + i * 0.22 + 0.55, 20 * L.s, C.CYAN);
+        }
+      },
+      ui: (t) => K.headline("HOP, HOP, HOP!", t, T.hop - 0.1, T.now) },
+
+    // 4. Extra electrons on Bo, too few on the hair.
+    { start: T.now, end: T.that,
+      draw: (t) => {
+        const L = lay();
+        const by = L.by + sin(t * 2.2) * 6 * K.u;
+        const tFew = at("few") - 0.2;
+        kid(L.hx, L.hy, L.hr, { t, plus: clamp((t - tFew + 0.3) / 0.8), faceOpts: { mouth: t > tFew ? "wow" : "smile", lookY: -1, blink: blinkAt(t, T.now + 0.9) } });
+        const shine = K.bump(t, at("extra"), 0.6);
+        K.glow(L.bx, by + 0.6 * L.R, L.R * (1.2 + 0.4 * shine), C.CYAN, 0.25 + 0.4 * shine);
+        balloon(L.bx, by, L.R, { t, charges: 7, jig: 1 + 2 * shine, sx: 1 + 0.05 * shine, sy: 1 - 0.04 * shine,
+          faceOpts: { mouth: "grin", lookY: 0.4, blink: blinkAt(t, T.now + 2.2) } });
+      },
+      ui: (t) => {
+        const L = lay(), { P, u, cx } = K;
+        const off = (P ? 300 : 330) * u;
+        K.label("EXTRA", cx - off, L.by + 0.2 * L.R, t, at("extra"), T.that, { size: P ? 64 : 60, color: C.CYAN });
+        K.label("TOO FEW", cx + off, L.hy - 0.2 * L.hr, t, at("too", 2), T.that, { size: P ? 64 : 60, color: C.GOLD });
+      } },
+
+    // 5. Opposite charges pull on each other.
+    { start: T.that, end: T.so,
+      draw: (t) => {
+        const { u, P, cx, cy } = K;
+        const s = u * (P ? 1 : 0.8);
+        const r = (P ? 150 : 120) * s;
+        const tPull = at("pull");
+        const close = Easing.easeInOutCubic(clamp((t - tPull) / 0.6));
+        const gap = lerp((P ? 300 : 280) * s, r * 1.02, close);
+        const hug = K.bump(t, tPull + 0.55, 0.5);
+        const y = cy - 30 * u;
+        const show = clamp((at("opposite") - t) / 0.1) < 1;
+        // pull arrows
+        const aK = smoothstep(at("opposites") - 0.2, at("opposites") + 0.2, t) * (1 - close);
+        if (aK > 0.01) {
+          K.arrow(cx - gap + r + 20 * s, y, cx - 25 * s, y, 22 * s, C.CYAN, aK);
+          K.arrow(cx + gap - r - 20 * s, y, cx + 25 * s, y, 22 * s, C.GOLD, aK);
+        }
+        const sides = [[-1, C.CYAN, "#127C8C"], [1, C.GOLD, "#B07A00"]];
+        for (const [side, fill, rim] of sides) {
+          const k = K.pop(t, T.that + (side > 0 ? 0.35 : 0.1), 0.45);
+          const x = cx + side * gap - side * hug * 10 * s;
+          const R = r * k * (1 + 0.05 * hug);
+          K.body(x, y, R, { fill, rim });
+          if (R > 2) {
+            K.face(x, y - 0.22 * R, R / 270, { mouth: close > 0.5 ? "grin" : (show ? "wow" : "smile"), look: -side * 0.8, blink: blinkAt(t, T.that + 1.6 + side * 0.4) });
+            K.roundRect(x - 0.32 * R, y + 0.44 * R, 0.64 * R, 0.14 * R, 0.07 * R, C.INK);
+            if (side > 0) K.roundRect(x - 0.07 * R, y + 0.44 * R - 0.25 * R, 0.14 * R, 0.64 * R, 0.07 * R, C.INK);
+          }
+        }
+        if (hug > 0.01) for (const [dx, dy] of [[-0.4, -1.5], [0.45, -1.7], [0, -1.95]]) K.sparkle(cx + dx * r, y + dy * r * (0.8 + 0.2 * hug), 26 * s * hug, "#FF7FA8");
+      },
+      ui: (t) => {
+        const { u, P, cx, cy } = K;
+        const s = u * (P ? 1 : 0.8), r = (P ? 150 : 120) * s;
+        const close = Easing.easeInOutCubic(clamp((t - at("pull")) / 0.6));
+        const gap = lerp((P ? 300 : 280) * s, r * 1.02, close);
+        const ly = cy - 30 * u + r + (P ? 70 : 55) * u;
+        K.headline("OPPOSITES PULL!", t, at("opposite") - 0.1, T.so);
+        K.label("BALLOON", cx - gap, ly, t, T.that + 0.2, T.so, { size: P ? 56 : 48, color: C.CYAN });
+        K.label("HAIR", cx + gap, ly, t, T.that + 0.45, T.so, { size: P ? 56 : 48, color: C.GOLD });
+      } },
+
+    // 6. The hair lifts up and sticks to Bo.
+    { start: T.so, end: T.sci,
+      draw: (t) => {
+        const L = lay();
+        const by = L.by + 0.35 * L.R + sin(t * 2.2) * 5 * K.u;
+        const lift = clamp((t - at("lifts") + 0.1) / (at("sticking") - at("lifts") + 0.1));
+        const stickB = K.bump(t, at("sticking"), 0.4);
+        kid(L.hx, L.hy, L.hr, { t, lift, tx: L.bx, ty: by + 1.08 * L.R, spread: 0.55, plus: 1,
+          faceOpts: { mouth: t > at("sticking") ? "grin" : "wow", lookY: -1, blink: blinkAt(t, T.so + 0.5) } });
+        balloon(L.bx, by - stickB * 6 * K.u, L.R, { t, charges: 7, sx: 1 + 0.04 * stickB, sy: 1 - 0.04 * stickB,
+          faceOpts: { mouth: lift > 0.5 ? "grin" : "smile", lookY: 0.9, blink: blinkAt(t, at("toward")) } });
+        K.burst(L.bx, by + 1.1 * L.R, t, at("sticking"), 60 * L.s, "#FFF6C8");
+      },
+      ui: (t) => K.headline("HAIR STICKS!", t, at("lifts"), T.sci) },
+
+    // 7. Static electricity: the charges stay put.
+    { start: T.sci, end: T.end2,
+      draw: (t) => {
+        const { u, P, cx, cy } = K;
+        const R = (P ? 210 : 170) * u;
+        const y = cy - (P ? 40 : 30) * u + sin(t * 2) * 8 * u;
+        const tStay = at("stay");
+        const ring = smoothstep(tStay - 0.1, tStay + 0.3, t);
+        K.glow(cx, y + 0.6 * R, R * 1.3, C.CYAN, 0.25 + 0.15 * sin(t * 4));
+        balloon(cx, y, R * K.pop(t, T.sci, 0.45), { t, charges: 9, jig: 1.2, string: 0,
+          faceOpts: { mouth: "grin", blink: blinkAt(t, T.sci + 1.4, T.sci + 3.6), look: sin(t * 0.9) * 0.5 } });
+        if (ring > 0.01) {
+          for (const [ax, ay] of BAL_E) {
+            g.save();
+            g.strokeStyle = withAlpha(C.WHITE, 0.9 * ring);
+            g.lineWidth = 5 * u;
+            g.beginPath(); g.arc(cx + ax * R, y + ay * R, 0.17 * R * (0.9 + 0.1 * sin(t * 5)), 0, TAU); g.stroke();
+            g.restore();
+          }
+        }
+      },
+      ui: (t) => {
+        const { u, P, cx, cy } = K;
+        K.headline("STATIC ELECTRICITY", t, at("static") - 0.1, T.end2, C.GOLD, P ? 74 : 76);
+        K.label("STAY PUT!", cx, cy + (P ? 330 : 255) * u, t, at("stay"), T.end2, { size: P ? 64 : 56, color: C.CYAN });
+      } },
+
+    // 8. Rub, hop, stick!
+    { start: T.end2, end: T.end,
+      draw: (t) => {
+        const L = lay();
+        const by = L.by + 0.35 * L.R + sin(t * 2.2) * 5 * K.u;
+        const beats = [at("rub", 1), at("hop", 2), at("stick")];
+        const b = max(...beats.map((b0) => K.bump(t, b0, 0.35)));
+        kid(L.hx, L.hy, L.hr, { t, lift: 1, tx: L.bx, ty: by + 1.08 * L.R, spread: 0.55, faceOpts: { mouth: "grin", lookY: -1, blink: blinkAt(t, T.end - 1.2) } });
+        balloon(L.bx, by - b * 8 * K.u, L.R, { t, charges: 7, sx: 1 + 0.05 * b, sy: 1 - 0.05 * b, faceOpts: { mouth: "grin", lookY: 0.6 } });
+        for (const [i, b0] of beats.entries()) K.burst(L.bx + (i - 1) * 1.6 * L.R, by - 0.2 * L.R, t, b0, 50 * L.s, PARTY[i]);
+      },
+      ui: (t) => K.headline("RUB, HOP, STICK!", t, T.end2 + 0.05, T.end) },
+  ];
+
+  K.run(st, SCENES, { background: room });
+</script></body></html>

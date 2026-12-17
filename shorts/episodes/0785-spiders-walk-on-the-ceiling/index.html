@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why can spiders walk on the ceiling? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, abs } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+  const frac = (v) => v - Math.floor(v);
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    upside: at("upside"),
+    zoom: at("let's") - 0.12,        // "Let's zoom in on a spider's foot."
+    fuzzy: at("fuzzy"),
+    hairs: at("tiny", 1),
+    split: at("each") - 0.12,        // "Each hair splits into lots of even tinier tips."
+    splits: at("splits"),
+    tinier: at("tinier"),
+    close: at("those") - 0.12,       // "Those tips get super close to the ceiling…"
+    superW: at("super"),
+    eyes: at("eyes"),
+    mol: at("up") - 0.12,            // "Up that close, molecules gently pull…"
+    molecules: at("molecules"),
+    pull: at("pull", 1),
+    sticky: at("sticky"),
+    one: at("one") - 0.12,           // "One tip holds almost nothing."
+    all: at("all"),
+    whole: at("whole"),
+    sci: at("scientists") - 0.12,    // "Scientists call this pull van der Waals force."
+    van: at("van"),
+    outro: at("tiny", 2) - 0.12,     // "Tiny hairs, big grip!"
+    grip: at("grip"),
+  };
+
+  const st = K.createEpisode({ id: "0785-spiders-walk-on-the-ceiling", title: "Why can spiders walk on the ceiling?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.15, "pop"], [T.upside, "marker"], [at("falling"), "chime", 0.6],
+      [T.zoom, "whoosh"], [at("zoom") + 0.1, "riser", 0.6], [T.fuzzy, "pop"], [T.hairs, "data_tick"],
+      [T.split, "whoosh"], [T.splits, "pop"], [T.splits + 0.25, "pop"], [T.tinier, "pop"], [T.tinier + 0.2, "pop"],
+      [T.close, "whoosh"], [T.superW, "riser", 0.6], [at("close", 1) + 0.3, "click"],
+      [T.mol, "whoosh"], [T.molecules, "pop"], [T.pull, "marker"], [T.sticky, "chime", 0.6],
+      [T.one, "whoosh"], [at("tip", 1), "click"], [T.all - 0.5, "riser"], [T.all + 0.1, "pop"], [T.all + 0.35, "pop"], [T.whole, "chime"],
+      [T.sci, "whoosh"], [T.van, "stamp"],
+      [T.outro, "whoosh"], [at("big"), "pop"], [T.grip, "chime"],
+    ] });
+  T.end = st.meta.duration;
+  const g = st.ctx;
+
+  // ── Palette ────────────────────────────────────────────────────────────────
+  const SP = { body: "#9B7BEA", rim: "#4F33A3", leg: "#6A4BC4", foot: "#2E1D66", hair: "#7A5BD6" };
+  const CEIL = "#FFF6EA", CEIL_EDGE = "#E7CFAF", WALL_T = "#FFDCC2", WALL_B = "#FFC9A8";
+  const MOL_C = "#F4C98E", MOL_C_RIM = "#B98A4C";
+
+  const rng = K.createRng("spider-0785");
+  const DOTS = Array.from({ length: 40 }, () => [rng(), rng(), rng()]);
+
+  const ceilY = () => (K.P ? K.H * 0.31 : K.H * 0.25);
+
+  // ── Room background (drawn locally): wall + ceiling band with a lamp ───────
+  function room(t) {
+    const { W, H, u } = K;
+    const cyl = ceilY();
+    const grd = g.createLinearGradient(0, cyl, 0, H);
+    grd.addColorStop(0, WALL_T);
+    grd.addColorStop(1, WALL_B);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    // soft wallpaper dots
+    for (const [a, b, c] of DOTS) K.disc(a * W, cyl + b * (H - cyl), (5 + 6 * c) * u, "rgba(255,255,255,0.35)");
+    K.glow(K.cx, K.cy, max(W, H) * 0.5, "#FFFFFF", 0.35);
+    // ceiling
+    g.fillStyle = CEIL;
+    g.fillRect(0, 0, W, cyl);
+    g.fillStyle = CEIL_EDGE;
+    g.fillRect(0, cyl - 4 * u, W, 16 * u);
+    // a round ceiling lamp (off to the side, never under the hero)
+    const lx = K.P ? W * 0.13 : W * 0.1;
+    K.ellipse(lx, cyl + 30 * u, 62 * u, 34 * u, "#FFF1B0");
+    K.glow(lx, cyl + 40 * u, 200 * u, "#FFF3B8", 0.45);
+    g.fillStyle = "#E7CFAF";
+    g.fillRect(lx - 70 * u, cyl - 2 * u, 140 * u, 16 * u);
+  }
+
+  // ── Hero: Webby the spider, hanging under the ceiling ──────────────────────
+  // Feet are planted on the ceiling line; w = walk phase (body moves 0.5R per unit of w).
+  const LEGX = [0.75, 1.3, 1.85, 2.35];
+  const HIPA = [-1.1, -0.6, -0.15, 0.3];
+  const stride = (R) => 0.35 * R;
+  const walkDist = (w, R) => (w * stride(R)) / 0.7;
+  function footPos(x, R, ceil, w, s, i) {
+    const sp = stride(R);
+    const ph = frac(w + ((i + (s > 0 ? 1 : 0)) % 2) * 0.5 + i * 0.07);
+    let rel, lift = 0;
+    if (ph < 0.7) rel = lerp(sp / 2, -sp / 2, ph / 0.7);
+    else { const q = (ph - 0.7) / 0.3; rel = lerp(-sp / 2, sp / 2, q); lift = sin(PI * q) * 0.22 * R; }
+    return [x + s * LEGX[i] * R + rel, ceil + lift];
+  }
+  function spider(x, ceil, R, o = {}) {
+    const { w = 0, faceOpts = { mouth: "smile" }, bob = 0, tips = 0, oneTip = 0, t = 0 } = o;
+    if (R < 1) return;
+    const { u } = K;
+    const y = ceil + 1.2 * R + bob;
+    const feet = [];
+    // legs (behind the body)
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+      const [fx, fy] = footPos(x, R, ceil, w, s, i);
+      const ha = HIPA[i];
+      const hx = x + s * cos(ha) * 0.85 * R, hy = y + sin(ha) * 0.85 * R;
+      const kx = lerp(hx, fx, 0.55) + s * 0.32 * R, ky = hy + 0.5 * R;
+      for (const [col, lw] of [[C.INK, 0.14 * R + 6 * u], [SP.leg, 0.14 * R]]) {
+        g.strokeStyle = col;
+        g.lineWidth = lw;
+        g.beginPath(); g.moveTo(hx, hy); g.lineTo(kx, ky); g.lineTo(fx, fy + 0.06 * R); g.stroke();
+      }
+      K.disc(kx, ky, 0.07 * R, SP.rim);
+      // fuzzy foot pad pressed on the ceiling
+      K.ellipse(fx, fy + 0.07 * R, 0.17 * R, 0.09 * R, SP.foot);
+      for (let k = -2; k <= 2; k++) {
+        g.strokeStyle = SP.foot;
+        g.lineWidth = max(2, 0.03 * R);
+        g.beginPath(); g.moveTo(fx + k * 0.06 * R, fy + 0.05 * R); g.lineTo(fx + k * 0.075 * R, fy); g.stroke();
+      }
+      feet.push([fx, fy, s, i]);
+    }
+    // body fuzz
+    g.strokeStyle = SP.rim;
+    g.lineWidth = max(2, 0.035 * R);
+    for (let k = 0; k < 44; k++) {
+      const a = (k / 44) * TAU, wob = 0.04 * sin(t * 3 + k);
+      g.beginPath();
+      g.moveTo(x + cos(a) * 0.95 * R, y + sin(a) * 0.95 * R);
+      g.lineTo(x + cos(a + wob) * 1.1 * R, y + sin(a + wob) * 1.1 * R);
+      g.stroke();
+    }
+    K.body(x, y, R, { fill: SP.body, rim: SP.rim, lump: 0.02, seed: 3, faceOn: true, faceOpts });
+    // six little extra eyes (spiders often have eight in all)
+    const s = R / 200;
+    for (const [ex, ey] of [[-28, -78], [28, -78], [-70, -86], [70, -86], [-108, -62], [108, -62]]) {
+      K.disc(x + ex * s, y + 0.1 * R + ey * s, 10 * s, C.INK);
+      K.disc(x + ex * s + 3 * s, y + 0.1 * R + ey * s - 3 * s, 3.5 * s, C.WHITE);
+    }
+    // grip glow: tiny bright tips at each foot
+    if (tips > 0.01 || oneTip > 0.01) {
+      feet.forEach(([fx, fy, sd, i], n) => {
+        const isOne = sd > 0 && i === 3;
+        const kk = isOne ? max(oneTip, clamp(tips * 8 - n)) : clamp(tips * 8 - n);
+        if (kk <= 0.01) return;
+        const many = isOne && tips < 0.01 ? 1 : 7;
+        for (let d = 0; d < many; d++) {
+          const dx = many === 1 ? 0 : (d - 3) * 0.05 * R;
+          K.glow(fx + dx, fy + 0.02 * R, 0.12 * R * kk, C.LEMON, 0.7);
+          K.disc(fx + dx, fy + 0.01 * R, 0.025 * R * kk, "#FFFDE0");
+        }
+      });
+    }
+    return feet;
+  }
+  // pull arrows from a foot toward the ceiling
+  function footArrows(feet, k, R, only = -1) {
+    feet.forEach(([fx, fy], n) => {
+      if (only >= 0 && n !== only) return;
+      const kk = only >= 0 ? k : clamp(k * 8 - n);
+      if (kk <= 0.01) return;
+      K.arrow(fx, fy + 0.62 * R, fx, fy + lerp(0.6, 0.2, Easing.easeOutBack(kk)) * R, (only >= 0 ? 12 : 14) * K.u, C.CYAN, kk);
+    });
+  }
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const heroR = () => (K.P ? 160 : 125) * K.u;
+
+  // ── Magnifier ──────────────────────────────────────────────────────────────
+  function lensGeom() {
+    const { u, P, cx, cy } = K;
+    const r = (P ? 340 : 300) * u;
+    return { lx: P ? cx : cx + 170 * u, ly: P ? cy + 110 * u : cy + 60 * u, r };
+  }
+  function lens(t, k, inside) {
+    const { lx, ly, r: R0 } = lensGeom();
+    const r = R0 * k;
+    if (r < 2) return;
+    const { u } = K;
+    // handle
+    g.save();
+    g.lineCap = "round";
+    const hx0 = lx + cos(0.8) * r, hy0 = ly + sin(0.8) * r, hx1 = lx + cos(0.8) * r * 1.42, hy1 = ly + sin(0.8) * r * 1.42;
+    g.strokeStyle = C.INK; g.lineWidth = 64 * u * k;
+    g.beginPath(); g.moveTo(hx0, hy0); g.lineTo(hx1, hy1); g.stroke();
+    g.strokeStyle = "#8B5A3C"; g.lineWidth = 48 * u * k; g.stroke();
+    g.restore();
+    g.save();
+    g.beginPath(); g.arc(lx, ly, r, 0, TAU); g.clip();
+    g.fillStyle = WALL_T; g.fillRect(lx - r, ly - r, 2 * r, 2 * r);
+    g.translate(lx, ly); g.scale(k, k); g.translate(-lx, -ly);
+    inside(lx, ly, R0);
+    g.restore();
+    // glass shine + ring
+    g.save();
+    g.globalAlpha = 0.35;
+    g.strokeStyle = C.WHITE; g.lineWidth = 16 * u * k; g.lineCap = "round";
+    g.beginPath(); g.arc(lx, ly, r * 0.82, PI * 1.1, PI * 1.35); g.stroke();
+    g.restore();
+    g.strokeStyle = C.INK; g.lineWidth = 34 * u * k;
+    g.beginPath(); g.arc(lx, ly, r, 0, TAU); g.stroke();
+    g.strokeStyle = C.GOLD; g.lineWidth = 22 * u * k; g.stroke();
+  }
+  // ceiling inside the lens: everything above y = lc
+  function lensCeil(lx, ly, r, lc, molR = 0) {
+    g.fillStyle = CEIL;
+    g.fillRect(lx - r, ly - r, 2 * r, lc - (ly - r));
+    if (molR > 0) {
+      for (let x = lx - r - molR; x < lx + r + molR; x += molR * 2.05) {
+        K.disc(x, lc - molR * 0.2, molR + 3 * K.u, MOL_C_RIM);
+        K.disc(x, lc - molR * 0.2, molR, MOL_C);
+      }
+    } else {
+      g.fillStyle = CEIL_EDGE;
+      g.fillRect(lx - r, lc - 6 * K.u, 2 * r, 12 * K.u);
+    }
+  }
+  function strokeHair(pts, w, col = SP.hair) {
+    for (const [c, lw] of [[C.INK, w + 6 * K.u], [col, w]]) {
+      g.strokeStyle = c; g.lineWidth = lw; g.lineCap = "round";
+      g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    }
+  }
+  // A little molecule ball with a face.
+  function molecule(x, y, m, col, rim, faceOpts, alpha = 1) {
+    if (m < 1 || alpha <= 0.01) return;
+    g.save(); g.globalAlpha *= alpha;
+    K.disc(x, y, m + 4 * K.u, rim);
+    K.disc(x, y, m, col);
+    K.ellipse(x - m * 0.35, y - m * 0.4, m * 0.25, m * 0.15, "rgba(255,255,255,0.6)", -0.5);
+    K.face(x, y + m * 0.05, m / 210, faceOpts);
+    g.restore();
+  }
+
+  // small hero shown beside the magnifier (with a zoom cone from its foot)
+  function miniSpider(t, k) {
+    const { u, P, cx } = K;
+    const R = 58 * u;
+    const x = P ? cx - 310 * u : cx - 560 * u;
+    const feet = spider(x, ceilY(), R * k, { w: 0, t, faceOpts: { mouth: "smile", lookY: 1, look: 0.6, blink: blinkAt(t, 6.0) } });
+    return feet;
+  }
+  function zoomCone(feet, k) {
+    if (!feet || k <= 0.01) return;
+    const [fx, fy] = feet[7];
+    const { lx, ly, r } = lensGeom();
+    g.save();
+    g.globalAlpha = 0.5 * k;
+    g.fillStyle = "#FFFFFF";
+    g.beginPath();
+    g.moveTo(fx, fy + 10 * K.u);
+    g.lineTo(lx + cos(PI * 1.05) * r, ly + sin(PI * 1.05) * r);
+    g.lineTo(lx + cos(PI * 1.55) * r, ly + sin(PI * 1.55) * r);
+    g.closePath();
+    g.fill();
+    g.restore();
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: Webby strolls upside down across the ceiling.
+    { start: 0, end: T.zoom,
+      draw: (t) => {
+        const R = heroR() * K.pop(t, 0.1, 0.5);
+        const w = 0.8 * max(0, min(t, T.zoom - 0.6) - 0.2);
+        const x = K.cx - walkDist(0.8 * (T.zoom - 0.8), heroR()) / 2 + walkDist(w, heroR());
+        const wow = t > T.upside + 0.2 && t < at("falling");
+        spider(x, ceilY(), R, { w, t, bob: sin(t * 7) * 4 * K.u,
+          faceOpts: { mouth: wow ? "wow" : "grin", blink: blinkAt(t, 1.2, 3.6), look: 0.5, lookY: 0.3 } });
+        if (t > at("falling")) K.burst(x, ceilY() + heroR(), t, at("falling"), heroR() * 1.3, C.GOLD);
+      },
+      ui: (t) => K.headline("UPSIDE DOWN!", t, T.upside, T.zoom) },
+
+    // 2. Magnifier on one foot: a fuzzy pad made of tiny hairs.
+    { start: T.zoom, end: T.split,
+      draw: (t) => {
+        const k = Easing.easeOutBack(clamp((t - T.zoom - 0.25) / 0.6));
+        const feet = miniSpider(t, 1);
+        zoomCone(feet, k);
+        lens(t, k, (lx, ly, r) => {
+          const lc = ly - 0.5 * r;
+          lensCeil(lx, ly, r, lc);
+          // the leg reaching up from the lower left
+          const px = lx + 0.05 * r, py = lc + 0.3 * r;
+          strokeHair([[lx - 1.1 * r, ly + 1.1 * r], [lx - 0.35 * r, ly + 0.25 * r], [px, py + 0.12 * r]], 0.26 * r, SP.leg);
+          K.ellipse(px, py + 0.06 * r, 0.42 * r, 0.14 * r, C.INK);
+          K.ellipse(px, py + 0.06 * r, 0.39 * r, 0.11 * r, SP.foot);
+          // hairs of the pad grow and press on the ceiling
+          const hg = Easing.easeOutCubic(clamp((t - T.fuzzy + 0.2) / 0.8));
+          const hl = 0.04 + 0.96 * Easing.easeOutCubic(clamp((t - T.hairs + 0.3) / 0.6));
+          for (let i = 0; i < 17; i++) {
+            const q = i / 16 - 0.5;
+            const bx = px + q * 0.72 * r, by = py;
+            const ty = lerp(by, lc + 2 * K.u, hl * hg);
+            const tx = bx + q * 0.08 * r;
+            if (hg > 0.01) strokeHair([[bx, by], [lerp(bx, tx, 0.5) + sin(i * 1.7) * 0.02 * r, lerp(by, ty, 0.5)], [tx, ty]], 0.035 * r, SP.hair);
+          }
+          if (t > T.hairs) K.glow(px, lc + 0.05 * r, 0.6 * r, C.LEMON, 0.35 * smoothstep(T.hairs, T.hairs + 0.4, t));
+        });
+        miniSpider(t, 1); // on top of the lens edge
+      },
+      ui: (t) => {
+        const { lx, ly, r } = lensGeom();
+        K.label("FUZZY PAD", lx + 0.1 * r, ly + 0.62 * r, t, T.fuzzy, T.hairs - 0.05, { size: K.P ? 68 : 58, color: C.GOLD });
+        K.label("TINY HAIRS", lx + 0.1 * r, ly + 0.62 * r, t, T.hairs, T.split, { size: K.P ? 68 : 58, color: C.CYAN });
+      } },
+
+    // 3. Deeper: one hair splits into lots of even tinier tips.
+    { start: T.split, end: T.close,
+      draw: (t) => {
+        const feet = miniSpider(t, 1);
+        zoomCone(feet, 1);
+        lens(t, 1, (lx, ly, r) => {
+          const lc = ly - 0.62 * r;
+          lensCeil(lx, ly, r, lc);
+          const bx = lx, by = ly + 0.05 * r;
+          const grow = Easing.easeOutCubic(clamp((t - T.split - 0.1) / 0.5));
+          strokeHair([[lx - 0.1 * r, ly + 1.1 * r], [lx - 0.04 * r, ly + 0.55 * r], [bx, lerp(ly + 0.6 * r, by, grow)]], 0.14 * r);
+          const sp = Easing.easeOutBack(clamp((t - T.splits) / 0.7));
+          const tw = Easing.easeOutBack(clamp((t - T.tinier) / 0.6));
+          const N = 7;
+          for (let i = 0; i < N; i++) {
+            const q = i / (N - 1) - 0.5;
+            const ex = bx + q * 1.2 * r * sp, ey = lerp(by, lc + 0.2 * r, sp);
+            if (sp > 0.01) strokeHair([[bx, by], [bx + q * 0.4 * r * sp, lerp(by, ey, 0.55)], [ex, ey]], 0.06 * r);
+            // each branch ends in a little brush of even tinier tips
+            for (let j = -1; j <= 1; j++) {
+              if (tw <= 0.01) continue;
+              const tx = ex + j * 0.06 * r * tw, ty = lerp(ey, lc + 0.035 * r, tw);
+              strokeHair([[ex, ey], [tx, ty]], 0.022 * r);
+              K.ellipse(tx, ty, 0.035 * r * tw, 0.014 * r * tw, SP.foot);
+            }
+            if (sp > 0.01 && tw <= 0.01) K.ellipse(ex, ey, 0.04 * r * sp, 0.018 * r * sp, SP.foot);
+          }
+          K.burst(bx, by, t, T.splits, 0.25 * r, C.GOLD);
+          K.burst(lx, lc + 0.1 * r, t, T.tinier, 0.45 * r, C.GOLD);
+        });
+        miniSpider(t, 1); // on top of the lens edge
+      },
+      ui: (t) => {
+        const { lx, ly, r } = lensGeom();
+        K.headline("LOTS OF TIPS", t, T.tinier, T.close);
+        K.label("ONE HAIR", lx, ly + 0.55 * r, t, T.split + 0.2, T.close, { size: K.P ? 60 : 50, color: C.WHITE });
+      } },
+
+    // 4. The tips get super close to the ceiling.
+    { start: T.close, end: T.mol,
+      draw: (t) => {
+        const feet = miniSpider(t, 1);
+        zoomCone(feet, 1);
+        lens(t, 1, (lx, ly, r) => {
+          const m = 0.06 * r;
+          const lc = ly - 0.45 * r;
+          lensCeil(lx, ly, r, lc, m);
+          const rise = Easing.easeInOutCubic(clamp((t - T.superW + 0.2) / (at("close", 1) + 0.4 - T.superW)));
+          const topY = lerp(ly + 0.35 * r, lc + 2.15 * m, rise);
+          for (let i = 0; i < 5; i++) {
+            const x = lx + (i - 2) * 0.36 * r;
+            const tt = topY + sin(t * 2 + i) * 2 * K.u * rise;
+            strokeHair([[x - 0.06 * r, ly + 1.1 * r], [x, tt + 0.12 * r]], 0.06 * r);
+            // flat spatula tip, its own molecules along the top
+            K.roundRect(x - 0.15 * r, tt, 0.3 * r, 0.12 * r, 0.05 * r, SP.foot, C.INK, 4 * K.u);
+            for (let j = -1; j <= 1; j++) {
+              K.disc(x + j * 0.09 * r, tt + 0.1 * m, 0.42 * m + 2 * K.u, SP.rim);
+              K.disc(x + j * 0.09 * r, tt + 0.1 * m, 0.42 * m, SP.body);
+            }
+          }
+          // "super close" sparkle in the tiny gap
+          if (rise > 0.95) for (let i = 0; i < 5; i++) K.sparkle(lx + (i - 2) * 0.36 * r, lc + 1.2 * m, 14 * K.u * (0.6 + 0.4 * sin(t * 6 + i)), C.WHITE);
+        });
+        // an eye that can't see a gap that small
+        const { lx, ly, r } = lensGeom();
+        const ek = Easing.easeOutBack(clamp((t - T.eyes + 0.15) / 0.4));
+        if (ek > 0.01) {
+          const ex = lx + r * 0.95, ey = ly - r * 0.85, er = 46 * K.u * ek;
+          K.ellipse(ex, ey, er * 1.5 + 5 * K.u, er + 5 * K.u, C.INK);
+          K.ellipse(ex, ey, er * 1.5, er, C.WHITE);
+          K.disc(ex - er * 0.2, ey + er * 0.1, er * 0.55, "#4A7BD0");
+          K.disc(ex - er * 0.2, ey + er * 0.1, er * 0.28, C.INK);
+          K.disc(ex - er * 0.05, ey - er * 0.1, er * 0.12, C.WHITE);
+        }
+        miniSpider(t, 1); // on top of the lens edge
+      },
+      ui: (t) => {
+        K.headline("SUPER CLOSE!", t, T.superW, T.mol);
+        const { lx, ly, r } = lensGeom();
+        K.label("TIPS", lx, ly + 0.6 * r, t, T.close + 0.2, T.mol, { size: K.P ? 60 : 50, color: C.WHITE });
+      } },
+
+    // 5. Up that close, molecules gently pull on each other.
+    { start: T.mol, end: T.one,
+      draw: (t) => {
+        lens(t, 1, (lx, ly, r) => {
+          const m = 0.13 * r;
+          const k = smoothstep(T.pull, T.pull + 0.8, t);
+          const breathe = sin((t - T.pull) * 4) * 0.012 * r * k;
+          const topRow = ly - 0.36 * r + 0.05 * r * k + breathe;
+          const botRow = ly + 0.3 * r - 0.05 * r * k - breathe;
+          g.fillStyle = CEIL; g.fillRect(lx - r, ly - r, 2 * r, topRow - (ly - r));
+          g.fillStyle = withAlpha(SP.foot, 0.9); g.fillRect(lx - r, botRow, 2 * r, ly + r - botRow);
+          const sticky = t > T.sticky;
+          const mk = Easing.easeOutBack(clamp((t - T.molecules) / 0.5));
+          for (let i = -2; i <= 2; i++) {
+            const x = lx + i * 2.4 * m;
+            const wob = sin(t * 3 + i) * 3 * K.u;
+            const fo = { mouth: sticky ? "grin" : k > 0.5 ? "smile" : "smile", blink: blinkAt(t, T.mol + 1 + abs(i) * 0.3), lookY: 1 };
+            const fb = { mouth: sticky ? "grin" : "smile", blink: blinkAt(t, T.mol + 1.4 + abs(i) * 0.25), lookY: -1 };
+            molecule(x, topRow + wob, m * lerp(0.75, 1, mk), MOL_C, MOL_C_RIM, fo);
+            molecule(x, botRow - wob, m * lerp(0.75, 1, mk), SP.body, SP.rim, fb);
+            if (k > 0.01) {
+              const mid = (topRow + botRow) / 2;
+              K.arrow(x, botRow - m - 6 * K.u, x, mid + 10 * K.u, 10 * K.u, C.CORAL, k);
+              K.arrow(x, topRow + m + 6 * K.u, x, mid - 10 * K.u, 10 * K.u, C.CORAL, k);
+            }
+            if (sticky) K.sparkle(x + 1.2 * m, (topRow + botRow) / 2, 16 * K.u * (0.6 + 0.4 * sin(t * 7 + i)), C.WHITE);
+          }
+        });
+      },
+      ui: (t) => {
+        const { lx, ly, r } = lensGeom();
+        K.headline("GENTLE PULL", t, T.pull, T.one);
+        K.label("MOLECULES", lx, ly + 0.72 * r, t, T.molecules, T.one, { size: K.P ? 60 : 52, color: C.WHITE });
+      } },
+
+    // 6. One tip holds almost nothing… all the tips together hold the whole spider!
+    { start: T.one, end: T.sci,
+      draw: (t) => {
+        const R = heroR();
+        const allK = clamp((t - T.all) / 1.0);
+        const happy = t > T.whole;
+        const feet = spider(K.cx, ceilY(), R, { w: 0.3, t, bob: sin(t * 3) * 3 * K.u,
+          tips: allK, oneTip: smoothstep(T.one + 0.3, T.one + 0.7, t),
+          faceOpts: { mouth: happy ? "grin" : t > T.all ? "wow" : "smile", look: t < T.all ? 0.9 : 0, lookY: t < T.all ? -0.6 : 0, blink: blinkAt(t, T.one + 0.9) } });
+        if (t < T.all) footArrows(feet, Easing.easeOutCubic(clamp((t - at("tip", 1)) / 0.4)), R, 7);
+        else footArrows(feet, allK, R);
+        K.burst(K.cx, ceilY() + R, t, T.whole, R * 1.4, C.GOLD);
+      },
+      ui: (t) => {
+        const R = heroR();
+        K.label("ONE TIP", K.cx + 1.75 * R, ceilY() - 70 * K.u, t, at("tip", 1), T.all - 0.05, { size: K.P ? 56 : 48, color: C.WHITE });
+        K.headline("ALL TOGETHER!", t, T.all, T.sci);
+      } },
+
+    // 7. Scientists call this pull van der Waals force.
+    { start: T.sci, end: T.outro,
+      draw: (t) => {
+        const { u, P, cx } = K;
+        const R = 58 * u;
+        const sx = P ? cx - 310 * u : cx - 560 * u;
+        const feet = spider(sx, ceilY(), R, { w: 0.3, t, tips: 1, faceOpts: { mouth: t > T.van ? "grin" : "smile", look: P ? 0 : 0.8, lookY: 1, blink: blinkAt(t, T.sci + 0.6) } });
+        zoomCone(feet, 1);
+        lens(t, Easing.easeOutBack(clamp((t - T.sci) / 0.5)), (lx, ly, r) => {
+          const m = 0.13 * r;
+          const topRow = ly - 0.3 * r, botRow = ly + 0.24 * r;
+          g.fillStyle = CEIL; g.fillRect(lx - r, ly - r, 2 * r, topRow - (ly - r));
+          g.fillStyle = withAlpha(SP.foot, 0.9); g.fillRect(lx - r, botRow, 2 * r, ly + r - botRow);
+          const pulse = 0.5 + 0.5 * sin((t - T.van) * 6);
+          for (let i = -2; i <= 2; i++) {
+            const x = lx + i * 2.4 * m;
+            molecule(x, topRow, m, MOL_C, MOL_C_RIM, { mouth: "grin", lookY: 1, blink: blinkAt(t, T.sci + 1.2 + abs(i) * 0.2) });
+            molecule(x, botRow, m, SP.body, SP.rim, { mouth: "grin", lookY: -1, blink: blinkAt(t, T.sci + 1.5 + abs(i) * 0.2) });
+            const mid = (topRow + botRow) / 2;
+            K.arrow(x, botRow - m - 6 * u, x, mid + 8 * u, 10 * u, C.CORAL);
+            K.arrow(x, topRow + m + 6 * u, x, mid - 8 * u, 10 * u, C.CORAL);
+            if (t > T.van) K.glow(x, mid, m * (1 + 0.3 * pulse), C.LEMON, 0.4);
+          }
+        });
+        spider(sx, ceilY(), R, { w: 0.3, t, tips: 1, faceOpts: { mouth: t > T.van ? "grin" : "smile", look: P ? 0 : 0.8, lookY: 1, blink: blinkAt(t, T.sci + 0.6) } });
+      },
+      ui: (t) => K.headline("VAN DER WAALS FORCE", t, T.van - 0.1, T.outro, C.GOLD, K.P ? 78 : 72) },
+
+    // 8. Tiny hairs, big grip! Webby strolls off happily.
+    { start: T.outro, end: T.end,
+      draw: (t) => {
+        const R = heroR();
+        const w = 1.3 * max(0, t - T.outro - 0.3);
+        const x = K.cx - walkDist(1.3 * 2.4, R) / 2 + walkDist(min(w, 1.3 * 2.4), R);
+        const big = t > at("big");
+        const feet = spider(x, ceilY(), R * (1 + 0.06 * K.bump(t, at("big"), 0.4)), { w: min(w, 1.3 * 2.4), t, tips: big ? 1 : 0, bob: sin(t * 7) * 4 * K.u,
+          faceOpts: { mouth: t > T.grip ? "tongue" : "grin", blink: blinkAt(t, T.outro + 0.8), look: 0.5 } });
+        if (big) feet.forEach(([fx, fy], n) => K.sparkle(fx, fy + 0.25 * R, 18 * K.u * (0.6 + 0.4 * sin(t * 6 + n)), C.WHITE));
+        K.burst(x, ceilY() + R, t, T.grip, R * 1.5, C.GOLD);
+      },
+      ui: (t) => K.headline("TINY HAIRS, BIG GRIP!", t, T.outro + 0.1, T.end, C.GOLD, K.P ? 80 : 76) },
+  ];
+
+  K.run(st, SCENES, { background: room });
+</script></body></html>

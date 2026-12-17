@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do things fall down and not up? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, sqrt, atan2 } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    meet: at("meet") - 0.1,           // "Meet Bo, a bouncy red ball."
+    earth: at("our") - 0.1,           // "Our Earth is super big, and it pulls on everything… That pull is called gravity."
+    middle: at("gravity", 2) - 0.1,   // "Gravity tugs Bo toward the middle of the Earth, so Bo falls down."
+    you: at("tugs", 2) - 0.25,        // "It tugs on you too! That's why you land after you jump."
+    rain: at("raindrops") - 0.1,      // "Raindrops and leaves feel it as well."
+    bonus: at("bonus") - 0.1,         // "Bonus fact: everything has gravity, even you! Earth is just so huge that its pull wins."
+    end2: at("down", 3) - 0.1,        // "Down means toward Earth!"
+  };
+
+  const st = K.createEpisode({ id: "0592-things-fall-down-and-not-up", title: "Why do things fall down and not up?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("go") + 0.1, "click"], [at("floor") - 0.05, "pop"], [at("sky"), "marker"], [at("pulling"), "riser"],
+      [T.meet, "whoosh"], [at("bo", 1), "pop"], [at("bouncy"), "pop"],
+      [T.earth, "whoosh"], [at("earth", 1), "pop"], [at("pulls"), "click"], [at("everything", 1), "pop"], [at("gravity", 1), "chime"],
+      [T.middle, "whoosh"], [at("middle"), "marker"], [at("falls") + 0.25, "pop"],
+      [T.you, "whoosh"], [at("land") + 0.05, "pop"], [at("jump") + 0.55, "pop"],
+      [T.rain, "whoosh"], [at("raindrops"), "pop"], [at("leaves"), "pop"],
+      [T.bonus, "whoosh"], [at("everything", 2), "pop"], [at("you", 4), "chime"], [at("earth", 3), "riser"], [at("wins") + 0.3, "pop"],
+      [T.end2, "whoosh"], [at("toward", 2), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkP = (t, ph = 0) => K.bump((t + ph) % 3.4, 3.1, 0.18);
+  const groundY = () => (K.P ? K.H * 0.6 : K.H * 0.8);
+  const skyBg = (t) => K.skyBackground(t, { ground: K.P ? 0.6 : 0.8 });
+
+  const BO = "#FF5A5F", BO_RIM = "#B8323A";
+  const SKIN = "#F2B98C", HAIR = "#4A2E2A", SHIRT = "#7B4FC9", PANTS = "#2F4B8F";
+  const LEAF = "#5CC96B", LEAF_RIM = "#2E8A44", DROP = "#5EC8FF", DROP_RIM = "#2A86C8";
+  const rng = K.createRng("gravity-0592");
+  const RAIN = Array.from({ length: 14 }, () => [rng(), rng(), rng()]);
+  const LEAVES = Array.from({ length: 6 }, () => [rng(), rng(), rng()]);
+  const FLOW = Array.from({ length: 10 }, (_, i) => [i / 10 * TAU + rng() * 0.3, rng()]);
+
+  // ── Characters & props (drawn locally) ─────────────────────────────────────
+  // Bo: a bouncy red ball. sx/sy squash & stretch around the contact point.
+  function bo(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, sx = 1, sy = 1, alpha = 1 } = o;
+    if (!(R > 1) || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.body(0, 0, R, { fill: BO, rim: BO_RIM });
+    // ball stripe
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, R * 0.97, 0, TAU);
+    g.clip();
+    g.strokeStyle = withAlpha("#FFFFFF", 0.85);
+    g.lineWidth = R * 0.13;
+    g.beginPath();
+    g.ellipse(0, R * 0.1, R * 1.25, R * 0.5, 0, PI * 1.08, PI * 1.92);
+    g.stroke();
+    g.restore();
+    K.ellipse(-R * 0.42, -R * 0.55, R * 0.2, R * 0.11, withAlpha("#FFFFFF", 0.6), -0.6);
+    g.restore();
+    if (R > 18) K.face(x + look * R * 0.05, y + R * 0.18 * sy, (R * min(sx, sy)) / 200, { mouth, blink, look, lookY });
+  }
+
+  // Simple original cartoon kid. (x, fy) = point between the feet. s=1 ≈ 380px tall.
+  function kid(x, fy, s, o = {}) {
+    const { mouth = "smile", blink = 0, arms = 0, legs = 0, lookY = 0, look = 0 } = o;
+    g.save();
+    g.lineCap = "round";
+    // legs
+    g.strokeStyle = PANTS;
+    g.lineWidth = 30 * s;
+    for (const side of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(x + side * 24 * s, fy - 110 * s);
+      g.lineTo(x + side * (26 + 10 * legs) * s, fy - 18 * s + legs * -20 * s);
+      g.stroke();
+      K.ellipse(x + side * (34 + 10 * legs) * s, fy - 10 * s + legs * -20 * s, 26 * s, 14 * s, "#FFFFFF");
+    }
+    // arms (arms: 0 down, 1 up)
+    g.strokeStyle = SKIN;
+    g.lineWidth = 22 * s;
+    for (const side of [-1, 1]) {
+      const a = lerp(PI / 2 + side * -0.35, -PI / 2 + side * 0.6, arms);
+      g.beginPath();
+      g.moveTo(x + side * 50 * s, fy - 215 * s);
+      g.lineTo(x + side * 50 * s + cos(a) * 95 * s * (side > 0 ? 1 : 1), fy - 215 * s + sin(a) * 95 * s);
+      g.stroke();
+    }
+    // shirt
+    K.roundRect(x - 62 * s, fy - 245 * s, 124 * s, 145 * s, 42 * s, SHIRT, C.INK, 5 * s);
+    K.sparkle(x, fy - 175 * s, 26 * s, C.GOLD);
+    // head
+    const hy = fy - 330 * s;
+    K.disc(x, hy, 90 * s, SKIN);
+    g.save();
+    g.beginPath();
+    g.arc(x, hy, 90 * s, 0, TAU);
+    g.clip();
+    K.ellipse(x, hy - 78 * s, 110 * s, 58 * s, HAIR);
+    g.restore();
+    g.lineWidth = 5 * s;
+    g.strokeStyle = C.INK;
+    g.beginPath();
+    g.arc(x, hy, 90 * s, 0, TAU);
+    g.stroke();
+    g.restore();
+    K.face(x, hy + 14 * s, 0.4 * s, { mouth, blink, look, lookY });
+  }
+
+  // A mitten hand reaching down from the top. open 0..1.
+  function hand(x, y, R, k, open, lift) {
+    const hy = y - R * 1.05 - lift;
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = C.INK;
+    g.lineWidth = 86 * k;
+    g.beginPath();
+    g.moveTo(x, -60 * k);
+    g.lineTo(x, hy - 30 * k);
+    g.stroke();
+    g.strokeStyle = "#56B8F0";
+    g.lineWidth = 76 * k;
+    g.stroke();
+    // fingers hugging the ball, swinging outward when open
+    for (const side of [-1, 1]) {
+      const a = side * (0.55 + 0.75 * open);
+      g.save();
+      g.translate(x + side * 34 * k, hy + 10 * k);
+      g.rotate(-a);
+      K.roundRect(-20 * k, 0, 40 * k, R * 0.9, 20 * k, SKIN, C.INK, 5 * k);
+      g.restore();
+    }
+    K.ellipse(x, hy, 62 * k, 44 * k, SKIN);
+    g.lineWidth = 5 * k;
+    g.strokeStyle = C.INK;
+    g.beginPath();
+    g.ellipse(x, hy, 62 * k, 44 * k, 0, 0, TAU);
+    g.stroke();
+    g.restore();
+  }
+
+  function raindrop(x, y, r, col = DROP, rim = DROP_RIM) {
+    g.save();
+    g.beginPath();
+    g.moveTo(x, y - 2 * r);
+    g.quadraticCurveTo(x + r * 1.05, y - 0.6 * r, x + r, y);
+    g.arc(x, y, r, 0, PI);
+    g.quadraticCurveTo(x - r * 1.05, y - 0.6 * r, x, y - 2 * r);
+    g.closePath();
+    g.fillStyle = col;
+    g.fill();
+    g.lineWidth = max(2, r * 0.14);
+    g.strokeStyle = rim;
+    g.stroke();
+    K.ellipse(x - r * 0.35, y - r * 0.3, r * 0.18, r * 0.3, withAlpha("#FFFFFF", 0.7), 0.3);
+    g.restore();
+  }
+  function leaf(x, y, r, rot) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    K.ellipse(0, 0, r, r * 0.5, LEAF);
+    g.lineWidth = max(2, r * 0.1);
+    g.strokeStyle = LEAF_RIM;
+    g.beginPath();
+    g.ellipse(0, 0, r, r * 0.5, 0, 0, TAU);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(-r * 1.15, 0);
+    g.lineTo(r * 0.8, 0);
+    g.stroke();
+    g.restore();
+  }
+  function pebble(x, y, r, rot = 0) {
+    K.rockPoly(x, y, r, [1, 0.85, 1.05, 0.9, 1, 0.8, 0.95], rot, "#9A8F9E");
+  }
+  function tree(x, fy, k) {
+    K.roundRect(x - 26 * k, fy - 230 * k, 52 * k, 235 * k, 18 * k, "#8A5A3C", C.INK, 5 * k);
+    for (const [dx, dy, r] of [[-90, -270, 100], [80, -280, 105], [0, -360, 120], [0, -250, 110]]) K.disc(x + dx * k, fy + dy * k, r * k, LEAF_RIM);
+    for (const [dx, dy, r] of [[-85, -280, 85], [78, -290, 90], [0, -365, 104], [0, -260, 95]]) K.disc(x + dx * k, fy + dy * k, r * k, LEAF);
+  }
+  function earth(x, y, R, t, o = {}) {
+    if (o.faceUp) { K.body(x, y, R, { spin: t * 0.25 }); K.face(x, y - R * 0.5, R / 330, { mouth: o.mouth || "smile", blink: o.blink || 0, lookY: o.lookY || 0 }); return; }
+    K.body(x, y, R, { spin: t * 0.25, faceOn: true, faceOpts: { mouth: o.mouth || "smile", blink: o.blink || 0, lookY: o.lookY || 0 } });
+  }
+
+  // Ball dropped from height h: returns height above the ground (px) and a squash amount.
+  function drop(tau, h, T1, e = 0.5) {
+    if (tau < 0) return { y: h, sq: 0 };
+    if (tau < T1) return { y: h * (1 - (tau / T1) ** 2), sq: 0 };
+    let tt = tau - T1, v = e, n = 0;
+    const sq0 = 0.28 * Math.exp(-(tau - T1) * 3);
+    while (v > 0.06) {
+      const d = 2 * T1 * v;
+      if (tt < d) {
+        const p = tt / d;
+        const y = 4 * v * v * h * p * (1 - p);
+        return { y, sq: sq0 * (1 - clamp(y / (0.05 * h + 1))) };
+      }
+      tt -= d; v *= e; n++;
+    }
+    return { y: 0, sq: 0 };
+  }
+
+  // "Pull" flow: dashed lines streaming in toward a point.
+  function pullFlow(x, y, r0, r1, t, a, color = C.CYAN) {
+    if (a <= 0.01) return;
+    for (const [ang] of FLOW) {
+      K.flowLine([[x + cos(ang) * r1, y + sin(ang) * r1], [x + cos(ang) * r0, y + sin(ang) * r0]], t, color, 0.75 * a, 8);
+    }
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: let go of a ball → it drops down to the floor (never up). What's pulling it?
+    { start: T.hook, end: T.meet, bg: skyBg,
+      draw: (t) => {
+        const k = kk(), R = 95 * k, gy = groundY();
+        const y0 = K.P ? K.H * 0.27 : K.H * 0.3;
+        const h = gy - R - y0;
+        const t0 = at("go") + 0.15;
+        const d = drop(t - t0, h, 0.55);
+        const y = gy - R - d.y;
+        // floor shadow grows as Bo nears the ground
+        K.ellipse(K.cx, gy + 6 * k, R * (0.5 + 0.6 * (1 - d.y / h)), R * 0.16, "rgba(20,40,30,0.25)");
+        const open = smoothstep(t0 - 0.15, t0 + 0.1, t);
+        hand(K.cx, y0, R, k, open, 60 * k * smoothstep(t0, t0 + 0.6, t));
+        const falling = t > t0 && t < t0 + 0.55;
+        const sky = smoothstep(at("never") - 0.1, at("never") + 0.25, t);
+        const pull = t > at("pulling") - 0.1;
+        bo(K.cx, y + d.sq * R, R, { mouth: falling ? "wow" : pull ? "wow" : "smile", sx: 1 + d.sq, sy: 1 - d.sq, blink: blinkP(t, 0.6), lookY: pull ? 1 : sky > 0.5 ? -1 : 0 });
+        // ghost up-arrow (the way it never goes)
+        if (sky > 0.01 && t < at("pulling")) K.arrow(K.cx + 210 * k, gy - 60 * k, K.cx + 210 * k, y0 - 20 * k, 18 * k, "#FFFFFF", 0.5 * sky * (1 - smoothstep(at("pulling") - 0.3, at("pulling"), t)));
+        if (pull) {
+          const a = smoothstep(at("pulling") - 0.1, at("pulling") + 0.3, t);
+          for (const side of [-1, 1]) K.sparkle(K.cx + side * 150 * k, y - 80 * k + 8 * sin(t * 5 + side) * k, 22 * k * a, C.GOLD);
+        }
+        K.burst(K.cx, gy - 20 * k, t, t0 + 0.55, 90 * k, "#FFFFFF");
+      },
+      ui: (t) => {
+        const k = kk(), gy = groundY();
+        K.headline("DOWN, NOT UP!", t, 0.25, at("pulling") - 0.15);
+        K.headline("WHAT PULLS IT?", t, at("pulling") - 0.1, T.meet);
+        K.label("UP?", K.cx + 330 * k, (gy + (K.P ? K.H * 0.27 : K.H * 0.3)) / 2 - 40 * k, t, at("up", 1) - 0.05, at("pulling") - 0.1, { size: 56 });
+      } },
+
+    // 2. Meet Bo, a bouncy red ball.
+    { start: T.meet, end: T.earth, bg: skyBg,
+      draw: (t) => {
+        const k = kk(), gy = groundY();
+        const k0 = K.pop(t, at("bo", 1) - 0.15, 0.5);
+        const R = (K.P ? 190 : 175) * k * k0;
+        // happy little bounces on "bouncy"
+        const hop = max(0, sin(PI * clamp((t - at("bouncy")) / 0.45))) + 0.6 * max(0, sin(PI * clamp((t - at("bouncy") - 0.5) / 0.35)));
+        const y = gy - R - hop * 110 * k;
+        const sq = 0.16 * (K.bump(t, at("bouncy") + 0.43, 0.14) + K.bump(t, at("bouncy") + 0.83, 0.14));
+        K.ellipse(K.cx, gy + 8 * k, R * (0.9 - 0.25 * hop), R * 0.18, "rgba(20,40,30,0.25)");
+        bo(K.cx, y + sq * R, R, { mouth: "grin", sx: 1 + sq, sy: 1 - sq, blink: blinkP(t, 1.2) });
+        for (let i = 0; i < 5; i++) {
+          const a = -PI / 2 + (i - 2) * 0.55;
+          K.sparkle(K.cx + cos(a) * R * 1.45, y + sin(a) * R * 1.35, 20 * k * k0 * (0.6 + 0.4 * sin(t * 4 + i)), "#FFFFFF");
+        }
+      },
+      ui: (t) => {
+        K.headline("MEET BO!", t, at("bo", 1) - 0.1, T.earth);
+      } },
+
+    // 3. Earth is super big and pulls on everything, all the time. That pull = gravity.
+    { start: T.earth, end: T.middle,
+      draw: (t) => {
+        const k = kk(), P = K.P;
+        const Re = (P ? 230 : 210) * k;
+        const ex = K.cx, ey = K.cy + (P ? 40 : 30) * k;
+        const big = smoothstep(at("super") - 0.2, at("big") + 0.2, t);
+        const R = Re * (0.75 + 0.25 * Easing.easeOutBack(big)) * K.pop(t, T.earth + 0.05, 0.5);
+        const grav = smoothstep(at("gravity", 1) - 0.2, at("gravity", 1) + 0.3, t);
+        K.glow(ex, ey, R * 1.9, "#56FFE8", 0.12 + 0.25 * grav);
+        pullFlow(ex, ey, R * 1.08, R * 2.2, t, grav);
+        earth(ex, ey, R, t, { mouth: grav > 0.5 ? "grin" : "smile", blink: blinkP(t, 0.3) });
+        // things all around, each pulled toward Earth
+        const D = R + (P ? 175 : 150) * k;
+        const pA = smoothstep(at("pulls") - 0.1, at("pulls") + 0.3, t);
+        const items = [
+          [-PI / 2 - 0.9, (x, y) => bo(x, y, 52 * k, { mouth: "smile", lookY: 0.6 })],
+          [-PI / 2 + 0.9, (x, y) => leaf(x, y, 40 * k, t * 0.6)],
+          [PI / 2 + 0.9, (x, y) => raindrop(x, y + 20 * k, 30 * k)],
+          [PI / 2 - 0.9, (x, y) => pebble(x, y, 36 * k, t * 0.3)],
+          [0, (x, y) => leaf(x, y, 34 * k, 1.2 + t * 0.4)],
+          [PI, (x, y) => pebble(x, y, 30 * k, 0.5)],
+        ];
+        items.forEach(([a0, draw], i) => {
+          const show = K.pop(t, (i < 1 ? at("pulls") : at("everything", 1)) + i * 0.08 - 0.1, 0.35);
+          if (show <= 0.01) return;
+          const a = a0 + t * 0.06;
+          const d = D - 18 * k * K.bump((t + i * 0.4) % 1.6, 0.2, 1.0) * pA;
+          const x = ex + cos(a) * d * (P ? 1 : 1.25), y = ey + sin(a) * d;
+          g.save();
+          g.translate(x, y);
+          g.scale(show, show);
+          draw(0, 0);
+          g.restore();
+          const tx = ex + cos(a) * (R + 22 * k), ty = ey + sin(a) * (R + 22 * k);
+          const sx = x + (tx - x) * 0.32, sy = y + (ty - y) * 0.32;
+          K.arrow(sx, sy, tx, ty, 14 * k, C.GOLD, pA * show);
+        });
+      },
+      ui: (t) => {
+        K.headline("EARTH PULLS!", t, at("earth", 1) - 0.1, at("that", 1) - 0.1);
+        K.headline("GRAVITY!", t, at("that", 1) - 0.05, T.middle, C.CYAN, K.P ? 110 : 92);
+      } },
+
+    // 4. Gravity tugs Bo toward the middle of the Earth, so Bo falls down.
+    { start: T.middle, end: T.you,
+      draw: (t) => {
+        const k = kk(), P = K.P;
+        const Re = (P ? 250 : 230) * k;
+        const ex = K.cx, ey = K.cy + (P ? 110 : 60) * k;
+        const Rb = 50 * k;
+        const t0 = at("tugs", 1) - 0.05, t1 = at("falls") + 0.3;
+        const q = clamp((t - t0) / (t1 - t0)) ** 2;
+        const d = lerp(Re + Rb + (P ? 190 : 150) * k, Re + Rb * 0.9, q);
+        const landed = t > t1;
+        const mid = smoothstep(at("middle") - 0.2, at("middle") + 0.3, t);
+        // dashed line to the middle
+        K.flowLine([[ex, ey - d + Rb], [ex, ey]], t, C.WHITE, 0.0 + 0.8 * mid, 7);
+        earth(ex, ey, Re, t, { mouth: landed ? "grin" : "smile", blink: blinkP(t, 1.4), lookY: -0.6, faceUp: true });
+        // centre target
+        if (mid > 0.01) {
+          g.save();
+          g.globalAlpha *= mid;
+          g.lineWidth = 6 * k;
+          g.strokeStyle = C.GOLD;
+          g.beginPath();
+          g.arc(ex, ey, 26 * k * (1 + 0.15 * sin(t * 6)), 0, TAU);
+          g.stroke();
+          g.restore();
+          K.disc(ex, ey, 11 * k * mid, C.GOLD);
+        }
+        // side buddies fall toward the middle too
+        const side = [[0, (x, y) => pebble(x, y, 30 * k, t)], [PI, (x, y) => leaf(x, y, 34 * k, 0.4 + t)]];
+        side.forEach(([a, draw]) => {
+          const dd = lerp(Re + (P ? 140 : 170) * k, Re + 32 * k, q);
+          const x = ex + cos(a) * dd, y = ey + sin(a) * dd;
+          draw(x, y);
+          if (!landed) K.arrow(ex + cos(a) * (dd - 40 * k), y, ex + cos(a) * (dd - 110 * k), y, 12 * k, C.GOLD, smoothstep(t0, t0 + 0.3, t));
+        });
+        const by = ey - d;
+        const sq = landed ? 0.22 * K.bump(t, t1, 0.3) : 0;
+        bo(ex, by + sq * Rb, Rb, { mouth: landed ? "grin" : "wow", sx: 1 + sq, sy: 1 - sq, lookY: 1, blink: blinkP(t) });
+        if (!landed) K.arrow(ex + 90 * k, by - 30 * k, ex + 90 * k, by + 70 * k, 14 * k, C.GOLD, smoothstep(t0, t0 + 0.3, t));
+        K.burst(ex, ey - Re, t, t1, 70 * k);
+      },
+      ui: (t) => {
+        const k = kk(), P = K.P;
+        const Re = (P ? 250 : 230) * k, ey = K.cy + (P ? 110 : 60) * k;
+        K.headline("TO THE MIDDLE!", t, at("middle") - 0.15, T.you, C.GOLD, P ? 88 : 80);
+        K.label("MIDDLE", K.cx, ey + Re * 0.42, t, at("middle") - 0.05, T.you, { size: 48, color: C.GOLD });
+      } },
+
+    // 5. It tugs on you too! That's why you land after you jump.
+    { start: T.you, end: T.rain, bg: skyBg,
+      draw: (t) => {
+        const k = kk(), gy = groundY(), s = (K.P ? 1.0 : 0.95) * k;
+        const hops = [[at("why") - 0.25, at("land") + 0.1], [at("jump") - 0.05, at("jump") + 0.55]];
+        let lift = 0, air = false, sq = 0;
+        for (const [a, b] of hops) {
+          if (t >= a && t <= b) { const p = (t - a) / (b - a); lift = 4 * p * (1 - p); air = true; }
+          sq = max(sq, K.bump(t, b, 0.22));
+        }
+        const fy = gy - lift * 230 * k + sq * 10 * k;
+        K.ellipse(K.cx, gy + 4 * k, 110 * s * (1 - 0.4 * lift), 20 * s, "rgba(20,40,30,0.25)");
+        kid(K.cx, fy, s, { mouth: air ? "wow" : "grin", arms: air ? 0.9 : 0.15 * sq, legs: air ? 0.6 : 0, blink: blinkP(t, 0.8) });
+        // gravity tug arrow
+        const a = smoothstep(at("tugs", 2) - 0.1, at("tugs", 2) + 0.3, t);
+        K.arrow(K.cx + 200 * k, fy - 330 * s, K.cx + 200 * k, fy - 120 * s, 18 * k, C.GOLD, a);
+        if (sq > 0.05) for (const side of [-1, 1]) K.sparkle(K.cx + side * 110 * s, gy - 10 * k, 18 * k * sq, "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("YOU TOO!", t, at("tugs", 2) - 0.1, at("that's") - 0.1);
+        K.headline("JUMP… LAND!", t, at("that's") - 0.05, T.rain);
+      } },
+
+    // 6. Raindrops and leaves feel it as well.
+    { start: T.rain, end: T.bonus, bg: skyBg,
+      draw: (t) => {
+        const k = kk(), gy = groundY(), P = K.P;
+        const clX = K.cx - (P ? 190 : 380) * k, clY = K.P ? K.H * 0.24 : K.H * 0.24;
+        const tr = K.cx + (P ? 230 : 380) * k;
+        tree(tr, gy, (P ? 1 : 0.95) * k);
+        K.cloud(clX, clY, 95 * k, "#FFFFFF", 0.98);
+        K.face(clX, clY + 10 * k, 0.45 * k, { mouth: "smile", blink: blinkP(t, 0.5) });
+        const ra = K.pop(t, at("raindrops") - 0.15, 0.3);
+        if (ra > 0.01) RAIN.forEach(([a, b, c]) => {
+          const ph = (b + (t - T.rain) * (0.9 + 0.4 * c)) % 1;
+          const x = clX + (a - 0.5) * 260 * k, y = lerp(clY + 70 * k, gy - 8 * k, ph);
+          raindrop(x, y, (12 + 6 * c) * k * ra);
+        });
+        const la = K.pop(t, at("leaves") - 0.15, 0.3);
+        if (la > 0.01) LEAVES.forEach(([a, b, c], i) => {
+          const ph = (b + (t - at("leaves")) * (0.32 + 0.12 * c)) % 1;
+          const x = tr + (a - 0.5) * 260 * k + sin(ph * 9 + i) * 40 * k, y = lerp(gy - 330 * k, gy - 18 * k, ph);
+          leaf(x, y, 26 * k * la, sin(ph * 9 + i) * 0.9);
+        });
+        K.arrow(K.cx + (P ? -10 : -60) * k, K.cy - (P ? 120 : 100) * k, K.cx + (P ? -10 : -60) * k, K.cy + (P ? 120 : 110) * k, 18 * k, C.GOLD, smoothstep(at("feel") - 0.2, at("feel") + 0.1, t));
+      },
+      ui: (t) => {
+        K.headline("ALL FALL DOWN!", t, at("raindrops") - 0.1, T.bonus);
+      } },
+
+    // 7. Bonus: everything has gravity, even you! Earth is so huge its pull wins.
+    { start: T.bonus, end: T.end2, bg: skyBg,
+      draw: (t) => {
+        const k = kk(), gy = groundY(), P = K.P, s = (P ? 0.95 : 0.9) * k;
+        const kx = K.cx - (P ? 170 : 260) * k;
+        const bx = K.cx + (P ? 170 : 230) * k, Rb = 62 * k;
+        const youA = smoothstep(at("you", 4) - 0.2, at("you", 4) + 0.3, t);
+        // a soft gravity glow around the kid (and Bo: everything has gravity)
+        const evA = smoothstep(at("everything", 2) - 0.2, at("everything", 2) + 0.3, t);
+        K.glow(kx, gy - 200 * s, 260 * k, "#56FFE8", 0.35 * youA);
+        kid(kx, gy, s, { mouth: youA > 0.5 && t < at("earth", 3) ? "wow" : "grin", arms: 0.2 + 0.3 * K.bump(t, at("you", 4), 0.6), blink: blinkP(t, 2) });
+        for (let i = 0; i < 6; i++) {
+          const a = i / 6 * TAU + t * 0.8;
+          K.sparkle(kx + cos(a) * 160 * k, gy - 230 * s + sin(a) * 200 * k, 16 * k * youA * (0.6 + 0.4 * sin(t * 4 + i)), "#FFFFFF");
+        }
+        // Bo hangs just after being let go … then Earth's pull wins and Bo drops
+        const w = at("wins") + 0.05;
+        const hy = gy - (P ? 330 : 300) * k;
+        const fall = clamp((t - w) / 0.4) ** 2;
+        const by = lerp(hy, gy - Rb, fall);
+        const sq = 0.22 * K.bump(t, w + 0.4, 0.25);
+        K.glow(bx, by, 150 * k, "#56FFE8", 0.25 * evA * (1 - fall));
+        bo(bx, by + sq * Rb, Rb, { mouth: fall > 0.95 ? "grin" : t > at("earth", 3) ? "wow" : "smile", sx: 1 + sq, sy: 1 - sq, look: -0.8 * (1 - fall), blink: blinkP(t, 0.2) });
+        // tiny pull toward the kid vs huge pull down to Earth
+        const cmp = smoothstep(at("earth", 3) - 0.1, at("earth", 3) + 0.3, t) * (1 - smoothstep(w, w + 0.2, t));
+        K.arrow(bx - Rb - 14 * k, by, bx - Rb - 50 * k, by, 8 * k, C.CYAN, cmp);
+        const big = smoothstep(at("huge") - 0.2, at("huge") + 0.25, t) * (1 - smoothstep(w, w + 0.2, t));
+        K.arrow(bx, by + Rb + 12 * k, bx, by + Rb + 12 * k + lerp(20, P ? 190 : 170, big) * k, lerp(10, 34, big) * k, C.GOLD, cmp);
+        K.burst(bx, gy - 10 * k, t, w + 0.4, 70 * k, "#FFFFFF");
+      },
+      ui: (t) => {
+        const k = kk(), gy = groundY(), P = K.P;
+        const bx = K.cx + (P ? 170 : 230) * k, hy = gy - (P ? 330 : 300) * k, Rb = 62 * k;
+        K.headline("EVERYTHING PULLS!", t, at("everything", 2) - 0.1, at("earth", 3) - 0.1, C.GOLD, P ? 80 : 78);
+        K.headline("EARTH WINS!", t, at("earth", 3) - 0.05, T.end2);
+        const off = at("wins") + 0.1;
+        K.label("YOU: TINY", bx - (P ? 20 : 80) * k, hy - Rb - 70 * k, t, at("earth", 3) + 0.1, off, { size: 46, color: C.CYAN });
+        K.label("EARTH: HUGE", bx + (P ? -70 : 270) * k, hy + Rb + (P ? 240 : 130) * k, t, at("huge") - 0.1, off, { size: 46, color: C.GOLD });
+      } },
+
+    // 8. Takeaway: down means toward Earth!
+    { start: T.end2, end: T.end + 1,
+      draw: (t) => {
+        const k = kk(), P = K.P;
+        const Re = (P ? 220 : 190) * k;
+        const ex = K.cx, ey = K.cy + (P ? 40 : 30) * k;
+        earth(ex, ey, Re, t, { mouth: "grin", blink: blinkP(t, 0.9) });
+        const D = Re + (P ? 150 : 120) * k;
+        const a0 = smoothstep(at("toward", 2) - 0.2, at("toward", 2) + 0.2, t);
+        for (let i = 0; i < 6; i++) {
+          const a = -PI / 2 + i / 6 * TAU + t * 0.08;
+          const x = ex + cos(a) * D * (P ? 1 : 1.3), y = ey + sin(a) * D;
+          const s0 = K.pop(t, T.end2 + 0.05 + i * 0.06, 0.35);
+          g.save();
+          g.translate(x, y);
+          g.scale(s0, s0);
+          if (i === 0) bo(0, 0, 48 * k, { mouth: "grin", blink: blinkP(t) });
+          else if (i % 3 === 1) leaf(0, 0, 32 * k, a);
+          else if (i % 3 === 2) raindrop(0, 10 * k, 24 * k);
+          else pebble(0, 0, 28 * k, a);
+          g.restore();
+          const tx = ex + cos(a) * (Re + 18 * k), ty = ey + sin(a) * (Re + 18 * k);
+          K.arrow(x + (tx - x) * 0.35, y + (ty - y) * 0.35, tx, ty, 14 * k, C.GOLD, a0);
+        }
+        K.burst(ex, ey, t, at("earth", 4), Re * 1.2);
+      },
+      ui: (t) => K.headline("TOWARD EARTH!", t, at("toward", 2) - 0.15, T.end + 1) },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+  "id": "0592-things-fall-down-and-not-up",
+  "question": "Why do things fall down and not up?",
+  "gist": "The Earth pulls everything toward its centre with a force called gravity.",
+  "age": "4-6",
+  "category": "forces",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.232
+}

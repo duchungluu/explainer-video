@@ -1,0 +1,14 @@
+{
+  "id": "0785-spiders-walk-on-the-ceiling",
+  "question": "Why can spiders walk on the ceiling?",
+  "gist": "Their feet have tiny hairs that cling to surfaces with weak sticky forces between molecules.",
+  "age": "6-8",
+  "category": "bugs",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.408
+}

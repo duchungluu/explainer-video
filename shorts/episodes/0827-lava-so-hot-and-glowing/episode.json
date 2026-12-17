@@ -1,0 +1,14 @@
+{
+  "id": "0827-lava-so-hot-and-glowing",
+  "question": "Why is lava so hot and glowing?",
+  "gist": "Lava is rock melted by the deep heat inside Earth, and anything that hot glows orange.",
+  "age": "4-6",
+  "category": "rocks",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.672
+}

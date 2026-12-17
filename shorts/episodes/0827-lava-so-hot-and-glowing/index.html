@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why is lava so hot and glowing? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, abs } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+  // Hex-in, hex-out colour mix (so mixes can be chained; the kit's lerpColor returns rgb()).
+  const hexRgb = (h) => { const n = parseInt(h.replace("#", "").slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  function lerpColor(a, b, q) {
+    const A = hexRgb(a), B = hexRgb(b), k = clamp(q);
+    return "#" + A.map((v, i) => Math.round(lerp(v, B[i], k)).toString(16).padStart(2, "0")).join("");
+  }
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,                           // "Quick guess: what kind of rock can flow like a river and glow?"
+    lava: at("lava", 1) - 0.12,        // "Lava! Lava is rock that got so hot, it melted."
+    deep: at("deep") - 0.15,           // "Deep inside Earth, it's super hot … gooey magma."
+    push: at("that", 2) - 0.12,        // "That hot, melted rock pushes up and pours out of a volcano."
+    oven: at("now") - 0.12,            // "Now it's lava, way hotter than an oven!"
+    light: at("here's") - 0.12,        // "Here's the cool part: anything that hot makes its own light."
+    colors: at("the", 2) - 0.1,        // "The hottest lava glows yellow and orange. Cooler … red, then dark and hard."
+    sci: at("scientists") - 0.12,      // "Scientists call this glow incandescence. Hot rock shines!"
+  };
+
+  const st = K.createEpisode({ id: "0827-lava-so-hot-and-glowing", title: "Why is lava so hot and glowing?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("rock", 1), "pop"], [at("river"), "marker"], [at("glow"), "riser"],
+      [T.lava, "whoosh"], [at("lava", 1), "chime"], [at("hot", 1), "riser"], [at("melted", 1), "pop"],
+      [T.deep, "whoosh"], [at("super"), "marker"], [at("melt"), "click"], [at("magma"), "pop"],
+      [T.push, "whoosh"], [at("pushes"), "riser"], [at("pours"), "pop"], [at("volcano"), "chime"],
+      [T.oven, "whoosh"], [at("oven"), "stamp"],
+      [T.light, "whoosh"], [at("anything"), "riser"], [at("light"), "chime"],
+      [T.colors, "whoosh"], [at("yellow"), "pop"], [at("red"), "pop"], [at("dark"), "click"], [at("hard"), "stamp"],
+      [T.sci, "whoosh"], [at("incandescence"), "marker"], [at("shines"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("lava-0827");
+  const PEBBLES = Array.from({ length: 70 }, () => [rng(), rng(), rng(), rng()]);
+  const SPARKS = Array.from({ length: 18 }, () => [rng(), rng(), rng()]);
+  const blinkP = (t, ph = 0) => K.bump((t + ph) % 3.3, 3.0, 0.18);
+
+  const LAVA = "#FF7A2F", LAVA_RIM = "#C2410C", LAVA_HI = "#FFC24A";
+  const ROCK_GREY = "#8A8296";
+
+  // Temperature → colour. h = 1 hottest (yellow), 0.66 orange, 0.33 red, 0 dark cooled rock.
+  function heatColor(h) {
+    const stops = ["#4A3B3F", "#D93A2B", "#FF7A2F", "#FFD24A"];
+    const x = clamp(h) * 3, i = min(2, Math.floor(x));
+    return lerpColor(stops[i], stops[i + 1], x - i);
+  }
+
+  // ── Hero: a friendly blob of lava. h = heat (colour + glow), rocky = 0..1 lumpy grey rock look.
+  function hero(x, y, R, o = {}) {
+    const { h = 0.7, rocky = 0, mouth = "smile", blink = 0, look = 0, lookY = 0, sx = 1, sy = 1, alpha = 1, t = 0, glowK = 1 } = o;
+    if (!(R > 1) || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    const shine = smoothstep(0.12, 0.9, h) * (1 - rocky);
+    if (shine > 0.01) K.glow(x, y, R * 2.3 * glowK, lerpColor("#FF6A2A", "#FFD27A", h), 0.5 * shine);
+    g.translate(x, y);
+    g.scale(sx, sy);
+    const col = lerpColor(heatColor(h), ROCK_GREY, rocky);
+    const rim = lerpColor(lerpColor(col, "#3A1A10", 0.55), "#4E3A44", rocky);
+    K.body(0, 0, R, { fill: col, rim, n: rocky > 0.5 ? 5 : 2, lump: lerp(0.05, 0.13, rocky), seed: 3 + 0.5 * sin(t * 1.3) * (1 - rocky) });
+    // hot highlights (fade as it cools)
+    if (shine > 0.05) {
+      K.ellipse(-R * 0.35, -R * 0.45, R * 0.28, R * 0.15, withAlpha(LAVA_HI, 0.85 * shine), -0.5);
+      K.disc(R * 0.5, -R * 0.2, R * 0.08, withAlpha("#FFF1C2", 0.8 * shine));
+      K.disc(-R * 0.55, R * 0.35, R * 0.06, withAlpha("#FFF1C2", 0.7 * shine));
+    }
+    // cooled crust: dark rock with faint red cracks
+    const crust = 1 - smoothstep(0.05, 0.3, h);
+    if (crust > 0.01 && rocky < 0.5) {
+      g.save();
+      g.lineCap = "round";
+      g.strokeStyle = withAlpha("#FF5A2A", 0.6 * crust);
+      g.lineWidth = max(2, R * 0.035);
+      for (const [a0, a1, b0, b1] of [[-0.7, -0.2, 0.1, -0.5], [0.3, 0.7, -0.6, -0.1], [-0.6, -0.1, 0.55, 0.75], [0.2, 0.65, 0.5, 0.25]]) {
+        g.beginPath();
+        g.moveTo(a0 * R, b0 * R);
+        g.lineTo((a0 + a1) * 0.5 * R, (b0 + b1) * 0.5 * R + R * 0.08);
+        g.lineTo(a1 * R, b1 * R);
+        g.stroke();
+      }
+      g.restore();
+    }
+    g.restore();
+    K.face(x + look * R * 0.05, y + R * 0.08 * sy, (R * min(sx, sy)) / 200, { mouth, blink, look, lookY, cheeks: true });
+    g.restore();
+  }
+
+  // ── Backgrounds ────────────────────────────────────────────────────────────
+  // Evening sky with distant hills (for the far-away volcano shots).
+  function duskBg(t) {
+    const { W, H, u } = K;
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#1E1A4D");
+    sky.addColorStop(0.55, "#4B2C6E");
+    sky.addColorStop(1, "#8A3F5E");
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, H);
+    K.stars(t, 0.8);
+    const hy = K.P ? H * 0.6 : H * 0.72;
+    g.fillStyle = "#2A2152";
+    g.beginPath();
+    g.moveTo(0, H);
+    for (let i = 0; i <= 24; i++) g.lineTo((i / 24) * W, hy + sin(i * 0.9) * 18 * u + cos(i * 0.37) * 14 * u);
+    g.lineTo(W, H);
+    g.closePath();
+    g.fill();
+  }
+  // Deep, dark night for the "makes its own light" beat.
+  function nightBg(t) {
+    const { W, H } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#0F0C2A");
+    grd.addColorStop(1, "#211A48");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    K.stars(t, 0.6);
+  }
+  // Volcano cross-section: sky above, rock layers below.
+  function L() {
+    const k = kk(), P = K.P, H = K.H;
+    const gy = P ? H * 0.47 : H * 0.55;
+    return {
+      k, gy,
+      vh: (P ? 300 : 260) * k, vw: (P ? 430 : 580) * k,
+      chY: gy + (P ? 260 : 190) * k, chRx: (P ? 210 : 260) * k, chRy: (P ? 75 : 60) * k,
+    };
+  }
+  function earthBg(t) {
+    const { W, H, u } = K;
+    const { gy } = L();
+    const sky = g.createLinearGradient(0, 0, 0, gy);
+    sky.addColorStop(0, "#5FC8F0");
+    sky.addColorStop(1, "#C9F3FF");
+    g.fillStyle = sky;
+    g.fillRect(0, 0, W, gy + 10);
+    for (let i = 0; i < 3; i++) K.cloud(((i * 0.37 + t * 0.01 * (1 + i * 0.4)) % 1.3 - 0.15) * W, gy * (0.3 + 0.13 * i), (45 + 20 * (i % 2)) * u, "#FFFFFF", 0.9);
+    const bands = ["#A66B45", "#8E5639", "#774630", "#653A2A", "#5A3027"];
+    const bh = (H - gy) / bands.length;
+    bands.forEach((c, i) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(0, H);
+      for (let j = 0; j <= 20; j++) g.lineTo((j / 20) * W, gy + i * bh + (i ? sin(j * 0.8 + i * 2) * 12 * u : 0));
+      g.lineTo(W, H);
+      g.closePath();
+      g.fill();
+    });
+    g.fillStyle = "#5CD67A";
+    g.fillRect(0, gy - 8 * u, W, 18 * u);
+    for (const [a, b, c] of PEBBLES) K.ellipse(a * W, gy + 30 * u + b * (H - gy), (6 + 8 * c) * u, (4 + 5 * c) * u, "rgba(40,20,20,0.18)");
+    const grd = g.createLinearGradient(0, H * 0.75, 0, H);
+    grd.addColorStop(0, "rgba(255,120,40,0)");
+    grd.addColorStop(1, "rgba(255,120,40,0.5)");
+    g.fillStyle = grd;
+    g.fillRect(0, H * 0.75, W, H * 0.25);
+  }
+
+  // ── Props ──────────────────────────────────────────────────────────────────
+  // A friendly cone volcano. lava = 0..1 streams down the slopes, erupt = crater glow.
+  function volcano(x, gy, vh, vw, o = {}) {
+    const { mouth = "smile", blink = 0, erupt = 0, lava = 0, t = 0, night = 0, faceOn = true } = o;
+    const top = gy - vh, cw = vw * 0.2;
+    g.save();
+    g.beginPath();
+    g.moveTo(x - vw, gy + 4);
+    g.bezierCurveTo(x - vw * 0.55, gy - vh * 0.1, x - cw * 1.2, top + vh * 0.25, x - cw, top);
+    g.quadraticCurveTo(x, top + vh * 0.08, x + cw, top);
+    g.bezierCurveTo(x + cw * 1.2, top + vh * 0.25, x + vw * 0.55, gy - vh * 0.1, x + vw, gy + 4);
+    g.closePath();
+    const grd = g.createLinearGradient(x, top, x, gy);
+    grd.addColorStop(0, lerpColor("#A2826F", "#7A5E86", night));
+    grd.addColorStop(1, lerpColor("#7E6152", "#58436F", night));
+    g.fillStyle = grd;
+    g.fill();
+    g.lineWidth = max(3, vh * 0.018);
+    g.strokeStyle = lerpColor("#4E3A33", "#22183E", night);
+    g.stroke();
+    g.clip();
+    if (night < 0.5) {
+      K.ellipse(x - vw * 0.85, gy + 10, vw * 0.4, vh * 0.22, "#4FC06D");
+      K.ellipse(x + vw * 0.85, gy + 10, vw * 0.4, vh * 0.22, "#4FC06D");
+    }
+    if (lava > 0.01) {
+      for (const side of [-1, 1]) {
+        g.lineCap = "round";
+        g.beginPath();
+        const n = 16;
+        for (let i = 0; i <= n * lava; i++) {
+          const q = i / n;
+          const px = x + side * (cw * 0.6 + q * vw * 0.55) + sin(q * 9 + side) * vw * 0.03;
+          const py = top + 6 + q * vh * 0.85;
+          i ? g.lineTo(px, py) : g.moveTo(px, py);
+        }
+        g.strokeStyle = withAlpha("#FFB13C", 0.35 + 0.25 * night);
+        g.lineWidth = vh * 0.13;
+        g.stroke();
+        g.strokeStyle = LAVA;
+        g.lineWidth = vh * 0.07;
+        g.stroke();
+        g.strokeStyle = withAlpha(LAVA_HI, 0.6 + 0.3 * sin(t * 4 + side));
+        g.lineWidth = vh * 0.025;
+        g.stroke();
+      }
+    }
+    g.restore();
+    K.ellipse(x, top + 2, cw * 0.95, vh * 0.05, erupt > 0.01 ? lerpColor("#4E3A33", LAVA, erupt) : "#4E3A33");
+    if (erupt > 0.01) K.glow(x, top, vw * 0.5, "#FFB13C", 0.55 * erupt);
+    if (faceOn) K.face(x, gy - vh * 0.42, vh / 520, { mouth, blink, cheeks: true });
+  }
+
+  // A distant volcano at dusk, lava river flowing down one side.
+  function farVolcano(x, gy, s, t, flow, glowAmt) {
+    const vh = 260 * s, vw = 380 * s;
+    if (glowAmt > 0.01) K.glow(x, gy - vh, vw * 1.1, "#FF8A3C", 0.35 * glowAmt);
+    volcano(x, gy, vh, vw, { mouth: "smile", blink: blinkP(t, 0.6), erupt: 0.7 * glowAmt, lava: flow, t, night: 1 });
+  }
+
+  // Earth cut-away: outside globe + a quarter wedge showing hot layers.
+  function earthCut(x, y, R, t, hot, mouth) {
+    K.body(x, y, R, { spin: 0.4 + t * 0.03 });
+    g.save();
+    g.beginPath();
+    g.moveTo(x, y);
+    g.arc(x, y, R, -PI / 2, 0);
+    g.closePath();
+    g.clip();
+    const pulse = 0.5 + 0.5 * sin(t * 3);
+    const layers = [[1.0, "#9A6A4A"], [0.92, lerpColor("#C2410C", "#E8562A", hot * pulse)], [0.55, "#FF9A3C"], [0.3, "#FFE27A"]];
+    for (const [r, c] of layers) K.disc(x, y, R * r, c);
+    g.restore();
+    g.save();
+    g.strokeStyle = C.INK;
+    g.lineWidth = max(3, R * 0.02);
+    g.beginPath();
+    g.moveTo(x, y - R);
+    g.lineTo(x, y);
+    g.lineTo(x + R, y);
+    g.stroke();
+    g.restore();
+    if (hot > 0.01) K.glow(x, y, R * 0.7, "#FFB13C", 0.4 * hot);
+    K.face(x - R * 0.42, y + R * 0.3, R / 560, { mouth, blink: blinkP(t, 1.2) });
+  }
+
+  // Thermometer: tube with a bulb; level 0..1.
+  function thermo(x, yTop, yBot, w, level, col) {
+    K.roundRect(x - w / 2, yTop, w, yBot - yTop, w / 2, "rgba(255,255,255,0.92)", C.INK, max(3, w * 0.12));
+    const fillTop = lerp(yBot, yTop + w * 0.3, clamp(level));
+    K.roundRect(x - w * 0.28, fillTop, w * 0.56, yBot - fillTop + w * 0.2, w * 0.28, col);
+    K.disc(x, yBot + w * 0.45, w * 0.85, C.INK);
+    K.disc(x, yBot + w * 0.45, w * 0.72, col);
+  }
+
+  // Simple kitchen oven (no people, no flames).
+  function ovenIcon(x, y, s) {
+    K.roundRect(x - 110 * s, y - 100 * s, 220 * s, 200 * s, 22 * s, "#E8E6F0", C.INK, 6 * s);
+    K.roundRect(x - 85 * s, y - 40 * s, 170 * s, 115 * s, 14 * s, "#3B3556", C.INK, 5 * s);
+    K.roundRect(x - 65 * s, y - 25 * s, 130 * s, 60 * s, 10 * s, withAlpha("#FFB13C", 0.55));
+    for (const dx of [-60, -20, 20, 60]) K.disc(x + dx * s, y - 70 * s, 11 * s, "#8A86A0");
+    K.roundRect(x - 50 * s, y - 52 * s, 100 * s, 8 * s, 4 * s, C.INK);
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: a rock that flows like a river and glows?
+    { start: T.hook, end: T.lava, bg: duskBg,
+      draw: (t) => {
+        const k = kk(), P = K.P;
+        const gy = K.cy + (P ? 330 : 300) * k;
+        const flow = smoothstep(at("flow") - 0.2, at("river") + 0.4, t);
+        const gl = 0.3 + 0.7 * smoothstep(at("glow") - 0.2, at("glow") + 0.4, t);
+        farVolcano(K.cx, gy, (P ? 1.35 : 1.2) * k, t, flow, gl);
+        // flowing sparkles along the lava river
+        if (flow > 0.1) for (let i = 0; i < 6; i++) {
+          const q = ((t * 0.35 + i / 6) % 1) * flow;
+          const side = i % 2 ? 1 : -1;
+          const s = (P ? 1.35 : 1.2) * k, vh = 260 * s, vw = 380 * s;
+          K.sparkle(K.cx + side * (vw * 0.12 + q * vw * 0.55), gy - vh + q * vh * 0.85, 12 * k * gl, "#FFF0B0");
+        }
+      },
+      ui: (t) => {
+        K.headline("QUICK GUESS!", t, 0.2, T.lava);
+        K.label("?", K.cx + (K.P ? 300 : 460) * kk(), K.cy - 120 * kk(), t, at("rock", 1) - 0.1, T.lava, { size: 150, color: C.GOLD });
+      } },
+
+    // 2. Lava! Rock that got so hot it melted.
+    { start: T.lava, end: T.deep, bg: duskBg,
+      draw: (t) => {
+        const k = kk();
+        const heat = smoothstep(at("rock", 2) - 0.1, at("melted", 1) + 0.2, t);
+        const melt = smoothstep(at("melted", 1) - 0.2, at("melted", 1) + 0.4, t);
+        const k0 = K.pop(t, T.lava, 0.5);
+        const R = 190 * k * k0;
+        const sq = K.bump(t, at("melted", 1) - 0.1, 0.7);
+        const y = K.cy + 20 * k + melt * 30 * k;
+        hero(K.cx, y, R, { h: 0.15 + 0.6 * heat, rocky: 1 - melt, mouth: melt > 0.5 ? "grin" : heat > 0.3 ? "wow" : "smile",
+          sx: 1 + 0.12 * melt + 0.08 * sq, sy: 1 - 0.1 * melt - 0.08 * sq, blink: blinkP(t, 0.5), t });
+        // heat wiggles rising
+        for (let i = 0; i < 3; i++) {
+          const x = K.cx + (i - 1) * 140 * k;
+          K.flowLine([[x, y - R - 30 * k], [x + 16 * k, y - R - 80 * k], [x - 10 * k, y - R - 130 * k]], t, C.ORANGE, 0.8 * heat, 8);
+        }
+        K.burst(K.cx, y, t, at("lava", 1), R * 1.2);
+        // drips when melted
+        if (melt > 0.1) for (const dx of [-0.55, 0.1, 0.6]) {
+          const dq = ((t * 0.6 + dx + 1) % 1);
+          K.body(K.cx + dx * R * 1.1, y + R * 0.85 + dq * 40 * k, 16 * k * melt, { fill: LAVA, rim: LAVA_RIM });
+        }
+      },
+      ui: (t) => {
+        K.headline("LAVA!", t, at("lava", 1) - 0.05, T.deep, C.GOLD, K.P ? 120 : 96);
+        K.label("MELTED ROCK", K.cx, K.cy + 300 * kk(), t, at("melted", 1) - 0.1, T.deep, { size: 62, color: LAVA_HI });
+      } },
+
+    // 3. Deep inside Earth it's super hot — hot enough to melt some rock into magma.
+    { start: T.deep, end: T.push, bg: K.spaceBackground,
+      draw: (t) => {
+        const k = kk(), P = K.P;
+        const R = (P ? 330 : 330) * k;
+        const ex = K.cx - (P ? 0 : 120) * k, ey = K.cy + (P ? 20 : 10) * k;
+        const k0 = K.pop(t, T.deep, 0.5);
+        const hot = smoothstep(at("super") - 0.2, at("super") + 0.5, t);
+        earthCut(ex, ey, R * k0, t, hot, hot > 0.5 ? "wow" : "smile");
+        // heat arrows out from the core
+        const aa = smoothstep(at("super"), at("super") + 0.3, t);
+        for (const a of [-PI * 0.4, -PI * 0.25, -PI * 0.1]) {
+          K.arrow(ex + cos(a) * R * 0.25, ey + sin(a) * R * 0.25, ex + cos(a) * R * 0.62, ey + sin(a) * R * 0.62, 14 * k, C.GOLD, aa);
+        }
+        // a pocket of melted rock (the hero) appears near the top of the wedge
+        const mk = K.pop(t, at("magma") - 0.15, 0.5);
+        const ma = -PI * 0.26, md = R * 0.78;
+        hero(ex + cos(ma) * md, ey + sin(ma) * md, 62 * k * mk, { h: 0.75, mouth: "grin", blink: blinkP(t, 2), t, glowK: 0.8 });
+        K.burst(ex + cos(ma) * md, ey + sin(ma) * md, t, at("magma"), 90 * k);
+      },
+      ui: (t) => {
+        const k = kk(), P = K.P;
+        K.headline("HOT INSIDE EARTH", t, at("deep") - 0.05, T.push, C.GOLD, P ? 84 : 76);
+        K.label("MAGMA", K.cx + (P ? 150 : 400) * k, K.cy + (P ? 430 : 120) * k, t, at("magma") - 0.1, T.push, { size: 64, color: LAVA_HI });
+      } },
+
+    // 4. Melted rock pushes up and pours out of a volcano.
+    { start: T.push, end: T.oven, bg: earthBg,
+      draw: (t) => {
+        const { k, gy, vh, vw, chY, chRx, chRy } = L();
+        const top = gy - vh;
+        const rise = Easing.easeInOutCubic(clamp((t - at("pushes") + 0.1) / (at("pours") - at("pushes") + 0.15)));
+        const pour = smoothstep(at("pours") - 0.1, at("volcano") + 0.4, t);
+        // chamber + pipe
+        K.ellipse(K.cx, chY, chRx, chRy, LAVA);
+        K.glow(K.cx, chY, chRx * 1.4, "#FFB13C", 0.4);
+        g.save();
+        g.strokeStyle = "#3A221C";
+        g.lineWidth = 34 * k;
+        g.beginPath();
+        g.moveTo(K.cx, chY);
+        g.quadraticCurveTo(K.cx - 20 * k, (chY + top) / 2, K.cx, top + 10 * k);
+        g.stroke();
+        g.strokeStyle = LAVA;
+        g.lineWidth = 22 * k;
+        g.beginPath();
+        const ty = lerp(chY, top + 10 * k, rise);
+        g.moveTo(K.cx, chY);
+        g.lineTo(K.cx - 10 * k * rise, ty);
+        g.stroke();
+        g.restore();
+        volcano(K.cx, gy, vh, vw, { mouth: pour > 0.3 ? "grin" : "wow", erupt: pour, lava: pour, blink: blinkP(t, 1), t });
+        // hero rides up the pipe and pops out of the crater
+        const my = lerp(chY - 10 * k, top - (K.P ? 70 : 55) * k, rise) + 5 * sin(t * 6) * k * pour;
+        const sq = K.bump(t, at("pushes"), 0.8);
+        hero(K.cx, my, (K.P ? 62 : 52) * k, { h: 0.75, mouth: "grin", lookY: -0.6 * (1 - pour), sx: 1 - 0.15 * sq, sy: 1 + 0.18 * sq, blink: blinkP(t, 0.3), t });
+        if (rise < 0.95 && t > at("pushes") - 0.2) K.arrow(K.cx + 110 * k, chY - 20 * k, K.cx + 110 * k, top + 70 * k, 18 * k, C.CYAN, smoothstep(at("pushes") - 0.2, at("pushes") + 0.1, t));
+        K.burst(K.cx, my, t, at("pours"), 100 * k);
+      },
+      ui: (t) => {
+        const { k, gy, vh } = L();
+        K.headline("UP AND OUT!", t, at("pushes") - 0.1, T.oven);
+        K.label("VOLCANO", K.cx + (K.P ? 300 : 470) * k, gy - vh * 0.8, t, at("volcano") - 0.1, T.oven, { size: 54 });
+      } },
+
+    // 5. Now it's lava — way hotter than an oven!
+    { start: T.oven, end: T.light, bg: duskBg,
+      draw: (t) => {
+        const k = kk(), P = K.P;
+        const dx = (P ? 220 : 300) * k;
+        const yTop = K.cy - 290 * k, yBot = K.cy + 130 * k;
+        const lvOven = 0.25 * smoothstep(at("way") - 0.1, at("hotter") + 0.2, t);
+        const lvLava = 1.02 * smoothstep(at("lava", 3) - 0.1, at("oven") + 0.1, t);
+        thermo(K.cx - dx, yTop, yBot, 60 * k, lvOven, "#FF9A5A");
+        thermo(K.cx + dx, yTop, yBot, 60 * k, lvLava, LAVA);
+        if (lvLava > 0.98) K.burst(K.cx + dx, yTop, t, at("oven"), 80 * k);
+        const ok = K.pop(t, at("way") - 0.1, 0.45);
+        if (ok > 0.01) ovenIcon(K.cx - dx, yBot + 200 * k, 0.75 * k * ok);
+        const hk = K.pop(t, T.oven + 0.05, 0.45);
+        hero(K.cx + dx, yBot + 190 * k, 95 * k * hk, { h: 0.85, mouth: t > at("oven") ? "grin" : "smile", blink: blinkP(t, 0.8), t });
+        // "much more" arrow between the two
+        K.arrow(K.cx - dx * 0.45, K.cy - 40 * k, K.cx + dx * 0.45, K.cy - 180 * k, 18 * k, C.GOLD, smoothstep(at("hotter"), at("hotter") + 0.3, t));
+      },
+      ui: (t) => {
+        const k = kk(), P = K.P;
+        const dx = (P ? 220 : 300) * k, yBot = K.cy + 130 * k;
+        K.headline("WAY HOTTER!", t, at("way") - 0.05, T.light);
+        K.label("OVEN", K.cx - dx - (P ? 0 : 230) * k, yBot + (P ? 340 : 200) * k, t, at("oven") - 0.1, T.light, { size: 54 });
+        K.label("LAVA", K.cx + dx + (P ? 0 : 230) * k, yBot + (P ? 340 : 200) * k, t, at("lava", 3) - 0.1, T.light, { size: 54, color: LAVA_HI });
+      } },
+
+    // 6. Anything that hot makes its own light.
+    { start: T.light, end: T.colors, bg: nightBg,
+      draw: (t) => {
+        const k = kk();
+        const on = smoothstep(at("anything") - 0.2, at("light") + 0.2, t);
+        const R = 170 * k;
+        // rays of its own light
+        if (on > 0.01) {
+          g.save();
+          g.translate(K.cx, K.cy);
+          g.rotate(t * 0.25);
+          for (let i = 0; i < 12; i++) {
+            g.rotate(TAU / 12);
+            g.fillStyle = withAlpha("#FFD27A", 0.22 * on);
+            g.beginPath();
+            g.moveTo(R * 0.9, -R * 0.12);
+            g.lineTo(R * (1.3 + 0.9 * on), -R * 0.28);
+            g.lineTo(R * (1.3 + 0.9 * on), R * 0.28);
+            g.lineTo(R * 0.9, R * 0.12);
+            g.closePath();
+            g.fill();
+          }
+          g.restore();
+        }
+        K.glow(K.cx, K.cy, R * 3 * (0.5 + 0.5 * on), "#FFB13C", 0.45 * on);
+        hero(K.cx, K.cy, R, { h: 0.3 + 0.55 * on, mouth: on > 0.6 ? "grin" : "wow", glowK: 1 + 0.4 * on, blink: blinkP(t, 1.4), t,
+          sx: 1 + 0.06 * K.bump(t, at("light"), 0.5), sy: 1 + 0.06 * K.bump(t, at("light"), 0.5) });
+        SPARKS.forEach(([a, b, c], i) => {
+          const ang = a * TAU + t * 0.3;
+          const d = R * (1.6 + 0.8 * b);
+          K.sparkle(K.cx + cos(ang) * d, K.cy + sin(ang) * d * 0.9, (8 + 10 * c) * k * on * (0.6 + 0.4 * sin(t * 3 + i)), "#FFF0B0");
+        });
+      },
+      ui: (t) => K.headline("ITS OWN LIGHT!", t, at("makes") - 0.1, T.colors) },
+
+    // 7. Hottest glows yellow and orange; cooler glows red, then dark and hard.
+    { start: T.colors, end: T.sci, bg: nightBg, cut: false,
+      draw: (t) => {
+        const k = kk(), P = K.P;
+        const s1 = smoothstep(at("yellow") - 0.2, at("yellow") + 0.2, t);
+        const s2 = smoothstep(at("orange") - 0.2, at("orange") + 0.3, t);
+        const s3 = smoothstep(at("red") - 0.3, at("red") + 0.2, t);
+        const s4 = smoothstep(at("dark") - 0.2, at("hard") + 0.1, t);
+        const h = 1 - 0.3 * s2 - 0.35 * s3 - 0.35 * s4;
+        const hx = K.cx - (P ? 60 : 120) * k * smoothstep(T.colors, T.colors + 0.6, t);
+        const R = 160 * k;
+        hero(hx, K.cy, R, { h, mouth: s4 > 0.6 ? "smile" : "grin", blink: blinkP(t, 0.2), t,
+          sx: 1 - 0.05 * K.bump(t, at("hard"), 0.4), sy: 1 + 0.05 * K.bump(t, at("hard"), 0.4) });
+        // thermometer reading the heat
+        const tx = K.cx + (P ? 300 : 340) * k;
+        thermo(tx, K.cy - 260 * k, K.cy + 170 * k, 54 * k, 0.1 + 0.88 * h, heatColor(max(0.3, h)));
+        // colour strip: hot → cool
+        const sy = K.cy + 300 * k, sw = (P ? 700 : 760) * k;
+        for (let i = 0; i < 4; i++) {
+          const hh = 1 - i / 3;
+          const x = K.cx - sw / 2 + (i + 0.5) * sw / 4;
+          const active = 1 - min(1, abs(h - hh) * 3);
+          K.body(x, sy, (34 + 10 * active) * k, { fill: heatColor(hh), rim: lerpColor(heatColor(hh), "#1A0E10", 0.5) });
+          if (active > 0.2) K.glow(x, sy, 70 * k, heatColor(max(0.3, hh)), 0.4 * active * smoothstep(0.1, 0.5, hh));
+        }
+      },
+      ui: (t) => {
+        const k = kk(), P = K.P;
+        K.headline("HOT TO COOL", t, at("hottest") - 0.1, T.sci);
+        const sw = (P ? 700 : 760) * k, ly = K.cy + 380 * k;
+        K.label("HOTTEST", K.cx - sw / 2 + sw / 8, ly, t, at("hottest") - 0.05, T.sci, { size: 44, color: "#FFE27A" });
+        K.label("COOLEST", K.cx + sw / 2 - sw / 8, ly, t, at("cooler") - 0.05, T.sci, { size: 44, color: "#C9C2D8" });
+      } },
+
+    // 8. Scientists call this glow incandescence. Hot rock shines!
+    { start: T.sci, end: T.end + 1, bg: duskBg,
+      draw: (t) => {
+        const k = kk(), P = K.P;
+        const gy = K.cy + (P ? 330 : 300) * k;
+        farVolcano(K.cx + (P ? 130 : 260) * k, gy, (P ? 1.0 : 0.95) * k, t, 1, 1);
+        const sh = smoothstep(at("shines") - 0.2, at("shines") + 0.3, t);
+        const hx = K.cx - (P ? 200 : 300) * k, hy = K.cy + (P ? 140 : 90) * k;
+        const hk = K.pop(t, T.sci + 0.05, 0.45);
+        K.glow(hx, hy, 300 * k * (1 + 0.5 * sh) * clamp(hk), "#FFD27A", 0.3 + 0.3 * sh);
+        hero(hx, hy, 120 * k * hk, { h: 0.8 + 0.2 * sh, mouth: "grin", blink: blinkP(t, 0.6), t, look: 0.6,
+          sx: 1 + 0.08 * K.bump(t, at("shines"), 0.5), sy: 1 + 0.08 * K.bump(t, at("shines"), 0.5) });
+        K.burst(hx, hy, t, at("shines"), 160 * k);
+        if (sh > 0.01) for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * TAU + t * 0.4;
+          K.sparkle(hx + cos(ang) * 200 * k, hy + sin(ang) * 180 * k, 16 * k * sh * (0.6 + 0.4 * sin(t * 4 + i)), "#FFF0B0");
+        }
+      },
+      ui: (t) => {
+        const P = K.P;
+        K.headline("INCANDESCENCE", t, at("incandescence") - 0.1, at("hot", 6) - 0.1, C.GOLD, P ? 78 : 72);
+        K.headline("HOT ROCK SHINES!", t, at("hot", 6) - 0.05, T.end + 1, C.GOLD, P ? 84 : 76);
+      } },
+  ];
+
+  K.run(st, SCENES, { background: duskBg });
+</script></body></html>

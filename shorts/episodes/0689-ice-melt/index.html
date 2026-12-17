@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does ice melt? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, sqrt } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    made: at("it's"),            // "It's made of tiny, tiny bits of water…"
+    cold: at("in", 2),           // "In the cold, they just wiggle in place."
+    warm: at("but"),             // "But when warm air touches the ice, heat flows in."
+    fast: at("the", 3),          // "The tiny bits wiggle faster…"
+    loose: at("soon"),           // "Soon they shake loose and let go. Now they can slide and flow."
+    water: at("that's"),         // "That's water! Scientists call those tiny bits molecules,"
+    temp: at("and", 5),          // "and ice melts at zero degrees Celsius, or thirty-two Fahrenheit."
+    fin: at("warm", 2),          // "Warm air, wiggly water!"
+  };
+  const F1 = at("faster", 1), F2 = at("faster", 2), F3 = at("faster", 3);
+  const LET = at("shake"), SLIDE = at("slide");
+
+  const st = K.createEpisode({ id: "0689-ice-melt", title: "Why does ice melt?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("cube"), "pop"], [at("secret"), "pop"],
+      [T.made, "whoosh"], [at("tiny", 2), "pop"], [at("tiny", 3), "pop"], [at("holding"), "click"], [at("rows"), "click"],
+      [at("cold"), "data_tick"], [at("wiggle", 1), "click"],
+      [T.warm, "whoosh"], [at("touches"), "pop"], [at("heat"), "marker"],
+      [T.fast, "whoosh"], [F1, "click"], [F2, "click"], [F3, "riser"],
+      [at("loose"), "pop"], [at("go"), "pop"], [SLIDE, "whoosh", 0.5],
+      [T.water, "whoosh"], [at("water", 2), "chime"], [at("molecules"), "pop"],
+      [T.temp, "whoosh"], [at("zero"), "marker"], [at("fahrenheit"), "marker"],
+      [T.fin, "whoosh"], [at("wiggly"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("ice-melt-0689");
+  const FLAKES = Array.from({ length: 22 }, () => [rng(), rng(), rng(), rng()]);
+  const MOLPH = Array.from({ length: 40 }, () => [rng() * TAU, rng() * TAU, 0.8 + rng() * 0.4, rng()]);
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  // ── Backgrounds (drawn locally) ─────────────────────────────────────────────
+  const heroSize = () => 340 * kk();
+  const tableY = () => K.cy + heroSize() * 0.5 + 30 * kk();
+  function room(t, warmth) {
+    const { W, H, P, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, lerpColor("#BFE9FF", "#FFE2B8", warmth));
+    grd.addColorStop(1, lerpColor("#EAF8FF", "#FFC890", warmth));
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    // window, top corner, with sky + sun when warm
+    const wx = P ? W * 0.12 : W * 0.1, wy = P ? H * 0.255 : H * 0.3, ww = 170 * u, wh = 200 * u;
+    K.roundRect(wx - ww / 2 - 12 * u, wy - wh / 2 - 12 * u, ww + 24 * u, wh + 24 * u, 18 * u, "#FFFFFF", C.INK, 5 * u);
+    K.roundRect(wx - ww / 2, wy - wh / 2, ww, wh, 10 * u, lerpColor("#8FD3F5", "#6FD0FF", warmth));
+    g.save();
+    g.beginPath(); g.rect(wx - ww / 2, wy - wh / 2, ww, wh); g.clip();
+    K.glow(wx + 30 * u, wy - 30 * u, 120 * u, "#FFE27A", 0.9 * warmth);
+    K.disc(wx + 30 * u, wy - 30 * u, 42 * u * warmth, "#FFD349");
+    K.cloud(wx - 30 * u, wy + 50 * u, 30 * u, "#FFFFFF", 0.9);
+    g.restore();
+    g.fillStyle = "#FFFFFF";
+    g.fillRect(wx - 5 * u, wy - wh / 2, 10 * u, wh);
+    g.fillRect(wx - ww / 2, wy - 5 * u, ww, 10 * u);
+    // table
+    const ty = tableY();
+    g.fillStyle = "#C98A5A";
+    g.fillRect(0, ty, W, H - ty);
+    g.fillStyle = "#E0A374";
+    g.fillRect(0, ty, W, 20 * u);
+    g.fillStyle = "rgba(90,40,10,0.18)";
+    g.fillRect(0, ty + 20 * u, W, 10 * u);
+    if (warmth < 0.5) for (const [a, b, c] of FLAKES.slice(0, 10)) {
+      const y = ((b + t * 0.03 * (0.5 + c)) % 1) * ty;
+      K.sparkle(a * W, y, (8 + 10 * c) * u, withAlpha("#FFFFFF", 0.7 * (1 - warmth * 2)));
+    }
+  }
+  const coldRoom = (t) => room(t, 0);
+  const warmRoom = (t) => room(t, smoothstep(T.warm, T.warm + 1.2, t));
+  const sunnyRoom = (t) => room(t, 1);
+
+  // "Inside the ice" close-up background: icy blue in the cold, peach as heat comes in.
+  function inside(t, warmth) {
+    const { W, H, u } = K;
+    const grd = g.createRadialGradient(K.cx, K.cy, 50 * u, K.cx, K.cy, max(W, H) * 0.75);
+    grd.addColorStop(0, lerpColor("#EAF9FF", "#FFF0DD", warmth));
+    grd.addColorStop(1, lerpColor("#8CCBF2", "#FFB27A", warmth));
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    // faint ice-crystal hexagons (cold) / warm shimmer waves (warm)
+    for (let i = 0; i < 8; i++) {
+      const [a, b, c] = FLAKES[i + 10];
+      const x = a * W, y = b * H * 0.7, r = (40 + 50 * c) * u;
+      g.save();
+      g.strokeStyle = withAlpha("#FFFFFF", 0.5 * (1 - warmth));
+      g.lineWidth = 5 * u;
+      g.beginPath();
+      for (let j = 0; j <= 6; j++) g.lineTo(x + cos(j * PI / 3 + 0.3) * r, y + sin(j * PI / 3 + 0.3) * r);
+      g.stroke();
+      g.restore();
+    }
+    if (warmth > 0.01) {
+      g.save();
+      g.strokeStyle = withAlpha("#FF8A3C", 0.35 * warmth);
+      g.lineWidth = 7 * u;
+      for (let i = 0; i < 5; i++) {
+        const x0 = (0.1 + i * 0.2) * W;
+        g.beginPath();
+        for (let j = 0; j <= 20; j++) {
+          const y = H * (0.05 + j * 0.032);
+          g.lineTo(x0 + sin(j * 0.9 - t * 5 + i) * 18 * u, y);
+        }
+        g.stroke();
+      }
+      g.restore();
+    }
+  }
+  const insideCold = (t) => inside(t, 0);
+  const insideWarm = (t) => inside(t, lerp(0.55, 1, smoothstep(T.fast, F3, t)));
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  // The hero ice cube, sitting on a plate. melt 0..1 squashes it and grows the puddle.
+  function plate(x, y, s) {
+    K.ellipse(x, y + 8 * kk(), s * 1.25, s * 0.22, "rgba(90,40,10,0.25)");
+    K.ellipse(x, y, s * 1.25, s * 0.22, C.INK);
+    K.ellipse(x, y - 3 * kk(), s * 1.2, s * 0.19, "#FFFFFF");
+    K.ellipse(x, y - 1 * kk(), s * 0.9, s * 0.13, "#E6EEF7");
+  }
+  function puddle(x, y, rx, faceOpts = null, t = 0) {
+    if (rx < 2) return;
+    const ry = rx * 0.2;
+    K.ellipse(x, y, rx + 5 * kk(), ry + 5 * kk(), "#2F86C8");
+    K.ellipse(x, y, rx, ry, "#8EDCFF");
+    K.ellipse(x - rx * 0.35, y - ry * 0.35, rx * 0.25, ry * 0.25, "rgba(255,255,255,0.75)");
+    if (faceOpts) K.face(x + rx * 0.35, y - ry * 0.05, min(0.32, rx / 600), { cheeks: false, ...faceOpts });
+  }
+  function iceCube(x, yb, s, melt = 0, o = {}) {
+    const { faceOpts = { mouth: "smile" }, sx = 1, sy = 1, t = 0, glowHeat = 0 } = o;
+    const w = s * (1 + 0.18 * melt) * sx, h = s * (1 - 0.55 * melt) * sy;
+    const r = s * (0.16 + 0.22 * melt);
+    puddle(x, yb, s * (0.55 + 0.75 * melt), null, t);
+    if (glowHeat > 0.01) K.glow(x, yb - h / 2, s * 1.1, "#FFB13C", 0.55 * glowHeat);
+    const x0 = x - w / 2, y0 = yb - h;
+    g.save();
+    g.beginPath(); g.roundRect(x0, y0, w, h, r);
+    const grd = g.createLinearGradient(x0, y0, x0 + w, yb);
+    grd.addColorStop(0, "#F2FCFF");
+    grd.addColorStop(0.5, "#BDEBFF");
+    grd.addColorStop(1, "#86CFF2");
+    g.fillStyle = grd; g.fill();
+    g.lineWidth = max(4, s * 0.03); g.strokeStyle = "#2F86C8"; g.stroke();
+    g.clip();
+    // icy shine streaks + a frosty top
+    g.fillStyle = "rgba(255,255,255,0.7)";
+    g.beginPath(); g.moveTo(x0 + w * 0.12, y0 + h * 0.15); g.lineTo(x0 + w * 0.22, y0 + h * 0.12); g.lineTo(x0 + w * 0.14, y0 + h * 0.6); g.lineTo(x0 + w * 0.08, y0 + h * 0.62); g.closePath(); g.fill();
+    K.ellipse(x0 + w * 0.8, y0 + h * 0.2, w * 0.06, h * 0.04, "rgba(255,255,255,0.8)", -0.5);
+    g.fillStyle = "rgba(255,255,255,0.45)";
+    g.fillRect(x0, y0, w, h * 0.12);
+    g.restore();
+    // drips while melting
+    if (melt > 0.05) for (let i = 0; i < 3; i++) {
+      const ph = ((t * 0.7 + i * 0.37) % 1);
+      const dx = x0 + w * (0.2 + 0.3 * i), dy = y0 + h * (0.35 + 0.6 * ph);
+      const dr = s * 0.045 * min(1, melt * 3);
+      if (dy < yb - dr) {
+        g.beginPath();
+        g.moveTo(dx, dy - dr * 2.2);
+        g.quadraticCurveTo(dx + dr * 1.2, dy, dx, dy + dr);
+        g.quadraticCurveTo(dx - dr * 1.2, dy, dx, dy - dr * 2.2);
+        g.fillStyle = "#5CC8FF"; g.fill();
+      }
+    }
+    K.face(x, yb - h * 0.5, (min(w, h * 1.4) / 300) * 0.95, faceOpts);
+  }
+
+  // A water molecule: big blue oxygen with two little white hydrogen "ears" (the real bent shape).
+  function molecule(x, y, r, faceOpts = { mouth: "smile" }, rot = 0, alpha = 1) {
+    if (r < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    for (const side of [-1, 1]) {
+      const a = -PI / 2 + side * 0.91 + rot; // 104.5° between the two H
+      const hx = x + cos(a) * r * 0.98, hy = y + sin(a) * r * 0.98;
+      K.disc(hx, hy, r * 0.5 + max(2, r * 0.07), C.INK);
+      K.disc(hx, hy, r * 0.5, "#FFFFFF");
+    }
+    K.disc(x, y, r + max(2, r * 0.07), C.INK);
+    K.disc(x, y, r, "#3FA9F5");
+    K.disc(x - r * 0.35, y - r * 0.38, r * 0.22, "rgba(255,255,255,0.45)");
+    K.face(x, y + r * 0.08, r / 150, faceOpts);
+    g.restore();
+  }
+
+  // The molecule grid. Returns positions for the current time.
+  const grid = () => {
+    const P = K.P, cols = P ? 4 : 5, rows = P ? 4 : 3, sp = 170 * kk();
+    const pts = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++)
+      pts.push({ i, j, x: K.cx + (i - (cols - 1) / 2) * sp, y: K.cy - 20 * kk() + (j - (rows - 1) / 2) * sp });
+    return { cols, rows, sp, pts };
+  };
+  // Wiggle phase: continuous, speeds up on each "faster".
+  const phase = (t) => 6 * t + 5 * max(0, t - T.fast) + 6 * max(0, t - F1) + 7 * max(0, t - F2) + 8 * max(0, t - F3);
+  function amp(t) {
+    if (t < T.fast) return 0.035;
+    return 0.06 + 0.04 * K.pop(t, F1, 0.3) + 0.05 * K.pop(t, F2, 0.3) + 0.06 * K.pop(t, F3, 0.3);
+  }
+  function lattice(t, o = {}) {
+    const { appear = () => 1, link = 1, free = 0, faceFor = () => ({ mouth: "smile" }) } = o;
+    const { pts, sp, cols } = grid();
+    const r = 46 * kk();
+    const A = amp(t) * sp, ph = phase(t);
+    const N = pts.length;
+    const P = pts.map((p, n) => {
+      const [a, b, f] = MOLPH[n];
+      let x = p.x + sin(ph * f + a) * A, y = p.y + cos(ph * f * 1.13 + b) * A;
+      if (free > 0) {
+        // free molecules slide past each other in a sloshing swirl (a liquid)
+        const rr = sqrt((n + 0.5) / N) * sp * (K.P ? 1.45 : 1.4);
+        const ang = n * 2.4 + (t - LET) * (0.9 + 0.8 * (1 - rr / (sp * 1.7)));
+        const fx = K.cx + cos(ang) * rr * 1.1, fy = K.cy + 0.25 * sp + sin(ang) * rr * 0.7;
+        x = lerp(x, fx + sin(ph * f + a) * A * 0.6, free);
+        y = lerp(y, fy + cos(ph * f + b) * A * 0.6, free);
+      }
+      return { x, y, k: appear(p, n), rot: sin(ph * 0.7 * f + b) * (0.15 + 1.2 * amp(t)) + free * sin(t * 1.3 + a) * 0.6 };
+    });
+    // hands between neighbours (draw first so they sit behind the bodies)
+    if (link > 0.01) {
+      g.save();
+      g.lineCap = "round";
+      for (let n = 0; n < N; n++) {
+        const p = pts[n];
+        const nbrs = [];
+        if (p.i < cols - 1) nbrs.push(n + 1);
+        if (n + cols < N) nbrs.push(n + cols);
+        for (const m of nbrs) {
+          const A1 = P[n], B1 = P[m];
+          const kk2 = min(A1.k, B1.k) * link;
+          if (kk2 <= 0.01) continue;
+          const mx = (A1.x + B1.x) / 2, my = (A1.y + B1.y) / 2;
+          for (const [s0, e0] of [[A1, 1], [B1, 1]]) {
+            const ex = lerp(s0.x, mx, kk2), ey = lerp(s0.y, my, kk2);
+            g.strokeStyle = C.INK; g.lineWidth = 16 * kk();
+            g.beginPath(); g.moveTo(s0.x, s0.y); g.lineTo(ex, ey); g.stroke();
+            g.strokeStyle = "#3FA9F5"; g.lineWidth = 8 * kk();
+            g.beginPath(); g.moveTo(s0.x, s0.y); g.lineTo(ex, ey); g.stroke();
+            K.disc(ex, ey, 9 * kk() * kk2, C.INK);
+          }
+        }
+      }
+      g.restore();
+    }
+    P.forEach((q, n) => {
+      if (q.k <= 0.01) return;
+      // motion streaks when they're shaking hard
+      if (amp(t) > 0.1 && free < 0.5) {
+        g.save();
+        g.strokeStyle = withAlpha("#FF7A3C", 0.6);
+        g.lineWidth = 5 * kk();
+        for (const s of [-1, 1]) {
+          g.beginPath();
+          g.arc(q.x, q.y, r * 1.45, (s > 0 ? 0 : PI) - 0.5 + sin(t * 9 + n), (s > 0 ? 0 : PI) + 0.5 + sin(t * 9 + n));
+          g.stroke();
+        }
+        g.restore();
+      }
+      molecule(q.x, q.y, r * q.k, faceFor(n, q), q.rot);
+    });
+    return P;
+  }
+
+  // Simple warm-air puffs: wavy orange flow lines sweeping in toward a target.
+  function warmAir(tx, ty, t, k, alpha) {
+    const { W } = K;
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 ? 1 : -1;
+      const y0 = ty - 120 * k + i * 70 * k;
+      const pts = [];
+      for (let j = 0; j <= 16; j++) {
+        const q = j / 16;
+        const x = lerp(side > 0 ? W + 40 * k : -40 * k, tx + side * 200 * k, q);
+        pts.push([x, y0 + sin(q * 7 + t * 3 + i) * 22 * k]);
+      }
+      K.flowLine(pts, t, "#FF8A3C", alpha, 12);
+    }
+  }
+
+  function thermometer(x, top, bot, level, k) {
+    const w = 64 * k, br = 62 * k;
+    K.roundRect(x - w / 2 - 8 * k, top - 8 * k, w + 16 * k, bot - top + 16 * k, w, C.INK);
+    K.disc(x, bot, br + 8 * k, C.INK);
+    K.roundRect(x - w / 2, top, w, bot - top, w / 2, "#FFFFFF");
+    K.disc(x, bot, br, "#FF5770");
+    const ly = lerp(bot, top + 20 * k, level);
+    K.roundRect(x - w * 0.28, ly, w * 0.56, bot - ly, w * 0.28, "#FF5770");
+    K.disc(x - br * 0.3, bot - br * 0.3, br * 0.22, "rgba(255,255,255,0.5)");
+    g.save();
+    g.strokeStyle = C.INK; g.lineWidth = 5 * k;
+    for (let i = 1; i < 8; i++) {
+      const y = lerp(top + 30 * k, bot - br, i / 8);
+      g.beginPath(); g.moveTo(x + w / 2 - 4 * k, y); g.lineTo(x + w / 2 - (i % 2 ? 14 : 24) * k, y); g.stroke();
+    }
+    g.restore();
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const heroPos = () => ({ x: K.cx, yb: K.cy + heroSize() * 0.5 });
+  const SECRET = at("secret");
+  const thermGeo = () => {
+    const k = kk();
+    return { x: K.cx + (K.P ? 150 : 170) * k, top: K.cy - 300 * k, bot: K.cy + 180 * k, mark: K.cy - 40 * k };
+  };
+
+  const SCENES = [
+    // 1. Hook: a happy ice cube with a secret.
+    { start: T.hook, end: T.made, bg: coldRoom,
+      draw: (t) => {
+        const s = heroSize(), { x, yb } = heroPos(), k = kk();
+        plate(x, yb, s);
+        const p = K.pop(t, 0.1, 0.5);
+        iceCube(x, yb, s * p, 0, { t, sy: 1 + 0.06 * sin(t * 4), faceOpts: { mouth: t > SECRET ? "wow" : "smile", blink: blinkAt(t, 1.4), look: t > SECRET ? 0.6 : 0 } });
+        K.burst(x, yb - s * 0.5, t, at("cube"), s * 0.6, "#FFFFFF");
+        // magnifying glass swings in on "secret"
+        const m = K.pop(t, SECRET - 0.1, 0.5);
+        if (m > 0.01) {
+          const mx = x + s * 0.75, my = yb - s * 1.05, mr = 95 * k * m;
+          g.save();
+          g.strokeStyle = C.INK; g.lineWidth = 34 * k * m;
+          g.beginPath(); g.moveTo(mx + mr * 0.7, my + mr * 0.7); g.lineTo(mx + mr * 1.6, my + mr * 1.6); g.stroke();
+          g.strokeStyle = "#B4552C"; g.lineWidth = 22 * k * m; g.stroke();
+          g.restore();
+          K.disc(mx, my, mr + 12 * k, C.INK);
+          K.disc(mx, my, mr, "rgba(220,245,255,0.85)");
+          molecule(mx, my + 6 * k, mr * 0.42, { mouth: "smile", blink: blinkAt(t, 2.5) });
+          K.sparkle(mx - mr * 0.5, my - mr * 0.5, 18 * k, "#FFFFFF");
+        }
+      },
+      ui: (t) => K.headline("ICE CUBE SECRET", t, 0.3, T.made) },
+
+    // 2. Inside the ice: tiny bits of water, holding hands in neat rows.
+    { start: T.made, end: T.cold, bg: insideCold,
+      draw: (t) => {
+        const t1 = at("tiny", 2), t2 = at("tiny", 3);
+        lattice(t, {
+          appear: (p, n) => K.pop(t, (n % 2 ? t2 : t1) + (n % 8) * 0.06, 0.45),
+          link: smoothstep(at("holding"), at("hands") + 0.3, t),
+          faceFor: (n) => ({ mouth: "smile", blink: blinkAt(t, T.made + 2 + (n % 5) * 0.4) }),
+        });
+        // row highlight on "rows"
+        const rk = K.fadeWindow(t, at("rows"), T.cold, 0.25);
+        if (rk > 0.01) {
+          const { pts, sp, rows } = grid();
+          for (let j = 0; j < rows; j++) {
+            const y = pts.find((p) => p.j === j).y;
+            g.save();
+            g.globalAlpha = 0.5 * rk;
+            g.strokeStyle = "#FFFFFF"; g.lineWidth = 6 * kk();
+            g.setLineDash([14 * kk(), 14 * kk()]);
+            g.beginPath(); g.roundRect(pts[0].x - sp * 0.5, y - sp * 0.42, sp * (grid().cols), sp * 0.84, sp * 0.4); g.stroke();
+            g.restore();
+          }
+        }
+      },
+      ui: (t) => {
+        K.headline("TINY BITS OF WATER", t, T.made + 0.3, T.cold);
+      } },
+
+    // 3. In the cold they only wiggle in place.
+    { start: T.cold, end: T.warm, cut: false, bg: insideCold,
+      draw: (t) => {
+        lattice(t, { faceFor: (n) => ({ mouth: n % 3 ? "smile" : "flat", blink: blinkAt(t, T.cold + 0.6 + (n % 6) * 0.35) }) });
+        for (const [a, b, c] of FLAKES.slice(0, 12)) {
+          const y = ((b + t * 0.06 * (0.5 + c)) % 1) * K.H * 0.62;
+          K.sparkle(a * K.W, y, (14 + 14 * c) * K.u, withAlpha("#FFFFFF", 0.85));
+        }
+      },
+      ui: (t) => K.headline("WIGGLE IN PLACE", t, at("wiggle", 1) - 0.4, T.warm, "#2F86C8") },
+
+    // 4. Warm air touches the ice, heat flows in.
+    { start: T.warm, end: T.fast, bg: warmRoom,
+      draw: (t) => {
+        const s = heroSize(), { x, yb } = heroPos(), k = kk();
+        plate(x, yb, s);
+        const hk = smoothstep(at("heat"), at("in", 3) + 0.4, t);
+        warmAir(x, yb - s * 0.5, t, k, 0.9 * smoothstep(at("warm", 1), at("warm", 1) + 0.5, t));
+        iceCube(x, yb, s, 0.08 * hk, { t, glowHeat: hk,
+          faceOpts: { mouth: t > at("touches") ? "wow" : "smile", blink: blinkAt(t, T.warm + 0.5, at("flows")), lookY: t > at("touches") ? -0.3 : 0 } });
+        const ak = K.pop(t, at("heat"), 0.45);
+        if (ak > 0.01) {
+          const cy0 = yb - s * 0.5;
+          for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1]]) {
+            const far = s * 1.15, near = s * 0.66;
+            const wob = 10 * k * sin(t * 6);
+            K.arrow(x + dx * far + wob * dx, cy0 + dy * far * 0.95, x + dx * lerp(far, near, ak), cy0 + dy * lerp(far, near, ak) * 0.95, 22 * k, C.ORANGE, ak);
+          }
+        }
+      },
+      ui: (t) => {
+        K.headline("WARM AIR", t, at("warm", 1) - 0.1, T.fast, C.ORANGE);
+        const s = heroSize(), { x, yb } = heroPos();
+        K.label("HEAT", x + s * 0.5, yb - s * 1.45, t, at("heat"), T.fast, { size: 66, color: C.ORANGE });
+      } },
+
+    // 5. The tiny bits wiggle faster, and faster, and faster!
+    { start: T.fast, end: T.loose, bg: insideWarm,
+      draw: (t) => {
+        lattice(t, { faceFor: (n) => ({ mouth: t > F3 ? (n % 2 ? "wow" : "grin") : (t > F1 ? "grin" : "smile"), blink: blinkAt(t, T.fast + 0.4 + (n % 5) * 0.3) }) });
+      },
+      ui: (t) => {
+        K.headline("FASTER!", t, F1 - 0.1, T.loose, C.ORANGE, (K.P ? 92 : 80) * (1 + 0.12 * K.pop(t, F2, 0.3) + 0.12 * K.pop(t, F3, 0.3)));
+      } },
+
+    // 6. They shake loose, let go, slide and flow.
+    { start: T.loose, end: T.water, cut: false, bg: (t) => inside(t, 1),
+      draw: (t) => {
+        const link = 1 - smoothstep(LET, at("go") + 0.2, t);
+        const free = Easing.easeInOutCubic(clamp((t - at("go")) / (SLIDE - at("go") + 0.6)));
+        lattice(t, { link, free, faceFor: (n) => ({ mouth: free > 0.3 ? (n % 3 ? "grin" : "tongue") : "wow", blink: blinkAt(t, SLIDE + (n % 4) * 0.3) }) });
+        // little "snap" sparkles as hands let go
+        const { pts } = grid();
+        if (t > LET && t < LET + 0.8) for (const p of pts.filter((_, n) => n % 3 === 0)) K.burst(p.x + 85 * kk(), p.y, t, LET + (p.i * 0.05), 20 * kk(), "#FFFFFF");
+        // flow arrows around the swirl
+        const fk = smoothstep(SLIDE, SLIDE + 0.4, t);
+        if (fk > 0.01) {
+          const sp = 170 * kk(), R = sp * (K.P ? 1.95 : 1.85);
+          const pts2 = [];
+          for (let j = 0; j <= 30; j++) { const a = -2.6 + j * 0.07; pts2.push([K.cx + cos(a) * R * 1.05, K.cy + 0.25 * sp + sin(a) * R * 0.72]); }
+          K.flowLine(pts2, t, "#2F86C8", 0.8 * fk, 12);
+        }
+      },
+      ui: (t) => {
+        K.headline("LET GO!", t, LET - 0.1, SLIDE - 0.05, C.GOLD);
+        K.headline("SLIDE AND FLOW", t, SLIDE - 0.05, T.water, "#56C8FF");
+      } },
+
+    // 7. That's water! Those tiny bits are molecules.
+    { start: T.water, end: T.temp, bg: sunnyRoom,
+      draw: (t) => {
+        const s = heroSize(), k = kk();
+        const x = K.cx - (K.P ? 150 : 260) * k, { yb } = heroPos();
+        plate(x, yb, s * 0.82);
+        puddle(x + s * 0.22, yb + 4 * k, s * 0.82 * K.pop(t, at("water", 2), 0.5), { mouth: "grin", blink: blinkAt(t, T.water + 2.3) }, t);
+        iceCube(x - s * 0.08, yb, s * 0.72, 0.5, { t, faceOpts: { mouth: "grin", blink: blinkAt(t, T.water + 1.2) } });
+        K.burst(x + s * 0.3, yb, t, at("water", 2), s * 0.6, "#8EDCFF");
+        const mk = K.pop(t, at("molecules") - 0.15, 0.5);
+        if (mk > 0.01) {
+          const mx = K.cx + (K.P ? 230 : 300) * k, my = K.cy - 110 * k;
+          K.glow(mx, my, 190 * k * mk, "#FFFFFF", 0.7);
+          molecule(mx, my + sin(t * 5) * 8 * k, 95 * k * mk, { mouth: "grin", blink: blinkAt(t, at("molecules") + 1.2) }, sin(t * 3) * 0.12);
+          K.burst(mx, my, t, at("molecules"), 120 * k, "#FFD349");
+        }
+      },
+      ui: (t) => {
+        K.headline("THAT'S WATER!", t, T.water + 0.1, at("molecules") - 0.2, "#56C8FF");
+        const k = kk();
+        K.label("MOLECULE", K.cx + (K.P ? 230 : 300) * k, K.cy - 110 * k - 190 * k, t, at("molecules"), T.temp, { size: K.P ? 70 : 62, color: C.GOLD });
+      } },
+
+    // 8. Ice melts at 0°C / 32°F.
+    { start: T.temp, end: T.fin, bg: sunnyRoom,
+      draw: (t) => {
+        const s = heroSize(), k = kk();
+        const x = K.cx - (K.P ? 170 : 220) * k, { yb } = heroPos();
+        const m = lerp(0.2, 0.5, smoothstep(at("melts"), T.fin, t));
+        plate(x, yb, s * 0.9);
+        iceCube(x, yb, s * 0.8, m, { t, faceOpts: { mouth: t > at("zero") ? "grin" : "smile", blink: blinkAt(t, T.temp + 1.6), look: 0.7 } });
+        const th = thermGeo();
+        const tk = K.pop(t, T.temp + 0.05, 0.45);
+        g.save();
+        g.translate(th.x, th.bot); g.scale(tk, tk); g.translate(-th.x, -th.bot);
+        const lvl = lerp(0.12, (th.bot - th.mark) / (th.bot - th.top - 20 * k), smoothstep(at("melts"), at("zero") + 0.3, t));
+        thermometer(th.x, th.top, th.bot, lvl, k);
+        // the melting-point mark
+        const mk = smoothstep(at("zero") - 0.1, at("zero") + 0.2, t);
+        if (mk > 0.01) {
+          g.save();
+          g.globalAlpha = mk;
+          g.strokeStyle = C.GOLD; g.lineWidth = 10 * k;
+          g.beginPath(); g.moveTo(th.x - 60 * k, th.mark); g.lineTo(th.x + 70 * k, th.mark); g.stroke();
+          g.restore();
+        }
+        g.restore();
+      },
+      ui: (t) => {
+        K.headline("MELTING POINT", t, T.temp + 0.1, T.fin);
+        const th = thermGeo(), k = kk();
+        K.label("0°C", th.x + 175 * k, th.mark - 45 * k, t, at("zero"), T.fin, { size: K.P ? 76 : 64, color: C.GOLD });
+        K.label("32°F", th.x + 175 * k, th.mark + 55 * k, t, at("thirtytwo"), T.fin, { size: K.P ? 76 : 64, color: C.CYAN });
+      } },
+
+    // 9. Warm air, wiggly water!
+    { start: T.fin, end: T.end, bg: sunnyRoom,
+      draw: (t) => {
+        const s = heroSize(), k = kk(), { x, yb } = heroPos();
+        plate(x, yb, s * 1.05);
+        warmAir(x, yb - s * 0.4, t, k, 0.6);
+        puddle(x + s * 0.25, yb + 4 * k, s * 0.95, { mouth: t > at("wiggly") ? "tongue" : "grin", blink: blinkAt(t, T.fin + 1.6) }, t);
+        iceCube(x - s * 0.28, yb, s * 0.72, 0.6, { t, faceOpts: { mouth: "grin", blink: blinkAt(t, T.fin + 1.0) } });
+        // a few free molecules dancing above the puddle
+        const wk = K.pop(t, at("wiggly") - 0.1, 0.4);
+        for (let i = 0; i < 3; i++) {
+          const mx = x + s * (0.0 + i * 0.32) + sin(t * 7 + i * 2) * 10 * k;
+          const my = yb - s * 0.62 - (i % 2) * 50 * k + cos(t * 8 + i) * 10 * k;
+          molecule(mx, my, 46 * k * wk, { mouth: "grin" }, sin(t * 6 + i) * 0.4);
+        }
+        K.burst(x + s * 0.3, yb - s * 0.5, t, at("wiggly"), s * 0.5, "#FFD349");
+      },
+      ui: (t) => K.headline("HEAT MELTS ICE", t, T.fin + 0.1, T.end, C.ORANGE) },
+  ];
+  K.run(st, SCENES);
+</script></body></html>
