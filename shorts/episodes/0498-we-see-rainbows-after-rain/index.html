@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do we see rainbows after rain? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, hypot } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    white: at("sunlight", 2),      // "Sunlight looks plain white, but it's really a mix of many colors."
+    after: at("after"),            // "After rain, the Sun peeks out while drops are still falling."
+    inside: at("sunlight", 3),     // "Sunlight shines into a drop, bends, bounces off the back, and bends again…"
+    fan: at("each"),               // "Each color bends a different amount, so the colors fan apart."
+    bow: at("millions"),           // "Millions of drops send colors to your eyes, painting a big bow, red on the outside."
+    disp: at("scientists"),        // "Scientists call this color splitting dispersion."
+    rem: at("remember"),           // "Remember: Sun behind you, rain in front!"
+  };
+
+  const st = K.createEpisode({ id: "0498-we-see-rainbows-after-rain", title: "Why do we see rainbows after rain?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.15, "pop"], [at("secret"), "pop"], [at("rainbow") - 0.6, "riser"], [at("rainbow"), "chime"],
+      [T.white, "whoosh"], [at("white"), "click"], [at("mix"), "pop"],
+      [T.after, "whoosh"], [at("peeks"), "pop"],
+      [T.inside, "whoosh"], [at("bends", 1), "click"], [at("bounces"), "pop"], [at("bends", 2), "click"], [at("out", 2), "chime"],
+      [at("fan"), "pop"],
+      [T.bow, "whoosh"], [at("send"), "marker"], [at("painting") - 0.5, "riser"], [at("bow"), "chime"],
+      [T.disp, "whoosh"], [at("dispersion"), "chime"],
+      [T.rem, "whoosh"], [at("sun", 2), "pop"], [at("rain", 2), "pop"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("rainbow-0498");
+  const RAIN = Array.from({ length: 70 }, () => [rng(), rng(), rng()]);
+  const SKYDROPS = Array.from({ length: 90 }, () => [rng(), rng(), rng()]);
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  // Red on the OUTSIDE of the bow, violet on the inside.
+  const BANDS = ["#FF4D5E", "#FF9F3C", "#FFE14D", "#5BE06A", "#3FA9FF", "#8B5CF6"];
+  const deg = (d) => (d * PI) / 180;
+
+  // ── Characters & props ─────────────────────────────────────────────────────
+  // Drip, the hero: a round raindrop (real raindrops are round, not teardrops).
+  function drop(x, y, R, o = {}) {
+    const { faceOpts = { mouth: "smile" }, faceOn = true, alpha = 1, sx = 1, sy = 1, see = false, fdx = 0, fdy = 0.1, fs = 1 } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.glow(0, 0, R * 1.5, "#BFF0FF", see ? 0.35 : 0.25);
+    g.beginPath();
+    g.ellipse(0, 0, R * 1.03, R * 0.97, 0, 0, TAU);
+    const grd = g.createRadialGradient(-0.35 * R, -0.4 * R, R * 0.1, 0, 0, R * 1.1);
+    grd.addColorStop(0, see ? "rgba(225,250,255,0.75)" : "#D9F7FF");
+    grd.addColorStop(1, see ? "rgba(70,170,240,0.55)" : "#3FA9F5");
+    g.fillStyle = grd;
+    g.fill();
+    g.lineWidth = max(3, 0.04 * R);
+    g.strokeStyle = "#1A6BAE";
+    g.stroke();
+    K.ellipse(-0.45 * R, -0.52 * R, 0.22 * R, 0.11 * R, "rgba(255,255,255,0.8)", -0.7);
+    K.disc(-0.18 * R, -0.72 * R, 0.06 * R, "rgba(255,255,255,0.8)");
+    if (faceOn) K.face(fdx * R, fdy * R, (R / 220) * fs, faceOpts);
+    g.restore();
+  }
+  function seg(a, b, w, color, alpha = 1) {
+    if (alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.strokeStyle = color;
+    g.lineWidth = w;
+    g.lineCap = "round";
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    g.restore();
+  }
+  // A beam of white sunlight from a toward b, grown to fraction q.
+  function beam(a, b, q, w, alpha = 1) {
+    if (q <= 0.001) return;
+    const e = [lerp(a[0], b[0], q), lerp(a[1], b[1], q)];
+    seg(a, e, w * 2.2, C.GOLD, 0.35 * alpha);
+    seg(a, e, w, "#FFFFFF", alpha);
+    if (q < 0.999) K.sparkle(e[0], e[1], w * 1.6, "#FFF6C8");
+  }
+  // A fan of coloured rays from p: red at angle aRed, violet at aViolet (degrees, canvas y-down).
+  function fan(p, aRed, aViolet, L, w, alpha = 1) {
+    if (L < 1 || alpha <= 0.01) return;
+    BANDS.forEach((col, i) => {
+      const a = deg(lerp(aRed, aViolet, i / 5));
+      seg(p, [p[0] + cos(a) * L, p[1] + sin(a) * L], w, col, alpha);
+    });
+  }
+  const fanEnd = (p, a, L) => [p[0] + cos(deg(a)) * L, p[1] + sin(deg(a)) * L];
+  // Rainbow arc: red outermost, violet innermost; prog paints it left → right.
+  function bow(x, y, Rout, bw, prog, alpha = 1) {
+    if (prog <= 0.001 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.lineCap = "butt";
+    K.glow(x, y - Rout * 0.7, Rout * 0.9, "#FFFFFF", 0.12);
+    BANDS.forEach((col, i) => {
+      g.strokeStyle = col;
+      g.lineWidth = bw + 1;
+      g.beginPath();
+      g.arc(x, y, Rout - (i + 0.5) * bw, PI, PI + PI * prog);
+      g.stroke();
+    });
+    g.restore();
+  }
+  function rain(x0, x1, y0, y1, t, alpha = 1, n = 40) {
+    if (alpha <= 0.01) return;
+    const k = kk();
+    g.save();
+    g.globalAlpha *= alpha;
+    g.strokeStyle = "#6FC6FF";
+    g.lineWidth = 6 * k;
+    g.lineCap = "round";
+    for (const [a, b, c] of RAIN.slice(0, n)) {
+      const x = lerp(x0, x1, a), y = y0 + ((b + t * (0.7 + 0.4 * c)) % 1) * (y1 - y0);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6 * k, y + 34 * k); g.stroke();
+    }
+    g.restore();
+  }
+  function kid(x, y, R, faceOpts) {
+    if (R < 1) return;
+    K.ellipse(x, y + R * 1.45, R * 0.85, R * 0.7, "#FF8A5B"); // shirt
+    K.disc(x, y, R, "#F6C59A");
+    g.save();
+    g.lineWidth = max(3, R * 0.045);
+    g.strokeStyle = "#C98A5E";
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.restore();
+    g.fillStyle = "#5A3825";
+    g.beginPath();
+    g.arc(x, y - R * 0.05, R * 1.02, PI * 1.05, PI * 1.95);
+    g.quadraticCurveTo(x + R * 0.3, y - R * 0.55, x - R * 0.1, y - R * 0.62);
+    g.quadraticCurveTo(x - R * 0.6, y - R * 0.5, x - R * 0.98, y - R * 0.3);
+    g.closePath();
+    g.fill();
+    K.face(x, y + R * 0.15, R / 230, faceOpts);
+  }
+  // Side view, facing right (toward the rain, with the Sun at their back).
+  function kidSide(x, y, R, o = {}) {
+    if (R < 1) return;
+    const { blink = 0, mouth = "smile" } = o;
+    K.ellipse(x - R * 0.1, y + R * 1.45, R * 0.7, R * 0.72, "#FF8A5B"); // shirt
+    K.disc(x, y, R, "#F6C59A");
+    K.disc(x + R * 0.98, y + R * 0.12, R * 0.14, "#F6C59A"); // nose
+    g.save();
+    g.lineWidth = max(3, R * 0.045);
+    g.strokeStyle = "#C98A5E";
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    g.restore();
+    // hair covers the back (left) and top of the head
+    g.fillStyle = "#5A3825";
+    g.beginPath();
+    g.arc(x, y, R * 1.03, PI * 0.62, PI * 1.72);
+    g.quadraticCurveTo(x + R * 0.2, y - R * 0.5, x - R * 0.25, y - R * 0.35);
+    g.quadraticCurveTo(x - R * 0.35, y + R * 0.2, x - R * 0.35, y + R * 0.85);
+    g.closePath();
+    g.fill();
+    K.disc(x - R * 0.05, y + R * 0.1, R * 0.17, "#E9A97C"); // ear
+    const open = 1 - 0.92 * blink;
+    K.ellipse(x + R * 0.55, y - R * 0.12, R * 0.13, R * 0.16 * open, C.INK);
+    if (open > 0.3) K.disc(x + R * 0.59, y - R * 0.17, R * 0.045, C.WHITE);
+    K.ellipse(x + R * 0.5, y + R * 0.3, R * 0.14, R * 0.08, withAlpha(C.CORAL, 0.55));
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = C.INK;
+    g.lineWidth = R * 0.07;
+    g.beginPath();
+    if (mouth === "grin") { g.fillStyle = C.INK; g.arc(x + R * 0.72, y + R * 0.42, R * 0.17, 0.1 * PI, 0.9 * PI); g.closePath(); g.fill(); }
+    else { g.arc(x + R * 0.72, y + R * 0.38, R * 0.15, 0.15 * PI, 0.75 * PI); g.stroke(); }
+    g.restore();
+  }
+  // Seen from behind, watching the sky.
+  function kidBack(x, y, R) {
+    if (R < 1) return;
+    K.ellipse(x, y + R * 1.5, R * 1.05, R * 0.75, "#FF8A5B");
+    K.disc(x - R * 0.98, y + R * 0.05, R * 0.2, "#F6C59A");
+    K.disc(x + R * 0.98, y + R * 0.05, R * 0.2, "#F6C59A");
+    K.disc(x, y + R * 0.75, R * 0.35, "#F6C59A"); // neck
+    K.disc(x, y, R, "#5A3825");
+    K.ellipse(x - R * 0.3, y - R * 0.45, R * 0.3, R * 0.14, "rgba(255,255,255,0.18)", -0.5);
+  }
+  function rainCloud(x, y, r, t, grey = 1) {
+    K.cloud(x, y, r, lerpColor("#FFFFFF", "#9AA6BF", grey));
+  }
+
+  // Cutaway geometry: light enters near the top, bounces off the back, leaves near the bottom.
+  function geo() {
+    const k = kk();
+    const R = (K.P ? 250 : 230) * k, x = K.cx + (K.P ? 40 : 0) * k, y = K.cy - (K.P ? 50 : 70) * k;
+    const P1 = [x - 0.51 * R, y - 0.86 * R], P2 = [x + 0.93 * R, y - 0.36 * R], P3 = [x + 0.2 * R, y + 0.98 * R];
+    const sunP = K.P ? [K.W * 0.1, P1[1], 62 * k] : [K.cx - 640 * k, P1[1], 70 * k];
+    const P0 = [sunP[0] + sunP[2] * 1.3, P1[1]];
+    const L = (K.P ? 300 : 210) * k;
+    return { k, R, x, y, P0, P1, P2, P3, sunP, L };
+  }
+  function cutaway(t, spread, faceOpts) {
+    const { k, R, x, y, P0, P1, P2, P3, sunP, L } = geo();
+    K.sun(sunP[0], sunP[1], sunP[2], t, 1, { mouth: "smile", blink: blinkAt(t, T.inside + 1.2, T.fan + 1.5) });
+    drop(x, y, R, { see: true, fdx: -0.3, fdy: 0.22, fs: 0.62, faceOpts });
+    const q0 = clamp((t - (at("shines") - 0.3)) / (at("drop") + 0.1 - at("shines") + 0.3));
+    const q1 = clamp((t - at("bends", 1)) / 0.6);
+    const q2 = clamp((t - at("bounces")) / 0.8);
+    const q3 = Easing.easeOutCubic(clamp((t - at("bends", 2)) / 0.9));
+    const w = 16 * k;
+    beam(P0, P1, q0, w);
+    // inside the drop the colours begin to separate a little
+    if (spread > 0.01) {
+      BANDS.forEach((col, i) => {
+        const o = (i - 2.5) * 3.2 * k * spread;
+        seg([P1[0], P1[1] + o * 0.3], [P2[0], P2[1] + o], 6 * k, col, spread);
+        seg([P2[0], P2[1] + o], [P3[0] + o, P3[1]], 6 * k, col, spread);
+      });
+    }
+    beam(P1, P2, q1, w, 1 - spread);
+    beam(P2, P3, q2, w, 1 - spread);
+    const aR = lerp(134, 118, spread), aV = lerp(142, 158, spread);
+    fan(P3, aR, aV, L * q3, (8 + 3 * spread) * k);
+    K.burst(P1[0], P1[1], t, at("bends", 1), 50 * k, "#FFFFFF");
+    K.burst(P2[0], P2[1], t, at("bounces"), 60 * k, C.LEMON);
+    K.burst(P3[0], P3[1], t, at("bends", 2), 50 * k, "#FFFFFF");
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: every raindrop hides a secret — it turns sunlight into a rainbow.
+    { start: T.hook, end: T.white,
+      draw: (t) => {
+        const k = kk();
+        const R = 190 * k * K.pop(t, 0.1, 0.5);
+        const x = K.cx + (K.P ? 60 : 80) * k, y = K.cy;
+        const sq = K.bump(t, at("secret"), 0.45);
+        const sunK = K.pop(t, at("sunlight") - 0.35, 0.45);
+        const sunP = K.P ? [K.W * 0.16, K.cy - 330 * k, 78 * k] : [K.cx - 560 * k, K.cy - 260 * k, 85 * k];
+        K.sun(sunP[0], sunP[1], sunP[2], t, sunK, { mouth: "smile", blink: blinkAt(t, 3.6) });
+        const entry = [x - 0.55 * R, y - 0.8 * R];
+        const qb = Easing.easeOutCubic(clamp((t - at("sunlight")) / 0.5));
+        beam([sunP[0] + sunP[2] * 0.9, sunP[1] + sunP[2] * 0.6], entry, qb, 15 * k);
+        const out = [x - 0.25 * R, y + 0.95 * R];
+        const fq = Easing.easeOutCubic(clamp((t - at("rainbow") + 0.05) / 0.6));
+        fan(out, 118, 158, (K.P ? 330 : 260) * k * fq, 13 * k);
+        drop(x, y + 6 * k * sin(t * 2.4), R, {
+          sx: 1 + 0.1 * sq, sy: 1 - 0.08 * sq,
+          faceOpts: {
+            mouth: t < at("secret") ? "smile" : t < at("rainbow") ? "wow" : "grin",
+            blink: blinkAt(t, 1.6, at("secret") + 0.05), look: t > at("rainbow") ? -0.7 : 0, lookY: t > at("rainbow") ? 0.6 : 0,
+          },
+        });
+        if (t > at("secret")) for (let i = 0; i < 3; i++) {
+          const a = t * 1.5 + i * (TAU / 3);
+          K.sparkle(x + cos(a) * R * 1.3, y + sin(a) * R * 1.2, 18 * k * (0.6 + 0.4 * sin(t * 6 + i)), C.LEMON);
+        }
+        K.burst(out[0], out[1], t, at("rainbow"), 80 * k, C.LEMON);
+      },
+      ui: (t) => K.headline("A RAINDROP SECRET", t, at("secret") - 0.1, T.white) },
+
+    // 2. Sunlight looks white, but it's really a mix of many colours.
+    { start: T.white, end: T.after,
+      draw: (t) => {
+        const k = kk();
+        const sunP = K.P ? [K.W * 0.15, K.cy - 60 * k, 85 * k] : [K.cx - 650 * k, K.cy - 20 * k, 100 * k];
+        const dr = K.P ? [K.W * 0.8, K.cy + 250 * k, 110 * k] : [K.cx + 620 * k, K.cy + 150 * k, 130 * k];
+        const x0 = sunP[0] + sunP[2] * 1.25, x1 = K.P ? K.W * 0.9 : K.cx + 520 * k, y = sunP[1];
+        const grow = Easing.easeOutCubic(clamp((t - T.white - 0.1) / 0.6));
+        const xe = lerp(x0, x1, grow);
+        const spread = smoothstep(at("mix") - 0.2, at("colors") + 0.2, t);
+        const bw = 34 * k, gap = 40 * k;
+        g.save();
+        g.globalAlpha = 1 - spread;
+        K.glow((x0 + xe) / 2, y, (xe - x0) * 0.6, "#FFFFFF", 0.4);
+        K.roundRect(x0, y - bw * 1.5, xe - x0, bw * 3, bw * 0.7, "#FFFFFF", "rgba(22,18,58,0.35)", 4 * k);
+        g.restore();
+        if (spread > 0.01) {
+          BANDS.forEach((col, i) => {
+            const off = (i - 2.5) * gap * spread * 1.1;
+            g.save();
+            g.globalAlpha = min(1, spread * 1.5);
+            K.roundRect(x0, y + off - bw / 2, xe - x0, bw, bw / 2, col, "rgba(22,18,58,0.35)", 3 * k);
+            g.restore();
+          });
+          for (let i = 0; i < 4; i++) K.sparkle(lerp(x0, xe, 0.2 + i * 0.2), y - 3.6 * gap + sin(t * 4 + i) * 8 * k, 18 * k * spread, "#FFF6C8");
+        }
+        K.sun(sunP[0], sunP[1], sunP[2], t, 1, { mouth: "smile", blink: blinkAt(t, T.white + 1.4) });
+        const dk = K.pop(t, T.white + 0.2, 0.45);
+        drop(dr[0], dr[1], dr[2] * dk, { faceOpts: { mouth: spread > 0.5 ? "wow" : "smile", look: -0.6, lookY: -0.6, blink: blinkAt(t, T.white + 2.2) } });
+      },
+      ui: (t) => {
+        const k = kk();
+        K.label("WHITE LIGHT", K.cx, K.cy - (K.P ? 260 : 200) * k, t, at("white") - 0.1, at("mix"), { size: K.P ? 72 : 64 });
+        K.headline("MANY COLORS!", t, at("mix"), T.after);
+      } },
+
+    // 3. After rain, the Sun peeks out while drops are still falling.
+    { start: T.after, end: T.inside,
+      bg: (t) => {
+        const c = smoothstep(at("sun") - 0.3, at("out") + 0.4, t);
+        K.skyBackground(t, { top: lerpColor("#8E9BB5", "#5FD3F5", c), bottom: lerpColor("#C9D2E2", "#BDF4FF", c) });
+      },
+      draw: (t) => {
+        const k = kk();
+        const rc = K.P ? [K.W * 0.68, K.cy - 320 * k, 120 * k] : [K.cx + 380 * k, K.cy - 280 * k, 130 * k];
+        const wc = K.P ? [K.W * 0.25, K.cy - 230 * k, 95 * k] : [K.cx - 470 * k, K.cy - 220 * k, 105 * k];
+        const peek = Easing.easeOutBack(clamp((t - at("sun") + 0.1) / 0.7));
+        const sunP = [wc[0] - lerp(0, 120 * k, peek), wc[1] - lerp(0, 90 * k, peek), (K.P ? 80 : 90) * k];
+        K.sun(sunP[0], sunP[1], sunP[2], t, smoothstep(at("sun") - 0.2, at("sun") + 0.1, t), { mouth: peek > 0.5 ? "grin" : "smile", blink: blinkAt(t, at("falling")) });
+        K.cloud(wc[0], wc[1], wc[2], "#FFFFFF");
+        rain(rc[0] - rc[2] * 1.6, rc[0] + rc[2] * 1.6, rc[1] + rc[2] * 0.4, K.P ? K.H * 0.66 : K.H * 0.8, t, 0.9);
+        rainCloud(rc[0], rc[1], rc[2], t, 1);
+        const dx = rc[0] - (K.P ? 30 : 60) * k, dy = K.cy + (K.P ? 60 : 40) * k + 14 * k * sin(t * 3);
+        for (let i = 0; i < 3; i++) seg([dx - 40 * k + i * 40 * k, dy - 170 * k], [dx - 40 * k + i * 40 * k, dy - 125 * k], 7 * k, "#FFFFFF", 0.7);
+        drop(dx, dy, (K.P ? 115 : 120) * k * K.pop(t, T.after + 0.15, 0.45), {
+          faceOpts: { mouth: t < at("peeks") ? "smile" : "grin", look: t > at("peeks") ? -0.8 : 0, lookY: t > at("peeks") ? -0.5 : 0, blink: blinkAt(t, T.after + 0.9) },
+        });
+      },
+      ui: (t) => K.headline("AFTER THE RAIN", t, T.after + 0.15, T.inside) },
+
+    // 4. Inside a raindrop: light bends in, bounces off the back, bends again on the way out.
+    { start: T.inside, end: T.fan,
+      draw: (t) => cutaway(t, 0, {
+        mouth: t < at("bounces") ? "smile" : t < at("out", 2) ? "wow" : "grin",
+        look: t < at("bounces") ? -0.6 : 0.7, lookY: -0.7, blink: blinkAt(t, T.inside + 0.6, at("again")),
+      }),
+      ui: (t) => {
+        const { k, P1, P2, P3 } = geo();
+        const s = K.P ? 60 : 54;
+        K.headline("INSIDE A RAINDROP", t, T.inside + 0.2, T.fan, C.WHITE, K.P ? 84 : 76);
+        K.label("BEND", P1[0] - 30 * k, P1[1] - 75 * k, t, at("bends", 1), T.fan, { size: s, color: C.LEMON });
+        K.label("BOUNCE", P2[0] - 60 * k, P2[1] - 85 * k, t, at("bounces"), T.fan, { size: s, color: C.LEMON });
+        K.label("BEND", P3[0] + 170 * k, P3[1] + 20 * k, t, at("bends", 2), T.fan, { size: s, color: C.LEMON });
+      } },
+
+    // 5. Each colour bends a different amount, so the colours fan apart.
+    { start: T.fan, end: T.bow, cut: false,
+      draw: (t) => {
+        const spread = smoothstep(at("different") - 0.2, at("apart") + 0.3, t);
+        cutaway(t, spread, { mouth: t < at("different") ? "smile" : t < at("fan") ? "wow" : "grin", look: -0.6, lookY: 0.5, blink: blinkAt(t, T.fan + 0.3, at("apart") + 0.4) });
+      },
+      ui: (t) => {
+        const { k, P3, L } = geo();
+        const s = K.P ? 56 : 50;
+        const r = fanEnd(P3, 118, L), v = fanEnd(P3, 158, L);
+        K.headline("COLORS FAN OUT", t, at("fan") - 0.3, T.bow);
+        K.label("RED", r[0] + 85 * k, r[1] - 20 * k, t, at("fan"), T.bow, { size: s, color: BANDS[0] });
+        K.label("VIOLET", v[0] - 10 * k, v[1] - 60 * k, t, at("fan") + 0.15, T.bow, { size: s, color: "#B99CFF" });
+      } },
+
+    // 6. Millions of drops send colours to your eyes, painting a big bow — red on the outside.
+    { start: T.bow, end: T.disp,
+      bg: (t) => {
+        K.skyBackground(t);
+        const k = kk();
+        // a soft grey curtain of rain far away, in front of the kid
+        const top = K.P ? K.H * 0.18 : K.H * 0.1;
+        const grd = g.createLinearGradient(0, top, 0, K.H * 0.68);
+        grd.addColorStop(0, "rgba(140,155,185,0)");
+        grd.addColorStop(0.3, "rgba(140,155,185,0.35)");
+        grd.addColorStop(1, "rgba(140,155,185,0.45)");
+        g.fillStyle = grd;
+        g.fillRect(0, top, K.W, K.H * 0.68 - top);
+        rain(0, K.W, top, K.H * 0.68, t, 0.35, 60);
+      },
+      draw: (t) => {
+        const k = kk();
+        const bx = K.cx, by = K.P ? K.H * 0.62 : K.H * 0.74;
+        const Rout = (K.P ? 480 : 560) * k, bw = (K.P ? 26 : 30) * k;
+        const prog = Easing.easeInOutCubic ? Easing.easeInOutCubic(clamp((t - at("painting")) / 1.0)) : clamp((t - at("painting")) / 1.0);
+        bow(bx, by, Rout, bw, prog);
+        // lots of little drops in the sky; the ones on the bow light up
+        for (const [a, b, c] of SKYDROPS) {
+          const ang = PI + a * PI, rr = lerp(Rout * 0.55, Rout * 1.25, b);
+          const x = bx + cos(ang) * rr, y = by + sin(ang) * rr + ((t * 0.08 * (1 + c)) % 0.06) * 600 * k;
+          const band = Math.floor((Rout - rr) / bw);
+          const lit = band >= 0 && band < 6 && (a <= prog);
+          const pk = K.pop(t, T.bow + c * 0.6, 0.3);
+          K.disc(x, y, (lit ? 9 : 7) * k * pk, lit ? "#FFFFFF" : withAlpha("#E6F6FF", 0.85));
+        }
+        const head = [bx, by - (K.P ? 40 : 60) * k];
+        // one drop sends red, a lower one sends violet — both to the same eyes
+        const sa = deg(-118);
+        const dR = [bx + cos(sa) * (Rout - 0.5 * bw), by + sin(sa) * (Rout - 0.5 * bw)];
+        const dV = [bx + cos(sa) * (Rout - 5.5 * bw), by + sin(sa) * (Rout - 5.5 * bw)];
+        const lq = Easing.easeOutCubic(clamp((t - at("send")) / 0.7));
+        const fadeL = 1 - smoothstep(at("bow"), at("outside") + 0.3, t);
+        if (lq > 0.01) {
+          seg(dR, [lerp(dR[0], head[0], lq), lerp(dR[1], head[1], lq)], 9 * k, BANDS[0], fadeL);
+          seg(dV, [lerp(dV[0], head[0], lq), lerp(dV[1], head[1], lq)], 9 * k, BANDS[5], fadeL);
+          drop(dR[0], dR[1], 30 * k, { faceOn: false, alpha: fadeL });
+          drop(dV[0], dV[1], 30 * k, { faceOn: false, alpha: fadeL });
+        }
+        kidBack(head[0], head[1], (K.P ? 75 : 62) * k * K.pop(t, T.bow + 0.1, 0.4));
+        K.burst(bx, by - Rout + 2 * bw, t, at("bow"), 90 * k, C.LEMON);
+      },
+      ui: (t) => {
+        const k = kk();
+        const by = K.P ? K.H * 0.62 : K.H * 0.74, Rout = (K.P ? 480 : 560) * k;
+        K.headline("MILLIONS OF DROPS", t, T.bow + 0.1, at("painting"), C.WHITE, K.P ? 84 : 76);
+        K.headline("A BIG BOW!", t, at("painting"), T.disp);
+        K.label("RED OUTSIDE", K.cx, by - Rout - 60 * k, t, at("red"), T.disp, { size: K.P ? 58 : 50, color: BANDS[0] });
+      } },
+
+    // 7. Scientists call this colour splitting dispersion.
+    { start: T.disp, end: T.rem,
+      draw: (t) => {
+        const k = kk();
+        const R = 175 * k, x = K.cx + (K.P ? 90 : 120) * k, y = K.cy - 20 * k;
+        const sunP = K.P ? [K.W * 0.12, K.cy - 280 * k, 70 * k] : [K.cx - 560 * k, K.cy - 250 * k, 80 * k];
+        K.sun(sunP[0], sunP[1], sunP[2], t, 1, { mouth: "grin", blink: blinkAt(t, T.disp + 1.4) });
+        beam([sunP[0] + sunP[2] * 0.9, sunP[1] + sunP[2] * 0.6], [x - 0.55 * R, y - 0.8 * R], 1, 15 * k);
+        const pk = K.bump(t, at("dispersion"), 0.6);
+        const out = [x - 0.25 * R, y + 0.95 * R];
+        fan(out, 118 - 4 * pk, 158 + 4 * pk, (K.P ? 300 : 230) * k, 13 * k);
+        drop(x, y, R * (1 + 0.08 * pk), { faceOpts: { mouth: t < at("dispersion") ? "smile" : "grin", look: -0.5, lookY: 0.5, blink: blinkAt(t, T.disp + 0.8) } });
+        K.burst(x, y, t, at("dispersion"), R * 1.3, C.LEMON);
+      },
+      ui: (t) => {
+        K.label("COLOR SPLITTING", K.cx, K.topY(), t, at("color", 2) - 0.05, at("dispersion") - 0.15, { size: K.P ? 80 : 72 });
+        K.headline("DISPERSION", t, at("dispersion") - 0.15, T.rem, C.GOLD, K.P ? 96 : 84);
+      } },
+
+    // 8. Remember: Sun behind you, rain in front!
+    { start: T.rem, end: T.end + 1,
+      draw: (t) => {
+        const k = kk();
+        const sunP = K.P ? [K.W * 0.14, K.cy - 250 * k, 72 * k] : [K.cx - 680 * k, K.cy - 230 * k, 85 * k];
+        const kd = K.P ? [K.W * 0.36, K.cy + 160 * k, 80 * k] : [K.cx - 240 * k, K.cy + 120 * k, 85 * k];
+        const rc = K.P ? [K.W * 0.76, K.cy - 280 * k, 95 * k] : [K.cx + 460 * k, K.cy - 260 * k, 115 * k];
+        const sunK = K.pop(t, at("sun", 2) - 0.1, 0.45);
+        K.sun(sunP[0], sunP[1], sunP[2], t, 1, { mouth: "grin", blink: blinkAt(t, T.rem + 2.4) });
+        rain(rc[0] - rc[2] * 1.5, rc[0] + rc[2] * 1.5, rc[1] + rc[2] * 0.4, K.cy + 300 * k, t, 0.8, 30);
+        const bp = Easing.easeOutCubic(clamp((t - at("rain", 2)) / 0.8));
+        bow(rc[0], K.cy + 300 * k, (K.P ? 270 : 330) * k, (K.P ? 15 : 18) * k, bp);
+        rainCloud(rc[0], rc[1], rc[2], t, 0.8);
+        // sunlight travels from behind the kid toward the rain
+        const ra = smoothstep(at("sun", 2) - 0.1, at("behind") + 0.2, t);
+        if (ra > 0.01) for (const off of [-1, 1]) {
+          K.flowLine([[sunP[0] + sunP[2] * 1.3, sunP[1] + sunP[2] * 0.5 + off * 40 * k], [rc[0] - rc[2] * 1.2, K.cy - 60 * k + off * 50 * k]], t, C.GOLD, 0.8 * ra, 11);
+        }
+        kidSide(kd[0], kd[1] + 6 * k * K.bump(t, at("front"), 0.4), kd[2], {
+          mouth: t < at("rain", 2) ? "smile" : "grin", blink: blinkAt(t, T.rem + 1.1),
+        });
+        K.burst(sunP[0], sunP[1], t, at("sun", 2), sunP[2] * 1.4 * sunK, C.LEMON);
+        K.burst(rc[0], K.cy + 30 * k, t, at("front"), 120 * k, C.LEMON);
+      },
+      ui: (t) => {
+        const k = kk();
+        const s = K.P ? 58 : 54;
+        const sunP = K.P ? [K.W * 0.14, K.cy - 250 * k] : [K.cx - 680 * k, K.cy - 230 * k];
+        const rcx = K.P ? K.W * 0.76 : K.cx + 460 * k;
+        K.headline("SUN BEHIND YOU!", t, T.rem + 0.1, T.end + 1);
+        K.label("SUN", sunP[0] + (K.P ? 20 : 0) * k, sunP[1] + 150 * k, t, at("sun", 2), T.end + 1, { size: s, color: C.GOLD });
+        K.label("RAIN", rcx, K.cy + 360 * k, t, at("rain", 2), T.end + 1, { size: s, color: C.CYAN });
+      } },
+  ];
+
+  K.run(st, SCENES, { background: K.skyBackground });
+</script></body></html>

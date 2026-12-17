@@ -1,0 +1,14 @@
+{
+  "id": "0348-we-sneeze",
+  "question": "Why do we sneeze?",
+  "gist": "A sneeze is a fast blast of air that blows out dust or tickly things from inside your nose.",
+  "age": "4-6",
+  "category": "body",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.672
+}

@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do I hear an echo in the mountains? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script>{const a=CanvasRenderingContext2D.prototype.arc;CanvasRenderingContext2D.prototype.arc=function(x,y,r,...s){return a.call(this,x,y,r>0?r:0,...s)};}</script><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, exp, abs } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    meet: at("meet"), hello1: at("hello"), mountain: at("mountain"),
+    whoosh: at("whoosh"), zooms: at("zooms"), invisible: at("invisible"),
+    far: at("far"), bumps: at("bumps"), wall: at("wall"), boing: at("boing"),
+    hard: at("hard", 2), bouncing: at("bouncing"), bounces: at("bounces"),
+    back2: at("back", 2), ears: at("ears"), trip: at("trip"), moment: at("moment"),
+    hello5: at("hello", 5), hello6: at("hello", 6), thats: at("that's"), echo: at("echo"),
+    bonus: at("bonus"), bats: at("bats"), dolphins: at("dolphins"), scientists: at("scientists"), echolocation: at("echolocation"),
+    shout: at("shout"), bounce: at("bounce"), hear: at("hear"),
+  };
+
+  const st = K.createEpisode({
+    id: "0543-i-hear-an-echo-in-the-mountains", title: "Why do I hear an echo in the mountains?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [T.hello1, "pop"], [T.mountain, "pop"],
+      [T.whoosh, "whoosh"], [T.invisible, "data_tick"],
+      [T.far, "whoosh"], [T.wall, "pop"], [T.boing - 0.6, "riser"], [T.boing, "stamp"],
+      [T.bouncing, "pop"], [T.bounces, "whoosh"],
+      [T.back2, "whoosh"], [T.ears, "pop"], [T.moment, "click"],
+      [T.hello5, "whoosh"], [T.hello5 + 0.05, "pop"], [T.hello6, "pop", 0.6], [T.echo, "chime"],
+      [T.bonus, "whoosh"], [T.bats, "radar_ping"], [T.dolphins, "radar_ping"], [T.scientists - 0.6, "riser"], [T.echolocation, "chime"],
+      [T.shout, "whoosh"], [T.bounce, "pop"], [T.hear, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const inOutSine = (x) => 0.5 - 0.5 * cos(PI * K.clamp(x));
+
+  const rng = K.createRng("echo-mountain-0543");
+  const FLOWERS = Array.from({ length: 14 }, () => [rng(), rng(), rng()]);
+  const DUSK_STARS = Array.from({ length: 40 }, () => [rng(), rng(), rng()]);
+  const CRACKS = Array.from({ length: 6 }, () => [rng(), rng(), rng()]);
+
+  // Wide-shot geometry (fractions of the frame so the valley stays wide in 16:9 too).
+  const groundY = () => Y(290);
+  const kidX = () => K.W * (K.P ? 0.2 : 0.24);
+  const kidS = () => (K.P ? 0.5 : 0.6) * K.u * K.S;
+  const cliffX = () => K.W * (K.P ? 0.7 : 0.66);
+  const hitY = () => Y(-40);
+
+  const SKIN = "#F6C59A", SKIN_RIM = "#D9956B", HAIR = "#5A3A2E", SHIRT = "#FF7A59", PANTS = "#3D4C8C";
+  const HELLO_FILL = "#7CF5E4", HELLO_RIM = "#1E9E95";
+
+  // ── Characters ────────────────────────────────────────────────────────────
+  // Mia (feet at x,y). pose: idle | cup (hands cupped round mouth, shouting) | ear (hand behind ear).
+  function kid(x, y, s, o = {}) {
+    const { pose = "idle", mouth = "smile", blink = 0, look = 0.8, lookY = 0, bob = 0 } = o;
+    const g = K.g;
+    y -= bob;
+    g.save();
+    g.lineCap = "round";
+    g.strokeStyle = PANTS;
+    g.lineWidth = 46 * s;
+    for (const k of [-1, 1]) {
+      g.beginPath(); g.moveTo(x + k * 40 * s, y - 130 * s); g.lineTo(x + k * 46 * s, y - 20 * s); g.stroke();
+      K.ellipse(x + k * 56 * s, y - 10 * s, 40 * s, 20 * s, K.C.INK);
+    }
+    K.roundRect(x - 92 * s, y - 300 * s, 184 * s, 190 * s, 60 * s, SHIRT, "#C94A35", 6 * s);
+    K.sparkle(x, y - 210 * s, 30 * s, K.C.GOLD);
+    const hy = y - 410 * s, hr = 112 * s;
+    // ponytail
+    K.ellipse(x - hr * 1.0, hy - 10 * s, 40 * s, 70 * s, HAIR, 0.5);
+    K.disc(x - hr * 0.82, hy - 40 * s, 22 * s, K.C.PINK);
+    K.disc(x, hy, hr, SKIN);
+    g.strokeStyle = SKIN_RIM;
+    g.lineWidth = 6 * s;
+    g.beginPath(); g.arc(x, hy, hr, 0, PI * 2); g.stroke();
+    g.fillStyle = HAIR;
+    g.beginPath();
+    g.arc(x, hy - 6 * s, hr * 1.03, PI * 1.02, PI * 1.98);
+    g.quadraticCurveTo(x + 40 * s, hy - 55 * s, x - 10 * s, hy - 70 * s);
+    g.quadraticCurveTo(x - 70 * s, hy - 55 * s, x - hr * 1.03, hy - 10 * s);
+    g.closePath();
+    g.fill();
+    K.face(x, hy + 22 * s, 0.56 * s, { mouth, blink, look, lookY });
+    // arms (drawn last so hands sit in front of the face)
+    const hands = pose === "cup"
+      ? [[x - 62 * s, hy + 62 * s], [x + 66 * s, hy + 58 * s]]
+      : pose === "ear"
+        ? [[x - 150 * s, y - 150 * s], [x + hr * 1.02, hy - 4 * s]]
+        : [[x - 140 * s, y - 140 * s], [x + 140 * s, y - 140 * s]];
+    [-1, 1].forEach((k, i) => {
+      const sx = x + k * 80 * s, sy = y - 270 * s;
+      const [ex, ey] = hands[i];
+      const mx = (sx + ex) / 2 + k * 40 * s, my = (sy + ey) / 2 + 20 * s;
+      g.strokeStyle = SHIRT;
+      g.lineWidth = 42 * s;
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo(mx, my); g.stroke();
+      g.strokeStyle = SKIN;
+      g.lineWidth = 34 * s;
+      g.beginPath(); g.moveTo(mx, my); g.lineTo(ex, ey); g.stroke();
+      K.disc(ex, ey, 24 * s, SKIN);
+    });
+    g.restore();
+    return { mouthX: x + 40 * s, mouthY: hy + 64 * s, earX: x + hr, earY: hy };
+  }
+
+  // Hello: a round little sound with a face and sound-arcs in the direction it travels.
+  function hello(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, sq = 0, dir = 1, rings = 1, alpha = 1, t = 0 } = o;
+    if (R < 2 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    if (rings > 0.01) {
+      g.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 1.6 + i / 3) % 1;
+        const r = R * (1.2 + 0.9 * ph);
+        g.strokeStyle = K.withAlpha("#FFFFFF", rings * (1 - ph) * 0.95);
+        g.lineWidth = R * 0.12;
+        g.beginPath();
+        g.arc(x, y, r, dir > 0 ? -0.6 : PI - 0.6, dir > 0 ? 0.6 : PI + 0.6);
+        g.stroke();
+      }
+    }
+    g.translate(x, y);
+    g.scale(1 - sq, 1 + sq * 0.8);
+    K.glow(0, 0, R * 1.8, HELLO_FILL, 0.35);
+    K.body(0, 0, R, { fill: HELLO_FILL, rim: HELLO_RIM, faceOn: false });
+    K.face(0, R * 0.1, (R * 1.15) / 200, { mouth, blink, look });
+    K.sparkle(-R * 0.55, -R * 0.6, R * 0.2, "#FFFFFF");
+    g.restore();
+  }
+
+  // Air "dots" that wiggle back and forth only where the sound is passing.
+  function airDots(y, hx, t, k, spread) {
+    if (k <= 0.01) return;
+    const N = 26;
+    for (let i = 0; i < N; i++) {
+      const bx = (i + 0.5) / N * K.W;
+      const near = exp(-(((bx - hx) / spread) ** 2));
+      for (const row of [-1, 0, 1]) {
+        const dx = near * L(16) * sin(bx * 0.03 / K.u - t * 14 + row);
+        K.disc(bx + dx, y + row * L(70), L(7 + 4 * near), K.withAlpha("#FFFFFF", k * (0.35 + 0.55 * near)));
+      }
+    }
+  }
+
+  // ── Scenery ───────────────────────────────────────────────────────────────
+  function sky(top = "#5FD3F5", bottom = "#D2F6FF") {
+    const g = K.g;
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, top);
+    grd.addColorStop(1, bottom);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, K.W, K.H);
+  }
+  function poly(pts, color, stroke = null, lw = 0) {
+    const g = K.g;
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath();
+    g.fillStyle = color;
+    g.fill();
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.lineJoin = "round"; g.stroke(); }
+  }
+  // The big friendly mountain with a steep rock face looking at Mia.
+  function mountain(t, o = {}) {
+    const { mouth = "smile", glowK = 0, faceK = 1 } = o;
+    const W = K.W, base = Y(330), cx0 = cliffX(), pk = cx0 + L(K.P ? 190 : 240);
+    if (glowK > 0.01) K.glow(pk, Y(-120), L(420), "#FFFFFF", 0.4 * glowK);
+    poly([[cx0 - L(40), base], [cx0 - L(10), Y(120)], [cx0 + L(20), Y(-200)], [pk, Y(-330)], [pk + L(170), Y(-190)], [pk + L(300), Y(-240)], [W * 1.15, Y(-60)], [W * 1.15, base]], "#9A8172", "#5B4846", L(8));
+    // smooth rock face (the part that bounces sound)
+    poly([[cx0 - L(10), Y(120)], [cx0 + L(20), Y(-200)], [cx0 + L(70), Y(-200)], [cx0 + L(50), Y(120)]], "#B49A88");
+    // snow cap
+    poly([[pk - L(60), Y(-290)], [pk, Y(-330)], [pk + L(70), Y(-290)], [pk + L(35), Y(-275)], [pk, Y(-292)], [pk - L(30), Y(-272)]], "#F4FAFF");
+    K.face(pk, Y(-110), 0.42 * K.u * K.S * faceK, { mouth, blink: blinkAt(t, 1.7), look: -0.9 });
+  }
+  function valleyBg(t) {
+    const W = K.W, g = K.g;
+    sky();
+    K.cloud(((t * 0.012 + 0.15) % 1.3 - 0.15) * W, Y(-420), L(55));
+    K.cloud(((t * 0.009 + 0.65) % 1.3 - 0.15) * W, Y(-330), L(40));
+    // distant hills
+    poly([[-L(50), Y(260)], [W * 0.12, Y(30)], [W * 0.3, Y(150)], [W * 0.48, Y(-20)], [W * 0.66, Y(200)], [W, Y(260)]], "#9DB8E8");
+    mountain(t, valleyBg.opts || {});
+    // valley floor + a little river
+    g.fillStyle = "#4CC46C";
+    g.fillRect(0, Y(270), W, K.H);
+    g.save();
+    g.strokeStyle = "#7FD6FF";
+    g.lineWidth = L(26);
+    g.beginPath();
+    for (let i = 0; i <= 20; i++) g.lineTo(W * (0.3 + 0.35 * i / 20) + sin(i * 0.9) * L(30), Y(275) + (i / 20) * L(160));
+    g.stroke();
+    g.restore();
+    // Mia's meadow on the left (a gentle hill, no drop-off)
+    K.ellipse(W * 0.12, groundY() + L(330), W * 0.48, L(345), "#3FB463");
+    K.ellipse(W * 0.12, groundY() + L(345), W * 0.47, L(335), "#5CD67A");
+    K.ellipse(kidX(), groundY(), L(130), L(26), "#E8D3A2");
+    for (const [a, b, c] of FLOWERS) {
+      const fx = W * (0.02 + a * 0.4), fy = groundY() + L(30 + b * 150);
+      if (abs(fx - kidX()) < L(120) && fy < groundY() + L(60)) continue;
+      K.disc(fx, fy, L(9), c > 0.5 ? "#FFFFFF" : K.C.LEMON);
+      K.disc(fx, fy, L(4), K.C.ORANGE);
+    }
+  }
+  function closeBg(t) {
+    sky();
+    K.cloud(((t * 0.012 + 0.1) % 1.3 - 0.15) * K.W, Y(-360), L(55));
+    const g = K.g;
+    g.fillStyle = "#4CC46C";
+    g.fillRect(0, Y(330), K.W, K.H);
+    g.fillStyle = "#5CD67A";
+    g.fillRect(0, Y(350), K.W, K.H);
+  }
+  // Close-up rock wall on the right, with a face. Returns the wall's left edge at height y.
+  const wallEdge = (y) => X(150) + (Y(330) - y) * 0.06;
+  function rockWall(t, o = {}) {
+    const { mouth = "smile", faceK = 1, shake = 0 } = o;
+    const top = -K.H * 0.2, bot = Y(340);
+    const sx = shake * L(6) * sin(t * 60);
+    poly([[wallEdge(bot) + sx, bot], [wallEdge(top) + sx, top], [K.W + L(50), top], [K.W + L(50), bot]], "#A88E7E", "#5B4846", L(10));
+    poly([[wallEdge(bot) + L(12) + sx, bot], [wallEdge(top) + L(12) + sx, top], [wallEdge(top) + L(70) + sx, top], [wallEdge(bot) + L(70) + sx, bot]], "#C2A996");
+    const g = K.g;
+    g.save();
+    g.strokeStyle = "rgba(70,50,50,0.4)";
+    g.lineWidth = L(6);
+    for (const [a, b, c] of CRACKS) {
+      const x0 = X(200 + a * 300) + sx, y0 = Y(-380 + b * 650);
+      if (abs(y0 - Y(-40)) < L(160) && x0 < X(480)) continue;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + L(30), y0 + L(40 + c * 30)); g.lineTo(x0 + L(10), y0 + L(90)); g.stroke();
+    }
+    g.restore();
+    K.face(X(340) + sx, Y(-40), 0.8 * K.u * K.S * faceK, { mouth, blink: blinkAt(t, 0.8), look: -1 });
+  }
+
+  // Simple stopwatch (the "moment later").
+  function stopwatch(x, y, r, t, t0, k) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    K.roundRect(-r * 0.18, -r * 1.35, r * 0.36, r * 0.3, r * 0.08, "#B7C2D8", K.C.INK, L(5));
+    K.disc(0, 0, r + L(6), K.C.INK);
+    K.disc(0, 0, r, "#FFFFFF");
+    const a = -PI / 2 + K.clamp((t - t0) / 1.1) * PI * 1.1;
+    g.fillStyle = K.withAlpha(K.C.CYAN, 0.6);
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * 0.85, -PI / 2, a); g.closePath(); g.fill();
+    g.strokeStyle = K.C.CORAL;
+    g.lineWidth = L(8);
+    g.lineCap = "round";
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(a) * r * 0.8, sin(a) * r * 0.8); g.stroke();
+    K.disc(0, 0, L(9), K.C.INK);
+    g.restore();
+  }
+
+  // Bat and dolphin for the bonus fact.
+  function bat(x, y, s, t, o = {}) {
+    const g = K.g;
+    const flap = sin(t * 9) * 0.35;
+    g.save();
+    g.translate(x, y);
+    for (const k of [-1, 1]) {
+      g.save();
+      g.scale(k, 1);
+      g.rotate(-flap);
+      g.beginPath();
+      g.moveTo(40 * s, -20 * s);
+      g.lineTo(220 * s, -70 * s);
+      g.quadraticCurveTo(200 * s, 0, 210 * s, 40 * s);
+      g.quadraticCurveTo(170 * s, 10 * s, 140 * s, 45 * s);
+      g.quadraticCurveTo(110 * s, 15 * s, 80 * s, 45 * s);
+      g.quadraticCurveTo(60 * s, 20 * s, 40 * s, 30 * s);
+      g.closePath();
+      g.fillStyle = "#4A3C7A";
+      g.fill();
+      g.strokeStyle = "#2A2050";
+      g.lineWidth = 6 * s;
+      g.stroke();
+      g.restore();
+    }
+    for (const k of [-1, 1]) poly([[k * 35 * s, -60 * s], [k * 70 * s, -125 * s], [k * 80 * s, -40 * s]], "#5B4A8C", "#2A2050", 6 * s);
+    K.ellipse(0, 0, 90 * s, 80 * s, "#5B4A8C");
+    K.face(0, 5 * s, 0.6 * s, { mouth: o.mouth || "smile", blink: blinkAt(t, 0.5), look: 1 });
+    g.restore();
+  }
+  function dolphin(x, y, s, t, o = {}) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y + sin(t * 2.5) * 8 * s);
+    g.rotate(sin(t * 2.5) * 0.06);
+    // tail
+    poly([[-170 * s, 0], [-260 * s, -55 * s], [-240 * s, 0], [-260 * s, 55 * s]], "#5E8FD0", "#2E5C9A", 6 * s);
+    // dorsal fin
+    poly([[-30 * s, -70 * s], [-80 * s, -140 * s], [-90 * s, -60 * s]], "#5E8FD0", "#2E5C9A", 6 * s);
+    g.beginPath();
+    g.ellipse(0, 0, 190 * s, 80 * s, 0, 0, PI * 2);
+    g.fillStyle = "#7FB2EE";
+    g.fill();
+    g.strokeStyle = "#2E5C9A";
+    g.lineWidth = 6 * s;
+    g.stroke();
+    K.ellipse(20 * s, 30 * s, 140 * s, 38 * s, "#D6EBFF");
+    K.ellipse(205 * s, 18 * s, 50 * s, 24 * s, "#7FB2EE");
+    K.face(90 * s, -5 * s, 0.5 * s, { mouth: o.mouth || "smile", blink: blinkAt(t, 1.4), look: 1 });
+    g.restore();
+  }
+  // Outgoing sound arcs (orange) from (x0,y) to a target at x1, then the echo arcs (cyan) coming back.
+  function pings(x0, y, x1, t, t0, k) {
+    if (k <= 0.01 || t < t0) return;
+    const g = K.g;
+    const d = x1 - x0, period = 1.8;
+    g.save();
+    g.lineCap = "round";
+    for (let n = 0; n < 2; n++) {
+      const p = ((t - t0) / period + n * 0.5) % 1;
+      if (p < 0.5) {
+        const r = d * (p / 0.5);
+        g.strokeStyle = K.withAlpha(K.C.ORANGE, k * 0.95);
+        g.lineWidth = L(12);
+        g.beginPath(); g.arc(x0, y, max(1, r), -0.45, 0.45); g.stroke();
+      } else {
+        const r = d * ((p - 0.5) / 0.5);
+        g.strokeStyle = K.withAlpha(K.C.CYAN, k * 0.95);
+        g.lineWidth = L(12);
+        g.beginPath(); g.arc(x1, y, max(1, r), PI - 0.45, PI + 0.45); g.stroke();
+      }
+    }
+    g.restore();
+  }
+  function tree(x, y, s) {
+    K.roundRect(x - 26 * s, y - 40 * s, 52 * s, 240 * s, 14 * s, "#7A5236", "#4E3322", 5 * s);
+    K.disc(x, y - 90 * s, 110 * s, "#2F7D5B");
+    K.disc(x - 70 * s, y - 20 * s, 80 * s, "#2F7D5B");
+    K.disc(x + 70 * s, y - 30 * s, 85 * s, "#2F7D5B");
+  }
+  function duskBg(t) {
+    const g = K.g, W = K.W, H = K.H, sea = Y(60);
+    const grd = g.createLinearGradient(0, 0, 0, sea);
+    grd.addColorStop(0, "#2C2468");
+    grd.addColorStop(1, "#8A5AB8");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, sea + 2);
+    for (const [a, b, c] of DUSK_STARS) K.disc(a * W, b * (sea - L(60)), (1.5 + 2.5 * c) * K.u, K.withAlpha("#FFFFFF", 0.4 + 0.5 * c * (0.5 + 0.5 * sin(t * 2 + a * 30))));
+    K.moon(W * 0.82, Y(-400), L(55), 1, null);
+    const grd2 = g.createLinearGradient(0, sea, 0, H);
+    grd2.addColorStop(0, "#2FA8E8");
+    grd2.addColorStop(1, "#0B2A5C");
+    g.fillStyle = grd2;
+    g.beginPath();
+    g.moveTo(0, H);
+    for (let i = 0; i <= 30; i++) g.lineTo((i / 30) * W, sea + sin(i * 0.9 + t * 2) * L(8));
+    g.lineTo(W, H);
+    g.closePath();
+    g.fill();
+  }
+
+  // Hello's trip in the wide shot: u=0 at Mia's mouth, u=1 at the cliff.
+  function tripPos(q, mouth) {
+    const x1 = cliffX() - L(85), y1 = hitY();
+    const x = K.lerp(mouth[0] + L(60), x1, q);
+    const y = K.lerp(mouth[1] - L(20), y1, q) - sin(PI * q) * L(110);
+    return [x, y];
+  }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Meet Hello, the sound Mia just shouted across a mountain valley
+    {
+      start: 0, end: T.whoosh, bg: (t) => { valleyBg.opts = { glowK: K.bump(t, T.mountain, 1.0), mouth: t > T.mountain ? "grin" : "smile" }; valleyBg(t); },
+      draw: (t) => {
+        const s = kidS();
+        const m = kid(kidX(), groundY(), s, { pose: "cup", mouth: t < T.hello1 + 0.5 ? "wow" : "grin", blink: blinkAt(t, 2.2), look: 1, bob: L(10) * K.bump(t, 0.1, 0.4) });
+        const p = K.pop(t, T.hello1, 0.5);
+        const drift = ease(t, T.mountain - 0.4, 1.0);
+        const hx = K.lerp(m.mouthX + L(200), m.mouthX + L(240), drift), hy = K.lerp(m.mouthY - L(170), m.mouthY - L(200), drift);
+        hello(hx, hy + sin(t * 3) * L(8), L(K.lerp(120, 95, drift)) * p, { mouth: "grin", blink: blinkAt(t, 0.6), look: drift, t, rings: p });
+        K.burst(m.mouthX + L(80), m.mouthY - L(60), t, T.hello1, L(110), "#FFFFFF");
+      },
+      ui: (t) => { K.headline("MEET HELLO!", t, T.hello1 + 0.1, T.mountain + 0.2); K.label("MIA", kidX(), groundY() + L(70), t, 1.6, T.whoosh, { size: K.P ? 58 : 50 }); },
+    },
+    // 2 · Hello zooms through the air as an invisible wiggle
+    {
+      start: T.whoosh, end: T.far, cut: false, bg: (t) => { valleyBg.opts = {}; valleyBg(t); },
+      draw: (t) => {
+        const s = kidS();
+        const m = kid(kidX(), groundY(), s, { pose: "idle", mouth: "smile", blink: blinkAt(t, 1.1), look: 1, lookY: -0.3 });
+        const q = inOutSine(K.clamp((t - T.whoosh) / (T.far - T.whoosh + 0.4))) * 0.92;
+        const [hx, hy] = tripPos(q, [m.mouthX + L(140), m.mouthY - L(100)]);
+        airDots(hy, hx, t, K.smoothstep(T.invisible - 0.4, T.invisible + 0.2, t), L(260));
+        const fade = 1 - 0.45 * K.bump(t, T.invisible, 1.2);
+        hello(hx, hy, L(95), { mouth: "grin", blink: blinkAt(t, 0.3), look: 1, t, dir: 1, sq: -0.08 * sin(t * 12) * K.smoothstep(T.invisible - 0.3, T.invisible, t), alpha: fade });
+        // speed lines behind
+        const g = K.g;
+        g.save();
+        g.strokeStyle = "rgba(255,255,255,0.8)";
+        g.lineWidth = L(8);
+        g.lineCap = "round";
+        for (const dy of [-40, 0, 40]) { g.beginPath(); g.moveTo(hx - L(130), hy + L(dy)); g.lineTo(hx - L(210 + abs(dy)), hy + L(dy)); g.stroke(); }
+        g.restore();
+      },
+      ui: (t) => { K.headline("ZOOM!", t, T.whoosh + 0.1, T.invisible - 0.1); K.headline("AN AIR WIGGLE", t, T.invisible, T.far); },
+    },
+    // 3 · Far away, Hello bumps into a giant wall of hard rock. Boing!
+    {
+      start: T.far, end: T.hard, bg: closeBg,
+      draw: (t) => {
+        const R = L(125);
+        const contactX = wallEdge(Y(-20)) - R * 0.85;
+        const fly = K.Easing.easeOutCubic(K.clamp((t - T.far) / 1.3));
+        const go = K.Easing.easeInCubic(K.clamp((t - (T.boing - 0.55)) / 0.55));
+        const reb = K.Easing.easeOutCubic(K.clamp((t - T.boing) / 0.6));
+        let hx = K.lerp(X(-640), X(-180), fly);
+        hx = K.lerp(hx, contactX, go);
+        if (t > T.boing) hx = K.lerp(contactX, X(-130), reb);
+        const squash = t > T.boing ? 0.32 * exp(-(t - T.boing) * 5) * cos((t - T.boing) * 30) : 0;
+        const wobble = sin(t * 3) * L(10);
+        rockWall(t, { mouth: t > T.boing + 0.1 ? "grin" : t > T.wall ? "wow" : "smile", faceK: K.pop(t, T.wall - 0.1, 0.5), shake: K.bump(t, T.boing, 0.4) });
+        hello(hx, Y(-20) + wobble, R, { mouth: t > T.boing - 0.1 && t < T.boing + 0.6 ? "wow" : "grin", blink: blinkAt(t, 0.2), look: t > T.boing ? -0.5 : 1, t, dir: 1, sq: squash, rings: t < T.boing ? 1 : 0 });
+        K.burst(contactX + R * 0.8, Y(-20), t, T.boing, L(140), K.C.GOLD);
+      },
+      ui: (t) => { K.headline("A GIANT ROCK WALL", t, T.wall - 0.1, T.boing - 0.05, K.C.GOLD, K.P ? 80 : 72); K.headline("BOING!", t, T.boing, T.hard, K.C.CYAN); },
+    },
+    // 4 · Hard rock is great at bouncing sound, so Hello bounces right back
+    {
+      start: T.hard, end: T.back2, cut: false, bg: closeBg,
+      draw: (t) => {
+        const R = L(125);
+        const leave = K.Easing.easeInCubic(K.clamp((t - T.bounces) / 0.8));
+        const hx = K.lerp(X(-130), X(-720), leave);
+        rockWall(t, { mouth: "grin", faceK: 1 });
+        const ex = wallEdge(Y(-20));
+        const a1 = K.smoothstep(T.hard, T.hard + 0.4, t) * (1 - K.smoothstep(T.back2 - 0.4, T.back2, t));
+        const a2 = K.smoothstep(T.bouncing, T.bouncing + 0.4, t) * (1 - K.smoothstep(T.back2 - 0.4, T.back2, t));
+        K.arrow(X(-420), Y(-330), ex - L(25), Y(-200), L(26), K.C.GOLD, a1);
+        K.arrow(ex - L(25), Y(-170), X(-420), Y(-60) + L(10), L(26), K.C.CYAN, a2);
+        hello(hx, Y(130) + sin(t * 3) * L(10), R * (1 - 0.3 * leave), { mouth: "grin", blink: blinkAt(t, 0.7), look: -1, t, dir: -1, rings: K.smoothstep(T.bounces - 0.2, T.bounces + 0.2, t) });
+      },
+      ui: (t) => { K.headline("BOUNCE!", t, T.bouncing, T.back2, K.C.CYAN); K.label("HARD ROCK", X(300), Y(220), t, T.hard + 0.1, T.back2, { size: K.P ? 60 : 52 }); },
+    },
+    // 5 · Back across the valley, all the way to Mia's ears — a moment later
+    {
+      start: T.back2, end: T.hello5, bg: (t) => { valleyBg.opts = {}; valleyBg(t); },
+      draw: (t) => {
+        const s = kidS();
+        const listen = K.smoothstep(T.back2 + 0.6, T.back2 + 1.0, t);
+        const m = kid(kidX(), groundY(), s, { pose: listen > 0.5 ? "ear" : "idle", mouth: t > T.ears ? "grin" : "smile", blink: blinkAt(t, 0.9), look: 1, lookY: -0.4, bob: L(14) * K.bump(t, T.ears, 0.4) });
+        // the whole round trip as a dashed path
+        const pathK = K.smoothstep(T.trip - 0.2, T.trip + 0.4, t);
+        if (pathK > 0.01) {
+          const out = [], back = [];
+          for (let i = 0; i <= 24; i++) { out.push(tripPos(i / 24, [m.mouthX, m.mouthY])); back.push(tripPos(1 - i / 24, [m.earX + L(110), m.earY - L(60)])); }
+          K.flowLine(out, t, K.C.GOLD, 0.9 * pathK, 9);
+          K.flowLine(back.map(([x, y]) => [x, y + L(70)]), t, K.C.CYAN, 0.9 * pathK, 9);
+        }
+        const q = inOutSine(K.clamp((t - T.back2) / (T.ears - T.back2 + 0.1)));
+        const [px, py] = tripPos(1 - q, [m.earX + L(110), m.earY - L(60)]);
+        const arrived = K.smoothstep(T.ears, T.ears + 0.5, t);
+        const hx = K.lerp(px, m.earX + L(150), arrived), hy = K.lerp(py, m.earY - L(110), arrived);
+        hello(hx, hy + sin(t * 3) * L(6), L(K.lerp(85, 70, arrived)), { mouth: "grin", blink: blinkAt(t, 1.6), look: -1, t, dir: -1, rings: 1 - arrived * 0.6 });
+        stopwatch(kidX() + L(20), groundY() - L(420), L(62), t, T.moment, K.pop(t, T.moment - 0.1, 0.4));
+      },
+      ui: (t) => { K.headline("ALL THE WAY BACK", t, T.back2 + 0.1, T.trip - 0.1, K.C.CYAN, K.P ? 84 : 74); K.headline("A MOMENT LATER", t, T.trip, T.hello5, K.C.GOLD, K.P ? 84 : 74); },
+    },
+    // 6 · "Hello, hello!" That's an echo.
+    {
+      start: T.hello5, end: T.bonus, bg: closeBg,
+      draw: (t) => {
+        const s = 1.0 * K.u * K.S;
+        const kx = X(-150), ky = Y(360);
+        kid(kx, ky, s, { pose: "ear", mouth: t > T.thats ? "grin" : "wow", blink: blinkAt(t, 0.4), look: 1, lookY: -0.2, bob: L(18) * K.bump(t, T.echo, 0.45) });
+        // the echo arriving: two Hellos, the second smaller and fainter
+        const p1 = K.pop(t, T.hello5, 0.45), p2 = K.pop(t, T.hello6, 0.45);
+        hello(X(250), Y(-170), L(105) * p1, { mouth: "grin", blink: blinkAt(t, 1.2), look: -1, t, dir: -1 });
+        hello(X(250), Y(100), L(75) * p2, { mouth: "smile", blink: blinkAt(t, 2.2), look: -1, t, dir: -1, alpha: 0.7 });
+        K.burst(kx, ky - L(560), t, T.echo, L(240), K.C.GOLD);
+      },
+      ui: (t) => {
+        K.label("HELLO!", X(250), Y(-320), t, T.hello5 + 0.05, T.thats + 0.2, { size: K.P ? 64 : 56, color: K.C.CYAN });
+        K.label("hello!", X(250), Y(-50), t, T.hello6, T.thats + 0.2, { size: K.P ? 46 : 40, color: "#CFFFF8" });
+        K.headline("THAT'S AN ECHO!", t, T.thats, T.bonus);
+      },
+    },
+    // 7 · Bonus: bats and dolphins use echoes to find their way — echolocation
+    {
+      start: T.bonus, end: T.shout, bg: duskBg,
+      draw: (t) => {
+        const bk = K.pop(t, T.bats - 0.15, 0.5), dk = K.pop(t, T.dolphins - 0.15, 0.5);
+        const bx = X(-230), by = Y(-170), tx = X(310);
+        tree(tx, Y(-110), 0.9 * K.u * K.S);
+        pings(bx + L(110), by, tx - L(110), t, T.bats, bk);
+        const g = K.g;
+        g.save(); g.translate(bx, by); g.scale(bk, bk); bat(0, 0, 0.75 * K.u * K.S, t, { mouth: t > T.echolocation ? "grin" : "smile" }); g.restore();
+        const dx = X(-200), dy = Y(250), rx = X(330);
+        K.body(rx, dy + L(20), L(95), { rock: 1, lump: 0.12, seed: 5 });
+        pings(dx + L(170), dy, rx - L(100), t, T.dolphins, dk);
+        g.save(); g.translate(dx, dy); g.scale(dk, dk); dolphin(0, 0, 0.8 * K.u * K.S, t, { mouth: t > T.echolocation ? "grin" : "smile" }); g.restore();
+      },
+      ui: (t) => { K.headline("BONUS FACT", t, T.bonus + 0.1, T.scientists - 0.1); K.headline("ECHOLOCATION", t, T.scientists, T.shout, K.C.CYAN); },
+    },
+    // 8 · Shout, bounce, hear it back!
+    {
+      start: T.shout, end: T.end, bg: (t) => { valleyBg.opts = { mouth: "grin" }; valleyBg(t); },
+      draw: (t) => {
+        const s = kidS();
+        const hearing = t > T.hear;
+        const m = kid(kidX(), groundY(), s, { pose: t < T.bounce ? "cup" : hearing ? "ear" : "idle", mouth: t < T.bounce ? "wow" : "grin", blink: blinkAt(t, 0.5), look: 1 });
+        // one quick trip: out until the bounce, back by "hear"
+        const outQ = ease(t, T.shout, T.bounce - T.shout + 0.05);
+        const backQ = ease(t, T.bounce + 0.05, T.hear - T.bounce + 0.15);
+        const q = t < T.bounce + 0.05 ? outQ : 1 - backQ;
+        const [hx, hy] = tripPos(q, [m.mouthX + L(60), m.mouthY - L(80)]);
+        const sq = 0.3 * K.bump(t, T.bounce, 0.3);
+        hello(hx, hy, L(90), { mouth: "grin", blink: blinkAt(t, 1.3), look: t < T.bounce ? 1 : -1, t, dir: t < T.bounce ? 1 : -1, sq });
+        K.burst(cliffX() - L(30), hitY(), t, T.bounce, L(100), K.C.GOLD);
+      },
+      ui: (t) => {
+        K.label("SHOUT!", kidX() + L(40), groundY() - L(470), t, T.shout, T.end, { size: K.P ? 58 : 50, color: K.C.GOLD });
+        K.label("BOUNCE!", cliffX() - L(10), Y(-260), t, T.bounce, T.end, { size: K.P ? 58 : 50, color: K.C.CYAN });
+        K.headline("HEAR IT BACK!", t, T.hear, T.end);
+      },
+    },
+  ];
+
+  K.run(st, SCENES, { background: valleyBg });
+</script></body></html>

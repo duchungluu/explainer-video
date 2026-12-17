@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do we yawn? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    tucked: at("tucked"),
+    warm: at("warm"),
+    slow: at("slow"),
+    then: at("then"),
+    yawn1: at("big", 1),
+    mouth: at("mouth"),
+    jaw: at("jaw"),
+    gulp: at("you", 2),            // "You gulp in a big breath of cool air."
+    sci: at("scientists", 1),      // "Scientists aren't totally sure…"
+    idea: at("but"),               // "But one leading idea…"
+    stretch: at("stretch"),
+    coolAir: at("cool", 2),        // "…the cool air…"
+    coolDown: at("cool", 3),       // "…help cool your brain down"
+    fan: at("like"),
+    awake: at("cooler") - 0.2,     // "A cooler brain may help you feel awake…"
+    guess: at("guess") - 0.23,     // "And guess what?"
+    seeing: at("seeing"),
+    youYawn: at("yawn", 4),        // "…can make you yawn too."
+    contagious: at("scientists", 2),
+    outro: at("big", 3),           // "Big yawn, cool idea!"
+  };
+
+  const st = K.createEpisode({ id: "0398-we-yawn", title: "Why do we yawn?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.3, "pop"], [T.tucked, "pop"], [T.warm, "marker"], [T.slow, "click"],
+      [T.then, "whoosh"], [T.yawn1, "riser"], [at("yawn", 1), "pop", 1.0], [T.mouth, "click"], [T.jaw, "pop"],
+      [T.gulp, "whoosh"], [at("gulp"), "pop"], [at("cool", 1), "chime"],
+      [T.sci, "whoosh"], [at("sure"), "pop"], [at("why"), "pop"],
+      [T.idea, "whoosh"], [at("leading"), "marker"], [T.stretch, "pop"], [T.coolAir, "click"], [T.coolDown, "data_tick"], [at("fan"), "pop"],
+      [T.awake, "whoosh"], [at("awake"), "chime"], [at("go"), "pop"],
+      [T.guess, "whoosh"], [T.seeing, "pop"], [T.youYawn, "pop"], [T.contagious, "marker"], [at("contagious"), "chime"],
+      [T.outro, "whoosh"], [at("idea", 2), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  // a yawn curve: opens over `up` s, holds, closes over `down` s
+  const yawnK = (t, t0, hold = 1.2, up = 0.45, down = 0.5) => smoothstep(t0, t0 + up, t) * (1 - smoothstep(t0 + up + hold, t0 + up + hold + down, t));
+
+  const SKIN = "#FFCBA4", SKIN_RIM = "#C9835F", NOSE = "#F7A47E", HAIR = "#5B3A29";
+  const SKIN2 = "#C98A5E", SKIN2_RIM = "#8A5634", NOSE2 = "#B5754C", HAIR2 = "#22183A";
+  const WARM = "#FF8A5C", COOL = "#7FE3FF";
+
+  // ── Backgrounds ────────────────────────────────────────────────────────────
+  // A cozy evening bedroom: lavender sky glow fading into a peachy floor.
+  function room(t) {
+    const { W, H, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#B9B4F2");
+    grd.addColorStop(1, "#FFDCC2");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    K.glow(W / 2, K.cy, max(W, H) * 0.6, "#FFFFFF", 0.4);
+    // a little window with the moon, top corner
+    const wx = K.P ? W * 0.14 : W * 0.1, wy = K.P ? H * 0.06 : H * 0.07, ws = (K.P ? 130 : 120) * u;
+    K.roundRect(wx - ws / 2, wy, ws, ws * 1.15, 14 * u, "#3B3580", "#F2E6D8", 10 * u);
+    K.disc(wx + ws * 0.15, wy + ws * 0.4, ws * 0.18, "#FFF2B0");
+    K.disc(wx + ws * 0.23, wy + ws * 0.34, ws * 0.16, "#3B3580");
+    for (let i = 0; i < 3; i++) K.sparkle(wx - ws * 0.25 + i * ws * 0.12, wy + ws * (0.75 - 0.18 * (i % 2)), (6 + 2 * sin(t * 3 + i)) * u, "#FFF6C8");
+    const fy = K.P ? H * 0.67 : H * 0.8;
+    g.fillStyle = "#F2B880";
+    g.fillRect(0, fy, W, H - fy);
+    g.fillStyle = "#E19C62";
+    g.fillRect(0, fy, W, 16 * u);
+  }
+  // Soft "inside the head" backdrop for the brain shots.
+  function brainRoom(t) {
+    const { W, H } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#6A5BC9");
+    grd.addColorStop(1, "#F3B9D6");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    K.glow(W / 2, K.cy, max(W, H) * 0.55, "#FFE3F1", 0.35);
+    K.stars(t, 0.35);
+  }
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  // Kid hero head. yawn 0..1 opens a big round yawn (eyes squeeze shut, jaw stretches down).
+  function kidHead(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, tilt = 0, yawn = 0, skin = SKIN, rim = SKIN_RIM, nose = NOSE, hair = HAIR, bun = false } = o;
+    if (R < 2) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(tilt - 0.08 * yawn);
+    g.scale(1 - 0.03 * yawn, 1 + 0.1 * yawn);   // jaw stretch
+    for (const s of [-1, 1]) {
+      K.disc(s * 0.97 * R, 0.12 * R, 0.21 * R, rim);
+      K.disc(s * 0.97 * R, 0.12 * R, 0.17 * R, skin);
+    }
+    if (bun) { K.disc(0, -R * 1.08, R * 0.3, hair); }
+    K.body(0, 0, R, { fill: skin, rim });
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, R * 0.985, 0, TAU);
+    g.clip();
+    for (let i = 0; i < 7; i++) {
+      const a = PI + (i / 6) * PI;
+      K.disc(cos(a) * R * 0.78, -R * 0.62 + sin(a) * R * 0.32, R * 0.36, hair);
+    }
+    g.restore();
+    if (!bun) {
+      g.save();
+      g.strokeStyle = hair;
+      g.lineWidth = R * 0.09;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(0, -R * 0.95);
+      g.quadraticCurveTo(R * 0.05, -R * 1.25, R * 0.25, -R * 1.18);
+      g.stroke();
+      g.restore();
+    }
+    const s = R / 210;
+    const fy = 0.16 * R;
+    const yawning = yawn > 0.08;
+    K.face(0, fy, s, { mouth: yawning ? "none" : mouth, blink: max(blink, min(1, yawn * 1.3)), look, lookY });
+    if (yawning) {
+      // happy squeezed-shut eye creases on top of the closed lids
+      g.save();
+      g.strokeStyle = C.INK;
+      g.lineWidth = 8 * s;
+      g.lineCap = "round";
+      for (const sd of [-1, 1]) {
+        g.beginPath();
+        g.arc(sd * 64 * s, fy - 22 * s, 26 * s, 1.15 * PI, 1.85 * PI);
+        g.stroke();
+      }
+      g.restore();
+      const my = fy + 62 * s + 14 * s * yawn, rx = lerp(24, 46, yawn) * s, ry = lerp(14, 70, yawn) * s;
+      K.ellipse(0, my, rx + 6 * s, ry + 6 * s, rim);
+      K.ellipse(0, my, rx, ry, "#4A1F3A");
+      g.save();
+      g.beginPath();
+      g.ellipse(0, my, rx, ry, 0, 0, TAU);
+      g.clip();
+      K.ellipse(0, my + ry * 0.75, rx * 0.8, ry * 0.45, C.CORAL);
+      K.ellipse(0, my - ry * 0.95, rx * 0.45, ry * 0.18, "#FFFFFF");
+      g.restore();
+    }
+    // nose
+    const nx = look * 6 * s, ny = fy + 12 * s;
+    K.ellipse(nx, ny, 21 * s, 16 * s, rim);
+    K.ellipse(nx, ny - 1 * s, 18 * s, 13 * s, nose);
+    K.ellipse(nx - 6 * s, ny - 5 * s, 5 * s, 3 * s, "rgba(255,255,255,0.6)");
+    g.restore();
+  }
+  // where the (yawning) mouth sits in world coords for an un-tilted head
+  const mouthOf = (x, y, R, yawn = 1) => [x, y + (0.16 * R + (62 + 14 * yawn) * R / 210) * (1 + 0.1 * yawn)];
+
+  // Brain hero. temp: 1 = warm (orange heat glow), 0 = cool (cyan glow).
+  function brain(x, y, r, faceOpts = { mouth: "smile" }, temp = 0.5, glowK = 0.6, rot = 0) {
+    if (r < 1) return;
+    const glowC = lerpColor(COOL, WARM, temp);
+    if (glowK > 0.01) K.glow(x, y, r * 2.2, glowC, 0.6 * glowK);
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    const fill = lerpColor("#FFB3D1", "#FF8F9E", temp), edge = lerpColor("#C2447A", "#C2405A", temp), fold = lerpColor("#E0679A", "#E05A6E", temp);
+    const lobes = [[-0.55, -0.15, 0.55], [0.55, -0.15, 0.55], [-0.2, -0.45, 0.5], [0.25, -0.45, 0.5], [-0.45, 0.25, 0.5], [0.45, 0.25, 0.5], [0, 0.15, 0.6]];
+    for (const [dx, dy, k] of lobes) K.disc(dx * r, dy * r, k * r + 6 * K.u, edge);
+    for (const [dx, dy, k] of lobes) K.disc(dx * r, dy * r, k * r, fill);
+    g.strokeStyle = fold;
+    g.lineWidth = max(2, r * 0.05);
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(0, -0.85 * r);
+    g.quadraticCurveTo(-0.1 * r, -0.5 * r, 0, -0.3 * r);
+    g.moveTo(-0.8 * r, -0.3 * r);
+    g.quadraticCurveTo(-0.6 * r, -0.55 * r, -0.4 * r, -0.62 * r);
+    g.moveTo(0.8 * r, -0.3 * r);
+    g.quadraticCurveTo(0.6 * r, -0.55 * r, 0.4 * r, -0.62 * r);
+    g.stroke();
+    K.disc(-0.45 * r, -0.5 * r, 0.12 * r, "rgba(255,255,255,0.4)");
+    K.face(0, 0.12 * r, r / 210, faceOpts);
+    g.restore();
+  }
+  // Wavy heat lines rising (warm) above a point.
+  function heatLines(x, y, r, t, a) {
+    if (a <= 0.01) return;
+    for (let i = -1; i <= 1; i++) {
+      const pts = [];
+      for (let j = 0; j <= 8; j++) {
+        const q = j / 8;
+        pts.push([x + i * r * 0.5 + sin(q * TAU * 1.2 + t * 4 + i) * r * 0.09, y - q * r * 0.8]);
+      }
+      K.flowLine(pts, t, WARM, 0.9 * a, 9);
+    }
+  }
+  // Floating "z" letters for sleepiness.
+  function zzz(x, y, t, a, k) {
+    if (a <= 0.01) return;
+    for (let i = 0; i < 3; i++) {
+      const q = ((t * 0.45 + i / 3) % 1);
+      const zx = x + q * 90 * k + sin(q * TAU) * 12 * k, zy = y - q * 170 * k;
+      st.drawText("z", zx, zy, { size: (40 + 26 * q) * k, weight: 900, family: K.FONT, color: "#FFFFFF", align: "center", baseline: "middle",
+        strokeColor: C.INK, strokeWidth: 9 * k, alpha: a * (1 - smoothstep(0.75, 1, q)) * smoothstep(0, 0.15, q) });
+    }
+  }
+  // A translucent head "dome" (no face) so the brain can be seen tucked inside.
+  function headDome(x, y, R, a = 1) {
+    if (R < 2 || a <= 0.01) return;
+    g.save();
+    g.globalAlpha *= a;
+    for (const s of [-1, 1]) {
+      K.disc(x + s * 0.97 * R, y + 0.25 * R, 0.2 * R, SKIN_RIM);
+      K.disc(x + s * 0.97 * R, y + 0.25 * R, 0.16 * R, SKIN);
+    }
+    g.fillStyle = withAlpha(SKIN, 0.55);
+    g.beginPath();
+    g.ellipse(x, y, R, R * 1.02, 0, 0, TAU);
+    g.fill();
+    // hair cap
+    g.save();
+    g.beginPath();
+    g.ellipse(x, y, R * 0.985, R, 0, 0, TAU);
+    g.clip();
+    g.fillStyle = withAlpha(HAIR, 0.9);
+    g.beginPath();
+    g.ellipse(x, y - R * 1.05, R * 1.1, R * 0.42, 0, 0, TAU);
+    g.fill();
+    g.restore();
+    g.lineWidth = max(4, R * 0.035);
+    g.strokeStyle = SKIN_RIM;
+    g.beginPath();
+    g.ellipse(x, y, R, R * 1.02, 0, 0, TAU);
+    g.stroke();
+    g.restore();
+  }
+  // A friendly desk fan blowing to the left.
+  function fan(x, y, r, t, a = 1) {
+    if (r < 2 || a <= 0.01) return;
+    g.save();
+    g.globalAlpha *= a;
+    K.roundRect(x - r * 0.12, y, r * 0.24, r * 1.1, r * 0.1, "#8FA3C8", "#4A5E8A", 4 * K.u);
+    K.ellipse(x, y + r * 1.15, r * 0.55, r * 0.16, "#4A5E8A");
+    K.disc(x, y, r * 1.02, "#4A5E8A");
+    K.disc(x, y, r * 0.95, "#DDEBFF");
+    for (let i = 0; i < 4; i++) {
+      const ang = t * 9 + (i / 4) * TAU;
+      K.ellipse(x + cos(ang) * r * 0.45, y + sin(ang) * r * 0.45, r * 0.42, r * 0.2, "#7FC8FF", ang);
+    }
+    K.disc(x, y, r * 0.16, "#4A5E8A");
+    g.restore();
+  }
+  // Breezy cool lines flowing from (x0,y0) to (x1,y1).
+  function breeze(x0, y0, x1, y1, t, a, spread, color = COOL) {
+    if (a <= 0.01) return;
+    for (let i = -1; i <= 1; i++) {
+      const pts = [];
+      for (let j = 0; j <= 8; j++) {
+        const q = j / 8;
+        pts.push([lerp(x0, x1, q), lerp(y0, y1, q) + i * spread + sin(q * TAU + t * 5 + i) * spread * 0.25]);
+      }
+      K.flowLine(pts, -t * 2, color, 0.9 * a, 10);
+    }
+  }
+  // A thermometer whose red/blue level follows `temp`.
+  function thermometer(x, y, h, temp, a = 1) {
+    if (a <= 0.01) return;
+    const k = kk();
+    g.save();
+    g.globalAlpha *= a;
+    const w = 46 * k;
+    K.roundRect(x - w / 2, y - h, w, h, w / 2, "#FFFFFF", C.INK, 7 * k);
+    K.disc(x, y + 10 * k, 42 * k, C.INK);
+    const col = lerpColor(COOL, "#FF5C5C", temp);
+    K.disc(x, y + 10 * k, 34 * k, col);
+    const lvl = lerp(0.15, 0.85, temp) * (h - 20 * k);
+    K.roundRect(x - w * 0.25, y - lvl, w * 0.5, lvl + 10 * k, w * 0.25, col);
+    g.restore();
+  }
+  function qmark(x, y, size, a, rot = 0) {
+    if (a <= 0.01) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(a, a);
+    st.drawText("?", 0, 0, { size, weight: 900, family: K.FONT, color: C.GOLD, align: "center", baseline: "middle", strokeColor: C.INK, strokeWidth: size * 0.16 });
+    g.restore();
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: imagine you're a sleepy brain, tucked in a warm cozy head.
+    { start: T.hook, end: T.then, bg: brainRoom,
+      draw: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy;
+        const R = 310 * k;
+        const dome = K.pop(t, T.tucked - 0.1, 0.5);
+        headDome(x, y + 20 * k, R * dome, dome);
+        const sleepy = smoothstep(T.slow - 0.2, T.slow + 0.4, t);
+        const warm = smoothstep(T.warm - 0.1, T.warm + 0.4, t);
+        const br = 150 * k * K.pop(t, 0.2, 0.5);
+        const by = y - 30 * k + sleepy * 18 * k + sin(t * 1.6) * 6 * k;
+        brain(x, by, br, { mouth: sleepy > 0.5 ? "flat" : "smile", blink: max(0.65 * sleepy, blinkAt(t, 1.6)), lookY: 0.3 * sleepy }, 0.4 + 0.6 * warm, 0.3 + 0.6 * warm, -0.08 * sleepy);
+        heatLines(x, by - br * 1.0, br, t, warm * (1 - 0.3 * sleepy));
+        zzz(x + br * 0.9, by - br * 0.7, t, sleepy, k);
+        // tiny blanket over the brain = "cozy"
+        const bl = K.pop(t, at("cozy") - 0.15, 0.45);
+        if (bl > 0.01) {
+          g.save();
+          g.translate(x, by + br * 0.55);
+          g.scale(1, bl);
+          K.roundRect(-br * 1.05, 0, br * 2.1, br * 0.6, br * 0.25, "#6FD3A8", "#2F8F6A", 6 * k);
+          for (let i = 0; i < 4; i++) K.disc(-br * 0.7 + i * br * 0.47, br * 0.3, br * 0.07, "#FFFFFF");
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("SLEEPY BRAIN", t, 0.3, T.slow - 0.1);
+        K.headline("SLOW + FUZZY", t, T.slow, T.then, C.WHITE);
+        K.label("WARM", K.cx + 330 * k, K.cy - 260 * k, t, T.warm, T.slow, { size: 60, color: C.ORANGE });
+      } },
+
+    // 2. Then… a big yawn! Mouth opens wide, jaw stretches.
+    { start: T.then, end: T.gulp, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const R = 240 * k;
+        const x = K.cx, y = K.cy + 30 * k;
+        // the yawn builds on "big yawn", opens wider on "wide", stretches most on "jaw stretches"
+        const y1 = smoothstep(T.yawn1 - 0.1, at("yawn", 1) + 0.3, t);
+        const y2 = smoothstep(at("wide") - 0.2, at("wide") + 0.3, t);
+        const y3 = smoothstep(T.jaw - 0.1, T.jaw + 0.5, t);
+        const yw = clamp(0.55 * y1 + 0.2 * y2 + 0.25 * y3) * (1 - smoothstep(T.gulp - 0.5, T.gulp, t) * 0);
+        const sway = sin(t * 2) * 0.03;
+        kidHead(x, y, R * K.pop(t, T.then, 0.45), { yawn: yw, mouth: "smile", blink: max(0.5 * (1 - y1), blinkAt(t, T.then + 0.4)), tilt: sway, lookY: 0.2 });
+        // stretch arrows up and down around the head on "jaw stretches"
+        const sa = smoothstep(T.jaw - 0.1, T.jaw + 0.2, t);
+        const [mx, my] = mouthOf(x, y, R, yw);
+        for (const s of [-1, 1]) {
+          const ax = x + s * (R + 110 * k);
+          K.arrow(ax, y - 40 * k, ax, y - 40 * k - 140 * k * sa, 18 * k, C.CYAN, sa);
+          K.arrow(ax, y + 40 * k, ax, y + 40 * k + 140 * k * sa, 18 * k, C.CYAN, sa);
+        }
+        K.burst(mx, my, t, at("wide"), 90 * k, "#FFFFFF");
+      },
+      ui: (t) => {
+        const k = kk();
+        const R = 240 * k;
+        K.headline("THEN...", t, T.then + 0.05, T.yawn1 - 0.05, C.WHITE);
+        K.headline("BIG YAWN!", t, T.yawn1, T.jaw - 0.05, C.GOLD, K.P ? 120 : 100);
+        K.headline("STRETCH!", t, T.jaw, T.gulp, C.CYAN, K.P ? 110 : 96);
+        K.label("JAW", K.cx + (K.P ? 300 : 420) * k, K.cy + 30 * k + R + 40 * k, t, T.jaw, T.gulp, { size: 56 });
+      } },
+
+    // 3. You gulp in a big breath of cool air.
+    { start: T.gulp, end: T.sci, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const R = 210 * k;
+        const x = K.cx, y = K.cy + 10 * k;
+        const yw = yawnK(t, T.gulp - 0.3, 1.6, 0.3, 0.5);
+        kidHead(x, y, R, { yawn: yw, mouth: "grin", blink: blinkAt(t, T.sci - 0.4) });
+        const [mx, my] = mouthOf(x, y, R, yw);
+        const ak = smoothstep(at("gulp") - 0.1, at("gulp") + 0.2, t) * (1 - smoothstep(T.sci - 0.6, T.sci - 0.2, t));
+        for (const s of [-1, 1]) {
+          const ox = x + s * (K.P ? 440 : 620) * k;
+          breeze(ox, my + 20 * k, mx + s * 40 * k, my, t * s, ak, 34 * k);
+          // little cool snow-sparkles riding the breeze
+          for (let i = 0; i < 3; i++) {
+            const q = ((t * 0.8 + i / 3) % 1);
+            K.sparkle(lerp(ox, mx + s * 40 * k, q), my + 20 * k - 60 * k + i * 40 * k * (1 - q), 16 * k, withAlpha("#E8FBFF", ak * (1 - q)));
+          }
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("GULP!", t, at("gulp"), at("cool", 1) - 0.05, C.GOLD, K.P ? 120 : 100);
+        K.headline("COOL AIR", t, at("cool", 1), T.sci, C.CYAN);
+        K.label("COOL AIR", K.cx - (K.P ? 330 : 480) * k, K.cy + 10 * k + 300 * k, t, at("cool", 1), T.sci, { size: 54, color: "#E8FBFF" });
+      } },
+
+    // 4. Scientists aren't totally sure why we yawn.
+    { start: T.sci, end: T.idea, bg: brainRoom,
+      draw: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy;
+        const br = 170 * k * K.pop(t, T.sci, 0.45);
+        brain(x, y, br, { mouth: t > at("sure") ? "wow" : "smile", blink: blinkAt(t, T.sci + 0.9), look: sin(t * 1.5) * 0.6, lookY: -0.4 }, 0.6, 0.5, sin(t * 2) * 0.06);
+        qmark(x - 280 * k, y - 160 * k + sin(t * 3) * 12 * k, 140 * k, K.pop(t, at("sure") - 0.1, 0.4), -0.2);
+        qmark(x + 290 * k, y - 120 * k + sin(t * 3 + 1) * 12 * k, 170 * k, K.pop(t, at("why") - 0.05, 0.4), 0.18);
+        qmark(x + 40 * k, y - 300 * k + sin(t * 3 + 2) * 10 * k, 110 * k, K.pop(t, at("yawn", 2), 0.4), 0.05);
+      },
+      ui: (t) => {
+        K.headline("A MYSTERY!", t, T.sci + 0.1, T.idea);
+      } },
+
+    // 5. Leading idea: the stretch and the cool air help cool your brain down, like a little fan.
+    { start: T.idea, end: T.awake, bg: brainRoom,
+      draw: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy + 20 * k;
+        const R = 300 * k;
+        headDome(x, y, R, 1);
+        // yawning mouth at the bottom of the head
+        const yw = yawnK(t, T.stretch - 0.3, T.coolDown - T.stretch + 0.4, 0.35, 0.5);
+        const mx = x, my = y + R * 0.68;
+        const rx = lerp(26, 58, yw) * k, ry = lerp(10, 52, yw) * k;
+        K.ellipse(mx, my, rx + 6 * k, ry + 6 * k, SKIN_RIM);
+        K.ellipse(mx, my, rx, ry, "#4A1F3A");
+        // stretch arrows by the jaw
+        const sa = smoothstep(T.stretch - 0.1, T.stretch + 0.2, t) * (1 - smoothstep(T.coolAir - 0.2, T.coolAir + 0.1, t));
+        for (const s of [-1, 1]) K.arrow(mx + s * 120 * k, my - 50 * k, mx + s * 120 * k, my + 60 * k, 16 * k, C.CORAL, sa);
+        // cool air flows in and up around the brain
+        const ca = smoothstep(T.coolAir - 0.1, T.coolAir + 0.3, t);
+        const by = y - 60 * k;
+        for (const s of [-1, 1]) {
+          K.flowLine([[mx + s * 20 * k, my - 10 * k], [x + s * 130 * k, y + 120 * k], [x + s * 200 * k, by + 40 * k], [x + s * 120 * k, by - 150 * k]], -t * 2, COOL, 0.9 * ca, 11);
+        }
+        // the brain cools down: warm → cool
+        const cool = smoothstep(T.coolDown - 0.1, at("down") + 0.5, t);
+        const temp = 1 - cool;
+        brain(x, by, 135 * k, { mouth: cool > 0.6 ? "grin" : t > T.coolAir ? "wow" : "flat", blink: max(0.55 * (1 - smoothstep(T.coolAir, T.coolAir + 0.4, t)), blinkAt(t, at("fan") + 0.3)) }, temp, 0.8);
+        heatLines(x, by - 140 * k, 120 * k, t, temp * (1 - ca));
+        // thermometer drops
+        const th = K.pop(t, T.coolDown - 0.3, 0.4);
+        thermometer(x + R + (K.P ? 20 : 90) * k, y - 20 * k, 230 * k * th, temp, th);
+        // like a little fan
+        const fk = K.pop(t, T.fan, 0.45);
+        const fx = x - R - (K.P ? 0 : 90) * k, fy = by - 160 * k;
+        fan(fx, fy, 95 * k * fk, t, fk);
+        breeze(fx + 100 * k, fy, x - 150 * k, by - 20 * k, t, fk, 26 * k);
+      },
+      ui: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy + 20 * k, R = 300 * k;
+        K.headline("LEADING IDEA", t, at("leading"), T.coolDown - 0.05, C.GOLD);
+        K.headline("COOL THE BRAIN", t, T.coolDown, T.awake, C.CYAN, K.P ? 84 : 76);
+        K.label("STRETCH", x, y + R * 0.68 + 120 * k, t, T.stretch, T.coolAir + 0.2, { size: 56, color: C.CORAL });
+        K.label("COOL AIR", x, y + R * 0.68 + 120 * k, t, T.coolAir + 0.25, T.awake, { size: 56, color: COOL });
+      } },
+
+    // 6. A cooler brain may help you feel awake and ready to go!
+    { start: T.awake, end: T.guess, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy + 60 * k;
+        const R = 220 * k;
+        const hop = K.bump(t, at("go") - 0.1, 0.45) * 50 * k;
+        kidHead(x, y - hop, R * K.pop(t, T.awake, 0.45), { mouth: t > at("awake") ? "grin" : "smile", blink: blinkAt(t, T.awake + 0.4, at("go") + 0.6), lookY: -0.3 });
+        // a happy cool brain floats above, like a thought
+        const bk = K.pop(t, at("brain", 3) - 0.2, 0.45);
+        brain(x + (K.P ? 270 : 400) * k, y - 300 * k, 85 * k * bk, { mouth: "grin", blink: blinkAt(t, at("awake") + 0.5) }, 0, 0.7 * bk);
+        K.burst(x, y - hop, t, at("awake"), R * 1.2, C.LEMON);
+        for (let i = 0; i < 5; i++) {
+          const a = t * 0.7 + i * TAU / 5;
+          const sk = smoothstep(at("awake"), at("awake") + 0.3, t);
+          K.sparkle(x + cos(a) * R * 1.4, y - hop + sin(a) * R * 1.05, (14 + 6 * sin(t * 4 + i)) * k * sk, "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("AWAKE!", t, at("awake"), T.guess, C.GOLD, K.P ? 120 : 100);
+        K.label("READY TO GO!", K.cx, K.cy + 60 * k + 310 * k, t, at("ready"), T.guess, { size: 60, color: C.WHITE });
+      } },
+
+    // 7. Seeing a yawn can make you yawn too: contagious yawning.
+    { start: T.guess, end: T.outro, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const R = (K.P ? 165 : 175) * k;
+        const dx = (K.P ? 245 : 330) * k;
+        const y = K.cy + 30 * k;
+        const lx = K.cx - dx, rx = K.cx + dx;
+        const ylA = yawnK(t, T.seeing - 0.2, 1.1);
+        const ylB = yawnK(t, T.youYawn - 0.25, 1.3);
+        kidHead(lx, y, R * K.pop(t, T.guess, 0.4), { yawn: ylA, mouth: "smile", blink: blinkAt(t, T.guess + 0.5, T.outro - 0.5), look: 0.6 });
+        kidHead(rx, y, R * K.pop(t, T.guess + 0.15, 0.4), { yawn: ylB, mouth: t < T.seeing ? "smile" : t < T.youYawn - 0.25 ? "wow" : "grin",
+          blink: blinkAt(t, T.guess + 1.0), look: -0.6, skin: SKIN2, rim: SKIN2_RIM, nose: NOSE2, hair: HAIR2, bun: true });
+        // a dotted "catching" arc from one yawn to the next
+        const ck = smoothstep(T.seeing + 0.3, T.youYawn - 0.2, t);
+        if (ck > 0.01) {
+          const pts = [];
+          for (let j = 0; j <= 10; j++) {
+            const q = j / 10 * ck;
+            pts.push([lerp(lx + R * 0.6, rx - R * 0.6, q), y - R * 0.9 - sin(q * PI) * 120 * k]);
+          }
+          K.flowLine(pts, t * 2, C.LEMON, 0.95, 9);
+          const [ex, ey] = pts[pts.length - 1];
+          K.sparkle(ex, ey, 22 * k, "#FFFFFF");
+        }
+        K.burst(K.cx, y - R * 0.4, t, at("contagious"), 140 * k, C.LEMON);
+      },
+      ui: (t) => {
+        K.headline("YAWNS CATCH!", t, T.seeing, T.contagious - 0.05, C.GOLD);
+        K.headline("CONTAGIOUS", t, T.contagious, T.outro, C.CYAN, K.P ? 100 : 88);
+      } },
+
+    // 8. Takeaway: big yawn, cool idea!
+    { start: T.outro, end: T.end + 1, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const R = 220 * k;
+        const x = K.cx - (K.P ? 90 : 160) * k, y = K.cy + 70 * k;
+        const yw = yawnK(t, T.outro - 0.1, 0.5, 0.3, 0.4);
+        kidHead(x, y, R * K.pop(t, T.outro, 0.4), { yawn: yw, mouth: "grin", blink: blinkAt(t, T.outro + 2.0), look: 0.6, lookY: -0.4 });
+        const bk = K.pop(t, at("cool", 4) - 0.1, 0.45);
+        const bx = x + (K.P ? 300 : 420) * k, by = y - 270 * k;
+        brain(bx, by, 95 * k * bk, { mouth: "grin", blink: blinkAt(t, at("idea", 2) + 0.8) }, 0, 0.8 * bk);
+        for (let i = 0; i < 4; i++) {
+          const a = t * 0.8 + i * TAU / 4;
+          K.sparkle(bx + cos(a) * 150 * k, by + sin(a) * 120 * k, 16 * k * bk, "#E8FBFF");
+        }
+        K.burst(bx, by, t, at("idea", 2), 130 * k, COOL);
+      },
+      ui: (t) => {
+        K.headline("BIG YAWN,", t, T.outro, T.end + 1, C.GOLD);
+        const k = kk();
+        K.label("COOL IDEA!", K.cx, K.topY() + (K.P ? 115 : 95), t, at("cool", 4), T.end + 1, { size: K.P ? 92 : 80, color: C.CYAN });
+      } },
+  ];
+  K.run(st, SCENES, { background: room });
+</script></body></html>

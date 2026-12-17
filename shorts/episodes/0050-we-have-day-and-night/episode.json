@@ -1,0 +1,14 @@
+{
+  "id": "0050-we-have-day-and-night",
+  "question": "Why do we have day and night?",
+  "gist": "Earth spins around once a day, so the side facing the Sun has day and the side turned away has night.",
+  "age": "4-6",
+  "category": "earth",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.456
+}

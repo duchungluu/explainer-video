@@ -1,0 +1,14 @@
+{
+  "id": "0498-we-see-rainbows-after-rain",
+  "question": "Why do we see rainbows after rain?",
+  "gist": "Sunlight bends and bounces inside raindrops, splitting into its colours, which we see spread across the sky.",
+  "age": "4-6",
+  "category": "light",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.136
+}

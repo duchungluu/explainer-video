@@ -1,0 +1,14 @@
+{
+  "id": "0543-i-hear-an-echo-in-the-mountains",
+  "question": "Why do I hear an echo in the mountains?",
+  "gist": "Sound bounces off faraway hard surfaces and comes back to your ears a moment after you shout.",
+  "age": "4-6",
+  "category": "sound",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 34.896
+}

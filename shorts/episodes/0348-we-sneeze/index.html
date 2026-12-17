@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do we sneeze? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script>{const a=CanvasRenderingContext2D.prototype.arc;CanvasRenderingContext2D.prototype.arc=function(x,y,r,...s){return a.call(this,x,y,r>0?r:0,...s)};}</script><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    choo: at("ahchoo") + 0.38,       // the "CHOO" moment of AH-CHOO
+    how: at("how"),                  // "How can something so small…"
+    tunnel: at("your", 1),           // "Your nose is a cozy tunnel…"
+    tickle: at("but"),               // "But some bits tickle!"
+    reflex: at("your", 4),           // "Your brain takes over."
+    breathe: at("breathe") - 0.15,
+    eyes: at("eyes"),
+    squeeze: at("your", 6),          // "Your chest and tummy squeeze…"
+    whoosh: at("whoosh"),
+    sci: at("scientists"),
+    outro: at("tickle", 2),          // "Tickle in, dust out!"
+  };
+
+  const st = K.createEpisode({ id: "0348-we-sneeze", title: "Why do we sneeze?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("speck"), "pop"], [at("nose", 1), "click"], [at("and", 1), "riser"], [T.choo, "pop", 1.0], [T.choo + 0.02, "sub_drop"],
+      [T.how, "whoosh"], [at("small"), "pop"], [at("big"), "pop"],
+      [T.tunnel, "whoosh"], [at("hairs"), "pop"], [at("mucus"), "pop"], [at("catch"), "click"], [at("pollen"), "click"],
+      [T.tickle, "whoosh"], [at("tickle", 1), "marker"], [at("sends"), "radar_ping"], [at("get"), "stamp"],
+      [T.reflex, "whoosh"], [at("breathe"), "riser"], [at("eyes"), "click"],
+      [T.squeeze, "whoosh"], [at("squeeze"), "click"], [T.whoosh, "pop", 1.0], [T.whoosh + 0.02, "sub_drop"], [at("out", 2), "chime"],
+      [T.sci, "whoosh"], [at("sternutation"), "chime"], [T.outro, "pop"], [at("dust", 3), "pop"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const rng = K.createRng("sneeze-0348");
+  const MOTES = Array.from({ length: 14 }, () => [rng(), rng(), rng(), rng()]);
+
+  const SKIN = "#FFCBA4", SKIN_RIM = "#C9835F", NOSE = "#F7A47E", HAIR = "#5B3A29", SHIRT = "#3E8FE0", SHIRT_RIM = "#235EA6";
+
+  // ── Backgrounds ────────────────────────────────────────────────────────────
+  function room(t) {
+    const { W, H, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#BFE9FF");
+    grd.addColorStop(1, "#FFE6C7");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    K.glow(W / 2, K.cy, max(W, H) * 0.6, "#FFFFFF", 0.5);
+    // floating dust motes in the sunlight
+    for (const [a, b, c, d] of MOTES) {
+      const x = ((a + t * 0.01 * (0.5 + c)) % 1) * W, y = (b * 0.62 + 0.03 * sin(t * (0.6 + d) + a * 9)) * H;
+      K.disc(x, y, (3 + 5 * c) * u, "rgba(255,255,255,0.7)");
+    }
+    const fy = K.P ? H * 0.67 : H * 0.8;
+    g.fillStyle = "#F2B880";
+    g.fillRect(0, fy, W, H - fy);
+    g.fillStyle = "#E19C62";
+    g.fillRect(0, fy, W, 16 * u);
+  }
+  function noseInside(t) {
+    const { W, H } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#FFB3BF");
+    grd.addColorStop(1, "#E56E8A");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    K.glow(W / 2, K.cy, max(W, H) * 0.5, "#FFE3E8", 0.45);
+  }
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  // Kid hero head. All options are pure values; nose is drawn on top of the kit face.
+  function kidHead(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, tilt = 0, sx = 1, sy = 1, noseGlow = 0, wiggle = 0 } = o;
+    if (R < 2) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(tilt);
+    g.scale(sx, sy);
+    for (const s of [-1, 1]) {
+      K.disc(s * 0.97 * R, 0.12 * R, 0.21 * R, SKIN_RIM);
+      K.disc(s * 0.97 * R, 0.12 * R, 0.17 * R, SKIN);
+    }
+    K.body(0, 0, R, { fill: SKIN, rim: SKIN_RIM });
+    // hair cap (clipped to head) + a curl on top
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, R * 0.985, 0, TAU);
+    g.clip();
+    for (let i = 0; i < 7; i++) {
+      const a = PI + (i / 6) * PI;
+      K.disc(cos(a) * R * 0.78, -R * 0.62 + sin(a) * R * 0.32, R * 0.36, HAIR);
+    }
+    g.restore();
+    g.save();
+    g.strokeStyle = HAIR;
+    g.lineWidth = R * 0.09;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(0, -R * 0.95);
+    g.quadraticCurveTo(R * 0.05, -R * 1.25, R * 0.25, -R * 1.18);
+    g.stroke();
+    g.restore();
+    const s = R / 210;
+    const fy = 0.16 * R;
+    K.face(0, fy, s, { mouth, blink, look, lookY });
+    // nose
+    const nx = look * 6 * s + wiggle * sin(PI * 9 * wiggle) * 6 * s, ny = fy + 12 * s;
+    if (noseGlow > 0.01) K.glow(nx, ny, 60 * s, "#FF5C8A", 0.8 * noseGlow);
+    K.ellipse(nx, ny, 21 * s, 16 * s, SKIN_RIM);
+    K.ellipse(nx, ny - 1 * s, 18 * s, 13 * s, NOSE);
+    K.ellipse(nx - 6 * s, ny - 5 * s, 5 * s, 3 * s, "rgba(255,255,255,0.6)");
+    g.restore();
+  }
+  // where the nose ends up in world coords (for un-rotated heads)
+  const noseOf = (x, y, R, look = 0, sy = 1) => [x + look * 6 * R / 210, y + (0.16 * R + 12 * R / 210) * sy];
+
+  function dusty(x, y, r, faceOpts = { mouth: "smile" }, alpha = 1, rot = 0) {
+    if (r < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.rotate(rot);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU;
+      K.disc(cos(a) * r * 0.78, sin(a) * r * 0.78, r * 0.36, "#7E7894");
+    }
+    K.disc(0, 0, r * 0.95, "#7E7894");
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU;
+      K.disc(cos(a) * r * 0.74, sin(a) * r * 0.74, r * 0.3, "#B4AFC8");
+    }
+    K.disc(0, 0, r * 0.88, "#B4AFC8");
+    K.disc(-r * 0.35, -r * 0.4, r * 0.18, "rgba(255,255,255,0.45)");
+    K.face(0, r * 0.08, r / 175, faceOpts);
+    g.restore();
+  }
+  function pollen(x, y, r, faceOpts = { mouth: "smile" }, alpha = 1, rot = 0) {
+    if (r < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.rotate(rot);
+    g.fillStyle = "#D99A10";
+    g.beginPath();
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * TAU, rr = i % 2 ? r * 0.95 : r * 1.18;
+      g.lineTo(cos(a) * rr, sin(a) * rr);
+    }
+    g.closePath();
+    g.fill();
+    K.disc(0, 0, r * 0.92, "#FFD43B");
+    for (let i = 0; i < 8; i++) K.disc(cos(i * 2.4) * r * 0.55, sin(i * 2.4) * r * 0.55, r * 0.07, "rgba(200,130,0,0.35)");
+    K.face(0, r * 0.06, r / 175, faceOpts);
+    g.restore();
+  }
+  function brain(x, y, r, faceOpts = { mouth: "smile" }, glowK = 0) {
+    if (r < 1) return;
+    if (glowK > 0.01) K.glow(x, y, r * 2.2, C.LEMON, 0.7 * glowK);
+    const lobes = [[-0.55, -0.15, 0.55], [0.55, -0.15, 0.55], [-0.2, -0.45, 0.5], [0.25, -0.45, 0.5], [-0.45, 0.25, 0.5], [0.45, 0.25, 0.5], [0, 0.15, 0.6]];
+    for (const [dx, dy, k] of lobes) K.disc(x + dx * r, y + dy * r, k * r + 6 * K.u, "#C2447A");
+    for (const [dx, dy, k] of lobes) K.disc(x + dx * r, y + dy * r, k * r, "#FF9CC2");
+    g.save();
+    g.strokeStyle = "#E0679A";
+    g.lineWidth = max(2, r * 0.05);
+    g.beginPath();
+    g.moveTo(x, y - 0.85 * r);
+    g.quadraticCurveTo(x - 0.1 * r, y - 0.5 * r, x, y - 0.3 * r);
+    g.moveTo(x - 0.8 * r, y - 0.3 * r);
+    g.quadraticCurveTo(x - 0.6 * r, y - 0.55 * r, x - 0.4 * r, y - 0.62 * r);
+    g.moveTo(x + 0.8 * r, y - 0.3 * r);
+    g.quadraticCurveTo(x + 0.6 * r, y - 0.55 * r, x + 0.4 * r, y - 0.62 * r);
+    g.stroke();
+    g.restore();
+    K.face(x, y + 0.12 * r, r / 210, faceOpts);
+  }
+  // A sneeze blast from (x0,y0) to the right. q = 0..1 progress.
+  function blast(x0, y0, q, t, len, minD = 0) {
+    if (q <= 0.001 || q >= 1) return;
+    const k = kk();
+    const reach = len * Easing.easeOutCubic(min(1, q * 1.6));
+    const fade = 1 - smoothstep(0.55, 1, q);
+    // a little puff right at the nose shows where the air comes from
+    K.cloud(x0 - 12 * k, y0, 20 * k * (1 - smoothstep(0, 0.5, q)) * K.pop(q, 0, 0.1), "#FFFFFF", 0.95);
+    const d0 = minD * 0.92;
+    if (reach <= d0 + 4) return;
+    for (let i = -3; i <= 3; i++) {
+      const a = i * 0.13;
+      const pts = [];
+      for (let j = 0; j <= 8; j++) {
+        const d = d0 + (j / 8) * (reach - d0);
+        pts.push([x0 + cos(a) * d, y0 + sin(a) * d + sin(j * 1.3 + i) * 6 * k]);
+      }
+      K.flowLine(pts, t * 3, "#FFFFFF", 0.95 * fade, 12 - abs1(i) * 2);
+    }
+    for (let i = 0; i < 5; i++) {
+      const d = reach * (0.35 + 0.15 * i);
+      if (d < minD) continue;
+      K.cloud(x0 + d, y0 + ((i % 2) ? -1 : 1) * 18 * k * i, (22 + 14 * i) * k * (0.6 + 0.4 * q), "#FFFFFF", 0.7 * fade);
+    }
+  }
+  const abs1 = (v) => (v < 0 ? -v : v);
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const hookHead = () => { const R = 230 * kk(); return { R, x: K.cx - (K.P ? 60 : 120) * kk(), y: K.cy + 40 * kk() }; };
+
+  const SCENES = [
+    // 1. Hook: a tiny speck drifts into a nose… AH-CHOO!
+    { start: T.hook, end: T.how, bg: room,
+      draw: (t) => {
+        const { R, x, y } = hookHead();
+        const k = kk();
+        const tIn = at("and", 1), tc = T.choo;
+        const back = smoothstep(tIn, tc - 0.05, t) * (1 - smoothstep(tc - 0.05, tc + 0.08, t));
+        const fwd = smoothstep(tc - 0.05, tc + 0.08, t) * (1 - smoothstep(tc + 0.5, tc + 1.0, t));
+        const tilt = -0.16 * back + 0.12 * fwd;
+        const after = t > tc + 1.0;
+        const mouth = t < tIn ? "smile" : t < tc + 0.9 ? "wow" : "grin";
+        const [nx, ny] = noseOf(x, y, R);
+        kidHead(x, y - 20 * k * back, R * K.pop(t, 0.05, 0.5), {
+          tilt, mouth, blink: max(0.55 * back, fwd, blinkAt(t, 1.0)), look: t < tIn ? -0.6 + 0.6 * smoothstep(0.4, 2.2, t) : 0.6 * fwd,
+          lookY: t < tIn ? -0.5 + 0.5 * smoothstep(0.4, 2.2, t) : 0, noseGlow: smoothstep(at("nose", 1), tIn, t) * (1 - fwd) * (after ? 0 : 1),
+          wiggle: back > 0 ? 0 : 0,
+        });
+        // the speck floats in along a wavy path
+        const p = smoothstep(at("speck") - 0.3, at("nose", 1) + 0.2, t);
+        const x0 = x - (K.P ? 330 : 420) * k, y0 = y - 330 * k, xm = x - R * 1.25, ym = ny + 30 * k;
+        const p1 = clamp(p / 0.7), p2 = clamp((p - 0.7) / 0.3);
+        const sx = p < 0.7 ? lerp(x0, xm, p1) : lerp(xm, nx - 18 * k, p2);
+        const sy = (p < 0.7 ? lerp(y0, ym, Easing.easeInOutCubic(p1)) : lerp(ym, ny + 8 * k, p2)) + sin(p * PI * 4) * 30 * k * (1 - p);
+        if (t < tc) {
+          if (p < 1) K.flowLine([[x0 - 50 * k, y0 - 30 * k], [lerp(x0, sx, 0.5), lerp(y0, sy, 0.5) - 30 * k], [sx, sy]], t, "#FFFFFF", 0.6 * (1 - p), 6);
+          dusty(sx, sy, lerp(34, 16, p) * k * K.pop(t, at("speck") - 0.3, 0.4), { mouth: "smile", blink: blinkAt(t, 1.4) }, 1, t * 0.8);
+        } else {
+          // AH-CHOO! blast to the right, the speck flies away happily
+          const q = clamp((t - tc) / 1.3);
+          blast(nx + 30 * k, ny + 10 * k, q, t, (K.P ? 520 : 600) * k, x + R * 0.95 - nx);
+          const fq = Easing.easeOutCubic(clamp((t - tc) / 0.9));
+          dusty(x + R * 1.0 + fq * 460 * k, ny - fq * 120 * k, lerp(16, 30, fq) * k, { mouth: "grin" }, 1 - smoothstep(tc + 0.9, tc + 1.3, t), t * 5);
+          K.burst(x + R * 1.25, ny, t, tc, 70 * k, "#FFFFFF");
+        }
+      },
+      ui: (t) => {
+        const { R, x, y } = hookHead();
+        const k = kk();
+        K.headline("ONE TINY SPECK", t, 0.3, at("and", 1));
+        K.headline("AH-CHOO!", t, at("ahchoo"), T.how, C.CORAL, K.P ? 120 : 100);
+        K.label("DUST", x - (K.P ? 330 : 420) * k, y - 430 * k, t, at("dust", 1), at("nose", 1), { size: 60 });
+      } },
+
+    // 2. The mystery: something so small → such a big blast?
+    { start: T.how, end: T.tunnel, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const lx = K.cx - (K.P ? 260 : 380) * k, rx = K.cx + (K.P ? 200 : 300) * k, y = K.cy;
+        // magnifier ring around the speck
+        const m = K.pop(t, T.how + 0.1, 0.45);
+        g.save();
+        g.lineWidth = 16 * k;
+        g.strokeStyle = C.INK;
+        g.beginPath(); g.arc(lx, y, Math.max(0, 120 * k * m), 0, TAU); g.stroke();
+        g.lineWidth = 10 * k;
+        g.strokeStyle = "#FFFFFF";
+        g.stroke();
+        g.lineCap = "round";
+        g.lineWidth = 34 * k;
+        g.strokeStyle = C.INK;
+        g.beginPath(); g.moveTo(lx + 86 * k * m, y + 86 * k * m); g.lineTo(lx + 170 * k * m, y + 170 * k * m); g.stroke();
+        g.lineWidth = 22 * k;
+        g.strokeStyle = "#8A5A3B";
+        g.stroke();
+        g.restore();
+        dusty(lx, y, 34 * k * K.pop(t, T.how + 0.2, 0.4) * (1 + 0.25 * K.bump(t, at("small"), 0.4)), { mouth: "wow", blink: blinkAt(t, T.how + 1.3), look: 0.8 }, 1, sin(t * 2) * 0.2);
+        // a big swirly blast cloud
+        const b = K.pop(t, at("big") - 0.05, 0.5);
+        if (b > 0.01) {
+          for (let i = 0; i < 3; i++) {
+            const pts = [];
+            for (let j = 0; j <= 12; j++) pts.push([rx - 200 * k + j * 34 * k, y - 90 * k + i * 90 * k + sin(j * 0.8 + t * 4 + i) * 22 * k]);
+            K.flowLine(pts, t * 2, "#FFFFFF", 0.95 * b, 12);
+          }
+          K.cloud(rx + 40 * k, y - 10 * k, 95 * k * b, "#FFFFFF", 0.9);
+          K.face(rx + 40 * k, y + 5 * k, 0.45 * k * b, { mouth: "wow", blink: blinkAt(t, at("blast") + 0.2) });
+        }
+        // a question mark between them
+        const qk = K.pop(t, at("something") , 0.4);
+        if (qk > 0.01) {
+          g.save();
+          g.translate(lerp(lx, rx, 0.5) + 10 * k, y - 10 * k + sin(t * 3) * 10 * k);
+          g.scale(qk, qk);
+          st.drawText("?", 0, 0, { size: 190 * k, weight: 900, family: K.FONT, color: C.GOLD, align: "center", baseline: "middle", strokeColor: C.INK, strokeWidth: 30 * k });
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        const lx = K.cx - (K.P ? 260 : 380) * k, rx = K.cx + (K.P ? 200 : 300) * k, y = K.cy;
+        K.headline("HOW?", t, T.how + 0.1, T.tunnel);
+        K.label("SO SMALL", lx, y + 250 * k, t, at("small"), T.tunnel, { size: 62, color: C.WHITE });
+        K.label("BIG BLAST", rx + 40 * k, y + 250 * k, t, at("big"), T.tunnel, { size: 62, color: C.CYAN });
+      } },
+
+    // 3. Inside the nose: hairs and mucus catch dust and pollen.
+    { start: T.tunnel, end: T.tickle, bg: noseInside,
+      draw: (t) => {
+        const { W } = K;
+        const k = kk();
+        const y = K.cy, Ht = (K.P ? 250 : 220) * k;
+        // walls
+        for (const side of [-1, 1]) {
+          g.fillStyle = "#C94A6C";
+          g.beginPath();
+          const wy = y + side * Ht;
+          g.moveTo(-50, wy + side * 2000);
+          for (let i = 0; i <= 20; i++) g.lineTo((i / 20) * (W + 100) - 50, wy + sin(i * 1.1 + side) * 16 * k);
+          g.lineTo(W + 50, wy + side * 2000);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = "#8E2747";
+          g.lineWidth = 8 * k;
+          g.beginPath();
+          for (let i = 0; i <= 20; i++) g.lineTo((i / 20) * (W + 100) - 50, wy + sin(i * 1.1 + side) * 16 * k);
+          g.stroke();
+        }
+        // air flowing through the tunnel
+        for (let i = -1; i <= 1; i++) {
+          K.flowLine([[-40, y + i * 80 * k], [W * 0.5, y + i * 80 * k + 20 * k * sin(t + i)], [W + 40, y + i * 80 * k]], t, "#FFFFFF", 0.55, 8);
+        }
+        // hairs on both walls
+        const hk = K.pop(t, at("hairs") - 0.25, 0.5);
+        const hl = K.bump(t, at("hairs"), 0.5);
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 16; i++) {
+            const hx = ((i + 0.5) / 16) * W;
+            const wy = y + side * Ht + sin((hx + 50) / (W + 100) * 20 * 1.1 + side) * 16 * k;
+            const sway = sin(t * 3 + i) * 14 * k;
+            const len = (70 + 14 * (i % 3)) * k * hk;
+            g.save();
+            g.lineCap = "round";
+            g.strokeStyle = withAlpha("#6B2A3C", 1);
+            g.lineWidth = (9 + 4 * hl) * k;
+            g.beginPath();
+            g.moveTo(hx, wy);
+            g.quadraticCurveTo(hx + sway, wy - side * len * 0.6, hx + sway * 1.6 + 10 * k, wy - side * len);
+            g.stroke();
+            g.restore();
+          }
+        }
+        // sticky mucus blobs along the lower wall (and a bit on top)
+        const mk = K.pop(t, at("sticky") - 0.1, 0.5);
+        const mg = K.bump(t, at("mucus"), 0.5);
+        for (let i = 0; i < 7; i++) {
+          const bx = ((i + 0.3) / 7) * W, by = y + Ht - 6 * k;
+          K.ellipse(bx, by, (70 + 10 * (i % 2)) * k * mk * (1 + 0.12 * mg), 34 * k * mk, "rgba(214,255,226,0.82)");
+          K.ellipse(bx - 20 * k, by - 12 * k, 14 * k * mk, 7 * k * mk, "rgba(255,255,255,0.8)");
+        }
+        for (let i = 0; i < 4; i++) {
+          const bx = ((i + 0.8) / 4) * W - 60 * k, by = y - Ht + 6 * k;
+          K.ellipse(bx, by, 52 * k * mk, 22 * k * mk, "rgba(214,255,226,0.75)");
+        }
+        // dust comes in and gets caught by a hair (top); pollen lands in mucus (bottom)
+        const dx1 = K.cx - (K.P ? 200 : 300) * k, dy1 = y - Ht + 105 * k;
+        const pd = Easing.easeOutCubic(clamp((t - at("catch") + 0.4) / 0.7));
+        if (pd > 0) dusty(lerp(-80 * k, dx1, pd), lerp(y, dy1, pd), 38 * k, { mouth: pd < 1 ? "wow" : "smile", blink: blinkAt(t, at("pollen") + 0.2), lookY: -0.3 }, 1, (1 - pd) * 3);
+        const px1 = K.cx + (K.P ? 210 : 320) * k, py1 = y + Ht - 55 * k;
+        const pp = Easing.easeOutCubic(clamp((t - at("and", 3) + 0.3) / 0.8));
+        if (pp > 0) pollen(lerp(-80 * k, px1, pp), lerp(y - 40 * k, py1, pp), 38 * k, { mouth: pp < 1 ? "wow" : "grin", blink: blinkAt(t, T.tickle - 0.4) }, 1, (1 - pp) * 4);
+        if (pp >= 1) K.burst(px1, py1, t, at("and", 3) + 0.5, 60 * k, "#FFFFFF");
+      },
+      ui: (t) => {
+        const k = kk();
+        const y = K.cy, Ht = (K.P ? 250 : 220) * k;
+        K.headline("INSIDE YOUR NOSE", t, T.tunnel + 0.1, T.tickle, C.GOLD, K.P ? 84 : 76);
+        K.label("TINY HAIRS", K.cx, y - 70 * k, t, at("hairs"), at("catch") - 0.1, { size: 64, color: C.WHITE });
+        K.label("MUCUS", K.cx, y + 90 * k, t, at("mucus"), at("catch") - 0.1, { size: 64, color: "#D6FFE2" });
+        const dx1 = K.cx - (K.P ? 200 : 300) * k, dy1 = y - Ht + 105 * k;
+        const px1 = K.cx + (K.P ? 210 : 320) * k, py1 = y + Ht - 55 * k;
+        K.label("DUST", dx1, dy1 + 90 * k, t, at("dust", 2) + 0.2, T.tickle, { size: 56 });
+        K.label("POLLEN", px1, py1 - 95 * k, t, at("pollen") + 0.2, T.tickle, { size: 56, color: C.LEMON });
+      } },
+
+    // 4. Some bits tickle → the nose sends a message to the brain: get it out!
+    { start: T.tickle, end: T.reflex, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const R = 200 * k;
+        const x = K.cx - (K.P ? 110 : 200) * k, y = K.cy + (K.P ? 110 : 90) * k;
+        const bx = K.cx + (K.P ? 230 : 330) * k, by = K.cy - (K.P ? 250 : 200) * k;
+        const tk = smoothstep(at("tickle", 1) - 0.1, at("tickle", 1) + 0.1, t);
+        const wig = tk * (0.5 + 0.5 * sin(t * 18));
+        const [nx, ny] = noseOf(x, y, R);
+        kidHead(x, y, R, { mouth: tk > 0.5 ? "worry" : "smile", blink: blinkAt(t, T.tickle + 0.3, at("brain", 1) + 0.4), lookY: 0.35 * tk, look: t > at("sends") ? 0.5 : 0, noseGlow: tk * (0.6 + 0.4 * sin(t * 10)), wiggle: 0 });
+        // pollen tickling at the nostril, with wiggle marks
+        pollen(nx - 6 * k + wig * 6 * k, ny + 30 * k, 16 * k * K.pop(t, T.tickle + 0.05, 0.3), { mouth: "grin" }, 1, t * 2);
+        if (tk > 0.01) {
+          g.save();
+          g.strokeStyle = withAlpha(C.CORAL, 0.9 * tk);
+          g.lineWidth = 7 * k;
+          g.lineCap = "round";
+          for (const s of [-1, 1]) {
+            g.beginPath();
+            const c0 = s > 0 ? 0 : PI;
+            g.arc(nx, ny + 10 * k, (48 + 8 * sin(t * 14)) * k, c0 - 0.6, c0 + 0.6, false);
+            g.stroke();
+          }
+          g.restore();
+        }
+        // nerve message path nose → brain
+        const pk = smoothstep(at("sends") - 0.1, at("sends") + 0.2, t);
+        const path = [[nx + 25 * k, ny - 5 * k], [x + R * 0.55, y - R * 0.4], [lerp(x, bx, 0.6), by + 40 * k], [bx - 80 * k, by + 10 * k]];
+        if (pk > 0.01) {
+          K.flowLine(path, t * 2, C.LEMON, 0.95 * pk, 10);
+          const q = clamp((t - at("sends")) / (at("brain", 1) - at("sends")));
+          if (q > 0 && q < 1) {
+            const seg = q * (path.length - 1), i = Math.floor(seg), f = seg - i;
+            const px = lerp(path[i][0], path[i + 1][0], f), py = lerp(path[i][1], path[i + 1][1], f);
+            K.glow(px, py, 50 * k, C.LEMON, 0.9);
+            K.sparkle(px, py, 26 * k, "#FFFFFF");
+          }
+        }
+        const bk = K.pop(t, at("message") - 0.2, 0.45);
+        const gotIt = t > at("brain", 1);
+        brain(bx, by, 100 * k * bk * (1 + 0.15 * K.bump(t, at("get"), 0.4)), { mouth: t > at("get") - 0.1 ? "grin" : gotIt ? "wow" : "smile", blink: blinkAt(t, at("message") + 0.6) }, gotIt ? 0.6 + 0.4 * K.bump(t, at("get"), 0.5) : 0);
+        K.burst(bx, by, t, at("get"), 120 * k, C.LEMON);
+      },
+      ui: (t) => {
+        const k = kk();
+        const bx = K.cx + (K.P ? 230 : 330) * k, by = K.cy - (K.P ? 250 : 200) * k;
+        K.headline("TICKLE, TICKLE!", t, at("tickle", 1), at("get") - 0.05, C.CORAL);
+        K.headline("GET IT OUT!", t, at("get"), T.reflex, C.GOLD);
+        K.label("BRAIN", bx, by + 150 * k, t, at("brain", 1), T.reflex, { size: 56, color: "#FFC2DA" });
+      } },
+
+    // 5. The brain takes over: big breath in, eyes close.
+    { start: T.reflex, end: T.squeeze, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const R = 240 * k;
+        const x = K.cx, y = K.cy + 60 * k;
+        const inh = smoothstep(T.breathe, at("deep") + 0.4, t);
+        const sw = 1 + 0.1 * inh;
+        const closed = smoothstep(T.eyes - 0.05, T.eyes + 0.15, t);
+        kidHead(x, y - 25 * k * inh, R, { sx: sw, sy: sw, tilt: -0.12 * inh, mouth: inh > 0.2 ? "wow" : "smile", blink: max(closed, blinkAt(t, T.reflex + 0.8)), lookY: -0.4 * inh });
+        // small brain icon "in charge"
+        const bk = K.pop(t, T.reflex + 0.05, 0.4) * (1 - smoothstep(T.breathe, T.breathe + 0.3, t));
+        brain(x + (K.P ? 300 : 420) * k, y - 330 * k, 70 * k * bk, { mouth: "grin" }, 0.7 * bk);
+        // air rushes in towards the nose
+        const ak = smoothstep(T.breathe, T.breathe + 0.3, t) * (1 - smoothstep(T.eyes + 0.6, T.eyes + 1.0, t));
+        const [nx, ny] = noseOf(x, y - 25 * k * inh, R * sw);
+        for (const s of [-1, 1]) {
+          const ox = x + s * (K.P ? 420 : 560) * k;
+          const pull = ((t * 0.9) % 1);
+          K.arrow(ox, ny - 60 * k, lerp(ox, nx + s * 120 * k, 0.8 + 0.1 * pull), lerp(ny - 60 * k, ny + 10 * k, 0.85), 20 * k, C.CYAN, ak);
+          K.flowLine([[ox, ny + 60 * k], [lerp(ox, nx, 0.5), ny + 70 * k], [nx + s * 60 * k, ny + 20 * k]], -t, "#FFFFFF", 0.8 * ak, 8);
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("REFLEX!", t, T.reflex + 0.1, T.breathe - 0.05, C.CYAN);
+        K.headline("BIG BREATH IN", t, T.breathe, T.squeeze, C.GOLD);
+        K.label("EYES CLOSE", K.cx, K.cy + 60 * k + 330 * k, t, T.eyes, T.squeeze, { size: 62 });
+      } },
+
+    // 6. Chest and tummy squeeze → WHOOSH! A fast blast of air.
+    { start: T.squeeze, end: T.sci, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const R = 170 * k;
+        const x = K.cx - (K.P ? 180 : 320) * k, y = K.cy - 70 * k;
+        const sq = smoothstep(at("squeeze") - 0.1, at("squeeze") + 0.3, t) * (1 - smoothstep(T.whoosh, T.whoosh + 0.25, t));
+        const fwd = smoothstep(T.whoosh - 0.05, T.whoosh + 0.1, t) * (1 - smoothstep(T.whoosh + 0.7, T.whoosh + 1.3, t));
+        const done = t > T.whoosh + 1.3;
+        // torso
+        const tw = 300 * k * (1 - 0.14 * sq), th = 330 * k;
+        const tx = x - tw / 2, ty = y + R * 0.8;
+        for (const s of [-1, 1]) {
+          g.save();
+          g.lineCap = "round";
+          g.strokeStyle = SHIRT_RIM; g.lineWidth = 78 * k;
+          g.beginPath(); g.moveTo(x + s * (tw / 2 - 10 * k), ty + 50 * k); g.lineTo(x + s * (tw / 2 + 30 * k), ty + 250 * k); g.stroke();
+          g.strokeStyle = SHIRT; g.lineWidth = 64 * k; g.stroke();
+          g.restore();
+          K.disc(x + s * (tw / 2 + 30 * k), ty + 270 * k, 34 * k, SKIN_RIM);
+          K.disc(x + s * (tw / 2 + 30 * k), ty + 270 * k, 29 * k, SKIN);
+        }
+        K.roundRect(tx, ty, tw, th, 90 * k, SHIRT, SHIRT_RIM, 8 * k);
+        K.disc(x, ty + 120 * k, 40 * k, "rgba(255,255,255,0.25)");
+        // head
+        const tilt = -0.1 * sq + 0.14 * fwd;
+        kidHead(x, y, R, { tilt, mouth: done ? "grin" : sq > 0.2 ? "wow" : fwd > 0.1 ? "wow" : "smile", blink: max(sq * 0.85, fwd, blinkAt(t, T.squeeze + 0.3, T.sci - 0.8)), look: done ? 0.6 : 0.3 });
+        // squeeze arrows on chest and tummy
+        for (const s of [-1, 1]) {
+          for (const [row, w0] of [[ty + 90 * k, at("chest")], [ty + 230 * k, at("tummy")]]) {
+            const a = smoothstep(w0 - 0.1, w0 + 0.15, t) * (1 - smoothstep(T.whoosh, T.whoosh + 0.2, t));
+            const ox = x + s * (tw / 2 + 150 * k);
+            K.arrow(ox, row, x + s * (tw / 2 + 40 * k - 20 * k * sq), row, 16 * k, C.CORAL, a);
+          }
+        }
+        // WHOOSH: the blast shoots out to the right; dust and pollen fly out
+        const [nx, ny] = noseOf(x, y, R, 0.3);
+        const q = clamp((t - T.whoosh) / 2.6);
+        if (q > 0 && q < 1) {
+          blast(nx + 30 * k, ny + 15 * k, clamp(q * 1.3), t, (K.P ? 700 : 900) * k, x + R - nx);
+          const fq = Easing.easeOutCubic(clamp((t - T.whoosh) / 1.4));
+          const fa = 1 - smoothstep(0.8, 1, q);
+          dusty(x + R * 1.05 + fq * (K.P ? 440 : 660) * k, ny - fq * 90 * k, 34 * k, { mouth: "grin" }, fa, t * 6);
+          pollen(x + R * 1.0 + fq * (K.P ? 360 : 520) * k, ny + fq * 110 * k, 30 * k, { mouth: "grin" }, fa, -t * 5);
+          K.burst(x + R * 1.3, ny, t, T.whoosh, 70 * k, "#FFFFFF");
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        const R = 170 * k;
+        const x = K.cx - (K.P ? 180 : 320) * k, y = K.cy - 70 * k;
+        const tw = 300 * k, ty = y + R * 0.8;
+        K.headline("SQUEEZE...", t, T.squeeze + 0.1, T.whoosh - 0.05, C.CORAL);
+        K.headline("WHOOSH!", t, T.whoosh, T.sci, C.CYAN, K.P ? 120 : 100);
+        K.label("CHEST", (K.P ? x + tw / 2 + 170 * k : x - tw / 2 - 150 * k), ty + 30 * k, t, at("chest"), T.whoosh, { size: 46 });
+        K.label("TUMMY", (K.P ? x + tw / 2 + 170 * k : x - tw / 2 - 150 * k), ty + 170 * k, t, at("tummy"), T.whoosh, { size: 46 });
+        const [nx, ny] = noseOf(x, y, R, 0.3);
+        K.label("FAST AIR", nx + (K.P ? 380 : 520) * k, ny + 200 * k, t, at("fast"), T.sci, { size: 60, color: C.WHITE });
+      } },
+
+    // 7. Bonus term: sternutation.
+    { start: T.sci, end: T.outro, bg: room,
+      draw: (t) => {
+        const k = kk();
+        const R = 230 * k;
+        const x = K.cx, y = K.cy + 50 * k;
+        kidHead(x, y, R * K.pop(t, T.sci, 0.45), { mouth: "grin", blink: blinkAt(t, T.sci + 1.2), lookY: -0.4 });
+        K.burst(x, y, t, at("sternutation"), R * 1.1, C.LEMON);
+        for (let i = 0; i < 5; i++) {
+          const a = t * 0.6 + i * TAU / 5;
+          K.sparkle(x + cos(a) * R * 1.35, y + sin(a) * R * 1.1, (14 + 6 * sin(t * 4 + i)) * k, "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("STERNUTATION", t, at("sternutation") - 0.05, T.end + 1, C.GOLD, K.P ? 88 : 80);
+        K.label("= SNEEZING", K.cx, K.cy + 50 * k + 330 * k, t, at("sneezing"), T.outro, { size: 60, color: C.WHITE });
+      } },
+
+    // 8. Takeaway: tickle in, dust out!
+    { start: T.outro, end: T.end + 1, bg: room, cut: false,
+      draw: (t) => {
+        const k = kk();
+        const R = 230 * k;
+        const x = K.cx, y = K.cy + 50 * k;
+        const [nx, ny] = noseOf(x, y, R);
+        kidHead(x, y, R, { mouth: "grin", blink: blinkAt(t, T.outro + 1.6), look: t > at("dust", 3) ? 0.5 : -0.5 });
+        const a1 = smoothstep(T.outro, T.outro + 0.2, t);
+        K.arrow(x - (K.P ? 470 : 600) * k, ny - 190 * k, x - R * 1.22, ny - 20 * k, 20 * k, C.CORAL, a1);
+        const a2 = smoothstep(at("dust", 3), at("dust", 3) + 0.2, t);
+        K.arrow(x + R * 1.22, ny - 20 * k, x + (K.P ? 470 : 600) * k, ny - 190 * k, 20 * k, C.CYAN, a2);
+        const fq = Easing.easeOutCubic(clamp((t - at("dust", 3)) / 1.2));
+        if (a2 > 0.01) dusty(lerp(x + R * 1.25, x + (K.P ? 440 : 580) * k, fq), lerp(ny - 30 * k, ny - 290 * k, fq), 30 * k, { mouth: "grin" }, 1, t * 3);
+      },
+      ui: (t) => {
+        const k = kk();
+        const x = K.cx, y = K.cy + 50 * k, R = 230 * k;
+        const [nx, ny] = noseOf(x, y, R);
+        K.headline("STERNUTATION", t, at("sternutation") - 0.05, T.end + 1, C.GOLD, K.P ? 88 : 80);
+        K.label("TICKLE IN", x - (K.P ? 300 : 420) * k, ny + 170 * k, t, T.outro, T.end + 1, { size: 64, color: C.CORAL });
+        K.label("DUST OUT!", x + (K.P ? 300 : 420) * k, ny + 170 * k, t, at("dust", 3), T.end + 1, { size: 64, color: C.CYAN });
+      } },
+  ];
+  K.run(st, SCENES, { background: room });
+</script></body></html>

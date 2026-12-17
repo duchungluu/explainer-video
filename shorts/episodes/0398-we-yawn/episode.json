@@ -1,0 +1,14 @@
+{
+  "id": "0398-we-yawn",
+  "question": "Why do we yawn?",
+  "gist": "A big yawn pulls in cool air, and scientists think it helps cool the brain and wake us up.",
+  "age": "4-6",
+  "category": "brain",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.744
+}
