@@ -1,0 +1,14 @@
+{
+  "id": "0449-popcorn-pop",
+  "lang": "vi",
+  "source": "shorts/episodes/0449-popcorn-pop",
+  "sourceVideoId": "hpWtThOUFHo",
+  "question": "Why does popcorn pop?",
+  "gist": "A drop of water inside each kernel turns to steam, and the pressure bursts the hard shell open.",
+  "age": "4-6",
+  "category": "food",
+  "hook": null,
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 37.608
+}

@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Tại sao mèo luôn tiếp đất bằng chân? · Ba Ơi Tại Sao?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { clamp, lerp, smoothstep, Easing, withAlpha, C } = K;
+  const { sin, cos, PI, abs, max } = Math;
+
+  const st = K.createEpisode({
+    id: "0150-cats-always-land-on-their-feet", title: "Tại sao mèo luôn tiếp đất bằng chân?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [at("phản", 1), "pop"], [at("ồ"), "stamp"],
+      [at("mèo", 2), "whoosh"], [at("nhanh"), "riser", 0.6], [at("phản", 2), "chime"],
+      [at("khi"), "whoosh"], [at("trượt"), "pop"], [at("mắt"), "radar_ping"], [at("tai"), "radar_ping"], [at("dưới"), "marker"],
+      [at("đầu", 1), "whoosh"], [at("xoay"), "pop"], [at("trước"), "pop"], [at("sau"), "pop"],
+      [at("đó"), "whoosh"], [at("sống"), "pop"], [at("đòn"), "pop"],
+      [at("cuối"), "whoosh"], [at("đáp"), "pop"], [at("mèo", 4), "chime"],
+      [at("nhưng"), "whoosh"], [at("bao"), "chime", 0.6],
+    ],
+  });
+
+  const T = {
+    hook: 0, nope: at("ồ"), reflex: at("mèo", 2), fast: at("nhanh"), righting: at("phản", 2),
+    slip: at("khi"), slips: at("trượt"), eyes: at("mắt"), inner: at("tai"), down: at("dưới"),
+    twist: at("đầu", 1), turns: at("xoay"), front: at("trước"), back: at("sau"),
+    why: at("đó"), spine: at("sống"), collar: at("đòn"),
+    land0: at("cuối"), spreads: at("dang"), land: at("đáp"),
+    usually: at("mèo", 4), safe: at("nhưng"), never: at("bao"),
+    end: st.meta.duration,
+  };
+
+  // ── Our hero: a flat-vector orange tabby (drawn here, faces from the kit) ──
+  const CAT = { fill: "#FFB347", rim: "#A8561A", stripe: "#E5802A", belly: "#FFF1DC", pink: "#FF9EB0" };
+  const g = () => K.st.ctx;
+  const roll = (f) => -cos(PI * clamp(f)); // 0 = upside-down (legs up) … 1 = upright (legs down)
+  const ramp = (t, t0, d) => Easing.easeInOutCubic(clamp((t - t0) / d));
+
+  function limb(x0, y0, x1, y1, w) {
+    const c = g();
+    c.lineCap = "round";
+    c.strokeStyle = CAT.rim; c.lineWidth = w + 9;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.strokeStyle = CAT.fill; c.lineWidth = w;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    K.disc(x1, y1, w * 0.62 + 4.5, CAT.rim);
+    K.disc(x1, y1, w * 0.62, CAT.belly);
+  }
+  const HALF = { b: [-60, 0, 98, 60], f: [55, 0, 98, 64] };
+
+  // pose: head/front/back = roll (0 upside-down → 1 upright); spread = legs out; bend = 2D bend at the waist
+  function cat(x, y, s, o = {}) {
+    const { rot = 0, head = 1, front = 1, back = 1, spread = 0, bend = 0, mouth = "smile", blink = 0, look = 0, lookY = 0,
+      squash = 0, wag = 0, xray = 0, jet = 0, seam = 0, collarGlow = 0, collarSlide = 0, alpha = 1 } = o;
+    const c = g();
+    const sF = roll(front), sB = roll(back);
+    c.save();
+    c.globalAlpha *= alpha;
+    c.translate(x, y);
+    c.rotate(rot);
+    c.translate(0, 111 * s);
+    c.scale(s * (1 + 0.22 * squash), s * (1 - 0.22 * squash));
+    c.translate(0, -111);
+    const inHalf = (side, fn) => { c.save(); c.rotate(side * bend); fn(); c.restore(); };
+
+    // jetpack flame (behind the body)
+    if (jet > 0.01) inHalf(-1, () => {
+      c.save(); c.globalAlpha *= jet;
+      const fl = 1 + 0.18 * sin(wag * 31);
+      K.ellipse(-75, 30 + 50 * fl, 26, 90 * fl, "#FF7A3C");
+      K.ellipse(-75, 20 + 40 * fl, 14, 60 * fl, "#FFE36A");
+      c.restore();
+    });
+    // tail (back half), curls away from the legs
+    inHalf(-1, () => {
+      const w = 12 * sin(wag * 3.2);
+      c.lineCap = "round";
+      const path = () => { c.beginPath(); c.moveTo(-130, -12 * sB); c.bezierCurveTo(-215, -10 * sB, -215 + w, -95 * sB, -170 + w, -135 * sB); };
+      path(); c.strokeStyle = CAT.rim; c.lineWidth = 37; c.stroke();
+      path(); c.strokeStyle = CAT.fill; c.lineWidth = 28; c.stroke();
+    });
+    // legs (behind the body; they swing through the body as each half rolls)
+    inHalf(-1, () => { for (const lx of [-118, -66]) limb(lx, 25 * sB, lx - spread * 45, 95 * sB + spread * 6 * sB, 30); });
+    inHalf(1, () => { for (const lx of [55, 108]) limb(lx, 25 * sF, lx + spread * 45, 95 * sF + spread * 6 * sF, 30); });
+    // body: outline pass, then fill pass → one seamless cat
+    for (const pass of [0, 1]) for (const [k, side] of [["b", -1], ["f", 1]]) inHalf(side, () => {
+      const [hx, hy, rx, ry] = HALF[k];
+      if (pass === 0) K.ellipse(hx, hy, rx + 5, ry + 5, CAT.rim); else K.ellipse(hx, hy, rx, ry, CAT.fill);
+    });
+    // belly + stripes, clipped per half, positioned by that half's roll
+    for (const [k, side, sg] of [["b", -1, sB], ["f", 1, sF]]) inHalf(side, () => {
+      const [hx, hy, rx, ry] = HALF[k];
+      c.save();
+      c.beginPath(); c.ellipse(hx, hy, rx, ry, 0, 0, K.TAU); c.clip();
+      K.ellipse(hx, 52 * sg, rx * 0.8, 10 + 26 * abs(sg), CAT.belly);
+      for (const dx of [-38, 0, 38]) K.ellipse(hx + dx, -54 * sg, 11, 8 + 24 * abs(sg), CAT.stripe);
+      c.restore();
+    });
+    if (seam > 0.01) {
+      c.save(); c.globalAlpha *= seam;
+      c.setLineDash([12, 10]); c.strokeStyle = "#FFFFFF"; c.lineWidth = 7;
+      c.beginPath(); c.moveTo(0, -66); c.lineTo(0, 66); c.stroke();
+      c.restore();
+    }
+    // x-ray: see the bendy spine and the tiny loose collarbone
+    if (xray > 0.01) {
+      c.save(); c.globalAlpha *= xray;
+      c.beginPath();
+      for (const [k, side] of [["b", -1], ["f", 1]]) { const [hx, hy, rx, ry] = HALF[k]; c.save(); c.rotate(side * bend); c.moveTo(hx + rx, hy); c.ellipse(hx, hy, rx, ry, 0, 0, K.TAU); c.restore(); }
+      c.fillStyle = "rgba(40,90,170,0.55)"; c.fill();
+      for (const [k, side] of [["b", -1], ["f", 1]]) inHalf(side, () => {
+        const [hx, hy, rx, ry] = HALF[k];
+        for (let i = 0; i < 6; i++) {
+          const vx = side * (12 + i * 24);
+          K.ellipse(vx, -20, 10, 13, "#EAF8FF");
+        }
+        if (side === 1) {
+          const cxb = 72 + collarSlide * 10, cyb = 22 + collarSlide * 4;
+          if (collarGlow > 0.01) K.glow(cxb, cyb, 60, C.GOLD, 0.8 * collarGlow);
+          c.save(); c.translate(cxb, cyb); c.rotate(0.9 + collarSlide * 0.25);
+          c.strokeStyle = "#EAF8FF"; c.lineWidth = 8; c.lineCap = "round";
+          c.beginPath(); c.moveTo(-20, 0); c.lineTo(20, 0); c.stroke();
+          for (const e of [-1, 1]) { K.disc(e * 20, -4, 6, "#EAF8FF"); K.disc(e * 20, 4, 6, "#EAF8FF"); }
+          c.restore();
+        }
+      });
+      c.restore();
+    }
+    // head (rides on the front half, but can roll on its own — it turns first!)
+    inHalf(1, () => {
+      c.save();
+      c.translate(152, -42 * sF);
+      c.rotate(PI * (1 - clamp(head)));
+      for (const e of [-1, 1]) {
+        c.beginPath(); c.moveTo(e * 70, -22); c.lineTo(e * 58, -112); c.lineTo(e * 10, -70); c.closePath();
+        c.fillStyle = CAT.fill; c.fill(); c.lineWidth = 9; c.strokeStyle = CAT.rim; c.lineJoin = "round"; c.stroke();
+        c.beginPath(); c.moveTo(e * 56, -40); c.lineTo(e * 55, -92); c.lineTo(e * 26, -66); c.closePath();
+        c.fillStyle = CAT.pink; c.fill();
+      }
+      K.disc(0, 0, 87, CAT.rim);
+      K.disc(0, 0, 82, CAT.fill);
+      for (const dx of [-20, 0, 20]) K.ellipse(dx, -66, 6, 13, CAT.stripe);
+      K.ellipse(0, 36, 44, 30, CAT.belly);
+      K.face(0, 6, 0.42, { mouth, blink, look, lookY });
+      c.fillStyle = CAT.pink;
+      c.beginPath(); c.moveTo(-8, 10); c.lineTo(8, 10); c.lineTo(0, 19); c.closePath(); c.fill();
+      c.strokeStyle = "rgba(22,18,58,0.75)"; c.lineWidth = 4; c.lineCap = "round";
+      for (const e of [-1, 1]) for (const k of [-1, 0, 1]) {
+        c.beginPath(); c.moveTo(e * 48, 26 + k * 7); c.lineTo(e * 104, 18 + k * 16); c.stroke();
+      }
+      c.restore();
+    });
+    c.restore();
+  }
+  // world position of the head centre (for glows, arrows and labels)
+  const headAt = (x, y, s, front = 1) => [x + 152 * s, y - 42 * s * roll(front)];
+
+  function spinArrow(x, y, r, t, t0, t1, color = C.CYAN) {
+    const k = K.fadeWindow(t, t0, t1, 0.15);
+    if (k <= 0.01) return;
+    const c = g();
+    const a0 = -PI * 0.85, a1 = a0 + PI * 1.4 * Easing.easeOutCubic(clamp((t - t0) / 0.5));
+    c.save(); c.globalAlpha *= k;
+    c.lineCap = "round";
+    for (const [col, w] of [[C.INK, 22 * K.u], [color, 13 * K.u]]) {
+      c.strokeStyle = col; c.lineWidth = w;
+      c.beginPath(); c.arc(x, y, r, a0, a1); c.stroke();
+    }
+    const hx = x + cos(a1) * r, hy = y + sin(a1) * r, ta = a1 + PI / 2;
+    c.beginPath();
+    c.moveTo(hx + cos(ta) * 30 * K.u, hy + sin(ta) * 30 * K.u);
+    c.lineTo(hx + cos(ta + 2.3) * 26 * K.u, hy + sin(ta + 2.3) * 26 * K.u);
+    c.lineTo(hx + cos(ta - 2.3) * 26 * K.u, hy + sin(ta - 2.3) * 26 * K.u);
+    c.closePath();
+    c.fillStyle = color; c.fill(); c.lineWidth = 6 * K.u; c.strokeStyle = C.INK; c.stroke();
+    c.restore();
+  }
+  function heart(x, y, r, color = C.CORAL) {
+    const c = g();
+    c.save(); c.translate(x, y); c.scale(r / 50, r / 50);
+    c.beginPath();
+    c.moveTo(0, 40);
+    c.bezierCurveTo(-60, 0, -40, -50, 0, -22);
+    c.bezierCurveTo(40, -50, 60, 0, 0, 40);
+    c.closePath();
+    c.fillStyle = color; c.fill(); c.lineWidth = 7; c.strokeStyle = C.INK; c.stroke();
+    K.ellipse(-20, -18, 9, 6, "rgba(255,255,255,0.6)", -0.5);
+    c.restore();
+  }
+  function speedLines(t, x, w, alpha = 0.7) {
+    for (let i = 0; i < 6; i++) {
+      const lx = x + (i - 2.5) * w / 5;
+      const y0 = ((t * 2.2 + i * 0.37) % 1) * K.H;
+      K.flowLine([[lx, y0 + 180 * K.u], [lx, y0 - 60 * K.u]], t, "#FFFFFF", alpha * 0.8, 8);
+    }
+  }
+  function fence(yTop, hPost) {
+    const c = g(), u = K.u;
+    const n = Math.ceil(K.W / (120 * u)) + 1;
+    for (let i = 0; i < n; i++) {
+      const px = i * 120 * u + 25 * u;
+      K.roundRect(px, yTop - 30 * u, 70 * u, hPost, 14 * u, "#E9B77A", "#9C6B3A", 6 * u);
+    }
+    K.roundRect(-20 * u, yTop, K.W + 40 * u, 46 * u, 10 * u, "#C98B4F", "#7E5530", 6 * u);
+    K.roundRect(-20 * u, yTop + 260 * u, K.W + 40 * u, 40 * u, 10 * u, "#C98B4F", "#7E5530", 6 * u);
+  }
+  const groundY = () => K.H * 0.68 + 12 * K.u;
+  const blinkAt = (t, list) => list.reduce((m, b) => max(m, K.bump(t, b, 0.18)), 0);
+
+  function indoorBg(t) {
+    const c = g(), W = K.W, H = K.H, u = K.u;
+    const grd = c.createLinearGradient(0, 0, 0, H * 0.68);
+    grd.addColorStop(0, "#FFE9CC"); grd.addColorStop(1, "#FFD3A3");
+    c.fillStyle = grd; c.fillRect(0, 0, W, H);
+    // window
+    const wx = K.P ? W * 0.12 : W * 0.08, wy = K.P ? H * 0.06 : H * 0.08, ww = K.P ? 260 * u : 300 * u, wh = K.P ? 300 * u : 300 * u;
+    K.roundRect(wx, wy, ww, wh, 16 * u, "#9FE6FF", "#B9895A", 14 * u);
+    K.cloud(wx + ww * 0.45, wy + wh * 0.45, 34 * u);
+    c.fillStyle = "#B9895A"; c.fillRect(wx + ww / 2 - 5 * u, wy, 10 * u, wh); c.fillRect(wx, wy + wh / 2 - 5 * u, ww, 10 * u);
+    // floor
+    c.fillStyle = "#C98B5A"; c.fillRect(0, H * 0.68, W, H);
+    c.fillStyle = "#B57A4C";
+    for (let i = 0; i < 8; i++) c.fillRect(0, H * 0.68 + i * 60 * u, W, 4 * u);
+    // rug
+    K.ellipse(W / 2, H * 0.72, W * 0.42, 60 * u, "#7B4FC9");
+    K.ellipse(W / 2, H * 0.72, W * 0.34, 42 * u, "#9C77E0");
+  }
+  function sofa(x, seatY, s) {
+    const u = s;
+    K.roundRect(x - 470 * u, seatY - 300 * u, 940 * u, 330 * u, 70 * u, "#FF7A8F", "#B23A55", 10 * u);
+    K.roundRect(x - 560 * u, seatY - 120 * u, 160 * u, 300 * u, 60 * u, "#FF6A82", "#B23A55", 10 * u);
+    K.roundRect(x + 400 * u, seatY - 120 * u, 160 * u, 300 * u, 60 * u, "#FF6A82", "#B23A55", 10 * u);
+    K.roundRect(x - 420 * u, seatY - 10 * u, 840 * u, 150 * u, 40 * u, "#FF8FA1", "#B23A55", 10 * u);
+    K.roundRect(x - 400 * u, seatY + 140 * u, 40 * u, 60 * u, 10 * u, "#7E5530");
+    K.roundRect(x + 360 * u, seatY + 140 * u, 40 * u, 60 * u, 10 * u, "#7E5530");
+  }
+
+  const SCENES = [
+    // 1 · HOOK: a cat with a jetpack? Nope!
+    { start: 0, end: T.reflex,
+      draw: (t) => {
+        const s = 1.45 * K.u * K.S;
+        const y = K.cy + 30 * K.u * sin(t * 2.4) - 60 * K.u * (1 - Easing.easeOutCubic(clamp(t / 0.8)));
+        const gone = 1 - smoothstep(T.nope + 0.1, T.nope + 0.45, t);
+        cat(K.cx - 20 * s, y, s * K.pop(t, 0.05, 0.5), { jet: gone, wag: t, mouth: t < T.nope ? "grin" : "wow",
+          blink: blinkAt(t, [1.6]), rot: -0.08 * sin(t * 2) });
+        // jetpack box
+        if (gone > 0.01) {
+          const c = g();
+          c.save(); c.globalAlpha *= gone;
+          c.translate(K.cx - 20 * s, y); c.rotate(-0.08 * sin(t * 2)); c.scale(s, s);
+          K.roundRect(-115, -125, 80, 100, 18, "#B9C3D9", "#16123A", 7);
+          K.roundRect(-104, -112, 58, 22, 8, C.CORAL);
+          c.restore();
+        }
+        if (t > T.nope) {
+          K.burst(K.cx - 100 * s, y - 70 * s, t, T.nope, 90 * K.u, "#FFFFFF");
+          const k = K.pop(t, T.nope, 0.35);
+          const c = g(), r = 230 * K.u * K.S * k;
+          c.save(); c.translate(K.cx, K.cy); c.lineCap = "round";
+          for (const [col, w] of [[C.INK, 54], [C.CORAL, 36]]) {
+            c.strokeStyle = col; c.lineWidth = w * K.u;
+            c.beginPath(); c.moveTo(-r, -r); c.lineTo(r, r); c.moveTo(r, -r); c.lineTo(-r, r); c.stroke();
+          }
+          c.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("MÈO PHẢN LỰC?", t, 0.3, T.nope);
+        K.headline("CÒN HAY HƠN!", t, T.nope, T.reflex, C.CORAL);
+      } },
+
+    // 2 · the righting reflex: a super-fast flip
+    { start: T.reflex, end: T.slip,
+      draw: (t) => {
+        const s = 1.45 * K.u * K.S, x = K.cx - 20 * s, y = K.cy;
+        const f0 = T.fast;
+        const o = { head: ramp(t, f0, 0.25), front: ramp(t, f0 + 0.2, 0.3), back: ramp(t, f0 + 0.42, 0.3), wag: t };
+        o.mouth = t < f0 ? "wow" : t < f0 + 0.8 ? "flat" : "grin";
+        o.blink = blinkAt(t, [T.slip - 0.6]);
+        if (t < f0 + 0.8) speedLines(t, K.cx, 700 * K.u * K.S, 0.6);
+        spinArrow(K.cx, y, 300 * K.u * K.S, t, f0 - 0.05, f0 + 1.1, C.GOLD);
+        cat(x, y, s * K.pop(t, T.reflex, 0.4), o);
+        const [hx, hy] = headAt(x, y, s);
+        K.burst(K.cx, y, t, f0 + 0.8, 260 * K.u * K.S);
+        if (t > T.righting) K.glow(hx, hy, 150 * s, C.GOLD, 0.25 * K.fadeWindow(t, T.righting, T.slip));
+      },
+      ui: (t) => K.headline("PHẢN XẠ LẬT NGƯỜI", t, T.righting - 0.1, T.slip) },
+
+    // 3 · slips off a fence (all by itself) → eyes + inner ears sense which way is down
+    { start: T.slip, end: T.twist,
+      draw: (t) => {
+        const s = 1.25 * K.u * K.S, x = K.cx - 50 * s;
+        const fall = Easing.easeInCubic(clamp((t - T.slips) / 0.7));
+        const y = K.cy - 90 * K.u + 120 * K.u * fall + 25 * K.u * sin(t * 1.3) * fall;
+        const railY0 = K.cy - 90 * K.u + 108 * s;
+        const scroll = t < T.slips ? 0 : (t - T.slips) * 480 * K.u + 300 * K.u * fall;
+        fence(railY0 - scroll, groundY() - railY0 + 70 * K.u);
+        if (t > T.slips + 0.3) speedLines(t, K.cx, 900 * K.u * K.S, 0.55 * smoothstep(T.slips + 0.3, T.slips + 0.8, t));
+        const f = 1 - ramp(t, T.slips + 0.05, 0.65);
+        const walk = t < T.slips ? sin((t - T.slip) * 9) * 0.03 : 0;
+        cat(x + (t < T.slips ? (t - T.slip) * 40 * K.u : 0), y, s, {
+          head: f, front: f, back: f, rot: walk + 0.25 * sin(PI * clamp((t - T.slips) / 0.7)), wag: t,
+          mouth: t < T.slips ? "smile" : t < T.eyes ? "wow" : "worry", blink: blinkAt(t, [T.down + 0.3]),
+          lookY: t > T.down ? -1 : 0,
+        });
+        const [hx, hy] = headAt(x, y, s, 0);
+        if (t > T.eyes) K.glow(hx, hy - 4 * s, 120 * s, C.GOLD, 0.55 * K.fadeWindow(t, T.eyes, T.inner + 0.2, 0.2));
+        if (t > T.inner) for (const e of [-1, 1]) {
+          const ex = hx + e * 45 * s, ey = hy + 80 * s;
+          K.glow(ex, ey, 85 * s, C.CYAN, 0.75 * K.fadeWindow(t, T.inner, T.down + 0.2, 0.2));
+          const r = (35 + 25 * ((t * 1.6) % 1)) * s, c = g();
+          c.save(); c.globalAlpha *= (1 - ((t * 1.6) % 1)) * K.fadeWindow(t, T.inner, T.down + 0.2, 0.2);
+          c.strokeStyle = C.CYAN; c.lineWidth = 6 * K.u; c.beginPath(); c.arc(ex, ey, r, 0, K.TAU); c.stroke(); c.restore();
+        }
+        if (t > T.down) {
+          const k = Easing.easeOutBack(clamp((t - T.down) / 0.4));
+          const ay = K.cy + 230 * K.u * K.S;
+          K.arrow(K.cx - 230 * K.u * K.S, ay, K.cx - 230 * K.u * K.S, ay + 200 * K.u * K.S * k, 34 * K.u, C.GOLD, clamp(k));
+        }
+      },
+      ui: (t) => {
+        K.headline("ÁI, TRƯỢT RỒI!", t, T.slips, T.eyes);
+        K.headline("ĐÂU LÀ PHÍA DƯỚI?", t, T.eyes, T.twist, C.GOLD, K.P ? 78 : 72);
+        const ly = K.cy - 300 * K.u * K.S;
+        K.label("MẮT", K.cx + 150 * K.u * K.S, ly, t, T.eyes, T.inner, { size: 70, color: C.GOLD });
+        K.label("TAI TRONG", K.cx + 60 * K.u * K.S, ly, t, T.inner, T.twist, { size: 70, color: C.CYAN });
+        K.label("DƯỚI", K.cx - 30 * K.u * K.S, K.cy + 340 * K.u * K.S, t, T.down, T.twist, { size: 70, color: C.GOLD });
+      } },
+
+    // 4 · the twist: head, then front half, then back half
+    { start: T.twist, end: T.why,
+      draw: (t) => {
+        const s = 1.6 * K.u * K.S, x = K.cx - 30 * s, y = K.cy + 30 * K.u * sin(t * 1.2);
+        speedLines(t, K.cx, 950 * K.u * K.S, 0.4);
+        const h = ramp(t, T.turns, 0.55), fr = ramp(t, T.front - 0.05, 0.6), bk = ramp(t, T.back - 0.05, 0.6);
+        const bend = 0.12 * (K.bump(t, T.front - 0.05, 0.7) - K.bump(t, T.back - 0.05, 0.7));
+        cat(x, y, s, {
+          head: h, front: fr, back: bk, bend, wag: t,
+          mouth: t < T.turns ? "worry" : t < T.back + 0.5 ? "flat" : "grin",
+          blink: blinkAt(t, [T.twist + 0.4, T.why - 0.3]),
+          seam: K.fadeWindow(t, T.front - 0.2, T.back + 0.7, 0.2),
+        });
+        const [hx, hy] = headAt(x, y, s, fr);
+        spinArrow(hx, hy, 140 * s, t, T.turns - 0.05, T.turns + 0.9, C.GOLD);
+        spinArrow(x + 60 * s, y, 125 * s, t, T.front - 0.1, T.front + 0.9, C.CYAN);
+        spinArrow(x - 65 * s, y, 125 * s, t, T.back - 0.1, T.back + 0.9, C.PINK);
+        if (t > T.back + 0.5) K.burst(x, y, t, T.back + 0.5, 240 * s);
+      },
+      ui: (t) => {
+        K.headline("1. ĐẦU", t, T.turns - 0.1, T.front - 0.15);
+        K.headline("2. THÂN TRƯỚC", t, T.front - 0.1, T.back - 0.15, C.CYAN);
+        K.headline("3. THÂN SAU", t, T.back - 0.1, T.why, C.PINK);
+      } },
+
+    // 5 · why it works: super-bendy spine + tiny loose collarbone (x-ray look)
+    { start: T.why, end: T.land0,
+      bg: (t) => {
+        const c = g();
+        const grd = c.createLinearGradient(0, 0, 0, K.H);
+        grd.addColorStop(0, "#14306B"); grd.addColorStop(1, "#0B1A44");
+        c.fillStyle = grd; c.fillRect(0, 0, K.W, K.H);
+        c.strokeStyle = "rgba(120,200,255,0.12)"; c.lineWidth = 2;
+        const step = 80 * K.u;
+        for (let x = (t * 10 * K.u) % step; x < K.W; x += step) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, K.H); c.stroke(); }
+        for (let y = 0; y < K.H; y += step) { c.beginPath(); c.moveTo(0, y); c.lineTo(K.W, y); c.stroke(); }
+      },
+      draw: (t) => {
+        const s = 1.6 * K.u * K.S, x = K.cx - 30 * s, y = K.cy;
+        const wig = smoothstep(T.why + 0.2, T.spine, t);
+        const bend = (0.12 + 0.18 * smoothstep(T.spine - 0.2, T.spine + 0.3, t)) * sin((t - T.why) * 4.2) * wig;
+        cat(x, y, s * K.pop(t, T.why, 0.4), {
+          bend, wag: t, xray: smoothstep(T.why + 0.1, T.why + 0.6, t),
+          mouth: t > T.spine ? "grin" : "smile", blink: blinkAt(t, [T.collar - 0.6]),
+          collarGlow: smoothstep(T.collar - 0.1, T.collar + 0.3, t), collarSlide: t > T.collar ? sin((t - T.collar) * 7) : 0,
+        });
+      },
+      ui: (t) => {
+        K.headline("NHỜ ĐÂU?", t, T.why, T.spine - 0.1);
+        K.headline("XƯƠNG SỐNG SIÊU DẺO", t, T.spine - 0.05, T.land0, C.GOLD, K.P ? 84 : 76);
+        K.label("XƯƠNG ĐÒN LỎNG LẺO", K.cx, K.cy + 290 * K.u * K.S, t, T.collar, T.land0, { size: K.P ? 64 : 60, color: C.GOLD });
+      } },
+
+    // 6 · legs out → soft landing
+    { start: T.land0, end: T.usually,
+      draw: (t) => {
+        const s = 1.35 * K.u * K.S, x = K.cx - 30 * s;
+        const fall = clamp((t - T.land0) / (T.land - T.land0)) ** 2;
+        const yLand = groundY() - 111 * s;
+        const sq = K.bump(t, T.land, 0.4);
+        const y = lerp(yLand - 750 * K.u, yLand, fall);
+        if (t < T.land) speedLines(t, K.cx, 800 * K.u * K.S, 0.55);
+        const spread = lerp(0, 1, ramp(t, T.spreads, 0.4)) * (1 - 0.35 * smoothstep(T.land, T.land + 0.5, t));
+        cat(x, y, s, { spread, squash: sq, wag: t, mouth: t < T.land ? "smile" : "grin", blink: blinkAt(t, [T.land0 + 0.5]) });
+        if (t > T.land) for (const e of [-1, 1]) for (let i = 0; i < 3; i++) {
+          const q = clamp((t - T.land) / 0.7);
+          if (q < 1) K.disc(x + e * (200 + i * 50 + 140 * q) * s, groundY() - (10 + i * 18) * s * (1 - q * 0.3), (34 - i * 8) * s * (1 - q), "rgba(255,255,255,0.85)");
+        }
+      },
+      ui: (t) => {
+        K.headline("DANG CHÂN", t, T.spreads - 0.1, T.land - 0.1, C.CYAN);
+        K.headline("ĐÁP THẬT ÊM!", t, T.land, T.usually);
+      } },
+
+    // 7 · takeaway (same shot)
+    { start: T.usually, end: T.safe, cut: false,
+      draw: (t) => {
+        const s = 1.35 * K.u * K.S, x = K.cx - 30 * s;
+        const yLand = groundY() - 111 * s;
+        cat(x, yLand, s, { spread: 0.65, wag: t, mouth: "grin", blink: blinkAt(t, [T.usually + 1.2]) });
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * K.TAU + t * 0.8;
+          K.sparkle(K.cx + cos(a) * 380 * K.u * K.S, yLand - 30 * s + sin(a) * 200 * K.u * K.S, (18 + 8 * sin(t * 4 + i)) * K.u, "#FFF6C8");
+        }
+        K.burst(K.cx, yLand, t, T.usually, 300 * K.u * K.S);
+      },
+      ui: (t) => K.headline("THƯỜNG ĐÁP BẰNG CHÂN", t, T.usually, T.safe, C.GOLD, K.P ? 80 : 76) },
+
+    // 8 · safety: even cats can get hurt — be gentle, never drop them
+    { start: T.safe, end: T.end + 1, bg: indoorBg,
+      draw: (t) => {
+        const s = 1.25 * K.u * K.S, x = K.cx - 30 * s;
+        const seatY = K.cy + 111 * s;
+        sofa(K.cx, seatY, 0.95 * K.u * K.S);
+        cat(x, K.cy, s, { wag: t * 0.6, mouth: "smile", blink: blinkAt(t, [T.safe + 0.8, T.never + 0.9, T.end - 0.8]) });
+        const hk = K.pop(t, T.never - 0.2, 0.5);
+        const [hx, hy] = headAt(x, K.cy, s);
+        heart(hx + 20 * s, hy - 210 * s - 10 * K.u * sin(t * 3), 70 * K.u * K.S * hk * (1 + 0.06 * sin(t * 6)));
+        if (t > T.never) for (let i = 0; i < 3; i++) {
+          const q = ((t - T.never) * 0.5 + i / 3) % 1;
+          heart(K.cx - 330 * K.u * K.S + i * 330 * K.u * K.S, K.cy - 220 * K.u * K.S - q * 160 * K.u, 26 * K.u * (1 - q), withAlpha(C.PINK, 1 - q));
+        }
+      },
+      ui: (t) => K.headline("NHẸ NHÀNG NHÉ", t, T.never - 0.2, T.end + 1, C.CORAL) },
+  ];
+
+  K.run(st, SCENES, { background: K.skyBackground });
+</script></body></html>

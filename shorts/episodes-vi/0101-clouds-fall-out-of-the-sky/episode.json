@@ -1,0 +1,14 @@
+{
+  "id": "0101-clouds-fall-out-of-the-sky",
+  "lang": "vi",
+  "source": "shorts/episodes/0101-clouds-fall-out-of-the-sky",
+  "sourceVideoId": "FsSoEB3NrPE",
+  "question": "Why don't clouds fall out of the sky?",
+  "gist": "Cloud droplets are so tiny and light that rising air keeps them floating.",
+  "age": "4-6",
+  "category": "weather",
+  "hook": null,
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 39.816
+}

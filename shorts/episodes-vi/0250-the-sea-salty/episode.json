@@ -1,0 +1,14 @@
+{
+  "id": "0250-the-sea-salty",
+  "lang": "vi",
+  "source": "shorts/episodes/0250-the-sea-salty",
+  "sourceVideoId": "_ag1ag4oDYQ",
+  "question": "Why is the sea salty?",
+  "gist": "Rain slowly washes minerals from rocks into rivers, rivers carry them to the sea, and when water evaporates the salt stays behind.",
+  "age": "4-6",
+  "category": "ocean",
+  "hook": null,
+  "voice": "vi-VN-HoaiMyNeural",
+  "rate": "+0%",
+  "voiceDuration": 37.368
+}
