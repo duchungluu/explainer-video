@@ -1,0 +1,348 @@
+[
+ {
+  "i": 151,
+  "q": "How fast is Earth moving even when I'm sitting still?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Earth circles the Sun at about 30 kilometres per second and spins at up to about 1,700 km/h at the equator; we don't feel it because everything moves smoothly together."
+ },
+ {
+  "i": 152,
+  "q": "What keeps most of Earth's air from drifting away into space?",
+  "dup": "Why doesn't the air just float away into space?"
+ },
+ {
+  "i": 153,
+  "q": "Why is Mars's air so much thinner than Earth's?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Mars is small with weaker gravity, and scientists think it lost its protective magnetic field long ago, so the solar wind slowly stripped most of its air away."
+ },
+ {
+  "i": 154,
+  "q": "What clues show that rivers once flowed on Mars?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Mars has dried-up river valleys, fan-shaped deltas, smooth rounded pebbles and minerals that form in water, all signs that water once flowed across its surface long ago."
+ },
+ {
+  "i": 155,
+  "q": "Can it snow on Mars?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes, a little: Mars has thin snowfall of water ice and, in the freezing polar winters, carbon dioxide ice, though most flakes evaporate before landing."
+ },
+ {
+  "i": 156,
+  "q": "How can a dust storm cover nearly all of Mars?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Mars's thin air can still lift fine dust, and as dust warms the air it stirs stronger winds that lift even more, so some storms grow to cover the whole planet."
+ },
+ {
+  "i": 157,
+  "q": "Why can volcanoes grow so tall on Mars?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Mars has weaker gravity and its crust doesn't drift over hot spots like Earth's, so lava kept piling up in one place, building giants like Olympus Mons, about 22 km high."
+ },
+ {
+  "i": 158,
+  "q": "How long is a school day on Mars if lessons start at sunrise and end at sunset?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "A Martian day is about 24 hours 40 minutes, so a day of sunlight would last roughly 12 hours, very similar to a school day on Earth."
+ },
+ {
+  "i": 159,
+  "q": "Would a helicopter need to spin its blades faster on Mars than on Earth?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes: Mars's air is under 1% as thick as Earth's, so a helicopter's blades must spin much faster, as NASA's Ingenuity did, to push enough air down to lift off."
+ },
+ {
+  "i": 160,
+  "q": "Why do some photographs of Mars show a more orange sky than others?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Mars's sky is a dusty butterscotch-tan by day, but cameras and photo processing can change the colours, and some pictures are deliberately adjusted to look as human eyes would see."
+ },
+ {
+  "i": 161,
+  "q": "Why do Jupiter and Saturn have stripes?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Fast spin stretches their clouds into bands: lighter zones where gas rises and darker belts where it sinks, with winds blowing in opposite directions between neighbouring stripes."
+ },
+ {
+  "i": 162,
+  "q": "How can it rain inside Jupiter if there's nowhere for the rain to land?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Jupiter has no solid ground, so raindrops simply sink deeper into hotter, denser layers where they evaporate or mix back into the gas, and then the cycle can begin again."
+ },
+ {
+  "i": 163,
+  "q": "Does Jupiter give off heat of its own?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes, Jupiter radiates more heat than it gets from the Sun, mostly leftover warmth from when it formed that still leaks out as the giant planet slowly cools."
+ },
+ {
+  "i": 164,
+  "q": "Why does Saturn bulge around the middle?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Saturn spins in about 10.5 hours, and because it is made of gas and liquid rather than rock, that fast spin flings its middle outward, making it the flattest planet."
+ },
+ {
+  "i": 165,
+  "q": "Are Saturn's rings losing some of their material?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes, Saturn's gravity is slowly pulling icy ring material into its atmosphere as 'ring rain', so scientists think the rings won't last forever, though estimates of how long vary."
+ },
+ {
+  "i": 166,
+  "q": "Do any planets besides Saturn have rings?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes: Jupiter, Uranus and Neptune all have rings, though they are faint, and a few small bodies like the dwarf planets Haumea and Quaoar have rings too."
+ },
+ {
+  "i": 167,
+  "q": "Why are Uranus and Neptune called ice giants if they aren't giant snowballs?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Astronomers call water, ammonia and methane 'ices' because they were once frozen in space, but inside Uranus and Neptune they are hot, dense fluid under huge pressure, not snowballs."
+ },
+ {
+  "i": 168,
+  "q": "What gives Neptune its blue colour?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Neptune's methane gas absorbs red light and lets blue light scatter back to us, though scientists are still working out why Neptune looks a deeper blue than Uranus."
+ },
+ {
+  "i": 169,
+  "q": "How did astronomers predict where Neptune was before they saw it?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Uranus kept straying from its expected path, so Le Verrier and Adams used maths to work out where an unseen planet's gravity must be pulling, and astronomers found Neptune there in 1846."
+ },
+ {
+  "i": 170,
+  "q": "How can Neptune have fierce winds even though it gets so little sunlight?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Neptune has some internal heat and almost nothing in its gas to slow the wind, so storms can race at over 2,000 km/h; scientists are still studying exactly how it keeps going."
+ },
+ {
+  "i": 171,
+  "q": "Why does Pluto have a bright patch shaped like a heart?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The heart is a huge, bright plain of frozen nitrogen called Sputnik Planitia, sitting in a low basin where the ice collects and slowly flows and renews itself."
+ },
+ {
+  "i": 172,
+  "q": "Could snow on Pluto be made of something other than water?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes: Pluto is so cold that water ice is hard as rock, while nitrogen, methane and carbon monoxide freeze into frost and thin snow-like deposits, including methane frost on mountain tops."
+ },
+ {
+  "i": 173,
+  "q": "How can one trip around the Sun take Pluto more than 200 Earth years?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Pluto is very far from the Sun, so it has a huge path to travel and moves slowly because the Sun's pull is weak there, taking about 248 Earth years per orbit."
+ },
+ {
+  "i": 174,
+  "q": "Why do Pluto and its biggest moon circle a point between them?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Charon is so big compared with Pluto that the balance point between them lies outside Pluto, so both worlds orbit that empty point in space, like a seesaw in motion."
+ },
+ {
+  "i": 175,
+  "q": "What makes a dwarf planet different from a moon?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "A dwarf planet orbits the Sun directly, while a moon orbits a planet or another world; size alone doesn't decide it, since some moons are bigger than some dwarf planets."
+ },
+ {
+  "i": 176,
+  "q": "Can a dwarf planet have rings?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes: astronomers have found rings around the dwarf planets Haumea and Quaoar, which was a surprise because it showed that small icy worlds can have them too."
+ },
+ {
+  "i": 177,
+  "q": "Why are some distant worlds stretched out instead of nearly round?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Gravity pulls big worlds into balls, but a fast spin can stretch one, like the dwarf planet Haumea, which spins about every four hours and is shaped like an egg; small worlds can stay lumpy."
+ },
+ {
+  "i": 178,
+  "q": "What is the Kuiper Belt?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The Kuiper Belt is a huge, cold region beyond Neptune full of icy leftovers from the Solar System's birth, including Pluto and many other dwarf planets and comets."
+ },
+ {
+  "i": 179,
+  "q": "How could astronomers search for a planet much farther away than Neptune?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Astronomers look for faint, slowly moving dots in sky surveys and for odd patterns in the orbits of distant icy objects; a 'Planet Nine' is a hypothesis, not yet found."
+ },
+ {
+  "i": 180,
+  "q": "Where does the Solar System end, and is there just one way to decide?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "No single edge exists: one choice is the heliopause, where the solar wind stops (Voyager 1 crossed it in 2012), another is the far Oort Cloud, where the Sun's gravity still holds comets."
+ },
+ {
+  "i": 181,
+  "q": "Why does Earth's Moon have smooth-looking dark patches?",
+  "dup": "Why does the Moon have dark patches?"
+ },
+ {
+  "i": 182,
+  "q": "How can two craters on the Moon help scientists work out which formed first?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "When one crater overlaps another, the crater lying on top must have formed later, so scientists read the order like layers of paint, then count craters to estimate age."
+ },
+ {
+  "i": 183,
+  "q": "Why can the far side of the Moon be a quiet place to listen for radio signals from space?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "The Moon's far side always faces away from Earth, so the Moon blocks our radio noise from TV, phones and radar, giving telescopes there a much quieter place to listen."
+ },
+ {
+  "i": 184,
+  "q": "Can a moon have an atmosphere thick enough to make clouds?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes: Saturn's moon Titan has an air layer thicker than Earth's, made mostly of nitrogen, with clouds of methane that can even rain down."
+ },
+ {
+  "i": 185,
+  "q": "Why do lakes on Saturn's moon Titan contain liquid methane instead of water?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Titan is so cold, about minus 180 degrees Celsius, that water is frozen as hard as rock, while methane and ethane stay liquid, so they fill the lakes and fall as rain."
+ },
+ {
+  "i": 186,
+  "q": "How can a moon shoot water into space through cracks in its ice?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "On Saturn's moon Enceladus, an ocean under the ice stays liquid, and pressure pushes water vapour and ice grains out of cracks near the south pole as giant jets."
+ },
+ {
+  "i": 187,
+  "q": "Why are there so many volcanoes on Jupiter's moon Io?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Jupiter's gravity and its other moons keep squeezing and stretching Io, which heats its insides so much that it has hundreds of volcanoes, making it the most volcanic world known."
+ },
+ {
+  "i": 188,
+  "q": "Why can a moon get warm inside when a planet keeps squeezing and stretching it?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "As the planet's gravity stretches the moon in a changing way, the rock and ice flex and rub inside, and this friction makes heat, like bending a paperclip back and forth until it warms."
+ },
+ {
+  "i": 189,
+  "q": "Can a planet capture a passing object and make it a moon?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Yes, but it's hard: the object must lose enough energy to be caught, and scientists think Neptune's big moon Triton may have been captured from the Kuiper Belt this way."
+ },
+ {
+  "i": 190,
+  "q": "Why are Mars's moons shaped more like potatoes than balls?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Phobos and Deimos are small, so their gravity is too weak to pull rock into a ball; only bigger worlds are squeezed round, and where these two came from is still debated."
+ },
+ {
+  "i": 191,
+  "q": "Could a moon break apart and form a ring around its planet?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Yes: if a moon strays inside the Roche limit, the planet's tides can tear it apart into a ring, and scientists think Mars's moon Phobos may end that way in tens of millions of years."
+ },
+ {
+  "i": 192,
+  "q": "What are moonquakes?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Moonquakes are shakings of the Moon's ground caused by tides from Earth, temperature changes and meteorite hits, and because the Moon is so dry and quiet, they can last many minutes."
+ },
+ {
+  "i": 193,
+  "q": "Is the Moon slowly moving away from Earth?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes, about 3.8 centimetres a year, roughly as fast as fingernails grow, because tides between Earth and the Moon slowly push the Moon into a bigger orbit."
+ },
+ {
+  "i": 194,
+  "q": "What could a rock from the Moon teach us that a rock from Earth can't?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "The Moon has no weather or moving plates to erase its history, so its rocks preserve a record of the early Solar System and help date events like impacts and how the Moon formed."
+ },
+ {
+  "i": 195,
+  "q": "How could a rock from Mars end up on Earth without a spacecraft?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A big asteroid impact on Mars can blast rocks off at high speed, they drift in space for millions of years, and some then fall on Earth as Martian meteorites."
+ },
+ {
+  "i": 196,
+  "q": "Why do many craters look round even when a space rock hits at an angle?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A fast impact acts like an explosion, spreading its energy outward in all directions, so the hole is round even when the rock arrives at an angle; only very shallow hits make oval craters."
+ },
+ {
+  "i": 197,
+  "q": "What makes a comet grow a second tail?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Comets have two tails: a gas tail pushed straight away from the Sun by the solar wind, and a curved dust tail that is pushed more gently and trails along the comet's path."
+ },
+ {
+  "i": 198,
+  "q": "Why are some asteroids covered in loose rubble?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Many asteroids are 'rubble piles' of rocks broken by ancient collisions and then pulled loosely together by their own weak gravity, as spacecraft saw on Bennu and Ryugu."
+ },
+ {
+  "i": 199,
+  "q": "What can a meteorite tell us about the earliest days of the Solar System?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Some meteorites are leftover building blocks about 4.6 billion years old, so their minerals and chemistry show what the young Solar System was made of and how old it is."
+ },
+ {
+  "i": 200,
+  "q": "How can radar help scientists draw a map of a passing asteroid?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Radar dishes send radio waves to an asteroid and time the returning echoes, and the delays and frequency shifts reveal its shape, spin and surface bumps, which can be built into a 3D map."
+ }
+]

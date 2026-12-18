@@ -1,0 +1,354 @@
+[
+ {
+  "i": 201,
+  "q": "Why are some stars much bigger than others?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Stars are born from clouds of gas, and a cloud that gathers more gas makes a heavier star; how much material collects when the star forms decides its size."
+ },
+ {
+  "i": 202,
+  "q": "Do the biggest stars live the longest?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "No, the opposite: huge stars burn their fuel extremely fast and live only a few million years, while small red dwarfs sip fuel slowly and can shine for trillions of years."
+ },
+ {
+  "i": 203,
+  "q": "Why can a small star look brighter than a giant one in our sky?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "How bright a star looks depends on both how much light it gives off and how far away it is, so a small star that is close can outshine a giant that is very far."
+ },
+ {
+  "i": 204,
+  "q": "Why don't hot stars look purple, even though violet light has more energy than blue light?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Stars give off a mix of all colours, and the hottest ones peak in blue or ultraviolet; our eyes are also weak at violet, so very hot stars just look blue-white."
+ },
+ {
+  "i": 205,
+  "q": "Why doesn't the Sun look green?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "The Sun gives off all colours with a peak around green, but green mixed with every other colour adds up to white; from space it looks white and the atmosphere makes it look yellowish.",
+  "note": "Never look at the Sun directly; say so."
+ },
+ {
+  "i": 206,
+  "q": "Can a star change colour as it gets older?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes: as a star runs low on fuel it changes, for example swelling into a cool red giant, and a Sun-like star later leaves behind a hot white dwarf."
+ },
+ {
+  "i": 207,
+  "q": "What decides whether a star ends up as a white dwarf, a neutron star or a black hole?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Mostly the star's starting mass: stars like the Sun end as white dwarfs, heavier ones explode and leave neutron stars, and the very heaviest are thought to collapse into black holes."
+ },
+ {
+  "i": 208,
+  "q": "What is a white dwarf?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "A white dwarf is the small, hot, dense core left behind when a Sun-like star runs out of fuel; it is about Earth-sized and slowly cools over a very long time."
+ },
+ {
+  "i": 209,
+  "q": "How can a star smaller than Earth still have about as much mass as the Sun?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A white dwarf squeezes about a Sun's worth of material into a ball roughly the size of Earth, so it is incredibly dense; a teaspoon of it would weigh tons."
+ },
+ {
+  "i": 210,
+  "q": "What is a neutron star?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A neutron star is the super-dense core left after a big star explodes, only about 20 kilometres wide but heavier than the Sun, made mostly of tightly packed neutrons."
+ },
+ {
+  "i": 211,
+  "q": "Why do some neutron stars seem to flash like lighthouses?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Some neutron stars spin fast and send beams of radio waves out of their magnetic poles; as they spin the beam sweeps past Earth like a lighthouse, so we see regular pulses."
+ },
+ {
+  "i": 212,
+  "q": "How can a star spin hundreds of times in a second?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "When a big star's core collapses it shrinks hugely, and like a skater pulling in their arms it spins faster, so a neutron star can spin hundreds of times per second."
+ },
+ {
+  "i": 213,
+  "q": "Can one star pull material away from another?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes, in close pairs a star's gravity can pull gas off its neighbour, which streams across and forms a swirling disc around the star that receives it."
+ },
+ {
+  "i": 214,
+  "q": "How can two stars orbit so closely that they eventually merge?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Scientists think that in some close pairs, gas and gravitational waves slowly carry away orbital energy, so the stars spiral closer over millions or billions of years until they merge."
+ },
+ {
+  "i": 215,
+  "q": "What is the difference between a nova and a supernova?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A nova is a surface explosion on a white dwarf that is fed gas by a companion, and the star survives; a supernova is a far bigger blast that destroys or transforms the whole star."
+ },
+ {
+  "i": 216,
+  "q": "Could a star explode brightly enough to be seen during the day?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes, a few supernovae have been seen in daylight in history, such as the one in the year 1006, but they are rare and none has happened near us recently.",
+  "note": "Do not suggest looking at the Sun or any bright explosion without protection."
+ },
+ {
+  "i": 217,
+  "q": "What kinds of atoms are made inside stars?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Stars fuse light atoms into heavier ones: hydrogen into helium first, and heavier stars make carbon, oxygen and other elements, up to iron in the biggest stars."
+ },
+ {
+  "i": 218,
+  "q": "Could some of the atoms in my body have come from ancient stars?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes, nearly all atoms heavier than hydrogen and helium, like the carbon and oxygen in us, were made inside stars that exploded long ago and scattered them into space."
+ },
+ {
+  "i": 219,
+  "q": "Why can a cloud of gas look like a horse, a crab or a butterfly through a telescope?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Our brains like to find familiar shapes in patterns, and glowing gas clouds have uneven shapes, so we imagine animals; the names like Horsehead and Butterfly come from that."
+ },
+ {
+  "i": 220,
+  "q": "Are all the stars in a star cluster the same age?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Mostly yes, because the stars in a cluster formed together from the same cloud, so they are about the same age, though big ones die sooner than small ones."
+ },
+ {
+  "i": 221,
+  "q": "What is an exoplanet?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "An exoplanet is a planet that goes around a star other than our Sun; thousands have been found, and they come in many sizes and kinds."
+ },
+ {
+  "i": 222,
+  "q": "Why can a planet make its star wobble?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A planet and its star both orbit their shared centre of mass, so the star makes a tiny circle or wobble, which astronomers can detect and use to find the planet."
+ },
+ {
+  "i": 223,
+  "q": "Why is it so hard to take a photograph of a planet near a bright star?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A star is billions of times brighter than its planet and they look almost touching from far away, so the star's glare drowns out the planet unless it is blocked or filtered."
+ },
+ {
+  "i": 224,
+  "q": "How can scientists estimate the size of a planet they can't see directly?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "When a planet crosses in front of its star it blocks a little light, and the bigger the dip in brightness the bigger the planet."
+ },
+ {
+  "i": 225,
+  "q": "How can scientists tell whether a distant planet is rocky or more like Jupiter?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Measuring a planet's size and its mass (from the star's wobble) gives its density: dense planets are mostly rock and metal, while light, puffy ones are mostly gas like Jupiter."
+ },
+ {
+  "i": 226,
+  "q": "What can starlight passing through a planet's air tell us about that planet?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Gases in a planet's air absorb certain colours of starlight, so the missing colours in the light act like fingerprints that reveal which gases, such as water vapour, are there."
+ },
+ {
+  "i": 227,
+  "q": "What is a \"hot Jupiter\", and how did it get so close to its star?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A hot Jupiter is a giant gas planet orbiting very close to its star; scientists think many formed farther out and then moved inward, though exactly how is still debated."
+ },
+ {
+  "i": 228,
+  "q": "Does \"super-Earth\" mean a planet is a better place to live than Earth?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "No, super-Earth only means a planet bigger than Earth but smaller than Neptune; it says nothing about whether it has water, air or the right temperature for life."
+ },
+ {
+  "i": 229,
+  "q": "What would the sky look like on a planet where the Sun never sets on one side?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "This is a thought experiment about a planet locked with one side facing its star: the Sun would hang still in the sky on the day side, and the night side would be dark and cold."
+ },
+ {
+  "i": 230,
+  "q": "Could the line between day and night be the nicest place to live on that planet?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Scientists think it might be, since a thin ring between the scorching day side and frozen night side could have mild temperatures, though winds and the air would matter a lot."
+ },
+ {
+  "i": 231,
+  "q": "Could a planet be covered entirely by ocean?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Possibly, as a thought experiment: scientists think 'water worlds' could exist, with oceans far deeper than Earth's, though we have not confirmed one."
+ },
+ {
+  "i": 232,
+  "q": "Could a planet have an atmosphere made mostly of a gas we can't breathe?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes, an atmosphere could be mostly carbon dioxide like Venus and Mars, or nitrogen, or hydrogen, and Earth's air is only about one-fifth oxygen."
+ },
+ {
+  "i": 233,
+  "q": "Could clouds on a distant planet be made of tiny grains of rock?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Scientists think so on very hot planets, where rock-forming materials can evaporate on the day side and condense into clouds on the cooler side."
+ },
+ {
+  "i": 234,
+  "q": "What would a rainbow look like if its droplets weren't made of water?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "The rainbow's size depends on how much the droplets bend light, so droplets of another liquid would make a rainbow with a different size and maybe different colours; this is a thought experiment."
+ },
+ {
+  "i": 235,
+  "q": "Why doesn't being in a star's habitable zone guarantee a planet has liquid water?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "The habitable zone just means the right distance for liquid water, but a planet also needs enough air, the right amount of air pressure and water, so some planets there stay dry or frozen."
+ },
+ {
+  "i": 236,
+  "q": "Could a cold moon be a better place to look for life than the planet it orbits?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Maybe, since some icy moons like Europa and Enceladus are thought to have oceans under their ice kept warm by their planet's tugging, so life could in principle live there."
+ },
+ {
+  "i": 237,
+  "q": "What can organisms living around hot vents on Earth teach us about possible life elsewhere?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Life on Earth thrives near hot vents in the deep sea without sunlight, using chemicals as energy, which suggests life elsewhere might survive in places that seem dark and harsh."
+ },
+ {
+  "i": 238,
+  "q": "Could oxygen in a planet's atmosphere come from something other than living things?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Yes, oxygen can also be made without life, for example when sunlight splits water vapour, so scientists look for oxygen together with other clues rather than on its own."
+ },
+ {
+  "i": 239,
+  "q": "How could scientists tell whether a planet's changing colour came from seasons or something else?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Scientists would watch for a repeating yearly pattern and compare it with other explanations like dust storms or clouds, so seasons alone would not be assumed."
+ },
+ {
+  "i": 240,
+  "q": "Why might it be easier to find clues to tiny life than to spot an alien city?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Tiny life could change a planet's air in ways we can see from far away, while a city would need to give off signals we could notice, which would be very hard to spot."
+ },
+ {
+  "i": 241,
+  "q": "How do astronauts decide which way is up inside a spacecraft?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "In weightlessness there is no true up, so astronauts pick it using their body and cues: the floor and ceiling look different, and handrails and lights point one way."
+ },
+ {
+  "i": 242,
+  "q": "Why can an astronaut's face look puffy in space?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "With no gravity pulling fluids down, body fluids shift toward the head, so the face and neck can look puffy and the legs thinner."
+ },
+ {
+  "i": 243,
+  "q": "Why might an astronaut feel wobbly after returning to Earth?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "After weeks in weightlessness the balance system in the inner ear and muscles get used to no gravity, so returning to Earth's gravity can make them dizzy and wobbly."
+ },
+ {
+  "i": 244,
+  "q": "Can astronauts tell how heavy something is when it floats in front of them?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes, they can tell by pushing it: a heavy object takes more effort to start moving or stop, which is its mass, even though it has no weight in orbit."
+ },
+ {
+  "i": 245,
+  "q": "What happens when two astronauts push away from each other?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "They move in opposite directions, because pushing on someone pushes back on you; with nothing to grip, both drift apart, and the lighter astronaut moves faster."
+ },
+ {
+  "i": 246,
+  "q": "How do astronauts keep their tools from floating away?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "They use Velcro, magnets, straps, clips and tethers, and tools are often fastened to the walls or to their suits so they do not drift off."
+ },
+ {
+  "i": 247,
+  "q": "How do astronauts drink from a pouch without spilling drops everywhere?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Drinks go in sealed pouches with straws that have clips, and astronauts sip so the liquid does not float out; loose drops are caught because they stick together as blobs."
+ },
+ {
+  "i": 248,
+  "q": "How do astronauts brush their teeth without using a sink?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Astronauts use a small amount of toothpaste, brush as usual, and then swallow the foam or spit it into a towel since water would float around."
+ },
+ {
+  "i": 249,
+  "q": "How can a spacecraft turn used water into clean drinking water?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Spacecraft recycle water: machines collect used water, even urine and sweat from cabin air, then distill and filter it until it is clean enough to drink."
+ },
+ {
+  "i": 250,
+  "q": "How does a spacecraft make sure its crew has enough oxygen?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Oxygen is made onboard by splitting water into oxygen and hydrogen using electricity, and extra comes from tanks, while filters remove the carbon dioxide that the crew breathes out."
+ }
+]

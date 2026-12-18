@@ -1,0 +1,352 @@
+[
+ {
+  "i": 7,
+  "cat": "space",
+  "q": "Is the Sun a star?"
+ },
+ {
+  "i": 10,
+  "cat": "space",
+  "q": "What makes a year a year?"
+ },
+ {
+  "i": 15,
+  "cat": "space",
+  "q": "What's the difference between a comet and an asteroid?"
+ },
+ {
+  "i": 16,
+  "cat": "space",
+  "q": "What happens during a solar eclipse?"
+ },
+ {
+  "i": 19,
+  "cat": "space",
+  "q": "How do astronauts go to the toilet in space?"
+ },
+ {
+  "i": 20,
+  "cat": "space",
+  "q": "Could there be life on another planet?"
+ },
+ {
+  "i": 23,
+  "cat": "weather",
+  "q": "What are clouds made of?"
+ },
+ {
+  "i": 26,
+  "cat": "weather",
+  "q": "Where does rain come from?"
+ },
+ {
+  "i": 29,
+  "cat": "weather",
+  "q": "How does a rainbow get its colours?"
+ },
+ {
+  "i": 31,
+  "cat": "weather",
+  "q": "How do snowflakes get their shapes?"
+ },
+ {
+  "i": 33,
+  "cat": "weather",
+  "q": "How can hail fall on a warm day?"
+ },
+ {
+  "i": 35,
+  "cat": "weather",
+  "q": "How do tornadoes form?"
+ },
+ {
+  "i": 36,
+  "cat": "weather",
+  "q": "Why do hurricanes have an eye?"
+ },
+ {
+  "i": 37,
+  "cat": "weather",
+  "q": "What makes fog form close to the ground?"
+ },
+ {
+  "i": 39,
+  "cat": "weather",
+  "q": "What causes the northern and southern lights?"
+ },
+ {
+  "i": 40,
+  "cat": "weather",
+  "q": "How do meteorologists predict tomorrow's weather?"
+ },
+ {
+  "i": 41,
+  "cat": "rocks",
+  "q": "What's inside the Earth?"
+ },
+ {
+  "i": 42,
+  "cat": "rocks",
+  "q": "How do scientists know what's deep underground?"
+ },
+ {
+  "i": 45,
+  "cat": "rocks",
+  "q": "How do mountains grow?"
+ },
+ {
+  "i": 46,
+  "cat": "rocks",
+  "q": "What makes an earthquake happen?"
+ },
+ {
+  "i": 47,
+  "cat": "rocks",
+  "q": "How do people measure earthquakes?"
+ },
+ {
+  "i": 49,
+  "cat": "rocks",
+  "q": "What's the difference between magma and lava?"
+ },
+ {
+  "i": 52,
+  "cat": "rocks",
+  "q": "How does sand form?"
+ },
+ {
+  "i": 53,
+  "cat": "rocks",
+  "q": "Why are some beaches black instead of sandy yellow?"
+ },
+ {
+  "i": 54,
+  "cat": "rocks",
+  "q": "How do crystals grow inside rocks?"
+ },
+ {
+  "i": 55,
+  "cat": "rocks",
+  "q": "How do diamonds form?"
+ },
+ {
+  "i": 57,
+  "cat": "rocks",
+  "q": "How do caves form?"
+ },
+ {
+  "i": 58,
+  "cat": "rocks",
+  "q": "Why do some caves have stone spikes hanging from the ceiling?"
+ },
+ {
+  "i": 59,
+  "cat": "rocks",
+  "q": "Can continents really move?"
+ },
+ {
+  "i": 60,
+  "cat": "rocks",
+  "q": "What would happen if you could drop a ball through a tunnel across Earth?"
+ },
+ {
+  "i": 65,
+  "cat": "ocean",
+  "q": "Why is the water so dark in the deep ocean?"
+ },
+ {
+  "i": 66,
+  "cat": "ocean",
+  "q": "How do fish breathe underwater?"
+ },
+ {
+  "i": 67,
+  "cat": "ocean",
+  "q": "Do fish ever get thirsty?"
+ },
+ {
+  "i": 68,
+  "cat": "ocean",
+  "q": "Can fish sleep with their eyes open?"
+ },
+ {
+  "i": 70,
+  "cat": "ocean",
+  "q": "How do sharks find food in murky water?"
+ },
+ {
+  "i": 71,
+  "cat": "ocean",
+  "q": "Why don't whales breathe underwater like fish?"
+ },
+ {
+  "i": 72,
+  "cat": "ocean",
+  "q": "What are whales saying when they sing?"
+ },
+ {
+  "i": 73,
+  "cat": "ocean",
+  "q": "How many hearts does an octopus have?"
+ },
+ {
+  "i": 75,
+  "cat": "ocean",
+  "q": "How can a jellyfish live without a brain?"
+ },
+ {
+  "i": 78,
+  "cat": "ocean",
+  "q": "How do some sea creatures make their own light?"
+ },
+ {
+  "i": 80,
+  "cat": "ocean",
+  "q": "How do scientists explore the deepest parts of the ocean?"
+ },
+ {
+  "i": 81,
+  "cat": "earth",
+  "q": "Where does a river begin?"
+ },
+ {
+  "i": 82,
+  "cat": "earth",
+  "q": "Why do some rivers curve instead of flowing straight?"
+ },
+ {
+  "i": 83,
+  "cat": "earth",
+  "q": "How does a waterfall form?"
+ },
+ {
+  "i": 84,
+  "cat": "earth",
+  "q": "Can a river flow underground?"
+ },
+ {
+  "i": 86,
+  "cat": "earth",
+  "q": "What happens when a river meets the sea?"
+ },
+ {
+  "i": 87,
+  "cat": "earth",
+  "q": "What's the difference between a pond and a lake?"
+ },
+ {
+  "i": 88,
+  "cat": "earth",
+  "q": "Why are some lakes salty?"
+ },
+ {
+  "i": 89,
+  "cat": "earth",
+  "q": "Why does a puddle disappear even when it isn't hot outside?"
+ },
+ {
+  "i": 90,
+  "cat": "earth",
+  "q": "Where does rainwater go after it soaks into the ground?"
+ },
+ {
+  "i": 92,
+  "cat": "earth",
+  "q": "How does water get into the tap?"
+ },
+ {
+  "i": 94,
+  "cat": "earth",
+  "q": "Why do lakes freeze at the top first?"
+ },
+ {
+  "i": 95,
+  "cat": "earth",
+  "q": "How do fish survive beneath a frozen lake?"
+ },
+ {
+  "i": 96,
+  "cat": "earth",
+  "q": "Why can a full bottle crack if the water inside freezes?"
+ },
+ {
+  "i": 98,
+  "cat": "earth",
+  "q": "Why do icebergs have so much ice underwater?"
+ },
+ {
+  "i": 100,
+  "cat": "earth",
+  "q": "Could the water I drink today have once passed through a dinosaur?"
+ },
+ {
+  "i": 101,
+  "cat": "plants",
+  "q": "How does a seed know which way to grow?"
+ },
+ {
+  "i": 102,
+  "cat": "plants",
+  "q": "What wakes a seed up underground?"
+ },
+ {
+  "i": 104,
+  "cat": "plants",
+  "q": "How do plants make food from sunlight?"
+ },
+ {
+  "i": 105,
+  "cat": "plants",
+  "q": "Do plants breathe?"
+ },
+ {
+  "i": 106,
+  "cat": "plants",
+  "q": "Why do leaves change colour in autumn?"
+ },
+ {
+  "i": 107,
+  "cat": "plants",
+  "q": "Why do some trees keep their leaves in winter?"
+ },
+ {
+  "i": 108,
+  "cat": "plants",
+  "q": "How does water travel to the top of a tall tree?"
+ },
+ {
+  "i": 110,
+  "cat": "plants",
+  "q": "Why do sunflowers turn towards the light?"
+ },
+ {
+  "i": 111,
+  "cat": "plants",
+  "q": "Why do some plants grow thorns?"
+ },
+ {
+  "i": 112,
+  "cat": "plants",
+  "q": "How do cacti survive without much rain?"
+ },
+ {
+  "i": 114,
+  "cat": "plants",
+  "q": "How do fruits help plants spread their seeds?"
+ },
+ {
+  "i": 115,
+  "cat": "plants",
+  "q": "Why do dandelion seeds look like tiny parachutes?"
+ },
+ {
+  "i": 117,
+  "cat": "plants",
+  "q": "Can plants sense when they're being touched?"
+ },
+ {
+  "i": 118,
+  "cat": "plants",
+  "q": "Are mushrooms plants?"
+ }
+]

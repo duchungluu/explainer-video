@@ -1,0 +1,461 @@
+[
+ {
+  "i": 219,
+  "q": "How do animals find new homes after a wildfire?",
+  "cat": "animals",
+  "age": "4-6",
+  "gist": "Animals flee, hide in burrows or water, or survive underground; as plants regrow, they return from unburned nearby areas, following new food and shelter."
+ },
+ {
+  "i": 220,
+  "q": "Why is it helpful to have many kinds of living things in one place?",
+  "cat": "animals",
+  "age": "8-10",
+  "gist": "Different species do different jobs like pollinating, recycling and feeding others, so a varied place stays healthy and recovers better if one kind disappears."
+ },
+ {
+  "i": 221,
+  "q": "Why does my heart beat faster when I run?",
+  "cat": "body",
+  "age": "4-6",
+  "gist": "Working muscles need more oxygen and energy, so the brain makes the heart pump faster to send more oxygen-rich blood around the body."
+ },
+ {
+  "i": 224,
+  "q": "How do my lungs fill with air?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "The diaphragm pulls down and rib muscles lift the ribs, making the chest bigger; air pressure inside drops, so air rushes in."
+ },
+ {
+  "i": 227,
+  "q": "Where does my food go after I swallow it?",
+  "cat": "body",
+  "age": "4-6",
+  "gist": "Muscles squeeze it down the food pipe to the stomach, where acid and churning break it up, then the intestines absorb nutrients and the leftovers leave."
+ },
+ {
+  "i": 229,
+  "q": "Why do people fart?",
+  "cat": "body",
+  "age": "4-6",
+  "gist": "Gut bacteria break down food we can't digest and make gas, and we also swallow some air; the gas has to come out."
+ },
+ {
+  "i": 230,
+  "q": "How does my body know when I need the toilet?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Stretch sensors in the walls of the bladder and bowel send signals to the brain as they fill, which we feel as needing to go."
+ },
+ {
+  "i": 236,
+  "q": "How do muscles pull my bones to make me move?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Muscles contract and shorten, tugging on bones through tendons so bones act like levers around joints; muscles can only pull, so they work in opposing pairs."
+ },
+ {
+  "i": 237,
+  "q": "Why do bruises change colour?",
+  "cat": "body",
+  "age": "4-6",
+  "gist": "Blood leaks under the skin, and as the body breaks it down the colour shifts from red/purple to blue, green, then yellow-brown before fading."
+ },
+ {
+  "i": 238,
+  "q": "How does a scrape turn into a scab?",
+  "cat": "body",
+  "age": "4-6",
+  "gist": "Platelets and sticky proteins clot the blood into a plug that dries into a scab, protecting the skin growing back underneath."
+ },
+ {
+  "i": 239,
+  "q": "Why do skin, hair and eyes come in different colours?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "A pigment called melanin gives colour; how much and what type you make is set by your genes, so more melanin means darker colouring."
+ },
+ {
+  "i": 241,
+  "q": "How do my eyes focus on things near and far away?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Tiny muscles change the shape of the eye's lens, making it fatter to see close things and flatter to see far things, so light focuses sharply."
+ },
+ {
+  "i": 242,
+  "q": "Why do my pupils get bigger in the dark?",
+  "dup": "Why do the black dots in our eyes get smaller in bright light?"
+ },
+ {
+  "i": 243,
+  "q": "Why can't I see colours well in dim light?",
+  "dup": "Why do colours look grey in the dark?"
+ },
+ {
+  "i": 245,
+  "q": "Why do my eyes sometimes turn red in photos?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "The flash is so quick that pupils don't have time to shrink, so light bounces off the blood-rich back of the eye and into the camera."
+ },
+ {
+  "i": 246,
+  "q": "How do glasses make things less blurry?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Glasses have curved lenses that bend light so it focuses exactly on the retina, instead of falling slightly in front of or behind it."
+ },
+ {
+  "i": 247,
+  "q": "How can two people see different colours in the same picture?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "People's eye cells for colour can differ (colour blindness is fairly common), so some colours look alike to them; brains may also interpret colours slightly differently."
+ },
+ {
+  "i": 249,
+  "q": "How do my ears tell which way a sound came from?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "Sound reaches the nearer ear a tiny bit sooner and louder, and the brain compares these small differences to work out the direction."
+ },
+ {
+  "i": 251,
+  "q": "What makes me feel dizzy after spinning?",
+  "dup": "Why do we get dizzy when we spin around?"
+ },
+ {
+  "i": 252,
+  "q": "How can I touch my nose with my eyes closed?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Sensors in muscles and joints constantly tell your brain where your body parts are, a sense called proprioception, so you know where your nose is without looking."
+ },
+ {
+  "i": 253,
+  "q": "Why does food taste different when I have a blocked nose?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Most of what we call taste is actually smell; a blocked nose stops food smells reaching the nose's sensors, leaving only basic tastes from the tongue."
+ },
+ {
+  "i": 255,
+  "q": "Why does mint make my mouth feel cool?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Mint contains menthol, which activates the nerves that sense cold, so the brain feels coolness even though the temperature hasn't changed."
+ },
+ {
+  "i": 256,
+  "q": "Why does sour food make my face scrunch up?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Sour comes from acid, and the brain responds to that strong taste with a face-scrunching reflex; scientists think it may be protective."
+ },
+ {
+  "i": 259,
+  "q": "Why are my fingertips more sensitive than my elbow?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "Fingertips have many more touch sensors packed closely together, and more of the brain is devoted to processing them, so they feel fine detail."
+ },
+ {
+  "i": 260,
+  "q": "Can humans learn to find things using echoes?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "Yes, some people, especially blind people, learn to click their tongue and listen to the echoes to sense objects nearby; it takes lots of practice."
+ },
+ {
+  "i": 261,
+  "q": "What does my brain do while I sleep?",
+  "cat": "brain",
+  "age": "6-8",
+  "gist": "The brain stays busy, cycling through light, deep and dreaming sleep; scientists think it sorts memories, clears waste and helps the body repair itself."
+ },
+ {
+  "i": 262,
+  "q": "Why do we dream?",
+  "cat": "brain",
+  "age": "8-10",
+  "gist": "Scientists aren't sure why we dream; ideas include sorting memories and processing feelings, and most vivid dreams happen in REM sleep."
+ },
+ {
+  "i": 264,
+  "q": "Why does seeing someone yawn make me want to yawn?",
+  "dup": "Why is yawning catching?"
+ },
+ {
+  "i": 265,
+  "q": "How does my body know when it's bedtime?",
+  "dup": "Why do we get sleepy at night?"
+ },
+ {
+  "i": 266,
+  "q": "Why can travelling to another time zone make me feel sleepy at lunch?",
+  "cat": "brain",
+  "age": "8-10",
+  "gist": "Your body clock is still set to your old time zone, so it tells you to sleep when it's lunchtime locally, a feeling called jet lag."
+ },
+ {
+  "i": 267,
+  "q": "Why do I sometimes jolt just as I'm falling asleep?",
+  "cat": "brain",
+  "age": "8-10",
+  "gist": "It's called a hypnic jerk and is common and harmless; scientists aren't certain why, but it may be a glitch as muscles relax and the brain misreads it."
+ },
+ {
+  "i": 268,
+  "q": "How does my brain remember a song?",
+  "dup": "Why is it easy to remember songs?"
+ },
+ {
+  "i": 271,
+  "q": "How do I get better at something when I practise?",
+  "dup": "Why does practice make us better at things?"
+ },
+ {
+  "i": 272,
+  "q": "Why is it hard to tickle myself?",
+  "dup": "Why can't we tickle ourselves?"
+ },
+ {
+  "i": 273,
+  "q": "Why do I get butterflies in my stomach when I'm nervous?",
+  "dup": "Why do we get butterflies in our tummy when nervous?"
+ },
+ {
+  "i": 274,
+  "q": "Why do my cheeks go red when I'm embarrassed?",
+  "dup": "Why do we blush when we feel embarrassed?"
+ },
+ {
+  "i": 276,
+  "q": "Why can laughter spread through a room?",
+  "cat": "brain",
+  "age": "8-10",
+  "gist": "Laughter is a social signal that our brains tend to copy from others, so hearing it triggers our own laughing; scientists think this helps people bond."
+ },
+ {
+  "i": 277,
+  "q": "Why does time seem to fly when I'm having fun?",
+  "cat": "brain",
+  "age": "6-8",
+  "gist": "When you're absorbed in something fun, you pay less attention to the passing time, so the brain notes fewer moments and time feels shorter."
+ },
+ {
+  "i": 278,
+  "q": "Why do I forget what I was going to say when someone interrupts me?",
+  "cat": "brain",
+  "age": "8-10",
+  "gist": "Working memory holds thoughts briefly and fragilely, so when an interruption pulls your attention away the thought can fade before you return."
+ },
+ {
+  "i": 279,
+  "q": "Why do some people use their left hand more than their right?",
+  "cat": "brain",
+  "age": "8-10",
+  "gist": "Handedness is shaped mainly by genes and early brain development; about one in ten people is left-handed, but scientists don't know the exact causes."
+ },
+ {
+  "i": 280,
+  "q": "Does my brain get tired when I concentrate for a long time?",
+  "dup": "Why does thinking hard make us tired?"
+ },
+ {
+  "i": 281,
+  "q": "What are germs, and are all microbes harmful?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Germs are tiny living things (and virus particles) called microbes; most microbes are harmless or helpful, like the gut bacteria that help digest food, and only a few cause illness."
+ },
+ {
+  "i": 282,
+  "q": "Why can't I see bacteria without a microscope?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Bacteria are around a thousandth of a millimetre long, far too small for our eyes to make out, so we need a microscope to magnify them."
+ },
+ {
+  "i": 283,
+  "q": "What's the difference between a bacterium and a virus?",
+  "cat": "body",
+  "age": "10-14",
+  "gist": "Bacteria are living single cells that can multiply on their own, while viruses are much smaller and must get inside a cell to copy themselves; antibiotics only work on bacteria."
+ },
+ {
+  "i": 285,
+  "q": "Why do some germs make me feel ill?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Some germs multiply in our body and release harmful chemicals or damage cells, and many symptoms like fever and cough are also our immune system fighting back."
+ },
+ {
+  "i": 287,
+  "q": "Why does my nose make extra mucus when I have a cold?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "The lining of the nose makes extra mucus to trap and flush out the virus, and swollen blood vessels in the nose add to the stuffiness."
+ },
+ {
+  "i": 288,
+  "q": "Why do I sometimes get a fever when I'm ill?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "The immune system raises body temperature on purpose, since many germs grow poorly when it's hotter and our defence cells work better."
+ },
+ {
+  "i": 289,
+  "q": "What do white blood cells do?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "White blood cells patrol the body, find and destroy germs, and some remember them so the body can fight them faster next time."
+ },
+ {
+  "i": 290,
+  "q": "How do vaccines help my body recognise a germ?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "A vaccine shows the immune system a harmless piece or weakened version of a germ, so it makes antibodies and memory cells ready to fight the real one."
+ },
+ {
+  "i": 291,
+  "q": "Why don't antibiotics work on a cold?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "Colds are caused by viruses, and antibiotics only kill bacteria, so they do nothing against a cold."
+ },
+ {
+  "i": 292,
+  "q": "Why are some people allergic to pollen or peanuts?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "In allergies the immune system wrongly treats a harmless thing like pollen or peanut protein as a threat and overreacts, releasing chemicals such as histamine; why it happens to some people isn't fully understood.",
+  "note": "Never test for allergies by trying suspect foods; allergy checks should be done by a doctor, and severe reactions need emergency help."
+ },
+ {
+  "i": 293,
+  "q": "How do teeth get cavities?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Bacteria on teeth feed on sugar and make acid that slowly dissolves the hard enamel, creating holes called cavities."
+ },
+ {
+  "i": 294,
+  "q": "How does fluoride help protect my teeth?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "Fluoride makes tooth enamel stronger and more resistant to acid, and helps repair tiny early damage."
+ },
+ {
+  "i": 295,
+  "q": "Why does my body need water?",
+  "cat": "body",
+  "age": "4-6",
+  "gist": "Our bodies are mostly water, and we need it for blood, cooling by sweating, moving nutrients and carrying away waste."
+ },
+ {
+  "i": 296,
+  "q": "Why does what I eat matter for growing?",
+  "cat": "body",
+  "age": "6-8",
+  "gist": "Food gives the body energy and building materials such as protein and calcium to make bones, muscles and a working brain as you grow."
+ },
+ {
+  "i": 297,
+  "q": "Why do muscles sometimes feel sore the day after exercise?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "Hard or unusual exercise causes tiny tears in muscle fibres, and the body repairs them stronger; the soreness is not caused by leftover lactic acid."
+ },
+ {
+  "i": 298,
+  "q": "Why do kids sometimes grow faster for a while?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "Growth is controlled by hormones and genes, with fast growth spurts in early childhood and puberty."
+ },
+ {
+  "i": 299,
+  "q": "Why does my voice change as I grow up?",
+  "cat": "body",
+  "age": "8-10",
+  "gist": "At puberty, hormones make the voice box and vocal cords longer and thicker, so they vibrate more slowly and the voice gets deeper."
+ },
+ {
+  "i": 301,
+  "q": "Why does a ball fall when I drop it?",
+  "dup": "Why do things fall down and not up?"
+ },
+ {
+  "i": 302,
+  "q": "Does a heavy ball always fall faster than a light one?",
+  "cat": "forces",
+  "age": "6-8",
+  "gist": "No: gravity speeds up heavy and light things equally, so similar-shaped objects land together; air resistance only slows light, spread-out things more."
+ },
+ {
+  "i": 303,
+  "q": "Why does a flat piece of paper fall more slowly than a scrunched-up ball?",
+  "cat": "forces",
+  "age": "6-8",
+  "gist": "A flat sheet has a big surface that catches lots of air, giving more air resistance than a compact ball, so it falls slowly."
+ },
+ {
+  "i": 305,
+  "q": "Why do I slide farther in socks than in trainers?",
+  "dup": "Why do I slide in socks on a smooth floor?"
+ },
+ {
+  "i": 307,
+  "q": "Why do I lean forwards when a bus stops suddenly?",
+  "cat": "forces",
+  "age": "6-8",
+  "gist": "Your body wants to keep moving forward because of inertia, so when the bus slows, you keep going and seem to lean forwards."
+ },
+ {
+  "i": 309,
+  "q": "Why can a bicycle be easier to balance when it's moving?",
+  "dup": "Why does a bicycle stay up when it moves but fall when it stops?"
+ },
+ {
+  "i": 313,
+  "q": "Why is it harder to run through water than through air?",
+  "cat": "forces",
+  "age": "6-8",
+  "gist": "Water is about 800 times denser than air, so you have to push a lot more material out of the way and it pushes back much harder."
+ },
+ {
+  "i": 315,
+  "q": "How does a kite stay in the sky?",
+  "dup": "Why can kites fly?"
+ },
+ {
+  "i": 316,
+  "q": "Why does a swing go higher if I move my legs at the right time?",
+  "cat": "forces",
+  "age": "8-10",
+  "gist": "Pushing at the right time in each swing adds a little energy every time, like a well-timed push, so the swing goes higher."
+ },
+ {
+  "i": 317,
+  "q": "Why does a spinning skater speed up by pulling their arms in?",
+  "dup": "Why do ice skaters spin faster when they pull their arms in?"
+ },
+ {
+  "i": 319,
+  "q": "How can a roller coaster go upside down without falling off the track?",
+  "cat": "forces",
+  "age": "10-14",
+  "gist": "At the top of the loop, the cars' speed keeps them moving along the curve and pressing into the track, so the track holds them on instead of letting them drop."
+ },
+ {
+  "i": 320,
+  "q": "Why does a balloon zoom away when I let go of it?",
+  "cat": "forces",
+  "age": "4-6",
+  "gist": "Air rushes out the back of the balloon, and the escaping air pushes the balloon the opposite way, as every push has an equal push back."
+ }
+]

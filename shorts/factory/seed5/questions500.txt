@@ -1,0 +1,527 @@
+# 500 kid-science questions supplied by the owner (2026-12-18). "## <bank category>" lines map each
+# source section onto the bank's 20 categories (source section name in the comment).
+## space  # 1. Space, stars and planets
+Why does the Moon seem to follow me?
+Why does the Moon change shape?
+Why can I sometimes see the Moon during the day?
+What would it be like to jump on the Moon?
+Why are there craters on the Moon?
+Why do stars twinkle?
+Is the Sun a star?
+Why does the Sun look bigger than other stars?
+Why do we have day and night?
+What makes a year a year?
+Why does Earth have seasons?
+Why does Saturn have rings?
+Why is Mars red?
+What is a shooting star?
+What’s the difference between a comet and an asteroid?
+What happens during a solar eclipse?
+What is a black hole?
+Why do astronauts float?
+How do astronauts go to the toilet in space?
+Could there be life on another planet?
+## weather  # 2. Weather and the sky
+Why is the sky blue?
+Why do sunsets turn pink and orange?
+What are clouds made of?
+Why don’t clouds fall out of the sky?
+Why do some clouds turn dark before it rains?
+Where does rain come from?
+Why do we see lightning before we hear thunder?
+How does lightning zigzag across the sky?
+How does a rainbow get its colours?
+Why do we sometimes see two rainbows?
+How do snowflakes get their shapes?
+Why do snowflakes have six sides?
+How can hail fall on a warm day?
+What makes the wind blow?
+How do tornadoes form?
+Why do hurricanes have an eye?
+What makes fog form close to the ground?
+Why is grass sometimes wet when it hasn’t rained?
+What causes the northern and southern lights?
+How do meteorologists predict tomorrow’s weather?
+## rocks  # 3. Rocks, volcanoes and the Earth
+What’s inside the Earth?
+How do scientists know what’s deep underground?
+Why is Earth round instead of flat?
+Why don’t people on the other side of Earth fall off?
+How do mountains grow?
+What makes an earthquake happen?
+How do people measure earthquakes?
+Why do volcanoes erupt?
+What’s the difference between magma and lava?
+How can a volcano make a new island?
+Why are some rocks full of holes?
+How does sand form?
+Why are some beaches black instead of sandy yellow?
+How do crystals grow inside rocks?
+How do diamonds form?
+Why do some rocks have stripes?
+How do caves form?
+Why do some caves have stone spikes hanging from the ceiling?
+Can continents really move?
+What would happen if you could drop a ball through a tunnel across Earth?
+## ocean  # 4. Oceans and sea creatures
+Why is the sea salty?
+Why does the ocean look blue from far away but clear in a glass?
+What makes waves roll onto the beach?
+Why does the tide go in and out?
+Why is the water so dark in the deep ocean?
+How do fish breathe underwater?
+Do fish ever get thirsty?
+Can fish sleep with their eyes open?
+Why do some fish swim together in huge groups?
+How do sharks find food in murky water?
+Why don’t whales breathe underwater like fish?
+What are whales saying when they sing?
+How many hearts does an octopus have?
+How does an octopus change colour so quickly?
+How can a jellyfish live without a brain?
+Can a starfish grow back a lost arm?
+How does a seahorse dad carry his babies?
+How do some sea creatures make their own light?
+Are corals animals, plants or rocks?
+How do scientists explore the deepest parts of the ocean?
+## earth  # 5. Rivers, lakes and ice
+Where does a river begin?
+Why do some rivers curve instead of flowing straight?
+How does a waterfall form?
+Can a river flow underground?
+How does a river carve a canyon?
+What happens when a river meets the sea?
+What’s the difference between a pond and a lake?
+Why are some lakes salty?
+Why does a puddle disappear even when it isn’t hot outside?
+Where does rainwater go after it soaks into the ground?
+How can water shoot up from a geyser?
+How does water get into the tap?
+Why does ice float?
+Why do lakes freeze at the top first?
+How do fish survive beneath a frozen lake?
+Why can a full bottle crack if the water inside freezes?
+How can a glacier move if it’s made of solid ice?
+Why do icebergs have so much ice underwater?
+Why does salt help melt ice on roads?
+Could the water I drink today have once passed through a dinosaur?
+## plants  # 6. Plants, trees and fungi
+How does a seed know which way to grow?
+What wakes a seed up underground?
+Why are most leaves green?
+How do plants make food from sunlight?
+Do plants breathe?
+Why do leaves change colour in autumn?
+Why do some trees keep their leaves in winter?
+How does water travel to the top of a tall tree?
+How can tree rings tell us a tree’s age?
+Why do sunflowers turn towards the light?
+Why do some plants grow thorns?
+How do cacti survive without much rain?
+Why do some flowers smell lovely and others smell rotten?
+How do fruits help plants spread their seeds?
+Why do dandelion seeds look like tiny parachutes?
+How does a Venus flytrap know when to snap shut?
+Can plants sense when they’re being touched?
+Are mushrooms plants?
+Why do mushrooms sometimes grow in a circle?
+Why do some flowers open only at night?
+## bugs  # 7. Insects, spiders and other tiny creatures
+Why is a spider not an insect?
+Why don’t spiders usually get stuck in their own webs?
+How do ants find their way back home?
+Why do ants walk in lines?
+How do bees make honey?
+Why do bees dance?
+How does a caterpillar turn into a butterfly?
+Why do some moths fly towards lights?
+How do fireflies light up without getting hot?
+How can a fly walk on the ceiling?
+Why do mosquitoes bite some people more than others?
+How do crickets make their chirping sound?
+Why do cicadas spend years underground?
+How do dragonflies hover in the air?
+Why do water striders stay on top of a pond?
+Why do snails leave a slimy trail?
+Why do earthworms come out after rain?
+How does a stick insect hide in plain sight?
+Why do ladybirds have spots?
+How do termites build such tall mounds?
+## animals  # 8. Mammals and pets
+Why do cats purr?
+Why do cats have whiskers?
+How can cats turn around in mid-air?
+Why can dogs smell things we can’t?
+Why do dogs pant when they’re hot?
+Does a wagging tail always mean a dog is happy?
+Why do rabbits thump their feet?
+Why do hamsters stuff food into their cheeks?
+How do squirrels find the nuts they buried?
+Why do some animals hibernate?
+How do bats find food in the dark?
+How do elephants use their trunks?
+Why are giraffes’ tongues so dark?
+Why do zebras have stripes?
+Why is a polar bear’s skin dark under its fur?
+How does a kangaroo joey find its way into the pouch?
+Why do sloths move so slowly?
+How do beavers build dams that hold back water?
+Why do pandas eat so much bamboo?
+How can a platypus be a mammal if it lays eggs?
+## birds  # 9. Birds, reptiles and amphibians
+How do birds stay up in the air?
+How do feathers keep birds warm?
+Why do some birds fly in a V shape?
+How do migrating birds know where to go?
+Why can penguins swim but not fly?
+How do hummingbirds fly backwards?
+Why are flamingos pink?
+How can owls fly so quietly?
+Why do woodpeckers peck trees?
+How do parrots copy human words?
+Why do different birds have different beaks?
+How does a chick breathe inside an egg?
+Why do snakes shed their skin?
+Why do snakes flick their tongues?
+Why do lizards lie in the sun?
+Why do chameleons change colour?
+Can a turtle crawl out of its shell?
+How do tadpoles turn into frogs?
+Why do frogs croak after rain?
+How can some frogs survive being partly frozen?
+## dinosaurs  # 10. Dinosaurs, fossils and evolution
+How do bones turn into fossils?
+Why don’t most animals become fossils?
+How do scientists work out how old a fossil is?
+How do scientists find fossils without breaking them?
+What can a fossil footprint tell us?
+How do we know what dinosaurs ate?
+How do scientists guess what colour a dinosaur was?
+Did any dinosaurs have feathers?
+Did dinosaurs really roar like they do in films?
+Why did some dinosaurs grow so big?
+Could a dinosaur fit in my classroom?
+Did humans and dinosaurs ever live at the same time?
+Are birds really living dinosaurs?
+Why aren’t pterosaurs called dinosaurs?
+What happened to the dinosaurs that aren’t birds?
+How did some animals survive when so many dinosaurs died out?
+What animal alive today is most closely related to mammoths?
+Why did some ancient animals have sabre-shaped teeth?
+Why might an animal that lives in dark caves lose its eyesight over many generations?
+How do scientists tell whether two animals share an ancestor?
+## animals  # 11. Animal habitats and relationships
+What makes a place a good home for an animal?
+Why do deserts have cold nights?
+How do desert animals find enough water?
+Why are there so many different species in rainforests?
+Why are there so few tall trees in the Arctic tundra?
+What is a food chain?
+Why is a food web more like a spider’s web than a chain?
+What happens when a predator disappears from an area?
+Why do some animals pretend to be dead?
+Why do some harmless animals look like dangerous ones?
+How does camouflage work if an animal moves?
+Why are some animals brightly coloured instead of hiding?
+Why do some animals hunt at night?
+How do plants and their pollinators help each other?
+Why do tiny fish clean the teeth of larger fish?
+Why do clownfish live among stinging tentacles?
+What happens to fallen leaves on a forest floor?
+Why can an animal cause problems when it moves to a new habitat?
+How do animals find new homes after a wildfire?
+Why is it helpful to have many kinds of living things in one place?
+## body  # 12. The human body
+Why does my heart beat faster when I run?
+Why is blood red?
+Why do the veins in my wrist look blue?
+How do my lungs fill with air?
+Why do I hiccup?
+Why does my tummy rumble?
+Where does my food go after I swallow it?
+What makes people burp?
+Why do people fart?
+How does my body know when I need the toilet?
+Why do I have a belly button?
+Why do babies lose their first teeth?
+Why do fingers wrinkle in the bath?
+How do my bones grow as I get taller?
+Why do I have fingerprints?
+How do muscles pull my bones to make me move?
+Why do bruises change colour?
+How does a scrape turn into a scab?
+Why do skin, hair and eyes come in different colours?
+Why do we sweat when we’re hot?
+## body  # 13. Senses and perception
+How do my eyes focus on things near and far away?
+Why do my pupils get bigger in the dark?
+Why can’t I see colours well in dim light?
+Why do I see spots after a bright flash?
+Why do my eyes sometimes turn red in photos?
+How do glasses make things less blurry?
+How can two people see different colours in the same picture?
+Why does a pencil look bent in a glass of water?
+How do my ears tell which way a sound came from?
+Why do my ears pop on a plane?
+What makes me feel dizzy after spinning?
+How can I touch my nose with my eyes closed?
+Why does food taste different when I have a blocked nose?
+Why does spicy food feel hot even when it’s cold?
+Why does mint make my mouth feel cool?
+Why does sour food make my face scrunch up?
+Why do I stop noticing a smell after a while?
+Why does a metal spoon feel colder than a wooden one in the same room?
+Why are my fingertips more sensitive than my elbow?
+Can humans learn to find things using echoes?
+## brain  # 14. The brain, sleep and feelings
+What does my brain do while I sleep?
+Why do we dream?
+Why do I forget some dreams as soon as I wake up?
+Why does seeing someone yawn make me want to yawn?
+How does my body know when it’s bedtime?
+Why can travelling to another time zone make me feel sleepy at lunch?
+Why do I sometimes jolt just as I’m falling asleep?
+How does my brain remember a song?
+Why do songs get stuck in my head?
+Why can a smell bring back an old memory?
+How do I get better at something when I practise?
+Why is it hard to tickle myself?
+Why do I get butterflies in my stomach when I’m nervous?
+Why do my cheeks go red when I’m embarrassed?
+Why do I cry when I’m sad, happy or frustrated?
+Why can laughter spread through a room?
+Why does time seem to fly when I’m having fun?
+Why do I forget what I was going to say when someone interrupts me?
+Why do some people use their left hand more than their right?
+Does my brain get tired when I concentrate for a long time?
+## body  # 15. Germs, health and growing up
+What are germs, and are all microbes harmful?
+Why can’t I see bacteria without a microscope?
+What’s the difference between a bacterium and a virus?
+How does soap help wash germs off my hands?
+Why do some germs make me feel ill?
+Why do I sneeze?
+Why does my nose make extra mucus when I have a cold?
+Why do I sometimes get a fever when I’m ill?
+What do white blood cells do?
+How do vaccines help my body recognise a germ?
+Why don’t antibiotics work on a cold?
+Why are some people allergic to pollen or peanuts?
+How do teeth get cavities?
+How does fluoride help protect my teeth?
+Why does my body need water?
+Why does what I eat matter for growing?
+Why do muscles sometimes feel sore the day after exercise?
+Why do kids sometimes grow faster for a while?
+Why does my voice change as I grow up?
+Why do some people get freckles in the sun?
+## forces  # 16. Forces and motion
+Why does a ball fall when I drop it?
+Does a heavy ball always fall faster than a light one?
+Why does a flat piece of paper fall more slowly than a scrunched-up ball?
+How does a parachute slow someone down?
+Why do I slide farther in socks than in trainers?
+Why do tyres have grooves?
+Why do I lean forwards when a bus stops suddenly?
+Why does a spinning top stay upright for a while?
+Why can a bicycle be easier to balance when it’s moving?
+Why does a ball bounce lower each time?
+Why can a big steel ship float when a steel coin sinks?
+Why is it easier to float in salty water?
+Why is it harder to run through water than through air?
+What makes a boomerang come back?
+How does a kite stay in the sky?
+Why does a swing go higher if I move my legs at the right time?
+Why does a spinning skater speed up by pulling their arms in?
+Why do I feel heavier for a moment when a lift starts going up?
+How can a roller coaster go upside down without falling off the track?
+Why does a balloon zoom away when I let go of it?
+## light  # 17. Light, colour and shadows
+What is light?
+Why can I see through glass but not through wood?
+How does a mirror make a reflection?
+Why can I sometimes see my reflection in a window?
+Why do shadows change length during the day?
+Why do some shadows have fuzzy edges?
+Can a shadow have a colour?
+Why does white light split into colours through a prism?
+Why does a red shirt look red?
+Why do paint colours mix differently from coloured lights?
+Why do bubbles shimmer with rainbow colours?
+Why can a wet pavement look darker than a dry one?
+How does a magnifying glass make letters look bigger?
+How does a camera make a picture?
+Why do my face and the room look different in a curved spoon?
+How does a kaleidoscope make so many patterns?
+Why does a hot road sometimes look wet from far away?
+Why do some stickers glow after the lights go off?
+What makes laser light different from torchlight?
+Why can looking at the Sun hurt my eyes?
+## sound  # 18. Sound and music
+What has to move for a sound to happen?
+Why can’t sound travel through empty space?
+Why can I hear sounds under water?
+What makes one sound high and another low?
+What makes a sound loud?
+Why does a drum sound different from a guitar?
+Why does a shorter guitar string usually make a higher note?
+Why do different voices sound different?
+Why does my voice sound strange in a recording?
+How does an echo happen?
+Why does an empty room sound louder than a room with furniture?
+Why does a siren sound different as it passes me?
+Why can I sometimes feel a bass note in my chest?
+How do speakers turn electricity into sound?
+How do noise-cancelling headphones make things quieter?
+Why can dogs hear whistles that people can’t?
+Why does a seashell sound like the ocean when I hold it to my ear?
+How can a string carry sound between two cups?
+Why does blowing across a bottle make a note?
+Why do guitar notes sound different when I pluck and when I strum?
+## materials  # 19. Matter and materials
+What is an atom?
+Is air made of stuff even though I can’t see it?
+What makes solids, liquids and gases different?
+Can something go straight from a solid to a gas?
+Why does steam sometimes look like a white cloud?
+Why do bubbles usually make round shapes?
+Why do oil and water separate?
+Where does sugar go when it dissolves?
+Why is it harder to open a jar with wet hands?
+Why does iron rust?
+Why do old copper roofs sometimes turn green?
+Why does rubber stretch instead of snapping right away?
+Why is some plastic soft and some hard?
+How can glass be hard but break so easily?
+Why does paper tear more easily when it’s wet?
+Why does chalk leave a mark on a board?
+Why does glue stick to things?
+How does a non-stick pan stop food from sticking?
+Why can some clothes keep me warm even when they don’t feel thick?
+How can the same element make both pencil graphite and diamonds?
+## food  # 20. Science in the kitchen
+Why does popcorn pop?
+Why does toast turn brown?
+How does yeast make bread rise?
+What makes a cake rise in the oven?
+Why does an egg go solid when I cook it?
+Why does a cut apple turn brown?
+Why do bananas change from green to yellow to brown?
+Why do onions make my eyes water?
+Why does fizzy water bubble when I open the bottle?
+Why do pasta and rice get bigger when they’re cooked?
+How does a microwave heat food?
+Why can the middle of microwaved food stay cold?
+Why can I smell dinner from another room?
+Why don’t all liquids freeze at the same temperature?
+Why does adding salt to ice help make ice cream?
+How does shaking cream turn it into butter?
+How do bacteria turn milk into yoghurt?
+Why do some cheeses have holes?
+Why does food stay fresh longer in the fridge?
+Why does honey sometimes turn grainy in the jar?
+## electricity  # 21. Electricity, magnets and energy
+What is electricity?
+How does a battery make a toy work?
+Why won’t a torch turn on if one battery is put in backwards?
+Why does a broken circuit stop a light from working?
+Why do wires have plastic around them?
+Why can a balloon stick to the wall after I rub it on my hair?
+Why do I sometimes get a tiny shock from a doorknob?
+Why do some magnets pull together and others push apart?
+Why do magnets stick to some metals but not others?
+How can a magnet move something without touching it?
+Why does a compass needle point north?
+What happens if a magnet breaks in two?
+How do solar panels turn sunlight into electricity?
+How does wind turn into electricity?
+Why can moving water be used to power homes?
+What’s the difference between energy and power?
+Where does the energy go when a moving bike stops?
+Why does rubbing my hands together warm them up?
+How does a fridge move heat out of its cold inside?
+Why does a light bulb get warm?
+## machines  # 22. Machines, buildings and transport
+Why are round wheels easier to roll than square wheels?
+How do gears help me pedal up a hill?
+How does a bicycle brake slow the wheel down?
+Why is it easier to open a door by pushing near the handle than by pushing near the hinges?
+How does a seesaw let a small person lift a bigger person?
+Why does a ramp make it easier to move something heavy upwards?
+How does a pulley make lifting easier?
+What makes a zipper open and close?
+How does a crane keep its balance while lifting something heavy?
+How does a lift move up and down?
+Why are triangles used in so many bridges?
+Why do tall buildings sway in the wind?
+How do buildings stay standing during an earthquake?
+How do train wheels stay on the tracks?
+How can a submarine sink and then come back up?
+Why does a hot-air balloon rise?
+How do aeroplane wings help a plane stay up?
+How does a helicopter hover in one spot?
+How can a rocket move in space if there’s no air to push against?
+How does a helmet help protect my head?
+## machines  # 23. Computers, robots and inventions
+How does a touchscreen know where my finger is?
+How does a screen make millions of colours?
+How does a phone know which way I’m holding it?
+How does autofocus make a photo sharper?
+How does my phone know where I am on a map?
+How does Wi-Fi send information without wires?
+How does a voice message travel to another country?
+How does a barcode tell a shop what I’m buying?
+How does a QR code store information in a pattern?
+How can a computer store a whole picture as numbers?
+What is a computer program?
+How does a computer find a word so quickly?
+How does a robot vacuum know it’s near the stairs?
+How does a self-driving car notice a person crossing the road?
+How does a drone stay steady in the air?
+How can a 3D printer make something one layer at a time?
+How can a robot hand tell how hard to squeeze?
+How do translation apps turn one language into another?
+How can an AI system recognise a cat in a photo?
+Why can an AI system sound sure even when it’s wrong?
+## earth  # 24. Climate, pollution and caring for Earth
+What’s the difference between weather and climate?
+What is the greenhouse effect?
+How can Earth be warming if we still get snow?
+Why does the sea rise as ocean water warms?
+Why does melting ice on land affect sea level differently from melting ice that’s already floating?
+Why can cities be warmer than the countryside nearby?
+How do street trees help cool a neighbourhood?
+What can ancient ice tell us about Earth’s past climate?
+How can smoke from a wildfire travel so far?
+How does plastic from a street end up in the sea?
+What are microplastics?
+Why can’t all kinds of plastic be recycled together?
+How can an old aluminium can become a new one?
+What turns food scraps into compost?
+Why can too much fertiliser cause problems in a pond?
+Why might a ladybird or bee struggle to find a home in a tidy garden?
+Why do sea turtle hatchlings sometimes crawl towards streetlights?
+How can a fish ladder help fish get past a dam?
+How can wetlands help slow down floods?
+How do scientists tell whether a river is healthy?
+## home  # 25. Experiments and scientific detective work
+Which kind of paper makes a paper aeroplane glide the farthest?
+Which paper towel soaks up the most water?
+Which folds make a paper bridge strong enough to hold the most coins?
+Does warm water dissolve sugar faster than cold water?
+Which melts ice faster: a metal tray or a wooden board?
+Which homemade shelter keeps an ice cube from melting the longest?
+Does an unpeeled orange float differently from a peeled one?
+What happens to a round blob of clay if I reshape it into a boat?
+Do seeds need light before they sprout?
+How could I find out whether a plant bends towards a window?
+How could I tell which way the wind blows most often in my garden?
+What happens to the length of a shadow between breakfast and lunchtime?
+Which surface makes a toy car roll the farthest?
+Does changing the length of a pendulum change how fast it swings?
+Which cup keeps warm water warm for the longest?
+How can I change just one thing to make an experiment fair?
+Why should I repeat an experiment instead of trusting the first result?
+Can two scientists get different results even if they both follow the instructions?
+Does spotting a pattern mean one thing caused another?
+What would count as good evidence that my guess was wrong?

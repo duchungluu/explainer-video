@@ -1,0 +1,1000 @@
+space: Why is the Earth round?
+space: Why does the Moon change shape?
+space: Why do we only ever see one side of the Moon?
+space: Why is the Sun so hot?
+space: Why do stars twinkle?
+space: Why is Mars red?
+space: Why do astronauts float in space?
+space: Why is there no sound in space?
+space: Why does Saturn have rings?
+space: Why can we sometimes see the Moon in the daytime?
+space: Why is space dark even though the Sun is shining?
+space: Why do planets go around the Sun?
+space: Why isn't Pluto called a planet anymore?
+space: Why is Venus hotter than Mercury even though it is farther from the Sun?
+space: Why does the Moon have so many craters?
+space: Why do shooting stars streak across the sky?
+space: Why do comets have tails?
+space: Why does the Sun look so much bigger than other stars?
+space: Why are some stars different colors?
+space: Why does the Sun disappear in an eclipse?
+space: Why do astronaut footprints stay on the Moon for so long?
+space: Why is Jupiter so big?
+space: Why do rockets have to go so fast?
+space: Why can't we breathe on Mars?
+space: Why do astronauts wear spacesuits?
+space: Why does the Moon look the same size as the Sun?
+space: Why does the Moon make the ocean tides?
+space: Why are there so many stars?
+space: Why does the Milky Way look like a stripe across the sky?
+space: Why is Neptune so cold?
+space: Why won't the Sun run out of fuel soon?
+space: Why does the Moon look bigger near the horizon?
+space: Why don't planets twinkle like stars?
+space: Why do rockets shoot fire out of the bottom?
+space: Why is the Moon gray?
+space: Why can't anything escape a black hole?
+space: Why can't we see stars in the daytime?
+space: Why does the Moon glow?
+space: Why are planets and stars round?
+space: Why does Jupiter have a giant red spot?
+space: Why does it take so long to travel to other stars?
+space: Why does sunlight take eight minutes to reach us?
+space: Why can astronauts bounce so high on the Moon?
+space: Why is a day on Venus so long?
+space: Why does the North Star never seem to move?
+space: Why do the stars make pictures in the sky?
+space: Why does the Moon seem to follow our car?
+space: Why is the sky black on the Moon, even in the daytime?
+space: Why do moons go around planets?
+space: Why does the Moon have dark patches?
+earth: Why do we have day and night?
+earth: Why does the Sun seem to move across the sky?
+earth: Why is the sky blue?
+earth: Why is the sky orange and red at sunset?
+earth: Why do we have seasons?
+earth: Why don't we feel the Earth spinning?
+earth: Why don't people on the other side of Earth fall off?
+earth: Why is the ocean salty?
+earth: Why does the sea look blue?
+earth: Why does the sea go up and down every day?
+earth: Why is it dark at night?
+earth: Why do volcanoes erupt?
+earth: Why is it hotter near the equator?
+earth: Why is it so cold at the North and South Poles?
+earth: Why is the middle of the Earth hot?
+earth: Why is a day 24 hours long?
+earth: Why is there air for us to breathe?
+earth: Why is the air thin on top of a tall mountain?
+earth: Why are deserts so dry?
+earth: Why does the ground shake in an earthquake?
+earth: Why is it morning in one country when it's night in another?
+earth: Why can't we see many stars in the city?
+earth: Why does a compass point north?
+earth: Why are shadows long in the evening?
+earth: Why are summer days longer than winter days?
+earth: Why can we stand on Earth if the inside is melted?
+earth: Why do colorful lights dance in the sky near the poles?
+earth: Why is the grass wet in the morning when it hasn't rained?
+earth: Why does the sea have waves?
+earth: Why is there sand on the beach?
+earth: Why do rivers always flow to the sea?
+earth: Why is there snow on top of tall mountains even in summer?
+earth: Why are canyons so deep?
+earth: Why do we have a leap year?
+earth: Why do volcanoes make new islands?
+earth: Why does ice float on water?
+earth: Why is soil brown?
+earth: Why do waterfalls fall?
+earth: Why doesn't the air just float away into space?
+earth: Why does it get dark so early in winter?
+earth: Why do the stars seem to move across the night sky?
+earth: Why do rocks have layers?
+earth: Why do we find old bones and shells inside rocks?
+earth: Why is it hotter at noon than in the morning?
+earth: Why is beach sand hot but the sea still cool?
+earth: Why are there hot springs?
+earth: Why do puddles disappear after the rain stops?
+earth: Why is it colder at night?
+earth: Why are the stones in rivers so round and smooth?
+earth: Why can't we see the same stars everywhere on Earth?
+weather: Why does it rain?
+weather: Why don't clouds fall out of the sky?
+weather: Why are clouds white?
+weather: Why are rain clouds dark?
+weather: Why do rainbows appear?
+weather: Why does thunder go boom?
+weather: Why does lightning happen?
+weather: Why do we see lightning before we hear thunder?
+weather: Why do snowflakes have six sides?
+weather: Why is snow white?
+weather: Why does the wind blow?
+weather: Why does fog happen?
+weather: Why does hail fall during a storm?
+weather: Why can we see our breath on a cold day?
+weather: Why does the air smell fresh after rain?
+weather: Why is a rainbow curved?
+weather: Why do we sometimes see two rainbows?
+weather: Why is it windier on top of a hill?
+weather: Why does frost appear on windows?
+weather: Why do icicles hang from roofs?
+weather: Why does the weather change from day to day?
+weather: Why is the air sticky on some hot days?
+weather: Why do clouds move across the sky?
+weather: Why do airplanes leave white trails in the sky?
+weather: Why do I get a little shock from a doorknob?
+weather: Why does warm air rise?
+weather: Why can't we see the wind?
+weather: Why does it snow instead of rain sometimes?
+weather: Why is it so quiet when it snows?
+weather: Why does the Moon sometimes have a ring around it?
+weather: Why does a cold glass of water get wet on the outside?
+weather: Why does the wind blow from the sea onto the beach?
+weather: Why do people put salt on icy roads?
+weather: Why does the red stripe sit on the outside of a rainbow?
+weather: Why are no two snowflakes exactly alike?
+weather: Why does the wind make it feel colder?
+weather: Why don't raindrops hurt when they hit us?
+weather: Why does lightning zigzag?
+weather: Why is it colder on a clear night than a cloudy night?
+weather: Why does the sun sometimes shine while it is raining?
+weather: Why are some clouds puffy and others flat?
+weather: Why do we get damp in fog even if it isn't raining?
+weather: Why does laundry dry faster on a windy day?
+weather: Why do raindrops make circles in puddles?
+weather: Why does the wind whistle?
+weather: Why do some clouds rain and others don't?
+weather: Why do we only see rainbows in the morning or evening?
+weather: Why does cold air sink?
+weather: Why do mountains have clouds around the top?
+weather: Why does a rainbow disappear when you walk toward it?
+animals: Why do cats always land on their feet?
+animals: Why do dogs wag their tails?
+animals: Why do dogs sniff everything?
+animals: Why do giraffes have such long necks?
+animals: Why do zebras have stripes?
+animals: Why do elephants have such big ears?
+animals: Why do camels have humps?
+animals: Why can cats see in the dark?
+animals: Why do dogs pant when it's hot?
+animals: Why do cats have whiskers?
+animals: Why do chameleons change color?
+animals: Why do hedgehogs curl up into a ball?
+animals: Why do skunks smell so bad?
+animals: Why do bears sleep all winter?
+animals: Why do kangaroos hop?
+animals: Why do cows chew all day long?
+animals: Why do dogs bury bones?
+animals: Why do snakes flick their tongues?
+animals: Why do leopards have spots?
+animals: Why are polar bears white?
+animals: Why are dogs' noses wet?
+animals: Why do rabbits have such long ears?
+animals: Why do bats hang upside down?
+animals: Why can horses sleep standing up?
+animals: Why do hamsters stuff their cheeks?
+animals: Why do cats chase string and toys?
+animals: Why do ants walk in a line?
+animals: Why don't spiders get stuck in their own webs?
+animals: Why do bees dance?
+animals: Why do fireflies glow?
+animals: Why do ladybugs have spots?
+animals: Why do frogs croak?
+animals: Why do lions roar?
+animals: Why do wolves howl?
+animals: Why do dogs bark?
+animals: Why are sloths so slow?
+animals: Why do squirrels bury nuts?
+animals: Why do pigs roll in mud?
+animals: Why do elephants have trunks?
+animals: Why do cats have tails?
+animals: Why are some dogs tiny and some huge?
+animals: Why do turtles have shells?
+animals: Why do cats sleep so much?
+animals: Why do horses wear shoes?
+animals: Why do snails carry their house on their backs?
+animals: Why do dogs shake after a bath?
+animals: Why do crickets chirp?
+animals: Why do moths fly toward lights?
+animals: Why do deer grow new antlers every year?
+animals: Why do caterpillars turn into butterflies?
+birds: Why don't birds fall off branches when they sleep?
+birds: Why can birds fly but we can't?
+birds: Why do birds have feathers?
+birds: Why do birds sing?
+birds: Why do some birds fly away for the winter?
+birds: Why do geese fly in a V shape?
+birds: Why do birds have hollow bones?
+birds: Why can't penguins fly?
+birds: Why can't ostriches fly?
+birds: Why can owls turn their heads so far around?
+birds: Why do woodpeckers peck on trees?
+birds: Why are flamingos pink?
+birds: Why do flamingos stand on one leg?
+birds: Why do birds build nests?
+birds: Why do birds sit on their eggs?
+birds: Why doesn't rain soak ducks?
+birds: Why do peacocks have such big tails?
+birds: Why do baby birds peck their way out of the egg?
+birds: Why is bird poop white?
+birds: Why can parrots talk?
+birds: Why can hummingbirds hover in the air?
+birds: Why do birds puff up their feathers when it's cold?
+birds: Why are most birds' eyes on the sides of their heads?
+birds: Why do pigeons bob their heads when they walk?
+birds: Why do roosters crow in the morning?
+birds: Why can eagles see so far?
+birds: Why do birds have beaks instead of teeth?
+birds: Why do birds have different shaped beaks?
+birds: Why don't birds get zapped sitting on power lines?
+birds: Why do small birds fly in big swirling flocks?
+birds: Why do some birds take dust baths?
+birds: Why do birds preen their feathers?
+birds: Why do birds lose their feathers?
+birds: Why do baby birds open their mouths so wide?
+birds: Why do birds fly into windows?
+birds: Why do birds sing so loudly at sunrise?
+birds: Why can birds see colors we can't?
+birds: Why do geese honk when they fly?
+birds: Why do chickens swallow little stones?
+birds: Why can hawks float in the sky without flapping?
+birds: Why do penguins huddle together?
+birds: Why do penguins waddle?
+birds: Why are penguins black and white?
+birds: Why don't birds get lost when they migrate?
+birds: Why do owls come out at night?
+birds: Why can owls fly without making a sound?
+birds: Why do toucans have such big beaks?
+birds: Why don't ducks' feet freeze in icy water?
+birds: Why are birds' eggs different colors?
+birds: Why do birds tuck their heads under their wings to sleep?
+ocean: Why is the sea salty?
+ocean: Why is the ocean blue?
+ocean: Why do waves happen?
+ocean: Why does the tide go in and out?
+ocean: Why don't fish drown in water?
+ocean: Why do whales spout water from their heads?
+ocean: Why do dolphins leap out of the water?
+ocean: Why are jellyfish see-through?
+ocean: Why do octopuses have three hearts?
+ocean: Why do crabs walk sideways?
+ocean: Why don't starfish have a head or a brain?
+ocean: Why do fish have scales?
+ocean: Why do some sharks have to keep swimming?
+ocean: Why do sea turtles look like they are crying?
+ocean: Why do some deep sea fish glow in the dark?
+ocean: Why is it so dark at the bottom of the ocean?
+ocean: Why is it easier to float in the sea than in a pool?
+ocean: Why do giant ships float when they are so heavy?
+ocean: Why do clownfish live safely inside sea anemones?
+ocean: Why do seahorse dads carry the babies?
+ocean: Why do some sea animals live inside shells?
+ocean: Why can you hear the ocean in a seashell?
+ocean: Why is beach sand hot but the water cool?
+ocean: Why do fish swim in big groups?
+ocean: Why do salmon swim up rivers?
+ocean: Why do whales make long songs?
+ocean: Why is the ocean so deep?
+ocean: Why do icebergs float?
+ocean: Why can't we drink seawater?
+ocean: Why do corals look like rocks if they are animals?
+ocean: Why do squid squirt ink?
+ocean: Why do pufferfish puff up like balloons?
+ocean: Why do flying fish fly?
+ocean: Why can an octopus change its color?
+ocean: Why do whales have to come up to the surface?
+ocean: Why do sea otters hold hands when they sleep?
+ocean: Why do penguins have white tummies and black backs?
+ocean: Why do boats leave a V-shaped trail behind them?
+ocean: Why doesn't the whole ocean freeze solid?
+ocean: Why do fish have fins?
+ocean: Why do sharks have so many teeth?
+ocean: Why do barnacles stick to rocks and boats?
+ocean: Why do hermit crabs move into empty shells?
+ocean: Why are a fish's eyes on the sides of its head?
+ocean: Why are the waves bigger in a storm?
+ocean: Why do whales have thick blubber?
+ocean: Why can dolphins sleep with one eye open?
+ocean: Why can electric eels make electricity?
+ocean: Why can a starfish grow a new arm?
+plants: Why are leaves green?
+plants: Why do leaves change color in the fall?
+plants: Why do trees drop their leaves in winter?
+plants: Why do plants need sunlight?
+plants: Why do flowers smell so nice?
+plants: Why are flowers so colorful?
+plants: Why do young sunflowers follow the sun?
+plants: Why do roots grow downward?
+plants: Why do plants on a windowsill bend toward the window?
+plants: Why do trees have rings inside?
+plants: Why do cactuses have spines?
+plants: Why does a tiny seed grow into a giant plant?
+plants: Why do dandelion seeds float through the air?
+plants: Why do coconuts float in the sea?
+plants: Why do apples have seeds inside?
+plants: Why do bees visit flowers?
+plants: Why does a Venus flytrap snap shut?
+plants: Why do some plants eat bugs?
+plants: Why do trees have bark?
+plants: Why do pine trees stay green all year?
+plants: Why don't tall trees fall over in the wind?
+plants: Why do potatoes grow underground?
+plants: Why do carrots grow under the soil?
+plants: Why do plants need water?
+plants: Why do flowers droop when they are thirsty?
+plants: Why do mushrooms pop up after it rains?
+plants: Why does a sensitive plant fold up when you touch it?
+plants: Why do leaves have lines in them?
+plants: Why do trees give us oxygen?
+plants: Why are some leaves shiny?
+plants: Why do pumpkins grow so big?
+plants: Why does a strawberry have seeds on the outside?
+plants: Why do tomatoes turn red when they are ripe?
+plants: Why do bananas curve upward?
+plants: Why does grass grow back after we cut it?
+plants: Why do rose bushes have thorns?
+plants: Why do some flowers close at night?
+plants: Why do some trees grow so tall?
+plants: Why do vines climb up things?
+plants: Why do mangrove trees have roots sticking up out of the water?
+plants: Why do squirrels bury acorns?
+plants: Why does freshly cut grass have such a strong smell?
+plants: Why do pinecones open and close?
+plants: Why do cherry trees bloom all at once in spring?
+plants: Why do plants grow flowers?
+plants: Why do lily pads float on water?
+plants: Why does moss grow on rocks without any roots?
+plants: Why does bamboo grow so fast?
+plants: Why do some flowers smell like rotten food?
+body: Why do we sneeze?
+body: Why do we get hiccups?
+body: Why do we blink?
+body: Why do we have two eyes?
+body: Why do we have two ears?
+body: Why do we have eyebrows?
+body: Why do baby teeth fall out?
+body: Why do we have different shapes of teeth?
+body: Why do we have bones?
+body: Why do we have a belly button?
+body: Why does our tummy rumble?
+body: Why do we burp?
+body: Why does our heart keep beating?
+body: Why do we have to breathe?
+body: Why do we get goosebumps?
+body: Why do we shiver when we are cold?
+body: Why do we sweat?
+body: Why do our fingers get wrinkly in the bath?
+body: Why do we have fingerprints?
+body: Why does our hair keep growing?
+body: Why doesn't it hurt to get a haircut?
+body: Why do we have fingernails?
+body: Why do we get thirsty?
+body: Why do we feel hungry?
+body: Why does our nose run when we cry?
+body: Why is blood red?
+body: Why do veins look blue when blood is red?
+body: Why is the funny bone not funny?
+body: Why does our foot fall asleep?
+body: Why do we get dizzy when we spin around?
+body: Why do we have earwax?
+body: Why do our ears pop on a plane?
+body: Why can't we tickle ourselves?
+body: Why is our tongue bumpy?
+body: Why do we have spit?
+body: Why don't we choke every time we swallow?
+body: Why do we poop?
+body: Why is pee yellow?
+body: Why do our muscles get tired?
+body: Why do we grow taller?
+body: Why do we have knees and elbows?
+body: Why do babies have more bones than grown-ups?
+body: Why does our skin get darker in the sun?
+body: Why do some people have freckles?
+body: Why do we have a nose?
+body: Why can we see colors?
+body: Why do we see spots after looking at a bright light?
+body: Why does our voice sound different on a recording?
+body: Why do the black dots in our eyes get smaller in bright light?
+body: Why do babies have a soft spot on their heads?
+brain: Why do we yawn?
+brain: Why is yawning catching?
+brain: Why do we need to sleep?
+brain: Why do we get sleepy at night?
+brain: Why do we forget our dreams soon after waking up?
+brain: Why are dreams so weird?
+brain: Why does our heart pound when we feel nervous?
+brain: Why do we laugh?
+brain: Why do we cry when we feel sad?
+brain: Why do we blush when we feel embarrassed?
+brain: Why do we get butterflies in our tummy when nervous?
+brain: Why do we get angry?
+brain: Why do hugs make us feel better?
+brain: Why do we forget things?
+brain: Why is it easy to remember songs?
+brain: Why can't we remember being a baby?
+brain: Why can a smell bring back a memory?
+brain: Why do we get brain freeze from ice cream?
+brain: Why do we have a brain?
+brain: Why do babies sleep so much?
+brain: Why do we get tired?
+brain: Why do we get grumpy when we are tired?
+brain: Why does time go slowly when we are bored?
+brain: Why do we feel nervous before talking in front of people?
+brain: Why do we have feelings?
+brain: Why does sleep help us remember things?
+brain: Why do songs get stuck in our heads?
+brain: Why does running make us feel happy?
+brain: Why does thinking hard make us tired?
+brain: Why does practice make us better at things?
+brain: Why can't we fall asleep when we are excited?
+brain: Why do we close our eyes when we sleep?
+brain: Why do we get cranky when we are hungry?
+brain: Why does a loud noise wake us up?
+brain: Why do roller coasters feel so exciting?
+brain: Why does music give us shivers?
+brain: Why do we daydream?
+brain: Why does petting a dog make us feel calm?
+brain: Why are we so good at remembering faces?
+brain: Why do we feel embarrassed?
+brain: Why do we feel so excited before a birthday?
+brain: Why do we smile back when someone smiles at us?
+brain: Why do we get the giggles?
+brain: Why does a short nap make us feel fresh?
+brain: Why do we remember our first day of school but not last Tuesday?
+brain: Why do we jump when someone surprises us?
+brain: Why does our mind go blank during a test?
+brain: Why do we stop noticing a smell after a while?
+brain: Why do we stretch when we wake up?
+brain: Why can we hear our own voice in our head when we think?
+food: Why does bread rise?
+food: Why does popcorn pop?
+food: Why do onions make us cry?
+food: Why does toast turn brown?
+food: Why do cakes rise in the oven?
+food: Why does ice cream melt?
+food: Why does an egg turn hard when we cook it?
+food: Why does milk turn into cheese?
+food: Why do lemons taste sour?
+food: Why does spicy food feel hot?
+food: Why does soda fizz?
+food: Why do apples turn brown after we cut them?
+food: Why do bananas get sweeter as they turn yellow?
+food: Why does honey never go bad?
+food: Why do we cook food?
+food: Why does water bubble when it boils?
+food: Why does butter melt?
+food: Why does salt make food taste better?
+food: Why do cookies spread out when they bake?
+food: Why does pizza cheese stretch?
+food: Why does chocolate melt in our mouths?
+food: Why do pickles taste sour?
+food: Why are fruits sweet?
+food: Why does jelly wobble?
+food: Why does a microwave heat up food?
+food: Why does food go bad?
+food: Why does a fridge keep food fresh?
+food: Why do noodles get soft in hot water?
+food: Why does rice get bigger when we cook it?
+food: Why don't oil and water mix?
+food: Why does mayonnaise stay mixed when oil and water don't?
+food: Why is cotton candy so fluffy?
+food: Why does some cheese have holes?
+food: Why does yogurt taste sour?
+food: Why do old eggs float in water?
+food: Why does sugar disappear in hot tea?
+food: Why does sugar turn into brown caramel?
+food: Why do we blow on hot food?
+food: Why does pizza dough stretch?
+food: Why does bread get hard and stale?
+food: Why is watermelon so juicy?
+food: Why do beans make us toot?
+food: Why do some foods taste bitter?
+food: Why does baking soda fizz with vinegar?
+food: Why do pancakes get bubbles when cooking?
+food: Why do egg whites turn fluffy when we whisk them?
+food: Why does chewing gum lose its flavor?
+food: Why does food sizzle in a hot pan?
+food: Why is bread crust crunchy?
+food: Why does hot soup make steam?
+light: Why do we see rainbows after rain?
+light: Why do I have a shadow?
+light: Why is my shadow long in the evening and short at noon?
+light: Why can I see myself in a mirror?
+light: Why does my face look upside down in a spoon?
+light: Why does a straw look bent in a glass of water?
+light: Why is the sunset red and orange?
+light: Why do I need light to see?
+light: Why can I see through a window but not through a wall?
+light: Why does the moon shine if it is not a light bulb?
+light: Why do cat eyes glow in car headlights?
+light: Why do I see spots after a camera flash?
+light: Why do white clothes keep you cooler in the sun?
+light: Why does a black car get hot in the sun?
+light: Why does a glass prism make a rainbow?
+light: Why does a magnifying glass make things look bigger?
+light: Why are some shadows blurry and some sharp?
+light: Why can't I see anything when I first walk into a dark room?
+light: Why does a puddle act like a mirror?
+light: Why do glow-in-the-dark stars glow?
+light: Why does the sun look yellow if its light is white?
+light: Why can I see a beam of light in dusty air?
+light: Why are some things see-through and some are not?
+light: Why do funhouse mirrors make me look wobbly?
+light: Why does a torch make a bright circle on the wall?
+light: Why do bicycle reflectors light up in car headlights?
+light: Why does the sky go dark at night?
+light: Why is the sea blue?
+light: Why can't I catch my shadow?
+light: Why does snow sparkle in the sun?
+light: Why do jewels sparkle?
+light: Why does a mirror show a picture but a white wall does not?
+light: Why do colours look grey in the dark?
+light: Why does a rainbow curve like an arch?
+light: Why does the sun give us light?
+light: Why do clouds look white?
+light: Why does a red apple look red?
+light: Why do sunglasses make everything darker?
+light: Why does my shadow copy everything I do?
+light: Why can I sometimes see the moon in the daytime?
+light: Why does the moon sometimes cover the sun?
+light: Why can a periscope let you see around a corner?
+light: Why does the sky look orange when there is a lot of smoke or dust?
+light: Why do things look blurry underwater without goggles?
+light: Why does a shiny metal spoon look so bright?
+sound: Why do I hear an echo in the mountains?
+sound: Why can't you hear sounds in space?
+sound: Why can I hear the sea in a seashell?
+sound: Why does a drum make a loud sound?
+sound: Why are some sounds high and some low?
+sound: Why does a guitar make different notes?
+sound: Why is a whisper so quiet?
+sound: Why does my voice sound different on a recording?
+sound: Why does blowing across a bottle make a note?
+sound: Why does a pillow make sounds quieter?
+sound: Why do things sound funny underwater?
+sound: Why do rice grains jump on a drum when I shout?
+sound: Why does thunder rumble for so long?
+sound: Why does an ambulance siren sound different when it drives past?
+sound: Why do bees buzz?
+sound: Why does a whistle make a sound?
+sound: Why does every bar on a xylophone sound different?
+sound: Why does clapping in an empty room sound echoey?
+sound: Why does singing in the bathroom sound so good?
+sound: Why does a string telephone made of cups work?
+sound: Why does sound travel faster in water than in air?
+sound: Why can I hear people talking through a wall?
+sound: Why can I feel loud music in my chest?
+sound: Why does my voice sound funny when I talk into a tube?
+sound: Why does a wet finger make a glass sing?
+sound: Why do piano keys make different notes?
+sound: Why does a trumpet get higher when you press the valves?
+sound: Why can't we hear a dog whistle?
+sound: Why can whales hear each other from so far away?
+sound: Why do ear defenders make things quieter?
+sound: Why does a door squeak?
+sound: Why does a kazoo tickle my lips?
+sound: Why does a ruler twang when I hold it on the table edge?
+sound: Why does a mosquito whine?
+sound: Why does a speaker make sound?
+sound: Why does a cello sound deep and a violin sound high?
+sound: Why does a long organ pipe make a low note?
+sound: Why do mice squeak in a high voice?
+sound: Why is it so quiet after it snows?
+sound: Why do I hear a clock tick louder at night?
+sound: Why does a microphone make my voice louder?
+sound: Why does a bell keep ringing after I hit it?
+sound: Why do bats use echoes to find their way?
+sound: Why does a cheering crowd sound so loud?
+sound: Why do the tubes on a wind chime sound different?
+sound: Why does sound get quieter the farther away you are?
+sound: Why does my voice echo in a big empty hall?
+sound: Why do some sounds seem to come from inside my head with headphones?
+sound: Why does a balloon squeal when you let the air out?
+forces: Why do things fall down and not up?
+forces: Why don't we fall off the bottom of the Earth?
+forces: Why do a feather and a hammer fall together on the moon?
+forces: Why does a parachute slow you down?
+forces: Why does a boat float on water?
+forces: Why does a huge heavy ship not sink?
+forces: Why does a helium balloon float up?
+forces: Why do I go fast down a slide?
+forces: Why do I slide in socks on a smooth floor?
+forces: Why does a bicycle stay up when it moves but fall when it stops?
+forces: Why do tightrope walkers hold a long pole?
+forces: Why does a spinning top stay up?
+forces: Why do I lean sideways when a car turns a corner?
+forces: Why does a bouncing ball bounce lower each time?
+forces: Why do I get pushed back into my seat when a car speeds up?
+forces: Why is it hard to stand on one foot?
+forces: Why do ice skaters spin faster when they pull their arms in?
+forces: Why can a paper plane glide?
+forces: Why does a rolling ball stop?
+forces: Why do my hands get warm when I rub them?
+forces: Why do rockets go up into the sky?
+forces: Why doesn't the moon fall down to the Earth?
+forces: Why can kites fly?
+forces: Why can birds fly but I can't?
+forces: Why does a seesaw go up and down?
+forces: Why can I jump higher on the moon?
+forces: Why are tall buildings wide at the bottom?
+forces: Why is it easier to roll things on wheels than to drag them?
+forces: Why do airplanes stay up in the sky?
+forces: Why do cars have seat belts?
+forces: Why can a magician pull a tablecloth out and leave the dishes?
+forces: Why is a heavy box harder to push than a light one?
+forces: Why does a spinning coin finally fall flat?
+forces: Why do raindrops fall slowly instead of hitting like bullets?
+forces: Why does a lever help me lift heavy things?
+forces: Why do tyres have grooves?
+forces: Why do some things sink and some float?
+forces: Why is it easy to float in very salty water?
+forces: Why does an egg float in salty water but sink in plain water?
+forces: Why does a rubber duck float?
+forces: Why do I feel heavier when an elevator starts going up?
+forces: Why does a boomerang come back?
+forces: Why do ice skates glide on ice?
+forces: Why do I need to push harder to start moving a toy than to keep it moving?
+forces: Why does a toy car roll farther on a smooth floor than on a carpet?
+forces: Why do dropped things speed up as they fall?
+forces: Why does a basketball bounce but a lump of clay does not?
+forces: Why does a top-heavy stack of blocks fall over?
+electricity: Why does a balloon stick to your hair?
+electricity: Why do batteries make things work?
+electricity: Why does a light bulb turn on when I flip the switch?
+electricity: Why do magnets stick to the fridge?
+electricity: Why does a magnet pick up pins but not wood?
+electricity: Why does a compass always point north?
+electricity: Why do I get a little zap from a door handle?
+electricity: Why can I see sparks when I take off a woolly jumper in the dark?
+electricity: Why are electric wires covered in plastic?
+electricity: Why can birds sit on a power line and not get zapped?
+electricity: Why do batteries run out?
+electricity: Why do two magnets push each other away?
+electricity: Why can a comb pick up tiny pieces of paper after rubbing?
+electricity: Why does my hair stand up after a plastic slide?
+electricity: Why does a torch need its batteries the right way round?
+electricity: Why can a lemon power a tiny clock?
+electricity: Why does a toaster glow red?
+electricity: Why does a wind turbine make electricity?
+electricity: Why do solar panels make electricity from sunlight?
+electricity: Why does a remote control stop working without batteries?
+electricity: Why does a metal spoon carry electricity but a wooden one does not?
+electricity: Why do we need a complete loop for electricity to flow?
+electricity: Why does the Earth act like a magnet?
+electricity: Why does a magnet stick to some coins but not others?
+electricity: Why can a giant electromagnet lift cars?
+electricity: Why do some trains float above their track?
+electricity: Why do clothes cling together after the dryer?
+electricity: Why does my cat's fur crackle when I stroke it?
+electricity: Why does an LED light stay cool but a bulb gets hot?
+electricity: Why do batteries have a plus and a minus end?
+electricity: Why can a magnet pull through paper?
+electricity: Why does everything go dark in a power cut?
+electricity: Why does a rubbed balloon stick to a wall?
+electricity: Why does the whole string of old fairy lights go out when one bulb breaks?
+electricity: Why do plugs have plastic on the outside?
+electricity: Why does a wire need a battery to make a bulb light?
+electricity: Why do magnets have a north and a south?
+electricity: Why does a magnet work if I cut it in half?
+electricity: Why does a phone get warm when it charges?
+electricity: Why do electric cars not need petrol?
+electricity: Why does a motor spin when electricity flows through it?
+electricity: Why can a magnet make iron filings look like lines?
+electricity: Why does a doorbell ring when I press the button?
+electricity: Why is lightning so bright and zig-zaggy?
+electricity: Why does a rubbed plastic ruler bend a thin stream of water?
+electricity: Why do magnets not stick to aluminium cans?
+electricity: Why does my phone screen react when I touch it?
+electricity: Why do some toys need a battery and some do not?
+electricity: Why does a spark appear when a plug is pulled out?
+materials: Why does ice melt?
+materials: Why can we see through glass?
+materials: Why does glass break so easily?
+materials: Why can rubber bounce?
+materials: Why can a rubber band stretch?
+materials: Why does metal feel cold?
+materials: Why does metal rust?
+materials: Why does soap get things clean?
+materials: Why are soap bubbles round?
+materials: Why do bubbles pop?
+materials: Why do soap bubbles have rainbow colours?
+materials: Why do bubbles slowly float down?
+materials: Why do oil and water not mix?
+materials: Why does a sponge soak up water?
+materials: Why does paper tear easily?
+materials: Why does wood float?
+materials: Why does the bathroom mirror go foggy?
+materials: Why does frost appear on windows in winter?
+materials: Why do puddles disappear?
+materials: Why does salt melt ice on roads?
+materials: Why do ice cubes crack when I put them in a drink?
+materials: Why does modelling dough get hard when left out?
+materials: Why is glue sticky?
+materials: Why can metal bend but glass cannot?
+materials: Why do woolly jumpers keep us warm?
+materials: Why is glass made from sand?
+materials: Why does a balloon pop?
+materials: Why does a rubber band snap if I stretch it too far?
+materials: Why does a raincoat keep us dry?
+materials: Why does water bead up on a leaf?
+materials: Why is soap slippery?
+materials: Why does clay get hard when it is baked?
+materials: Why can wet sand hold its shape but dry sand cannot?
+materials: Why does a metal bell ring but a wooden block just thuds?
+materials: Why does a metal spoon get hot in a pot of soup?
+materials: Why do pans have plastic handles?
+materials: Why is bubble wrap so poppable?
+materials: Why does honey drip so slowly?
+materials: Why does a helium balloon get smaller after a few days?
+materials: Why does ice cream melt so fast?
+materials: Why does a cold drink get wet on the outside?
+materials: Why does glass shatter into so many pieces?
+materials: Why do clothes dry on a washing line?
+materials: Why does mud stick to my boots?
+materials: Why do plastic bags stretch before they tear?
+materials: Why can't I see through a cloudy glass of milk?
+dinosaurs: Why did dinosaurs get so big?
+dinosaurs: Why did the dinosaurs disappear?
+dinosaurs: Why do we find dinosaur bones inside rock?
+dinosaurs: Why did a T. rex have such tiny arms?
+dinosaurs: Why did some dinosaurs have feathers?
+dinosaurs: Why are birds called living dinosaurs?
+dinosaurs: Why did Stegosaurus have plates on its back?
+dinosaurs: Why did Triceratops have three horns?
+dinosaurs: Why did long-necked dinosaurs have such long necks?
+dinosaurs: Why can't we bring dinosaurs back to life?
+dinosaurs: Why do we dig up fossils in the ground?
+dinosaurs: Why do scientists brush dinosaur bones so gently?
+dinosaurs: Why did dinosaurs lay eggs?
+dinosaurs: Why did some dinosaurs live in herds?
+dinosaurs: Why did Velociraptor look like a big turkey?
+dinosaurs: Why did Ankylosaurus have a club tail?
+dinosaurs: Why did dinosaurs have so many teeth?
+dinosaurs: Why do dinosaur footprints last millions of years?
+dinosaurs: Why was Earth so warm when dinosaurs lived?
+dinosaurs: Why did a space rock end the dinosaurs?
+dinosaurs: Why did little mammals survive when dinosaurs didn't?
+dinosaurs: Why were some dinosaurs smaller than a chicken?
+dinosaurs: Why did Spinosaurus like to live near water?
+dinosaurs: Why did Pterosaurs fly if they weren't dinosaurs?
+dinosaurs: Why don't we know what color dinosaurs were?
+dinosaurs: Why did Pachycephalosaurus have such a thick head?
+dinosaurs: Why did dinosaurs swallow stones?
+dinosaurs: Why are dinosaur fossils so rare?
+dinosaurs: Why did dinosaurs have different shaped hips?
+dinosaurs: Why did Brachiosaurus have nostrils on top of its head?
+dinosaurs: Why did Parasaurolophus have a crest on its head?
+dinosaurs: Why did some dinosaurs walk on two legs?
+dinosaurs: Why did dinosaurs not live at the same time as cavemen?
+dinosaurs: Why did a baby dinosaur hatch from an egg with a shell?
+dinosaurs: Why do paleontologists use plaster on fossils?
+dinosaurs: Why did amber trap bugs from the dinosaur age?
+dinosaurs: Why did Diplodocus have such a long whip tail?
+dinosaurs: Why did dinosaurs live all over the world?
+dinosaurs: Why did Compsognathus not need to be big?
+dinosaurs: Why do museum dinosaurs stand in a pose?
+dinosaurs: Why were there so many different kinds of dinosaurs?
+dinosaurs: Why did Oviraptor have a beak?
+dinosaurs: Why did some dinosaurs have sails on their backs?
+dinosaurs: Why do dinosaur bones look like rocks?
+dinosaurs: Why did dinosaurs have strong tails?
+dinosaurs: Why did Giganotosaurus have such big jaws?
+dinosaurs: Why did dinosaurs eat plants and meat?
+dinosaurs: Why did the sea have giant reptiles while dinosaurs lived on land?
+dinosaurs: Why do dinosaur names sound so long and strange?
+dinosaurs: Why did dinosaurs need to eat so much?
+bugs: Why can spiders walk on the ceiling?
+bugs: Why do bees make honey?
+bugs: Why do mosquitoes bite?
+bugs: Why do mosquito bites itch?
+bugs: Why can water striders walk on water?
+bugs: Why do grasshoppers jump so far?
+bugs: Why do flies rub their hands together?
+bugs: Why are flies so hard to swat?
+bugs: Why do spiders spin webs?
+bugs: Why does spider silk not break easily?
+bugs: Why do butterflies have colorful wings?
+bugs: Why do dragonflies have such big eyes?
+bugs: Why do beetles have hard shells?
+bugs: Why do snails carry their house?
+bugs: Why do worms come out when it rains?
+bugs: Why do centipedes have so many legs?
+bugs: Why do some bugs smell bad?
+bugs: Why do insects have six legs?
+bugs: Why are ants so strong?
+bugs: Why do bees sting?
+bugs: Why do ladybugs gather in big groups in winter?
+bugs: Why do cicadas stay underground for years?
+bugs: Why do cicadas make such a loud noise?
+bugs: Why do termites build such tall mounds?
+bugs: Why does a queen ant lay all the eggs?
+bugs: Why do some caterpillars have fuzzy hair?
+bugs: Why do stick insects look like sticks?
+bugs: Why do praying mantises look like they are praying?
+bugs: Why do bugs have a skeleton on the outside?
+bugs: Why do crickets sound louder at night?
+bugs: Why do spiders have eight legs?
+bugs: Why do some spiders jump?
+bugs: Why do glow worms glow in caves?
+bugs: Why do dung beetles roll balls of poo?
+bugs: Why do butterflies drink from puddles?
+bugs: Why do honeybees live in hives?
+bugs: Why can some bugs live without their heads for a while?
+bugs: Why do tiny pill bugs curl into a ball?
+bugs: Why do bugs get so big in some places and small in others?
+bugs: Why do bugs have antennae?
+bugs: Why do tiny plant lice called aphids get looked after by ants?
+bugs: Why do monarch butterflies fly so far?
+rocks: Why is lava so hot and glowing?
+rocks: Why does lava turn into black rock?
+rocks: Why are mountains so tall?
+rocks: Why is it cold at the top of a mountain?
+rocks: Why do mountains have snow on top?
+rocks: Why is sand found at the beach?
+rocks: Why is some sand black or pink?
+rocks: Why are rocks different colors?
+rocks: Why are some rocks smooth and round?
+rocks: Why do some rocks float?
+rocks: Why do crystals have such pretty shapes?
+rocks: Why do diamonds sparkle?
+rocks: Why is a geode plain outside and sparkly inside?
+rocks: Why do caves have pointy rocks hanging down?
+rocks: Why does the Grand Canyon look like layers of colored stripes?
+rocks: Why do rivers carve valleys?
+rocks: Why do waves make cliffs fall into the sea?
+rocks: Why do volcanoes make islands?
+rocks: Why do rocks crack in cold places?
+rocks: Why can you find seashells on mountains?
+rocks: Why do we have different kinds of rock?
+rocks: Why do some rocks have stripes?
+rocks: Why do hot springs bubble?
+rocks: Why does a geyser shoot water into the sky?
+rocks: Why does a volcano make smoke?
+rocks: Why are some mountains pointy and some round?
+rocks: Why do deserts have so much sand?
+rocks: Why do sand dunes move?
+rocks: Why does sand feel hot on a sunny beach?
+rocks: Why do some beaches have rocks and others have soft sand?
+rocks: Why are there tiny holes in lava rock?
+rocks: Why do we get tsunamis after an undersea earthquake?
+rocks: Why does Earth have different layers inside?
+rocks: Why do some rocks glow under special light?
+rocks: Why are some rocks magnetic?
+rocks: Why does gold stay shiny when other metals get dull?
+rocks: Why do glaciers move?
+rocks: Why do rocks get covered in moss?
+rocks: Why is the ocean floor not flat?
+rocks: Why do some mountains have flat tops?
+rocks: Why do fossils show up in sedimentary rock?
+rocks: Why does a volcano have a hole at the top?
+rocks: Why do some rocks sink and some skip on the water?
+rocks: Why do we sometimes find arrowhead-shaped sharp rocks?
+rocks: Why is the Dead Sea salt so salty that you float?
+rocks: Why does salt come from the sea?
+rocks: Why do rocks sometimes look like they have faces or animals in them?
+machines: Why do big ships float but a coin sinks?
+machines: Why can airplanes fly?
+machines: Why do airplanes leave white lines in the sky?
+machines: Why do my ears pop when a plane goes up?
+machines: Why do rockets need to go so fast?
+machines: Why do rockets come in sections that fall off?
+machines: Why does a car need wheels?
+machines: Why do cars need gas?
+machines: Why do electric cars not make noise?
+machines: Why do car tires have bumpy patterns?
+machines: Why do brakes make a car stop?
+machines: Why do bikes stay up when they move?
+machines: Why do bikes have gears?
+machines: Why does a bike bell go ding?
+machines: Why do trains run on tracks?
+machines: Why do trains take so long to stop?
+machines: Why do boats leave a wake behind them?
+machines: Why can't submarines just float at the top?
+machines: Why do sailboats move without an engine?
+machines: Why do helicopters have a propeller on the tail?
+machines: Why can helicopters hover in the air?
+machines: Why do hot air balloons go up?
+machines: Why do airplanes have flaps on their wings?
+machines: Why does a plane need a long runway?
+machines: Why are airplanes so light but so strong?
+machines: Why do astronauts float in space stations?
+machines: Why does a spaceship get hot when it comes back to Earth?
+machines: Why does a digger have a long arm?
+machines: Why can a crane lift heavy things?
+machines: Why do bulldozers have tracks instead of wheels?
+machines: Why do fire trucks have sirens?
+machines: Why does a siren sound different as it drives past?
+machines: Why do cars have headlights and taillights?
+machines: Why do cars have windshield wipers?
+machines: Why does a car engine get hot?
+machines: Why do planes fly so high up?
+machines: Why do ships have big anchors?
+machines: Why do lighthouses shine a beam?
+machines: Why do escalators have moving stairs?
+machines: Why can an elevator go up and down?
+machines: Why do skateboards roll so well?
+machines: Why do roller coasters not need an engine for the whole ride?
+machines: Why does a motorcycle lean when it turns?
+machines: Why do tractors have giant back wheels?
+machines: Why does a magnet train float?
+machines: Why do paper airplanes glide?
+machines: Why do speedboats go up on top of the water?
+machines: Why do parachutes slow people down?
+home: Why do my fingers get wrinkly in the bath?
+home: Why does a kettle whistle?
+home: Why does the bathtub water swirl down the drain?
+home: Why does the mirror get foggy when I take a shower?
+home: Why does ice float in my drink?
+home: Why does the fridge light turn off when I close the door?
+home: Why does bread get toasty in the toaster?
+home: Why do onions make me cry?
+home: Why does soap clean my hands?
+home: Why do bubbles in soapy water look rainbow-colored?
+home: Why do bubbles always make a round shape?
+home: Why does my shadow follow me?
+home: Why does a lightbulb light up when I flip the switch?
+home: Why do I get static shocks from the carpet?
+home: Why does a balloon stick to the wall after I rub it?
+home: Why does the microwave make food hot?
+home: Why does a spoon in hot soup get hot?
+home: Why does cold milk make my cereal go soggy?
+home: Why does bread go moldy?
+home: Why do ice cubes stick to my fingers?
+home: Why does a fizzy drink go fizz?
+home: Why does shaking a fizzy drink make it spray?
+home: Why does a magnet stick to the fridge?
+home: Why do clothes get dry on a washing line?
+home: Why does the washing machine spin so fast?
+home: Why does my hair stand up after I take off a hat?
+home: Why does a candle flame point up?
+home: Why does a candle go out under a glass?
+home: Why does the wind make a whooshing sound in the chimney or window?
+home: Why does the water in the pipes make gurgling sounds?
+home: Why does the tap drip?
+home: Why does a drop of water make a ring in a puddle?
+home: Why do I see my reflection in a spoon upside down?
+home: Why does my tummy rumble?
+home: Why do ice cream melt faster in the sun?
+home: Why does honey flow so slowly?
+home: Why does a boiled egg turn hard?
+home: Why does the pot lid rattle when water boils?
+home: Why does the freezer make frost?
+home: Why does a rubber band stretch and snap back?
+home: Why does the vacuum cleaner suck up dust?
+home: Why does a TV remote work without wires?
+home: Why do my socks go missing?
+home: Why does a door creak?
+home: Why does the dishwasher or sink get warm when I use hot water?
+home: Why do we hear echoes in an empty room?
+ocean: Why do waves crash on the beach?
+plants: Why do pinecones close when it rains?
+light: Why does a straw look broken in a glass of water?
+light: Why can cats' eyes glow in the dark?
+light: Why do soap bubbles show swirly colors?
+sound: Why does my voice sound funny when I breathe in helium?
+forces: Why does a ball roll down a hill but not up?
+forces: Why is it easier to push a box on ice than on carpet?
+electricity: Why do magnets stick to the fridge but not to wood?
+materials: Why does a rubber band snap back?
+materials: Why does a metal spoon feel colder than a wooden one?
+materials: Why does play dough dry out and crack?
+bugs: Why do fireflies light up?
+bugs: Why do spiders not get stuck in their own webs?
+bugs: Why do mosquitoes buzz around our ears?
+bugs: Why do crickets chirp at night?
+bugs: Why can flies walk upside down on the ceiling?
+rocks: Why are there shells on top of some mountains?
+rocks: Why is sand on the beach so tiny?
+rocks: Why do some rocks sparkle?
+machines: Why don't bikes fall over when they're moving?
+machines: Why do trains run on rails?
+home: Why does the bathroom mirror fog up?
+home: Why do bubbles in a fizzy drink rise to the top?
+home: Why does the toast pop up?
+home: Why do socks get static and stick together in the dryer?
+light: Why do disco balls throw little spots of light everywhere?
+light: Why do sunglasses make everything look darker?
+materials: Why does chocolate melt in your hand?
+bugs: Why do snails carry a shell?
+bugs: Why do grasshoppers have such long back legs?
+bugs: Why do moths fly around lamps at night?

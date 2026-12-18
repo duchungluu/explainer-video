@@ -10,7 +10,7 @@ export const YT_DIR = path.join(os.homedir(), ".youtube");
 // A track may have its own OAuth client (its own Google Cloud project = its own 10k/day upload quota):
 // drop it at ~/.youtube/client_secret-<lang>.json and it is used automatically.
 export const CHANNELS = {
-  en: { id: "UCD72gXNgAV4sJuSBZf_uwhg", token: "token-daddyexplainkid.json", name: "DaddyWhy?" },
+  en: { id: "UCD72gXNgAV4sJuSBZf_uwhg", token: "token-daddyexplainkid.json", name: "Daddy Why?" },
   vi: { id: "UCViDNsYf7Nq40RG85r7n_IQ", token: "token-daddywhy-vi.json", name: "Ba Ơi Tại Sao?" },
 };
 export const LANG = (process.env.DW_LANG || "en").toLowerCase();

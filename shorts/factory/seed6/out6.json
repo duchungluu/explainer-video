@@ -1,0 +1,278 @@
+[
+ {
+  "i": 61,
+  "q": "Why do rockets drop some of their parts after launch?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Rockets drop empty fuel tanks and spent engines because carrying that dead weight wastes energy; a lighter rocket speeds up more easily with the fuel it has left."
+ },
+ {
+  "i": 62,
+  "q": "Why doesn't the International Space Station fall straight down?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The ISS is falling, but it also moves sideways at about 28,000 km/h, so fast that as it falls it keeps missing the curved Earth. That endless falling is an orbit."
+ },
+ {
+  "i": 63,
+  "q": "Can astronauts sleep upside down?",
+  "cat": "space",
+  "age": "4-6",
+  "gist": "Yes, but in space there is no up or down. Astronauts zip into sleeping bags fixed to a wall so they don't float around while they sleep."
+ },
+ {
+  "i": 64,
+  "q": "What happens to your tears if you cry in space?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "With no gravity, tears don't run down your face. They gather into a wobbly ball that sticks to your eye, and you wipe it away with a towel."
+ },
+ {
+  "i": 65,
+  "q": "How do astronauts wash their hair without a shower?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Astronauts use rinse-free shampoo and a little water, then towel it off, because water floats and clings to skin. The water is collected and recycled."
+ },
+ {
+  "i": 66,
+  "q": "Why do astronauts need to exercise in space?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Without gravity working against them, muscles and bones get weaker, so astronauts exercise about two hours a day on special treadmills, bikes and resistance machines."
+ },
+ {
+  "i": 67,
+  "q": "How can an astronaut talk to someone on Earth if sound can't travel through empty space?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Radios turn voices into radio waves, a kind of invisible light that can travel through empty space, so no air is needed. Sound waves can't cross space, but radio waves can."
+ },
+ {
+  "i": 68,
+  "q": "Why do astronauts need bulky suits for spacewalks?",
+  "dup": "Why do astronauts wear spacesuits?"
+ },
+ {
+  "i": 69,
+  "q": "How do Mars rovers get instructions from Earth?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Engineers send radio commands through giant antennas. The signal takes minutes to reach Mars, so the rover follows a list of instructions and handles small decisions itself.",
+  "sameOther": "Why can’t a Mars rover be steered as quickly as a toy car on Earth?"
+ },
+ {
+  "i": 70,
+  "q": "How would you make a sandwich in space without the crumbs floating away?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Astronauts use tortillas instead of bread, since they make few crumbs, and sticky spreads. Loose crumbs would float into eyes and equipment."
+ },
+ {
+  "i": 71,
+  "q": "Why can I see more stars in the countryside than in a city?",
+  "dup": "Why can't we see many stars in the city?"
+ },
+ {
+  "i": 72,
+  "q": "How can I tell whether a bright dot is a star, a planet or a satellite?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Stars twinkle and stay put in patterns, planets shine steadier and slowly wander, and satellites glide steadily across the sky in minutes, often fading as they enter Earth's shadow."
+ },
+ {
+  "i": 73,
+  "q": "Why does the North Star seem to stay in almost the same place?",
+  "dup": "Why does the North Star never seem to move?"
+ },
+ {
+  "i": 74,
+  "q": "Why can people in different parts of Earth see different constellations?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Earth is a ball, so from different places you face different parts of space. People far north can't see some southern stars and the other way round."
+ },
+ {
+  "i": 75,
+  "q": "Are the stars in a constellation really close together?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "No. Stars in a constellation only look close because we see them in the same direction. Many are at very different distances, some far behind others."
+ },
+ {
+  "i": 76,
+  "q": "Why do astronomers put some telescopes in space?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Earth's air blurs starlight and blocks some kinds of light, like many X-rays and infrared. Above the air, telescopes get sharper, clearer pictures."
+ },
+ {
+  "i": 77,
+  "q": "How can a telescope see light that our eyes can't?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Telescopes use detectors for kinds of light our eyes can't see, such as infrared, ultraviolet, X-ray and radio, then turn them into pictures we can look at."
+ },
+ {
+  "i": 78,
+  "q": "Why do some space photos use colours we wouldn't see with our own eyes?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Many space photos combine invisible light, like infrared or X-rays, or filtered data. Scientists assign colours we can see so patterns and details show up."
+ },
+ {
+  "i": 79,
+  "q": "How can a tiny dip in a star's brightness give away a hidden planet?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "If a planet passes in front of its star, it blocks a tiny bit of light. Repeated, regular dips tell astronomers a planet is there and roughly how big it is."
+ },
+ {
+  "i": 80,
+  "q": "How do scientists measure the distance to a star they can't visit?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "For nearby stars, astronomers watch how the star seems to shift as Earth moves around the Sun (parallax). For farther ones they compare true brightness with how bright it looks."
+ },
+ {
+  "i": 81,
+  "q": "Why does the Milky Way look like a faint stripe across the sky?",
+  "dup": "Why does the Milky Way look like a stripe across the sky?"
+ },
+ {
+  "i": 82,
+  "q": "How do we know what our galaxy looks like if we're inside it?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Scientists map where billions of stars are and how they move, and compare with other galaxies. They think the Milky Way is a spiral galaxy with a bar in the middle."
+ },
+ {
+  "i": 83,
+  "q": "Why are some galaxies shaped like spirals?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Stars and gas orbit a galaxy's centre, and gravity helps form waves of denser material that look like spiral arms and trigger new stars. Scientists are still refining how arms form."
+ },
+ {
+  "i": 84,
+  "q": "What happens when two galaxies collide?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Stars are so far apart that few actually hit each other. Gravity stretches and tangles the galaxies and the two eventually merge into one. The Milky Way and Andromeda may merge in billions of years."
+ },
+ {
+  "i": 85,
+  "q": "How can scientists find a black hole if they can't see it directly?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Scientists see stars orbiting something invisible and very heavy, glowing hot gas swirling around it, or ripples in space from mergers. These clues show a black hole is there."
+ },
+ {
+  "i": 86,
+  "q": "What would happen to Earth's orbit if the Sun were replaced by a black hole with the same mass?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Earth would keep orbiting just the same, because gravity depends on mass, not size. Earth would, however, become dark and freezing cold without sunlight."
+ },
+ {
+  "i": 87,
+  "q": "What was the Big Bang?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Scientists think the universe began extremely hot and dense about 13.8 billion years ago and has been expanding and cooling ever since. It wasn't an explosion into empty space."
+ },
+ {
+  "i": 88,
+  "q": "What do scientists mean when they say the universe is expanding?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The space between far-apart galaxies is stretching, so they move away from each other. It's like dots on a balloon drifting apart as it inflates."
+ },
+ {
+  "i": 89,
+  "q": "Is there a centre of the universe?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "As far as we can tell, no. Expansion happens everywhere at once, like the surface of an inflating balloon, so every place sees others moving away and none is the middle."
+ },
+ {
+  "i": 90,
+  "q": "Why does looking far into space also mean looking back in time?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Light takes time to travel, so light from far away left long ago. When we see a distant galaxy we see it as it was millions or billions of years ago.",
+  "sameOther": "How can astronomers tell which galaxies they’re seeing as they looked long ago?"
+ },
+ {
+  "i": 91,
+  "q": "Could a planet have two suns?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes. Astronomers have found planets that circle two stars at once, so someone standing there could see two suns in the sky."
+ },
+ {
+  "i": 92,
+  "q": "Could a planet drift through space without going around a star?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes. Scientists call them rogue planets. They may have been flung out of their solar systems or formed alone, and astronomers think many exist.",
+  "sameOther": "Could a planet be thrown out of its solar system?"
+ },
+ {
+  "i": 93,
+  "q": "What would make a planet a good home for life?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Life as we know it needs liquid water, a not-too-hot, not-too-cold temperature, and an atmosphere. Planets like that are the best place to look."
+ },
+ {
+  "i": 94,
+  "q": "Could something live underground on Mars?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Scientists think it's possible but haven't found any. Underground would shield tiny life from Mars's cold surface, radiation and dryness, but this is still unproven."
+ },
+ {
+  "i": 95,
+  "q": "Would alien plants have to be green?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Not necessarily. Plant colour depends on which starlight they use, so plants around other stars might look different. Scientists have only guesses and no real alien plants to check."
+ },
+ {
+  "i": 96,
+  "q": "What clues would scientists look for in the air around a distant planet to see if anything might live there?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Telescopes study starlight passing through the air for gases like oxygen and methane together that wouldn't normally last. Scientists would look for such combinations, but no single gas proves life.",
+  "sameOther": "What can starlight passing through a planet’s air tell us about that planet?"
+ },
+ {
+  "i": 97,
+  "q": "How could we tell whether a strange radio signal came from nature or from aliens?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Natural sources like pulsars make broad, messy or predictable-rhythm signals. A narrow, patterned signal from one spot in the sky, confirmed by others, would be suspicious. None has been confirmed."
+ },
+ {
+  "i": 98,
+  "q": "If aliens had a powerful telescope, could they see Earth as it was when dinosaurs lived?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "In principle yes: someone about 66 million light-years away would see light that left Earth in dinosaur times. But Earth is so tiny and faint they'd see at best a speck, not dinosaurs."
+ },
+ {
+  "i": 99,
+  "q": "What would a football match be like on the Moon?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Moon gravity is about one-sixth of Earth's, so players would leap high and balls would fly far and fall slowly. There's no air, so everyone would need spacesuits."
+ },
+ {
+  "i": 100,
+  "q": "If you could send a postcard to aliens, what picture would best explain what life on Earth is like?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Scientists did send pictures of people and Earth's place in space on Pioneer and Voyager. Which picture is best is a matter of opinion, but showing a diverse planet and its life would work."
+ }
+]

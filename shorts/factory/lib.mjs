@@ -95,6 +95,8 @@ export function pickNext(bank) {
   for (const q of bank.questions) if (q.status !== "todo") done[q.category] = (done[q.category] || 0) + 1;
   // skip questions already reserved (their episode folder exists), e.g. by an extra batch still in progress
   const todo = bank.questions.filter((q) => q.status === "todo" && !fs.existsSync(path.join(REPO, PROFILE.episodes, q.id, "episode.json")));
-  todo.sort((a, b) => (done[a.category] || 0) - (done[b.category] || 0) || a.n - b.n);
+  // Owner-prioritised questions first (higher priority, then their list order "seq"); the rest rotate categories.
+  todo.sort((a, b) => (b.priority || 0) - (a.priority || 0) || (a.seq ?? 1e9) - (b.seq ?? 1e9)
+    || (done[a.category] || 0) - (done[b.category] || 0) || a.n - b.n);
   return todo[0] || null;
 }

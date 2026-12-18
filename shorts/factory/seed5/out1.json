@@ -1,0 +1,443 @@
+[
+ {
+  "i": 7,
+  "q": "Is the Sun a star?",
+  "cat": "space",
+  "age": "4-6",
+  "gist": "Yes, the Sun is a star, a giant ball of hot glowing gas that looks big and bright only because it is much closer to us than other stars."
+ },
+ {
+  "i": 10,
+  "q": "What makes a year a year?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "A year is the time Earth takes to travel once around the Sun, about 365 and a quarter days."
+ },
+ {
+  "i": 15,
+  "q": "What's the difference between a comet and an asteroid?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Comets are icy balls of frozen gas, dust and rock that grow glowing tails near the Sun, while asteroids are mostly rocky or metal lumps without tails."
+ },
+ {
+  "i": 16,
+  "q": "What happens during a solar eclipse?",
+  "dup": "Why does the Sun disappear in an eclipse?"
+ },
+ {
+  "i": 19,
+  "q": "How do astronauts go to the toilet in space?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Astronaut toilets use suction air flow instead of gravity to pull waste away; urine is recycled into drinking water and solid waste is stored and later burned up in a disposable spacecraft.",
+  "note": "Keep to astronaut toilets only; nothing kids should copy."
+ },
+ {
+  "i": 20,
+  "q": "Could there be life on another planet?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "We don't know yet; there are billions of planets, some in the right zone for liquid water, but so far no life has been found beyond Earth."
+ },
+ {
+  "i": 23,
+  "q": "What are clouds made of?",
+  "cat": "weather",
+  "age": "4-6",
+  "gist": "Clouds are made of billions of tiny water droplets or ice crystals, so light they float in the air."
+ },
+ {
+  "i": 26,
+  "q": "Where does rain come from?",
+  "dup": "Why does it rain?"
+ },
+ {
+  "i": 29,
+  "q": "How does a rainbow get its colours?",
+  "dup": "Why do rainbows appear?"
+ },
+ {
+  "i": 31,
+  "q": "How do snowflakes get their shapes?",
+  "dup": "Why do snowflakes have six sides?"
+ },
+ {
+  "i": 33,
+  "q": "How can hail fall on a warm day?",
+  "cat": "weather",
+  "age": "8-10",
+  "gist": "Strong storm updrafts carry raindrops high up to freezing air, where they become ice and grow in layers; big hailstones fall fast and don't melt completely on the way down, even if the ground is warm."
+ },
+ {
+  "i": 35,
+  "q": "How do tornadoes form?",
+  "cat": "weather",
+  "age": "8-10",
+  "gist": "Tornadoes form in powerful thunderstorms when rising warm air and winds changing speed and direction make a spinning column that tilts upright and stretches down to the ground; scientists still study exactly how.",
+  "note": "Do not suggest kids try to chase or recreate tornadoes; stress taking shelter."
+ },
+ {
+  "i": 36,
+  "q": "Why do hurricanes have an eye?",
+  "cat": "weather",
+  "age": "8-10",
+  "gist": "The eye is a calm centre where air sinks and clears the clouds, surrounded by the eyewall of the fiercest winds, because the spinning air is flung outward as it whirls inward."
+ },
+ {
+  "i": 37,
+  "q": "What makes fog form close to the ground?",
+  "dup": "Why does fog happen?"
+ },
+ {
+  "i": 39,
+  "q": "What causes the northern and southern lights?",
+  "dup": "Why do colorful lights dance in the sky near the poles?"
+ },
+ {
+  "i": 40,
+  "q": "How do meteorologists predict tomorrow's weather?",
+  "cat": "weather",
+  "age": "8-10",
+  "gist": "Meteorologists gather measurements from satellites, radar, balloons and weather stations, then feed them into powerful computer models that calculate how the air will move; forecasts are good for a few days but get less certain further ahead."
+ },
+ {
+  "i": 41,
+  "q": "What's inside the Earth?",
+  "dup": "Why does Earth have different layers inside?"
+ },
+ {
+  "i": 42,
+  "q": "How do scientists know what's deep underground?",
+  "cat": "rocks",
+  "age": "10-14",
+  "gist": "Scientists study how earthquake waves travel through Earth, bending and speeding up or slowing down as they pass through different layers, plus drilling, rock samples and gravity and magnetic measurements."
+ },
+ {
+  "i": 45,
+  "q": "How do mountains grow?",
+  "dup": "Why are mountains so tall?"
+ },
+ {
+  "i": 46,
+  "q": "What makes an earthquake happen?",
+  "dup": "Why does the ground shake in an earthquake?"
+ },
+ {
+  "i": 47,
+  "q": "How do people measure earthquakes?",
+  "cat": "rocks",
+  "age": "10-14",
+  "gist": "Seismometers record how strongly the ground shakes, and scientists turn that into a magnitude number on a scale where each step up means about 32 times more energy released."
+ },
+ {
+  "i": 49,
+  "q": "What's the difference between magma and lava?",
+  "cat": "rocks",
+  "age": "6-8",
+  "gist": "Magma is hot melted rock underground, and when it erupts and flows out onto the surface it is called lava."
+ },
+ {
+  "i": 52,
+  "q": "How does sand form?",
+  "dup": "Why is there sand on the beach?"
+ },
+ {
+  "i": 53,
+  "q": "Why are some beaches black instead of sandy yellow?",
+  "dup": "Why is some sand black or pink?"
+ },
+ {
+  "i": 54,
+  "q": "How do crystals grow inside rocks?",
+  "cat": "rocks",
+  "age": "8-10",
+  "gist": "Crystals grow when minerals dissolved in hot water or melted rock slowly cool or dry and the atoms lock into repeating patterns, building the crystal layer by layer; slow growth makes bigger crystals."
+ },
+ {
+  "i": 55,
+  "q": "How do diamonds form?",
+  "cat": "rocks",
+  "age": "10-14",
+  "gist": "Diamonds form deep underground, about 150 kilometres down, where carbon atoms are squeezed by huge pressure and heat into a hard crystal, then volcanic eruptions carry them up."
+ },
+ {
+  "i": 57,
+  "q": "How do caves form?",
+  "cat": "rocks",
+  "age": "8-10",
+  "gist": "Most caves form when slightly acidic rainwater slowly dissolves limestone rock along cracks over thousands of years, hollowing out tunnels and chambers."
+ },
+ {
+  "i": 58,
+  "q": "Why do some caves have stone spikes hanging from the ceiling?",
+  "dup": "Why do caves have pointy rocks hanging down?"
+ },
+ {
+  "i": 59,
+  "q": "Can continents really move?",
+  "cat": "rocks",
+  "age": "8-10",
+  "gist": "Yes, Earth's outer shell is broken into giant plates that drift very slowly, a few centimetres a year, about as fast as fingernails grow, pushed by heat moving in the rock below."
+ },
+ {
+  "i": 60,
+  "q": "What would happen if you could drop a ball through a tunnel across Earth?",
+  "cat": "rocks",
+  "age": "10-14",
+  "gist": "Ignoring air and friction, the ball would speed up falling toward the centre then slow down, reach the other side and stop just at the surface, then fall back, taking about 42 minutes one way."
+ },
+ {
+  "i": 65,
+  "q": "Why is the water so dark in the deep ocean?",
+  "dup": "Why is it so dark at the bottom of the ocean?"
+ },
+ {
+  "i": 66,
+  "q": "How do fish breathe underwater?",
+  "dup": "Why don't fish drown in water?"
+ },
+ {
+  "i": 67,
+  "q": "Do fish ever get thirsty?",
+  "cat": "ocean",
+  "age": "8-10",
+  "gist": "Saltwater fish lose water through their skin and drink to replace it, while freshwater fish soak up water and rarely drink; they don't feel thirst like us, their bodies just balance salt and water."
+ },
+ {
+  "i": 68,
+  "q": "Can fish sleep with their eyes open?",
+  "cat": "ocean",
+  "age": "6-8",
+  "gist": "Most fish have no eyelids so their eyes stay open, and when resting they slow down and become still and less alert rather than fully switching off."
+ },
+ {
+  "i": 70,
+  "q": "How do sharks find food in murky water?",
+  "cat": "ocean",
+  "age": "8-10",
+  "gist": "Sharks use a great sense of smell, special sensors in the snout that feel tiny electrical signals from animals, and a line along the body that feels water movements, so murky water matters less."
+ },
+ {
+  "i": 71,
+  "q": "Why don't whales breathe underwater like fish?",
+  "dup": "Why do whales have to come up to the surface?"
+ },
+ {
+  "i": 72,
+  "q": "What are whales saying when they sing?",
+  "dup": "Why do whales make long songs?"
+ },
+ {
+  "i": 73,
+  "q": "How many hearts does an octopus have?",
+  "dup": "Why do octopuses have three hearts?"
+ },
+ {
+  "i": 75,
+  "q": "How can a jellyfish live without a brain?",
+  "cat": "ocean",
+  "age": "8-10",
+  "gist": "Jellyfish have a simple net of nerves instead of a brain, enough to sense touch, light and chemicals and pulse their bell to swim."
+ },
+ {
+  "i": 78,
+  "q": "How do some sea creatures make their own light?",
+  "dup": "Why do some deep sea fish glow in the dark?"
+ },
+ {
+  "i": 80,
+  "q": "How do scientists explore the deepest parts of the ocean?",
+  "cat": "ocean",
+  "age": "10-14",
+  "gist": "Scientists use strong submarines and robot vehicles built to survive enormous water pressure, with lights, cameras and arms, since no sunlight reaches the deepest parts."
+ },
+ {
+  "i": 81,
+  "q": "Where does a river begin?",
+  "cat": "earth",
+  "age": "6-8",
+  "gist": "A river begins as a small source such as a spring, melting snow or rain gathering in streams that flow downhill and join together."
+ },
+ {
+  "i": 82,
+  "q": "Why do some rivers curve instead of flowing straight?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Rivers curve because water flows faster on the outside of a bend, wearing the bank away, and slower on the inside where sand and mud settle, so the bend grows into a snake-like meander."
+ },
+ {
+  "i": 83,
+  "q": "How does a waterfall form?",
+  "cat": "earth",
+  "age": "6-8",
+  "gist": "Waterfalls form where a river flows over hard rock that sits above softer rock; the softer rock wears away faster, leaving a drop for the water to plunge over."
+ },
+ {
+  "i": 84,
+  "q": "Can a river flow underground?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Yes, in places like limestone areas, water dissolves rock and carves tunnels and caves, so rivers can disappear underground and come out again somewhere else."
+ },
+ {
+  "i": 86,
+  "q": "What happens when a river meets the sea?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "The river's fresh water slows down and mixes with salty seawater, dropping the mud and sand it carries to build a delta or estuary."
+ },
+ {
+  "i": 87,
+  "q": "What's the difference between a pond and a lake?",
+  "cat": "earth",
+  "age": "6-8",
+  "gist": "There is no strict rule, but lakes are generally larger and deeper than ponds, and ponds are shallow enough that sunlight reaches the bottom and plants can grow across it."
+ },
+ {
+  "i": 88,
+  "q": "Why are some lakes salty?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Lakes with no outlet to the sea collect minerals washed in by rivers, and as the water evaporates the salt stays behind and builds up."
+ },
+ {
+  "i": 89,
+  "q": "Why does a puddle disappear even when it isn't hot outside?",
+  "dup": "Why do puddles disappear after the rain stops?"
+ },
+ {
+  "i": 90,
+  "q": "Where does rainwater go after it soaks into the ground?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Rainwater trickles down through soil and rock until it reaches layers filled with water called groundwater, which flows slowly to rivers, springs and wells or the sea."
+ },
+ {
+  "i": 92,
+  "q": "How does water get into the tap?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Water is collected from rivers, lakes or underground, cleaned at a treatment plant, then pumped through a network of underground pipes to your home."
+ },
+ {
+  "i": 94,
+  "q": "Why do lakes freeze at the top first?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Water is densest at about 4 degrees Celsius, so the coldest water floats to the top and freezes first while slightly warmer water stays below."
+ },
+ {
+  "i": 95,
+  "q": "How do fish survive beneath a frozen lake?",
+  "cat": "earth",
+  "age": "6-8",
+  "gist": "Ice on top acts like a blanket and keeps the water below from freezing, and the fish slow down and use little energy and oxygen until spring."
+ },
+ {
+  "i": 96,
+  "q": "Why can a full bottle crack if the water inside freezes?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "When water freezes it expands about 9 percent and pushes outward on the container, which can crack the bottle.",
+  "note": "Do not suggest kids put glass bottles in freezers to crack them; plastic or demonstration should be done with adult."
+ },
+ {
+  "i": 98,
+  "q": "Why do icebergs have so much ice underwater?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Ice is a little less dense than seawater, so floating ice sits with roughly 90 percent underwater and only about 10 percent above the surface."
+ },
+ {
+  "i": 100,
+  "q": "Could the water I drink today have once passed through a dinosaur?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Yes, probably, because Earth's water is recycled again and again through rain, rivers, oceans and living things, so the same water molecules were around in the dinosaur age."
+ },
+ {
+  "i": 101,
+  "q": "How does a seed know which way to grow?",
+  "dup": "Why do roots grow downward?"
+ },
+ {
+  "i": 102,
+  "q": "What wakes a seed up underground?",
+  "cat": "plants",
+  "age": "6-8",
+  "gist": "A seed wakes up when it gets water, warmth and sometimes oxygen; it soaks up water, swells, and its food store powers the first root and shoot."
+ },
+ {
+  "i": 104,
+  "q": "How do plants make food from sunlight?",
+  "dup": "Why do plants need sunlight?"
+ },
+ {
+  "i": 105,
+  "q": "Do plants breathe?",
+  "cat": "plants",
+  "age": "8-10",
+  "gist": "Yes, plants take in oxygen to release energy from their food, all day and night, and in daylight they also take in carbon dioxide and release oxygen through tiny holes in leaves."
+ },
+ {
+  "i": 106,
+  "q": "Why do leaves change colour in autumn?",
+  "dup": "Why do leaves change color in the fall?"
+ },
+ {
+  "i": 107,
+  "q": "Why do some trees keep their leaves in winter?",
+  "dup": "Why do pine trees stay green all year?"
+ },
+ {
+  "i": 108,
+  "q": "How does water travel to the top of a tall tree?",
+  "cat": "plants",
+  "age": "10-14",
+  "gist": "Water evaporates from the leaves, which pulls a continuous chain of water molecules up narrow tubes in the wood, because water molecules stick together and to the tube walls."
+ },
+ {
+  "i": 110,
+  "q": "Why do sunflowers turn towards the light?",
+  "dup": "Why do young sunflowers follow the sun?"
+ },
+ {
+  "i": 111,
+  "q": "Why do some plants grow thorns?",
+  "dup": "Why do rose bushes have thorns?"
+ },
+ {
+  "i": 112,
+  "q": "How do cacti survive without much rain?",
+  "cat": "plants",
+  "age": "6-8",
+  "gist": "Cacti store water in thick stems, have waxy skin and spines instead of leaves to lose less water, and have wide shallow roots that soak up rain quickly."
+ },
+ {
+  "i": 114,
+  "q": "How do fruits help plants spread their seeds?",
+  "cat": "plants",
+  "age": "6-8",
+  "gist": "Many plants wrap seeds in tasty fruit so animals eat them and later drop the seeds elsewhere in their poo, or carry them away, giving them room to grow."
+ },
+ {
+  "i": 115,
+  "q": "Why do dandelion seeds look like tiny parachutes?",
+  "dup": "Why do dandelion seeds float through the air?"
+ },
+ {
+  "i": 117,
+  "q": "Can plants sense when they're being touched?",
+  "cat": "plants",
+  "age": "8-10",
+  "gist": "Yes, many plants react to touch, for example a vine curls around a support and a Venus flytrap snaps shut, though plants have no nerves or brain and use chemical and electrical signals."
+ },
+ {
+  "i": 118,
+  "q": "Are mushrooms plants?",
+  "cat": "plants",
+  "age": "6-8",
+  "gist": "No, mushrooms are fungi, a separate group of living things; they can't make food from sunlight and instead absorb food from rotting material and other living things."
+ }
+]

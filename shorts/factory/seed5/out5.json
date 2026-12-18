@@ -1,0 +1,473 @@
+[
+ {
+  "i": 429,
+  "q": "How does a crane keep its balance while lifting something heavy?",
+  "cat": "machines",
+  "age": "6-8",
+  "gist": "A crane's heavy counterweight on the other side of its arm balances the load like a seesaw, and a wide base keeps the turning forces from tipping it over."
+ },
+ {
+  "i": 430,
+  "q": "How does a lift move up and down?",
+  "dup": "Why can an elevator go up and down?"
+ },
+ {
+  "i": 431,
+  "q": "Why are triangles used in so many bridges?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "A triangle can't change shape unless one of its sides bends or breaks, so triangles spread a load as pushing and pulling along each beam and keep a bridge rigid."
+ },
+ {
+  "i": 432,
+  "q": "Why do tall buildings sway in the wind?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "Wind pushes on tall buildings and they are slightly flexible, so they bend a little and swing back; engineers design for this and often add heavy dampers to calm the motion."
+ },
+ {
+  "i": 433,
+  "q": "How do buildings stay standing during an earthquake?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "Quake-ready buildings are made to flex and not snap, with strong frames, braces and sometimes base isolators or heavy dampers that absorb the shaking energy."
+ },
+ {
+  "i": 434,
+  "q": "How do train wheels stay on the tracks?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "Train wheels have a raised inner lip called a flange, and the wheel surface is slightly cone-shaped, which together steer the wheels back to the centre of the track."
+ },
+ {
+  "i": 435,
+  "q": "How can a submarine sink and then come back up?",
+  "dup": "Why can't submarines just float at the top?"
+ },
+ {
+  "i": 437,
+  "q": "How do aeroplane wings help a plane stay up?",
+  "dup": "Why can airplanes fly?"
+ },
+ {
+  "i": 439,
+  "q": "How can a rocket move in space if there's no air to push against?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "A rocket doesn't push against air; it throws hot gas out the back and by Newton's third law the gas pushes the rocket forward, which works even better in a vacuum."
+ },
+ {
+  "i": 440,
+  "q": "How does a helmet help protect my head?",
+  "cat": "machines",
+  "age": "6-8",
+  "gist": "A helmet has a hard shell that spreads a hit over a larger area and soft foam inside that crushes slowly, so the head slows down more gently and the force on the brain is smaller."
+ },
+ {
+  "i": 441,
+  "q": "How does a touchscreen know where my finger is?",
+  "dup": "Why does my phone screen react when I touch it?"
+ },
+ {
+  "i": 442,
+  "q": "How does a screen make millions of colours?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "Each screen pixel has tiny red, green and blue lights; by mixing different brightness of those three, your eyes see millions of different colours."
+ },
+ {
+  "i": 443,
+  "q": "How does a phone know which way I'm holding it?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "A phone has a tiny accelerometer (and often a gyroscope) that senses which way gravity pulls on it, so it can tell up from down and rotate the screen."
+ },
+ {
+  "i": 444,
+  "q": "How does autofocus make a photo sharper?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "The camera moves its lens until the image is sharpest, judging this either by checking when edges look crispest or by comparing light from two sides of the lens."
+ },
+ {
+  "i": 445,
+  "q": "How does my phone know where I am on a map?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "The phone listens to signals from GPS satellites, each giving its position and exact time, and uses how long each signal took to arrive to work out where it is; Wi-Fi and mobile masts help too."
+ },
+ {
+  "i": 446,
+  "q": "How does Wi-Fi send information without wires?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "Wi-Fi turns information into patterns of invisible radio waves that travel through the air between your device and the router, which turns them back into data."
+ },
+ {
+  "i": 447,
+  "q": "How does a voice message travel to another country?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "The voice is turned into digital numbers, sent as packets of tiny pulses of light through undersea and ground cables (or by satellite or radio), and rebuilt into sound at the other end."
+ },
+ {
+  "i": 448,
+  "q": "How does a barcode tell a shop what I'm buying?",
+  "cat": "machines",
+  "age": "6-8",
+  "gist": "A scanner shines a light across the black and white stripes, which reflect differently, and reads the pattern as a number that the shop's computer looks up to find the item and price."
+ },
+ {
+  "i": 449,
+  "q": "How does a QR code store information in a pattern?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "A QR code is a grid of small black and white squares that stand for ones and zeros, and a camera reads the grid and decodes those numbers back into text or a web link."
+ },
+ {
+  "i": 450,
+  "q": "How can a computer store a whole picture as numbers?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "A picture is cut into a grid of tiny dots called pixels, and the computer stores each pixel's colour and brightness as numbers, all of which are ultimately ones and zeros."
+ },
+ {
+  "i": 451,
+  "q": "What is a computer program?",
+  "cat": "machines",
+  "age": "6-8",
+  "gist": "A computer program is a list of step-by-step instructions, written by people, that tells a computer exactly what to do."
+ },
+ {
+  "i": 452,
+  "q": "How does a computer find a word so quickly?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "Computers are very fast and use clever methods, like indexes and sorted lists they can jump into halfway, so they don't need to read every word to find the right one."
+ },
+ {
+  "i": 453,
+  "q": "How does a robot vacuum know it's near the stairs?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "It has cliff sensors underneath that bounce infrared light off the floor; at a stair edge no light comes back, so the robot knows there's a drop and turns away."
+ },
+ {
+  "i": 454,
+  "q": "How does a self-driving car notice a person crossing the road?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "The car uses cameras, radar and lidar to see its surroundings, and a computer trained on many examples recognises people and predicts their movement so it can slow or stop; it still isn't perfect."
+ },
+ {
+  "i": 455,
+  "q": "How does a drone stay steady in the air?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "A drone's sensors constantly measure its tilt and a computer adjusts the speed of each propeller many times per second to correct any wobble."
+ },
+ {
+  "i": 456,
+  "q": "How can a 3D printer make something one layer at a time?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "A 3D printer melts plastic (or hardens resin) and lays it down in thin layers that stick together, following a computer model, until the shape builds up."
+ },
+ {
+  "i": 457,
+  "q": "How can a robot hand tell how hard to squeeze?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "Robot fingers have pressure sensors that feel how hard they are pressing, and a computer uses that feedback to stop tightening at the right force."
+ },
+ {
+  "i": 458,
+  "q": "How do translation apps turn one language into another?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "Translation apps use AI trained on huge amounts of text in both languages, which learned patterns of how words and meaning match up, then predict the best sentence in the new language; they can make mistakes."
+ },
+ {
+  "i": 459,
+  "q": "How can an AI system recognise a cat in a photo?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "AI is shown very many photos labelled 'cat' and learns patterns like ears, whiskers and fur textures, then it guesses 'cat' when a new photo matches those patterns; it can still be fooled."
+ },
+ {
+  "i": 460,
+  "q": "Why can an AI system sound sure even when it's wrong?",
+  "cat": "machines",
+  "age": "10-14",
+  "gist": "AI chatbots work by predicting likely next words, not by checking facts, so they can write fluent, confident-sounding answers even when the answer is wrong, and so facts need checking."
+ },
+ {
+  "i": 461,
+  "q": "What's the difference between weather and climate?",
+  "cat": "earth",
+  "age": "6-8",
+  "gist": "Weather is what the air is doing today or this week, like rain or sun, while climate is the typical pattern of weather in a place over many years."
+ },
+ {
+  "i": 462,
+  "q": "What is the greenhouse effect?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Gases like carbon dioxide in the air let sunlight in but slow some of the heat from escaping back to space, like a blanket; this natural effect keeps Earth warm enough to live on, and extra gases make it stronger."
+ },
+ {
+  "i": 463,
+  "q": "How can Earth be warming if we still get snow?",
+  "cat": "earth",
+  "age": "10-14",
+  "gist": "Global warming raises the average temperature over the whole Earth over many years, but winter weather still varies, and a warmer atmosphere can hold more moisture, so snow can still fall when it's cold enough."
+ },
+ {
+  "i": 464,
+  "q": "Why does the sea rise as ocean water warms?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Water expands a little as it warms, and meltwater from land ice also flows into the sea, and both make the sea level rise."
+ },
+ {
+  "i": 465,
+  "q": "Why does melting ice on land affect sea level differently from melting ice that's already floating?",
+  "cat": "earth",
+  "age": "14-18",
+  "gist": "Floating ice already displaces about its own weight of water so melting it changes sea level very little, while ice on land adds new water to the ocean and raises it."
+ },
+ {
+  "i": 466,
+  "q": "Why can cities be warmer than the countryside nearby?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Dark roads and buildings soak up and hold heat, there are fewer plants to cool the air, and buildings trap warmth, so cities are often warmer, especially at night; this is called the urban heat island."
+ },
+ {
+  "i": 467,
+  "q": "How do street trees help cool a neighbourhood?",
+  "cat": "earth",
+  "age": "6-8",
+  "gist": "Trees shade the ground and release water vapour from their leaves, which cools the air around them like sweat cools us."
+ },
+ {
+  "i": 468,
+  "q": "What can ancient ice tell us about Earth's past climate?",
+  "cat": "earth",
+  "age": "10-14",
+  "gist": "Ice sheets hold layers of old snow with tiny trapped air bubbles; scientists drill ice cores and measure the gases and other clues in each layer to learn about past temperatures and air over hundreds of thousands of years."
+ },
+ {
+  "i": 469,
+  "q": "How can smoke from a wildfire travel so far?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Wildfire smoke is made of tiny floating particles that rise high on hot air and are carried by strong winds across hundreds or thousands of kilometres before they settle."
+ },
+ {
+  "i": 470,
+  "q": "How does plastic from a street end up in the sea?",
+  "cat": "earth",
+  "age": "6-8",
+  "gist": "Litter is washed by rain into drains, streams and rivers, or blown by wind, and eventually carried to the sea, where it can float for a very long time."
+ },
+ {
+  "i": 471,
+  "q": "What are microplastics?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Microplastics are tiny pieces of plastic, smaller than 5 millimetres, that come from broken-down litter or from things like synthetic clothes and tyres and are now found throughout the environment."
+ },
+ {
+  "i": 472,
+  "q": "Why can't all kinds of plastic be recycled together?",
+  "cat": "earth",
+  "age": "10-14",
+  "gist": "There are many types of plastic made of different chemicals that melt at different temperatures, and mixed together they make a weak or spoiled new plastic, so they need sorting."
+ },
+ {
+  "i": 473,
+  "q": "How can an old aluminium can become a new one?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Aluminium can be melted down and reshaped into new cans again and again without losing quality, using far less energy than making it fresh from ore."
+ },
+ {
+  "i": 474,
+  "q": "What turns food scraps into compost?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Tiny living things like bacteria and fungi, helped by worms and bugs, eat food scraps and break them down into dark, crumbly, nutrient-rich soil called compost."
+ },
+ {
+  "i": 475,
+  "q": "Why can too much fertiliser cause problems in a pond?",
+  "cat": "earth",
+  "age": "10-14",
+  "gist": "Fertiliser washing into a pond feeds algae so they grow wildly, and when the algae die, bacteria use up the oxygen in the water, which can harm fish and other animals."
+ },
+ {
+  "i": 476,
+  "q": "Why might a ladybird or bee struggle to find a home in a tidy garden?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "A very tidy garden has little long grass, leaf litter, bare soil or dead stems, which small creatures use for shelter, nesting and winter hiding, and fewer wild flowers also means less food."
+ },
+ {
+  "i": 477,
+  "q": "Why do sea turtle hatchlings sometimes crawl towards streetlights?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Hatchlings crawl towards the brightest horizon, which on a natural beach is the sea reflecting moon and starlight, so bright artificial lights can lead them the wrong way."
+ },
+ {
+  "i": 478,
+  "q": "How can a fish ladder help fish get past a dam?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "A fish ladder is a series of small steps and pools with gentle water flow, so fish can swim and leap up the steps one at a time to get around the dam."
+ },
+ {
+  "i": 479,
+  "q": "How can wetlands help slow down floods?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Wetlands act like giant sponges, soaking up extra water and releasing it slowly, and their plants slow the flowing water."
+ },
+ {
+  "i": 480,
+  "q": "How do scientists tell whether a river is healthy?",
+  "cat": "earth",
+  "age": "10-14",
+  "gist": "Scientists check things like the clarity and temperature of the water, how much oxygen it holds, any pollution, and the kinds of small animals and fish living in it, since some only survive in clean water."
+ },
+ {
+  "i": 481,
+  "q": "Which kind of paper makes a paper aeroplane glide the farthest?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "Results depend on the folds and weight, not only the paper; a fairly light, stiff paper with a well-balanced, pointed fold usually glides well, and testing one change at a time shows which wins."
+ },
+ {
+  "i": 482,
+  "q": "Which paper towel soaks up the most water?",
+  "cat": "home",
+  "age": "6-8",
+  "gist": "The most absorbent towel usually wins, because water creeps into the tiny gaps between its fibres (capillary action); thicker, more open towels with more gaps hold more, but test it."
+ },
+ {
+  "i": 483,
+  "q": "Which folds make a paper bridge strong enough to hold the most coins?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "Folds that make the paper into ridges or tubes, like an accordion or a V-shape, usually hold the most because a folded shape resists bending far more than flat paper."
+ },
+ {
+  "i": 484,
+  "q": "Does warm water dissolve sugar faster than cold water?",
+  "cat": "home",
+  "age": "6-8",
+  "gist": "Yes, warm water dissolves sugar faster, because the water molecules move faster and knock sugar grains apart more quickly."
+ },
+ {
+  "i": 485,
+  "q": "Which melts ice faster: a metal tray or a wooden board?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "The metal tray melts ice faster, because metal conducts heat well and quickly carries warmth from the room into the ice, while wood is a poor conductor."
+ },
+ {
+  "i": 486,
+  "q": "Which homemade shelter keeps an ice cube from melting the longest?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "A shelter that is insulating and traps still air, like wool or foam, and shiny or white on the outside, usually keeps ice longest, because it slows heat flowing in; testing shows which design wins."
+ },
+ {
+  "i": 487,
+  "q": "Does an unpeeled orange float differently from a peeled one?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "The unpeeled orange usually floats and the peeled one often sinks, because the peel is full of tiny air pockets that make the whole fruit less dense than water."
+ },
+ {
+  "i": 488,
+  "q": "What happens to a round blob of clay if I reshape it into a boat?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "The round blob sinks, but shaped like a wide boat with sides it floats, because the hollow shape pushes aside more water, so the upward push is greater."
+ },
+ {
+  "i": 489,
+  "q": "Do seeds need light before they sprout?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "Many seeds sprout without light, because the baby plant has stored food, but a few need light to start, and once they've sprouted all plants need light to grow properly."
+ },
+ {
+  "i": 491,
+  "q": "How could I tell which way the wind blows most often in my garden?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "Tie a ribbon or build a wind vane on a pole and note which way it points at different times over several days; wind direction is named for where it comes from."
+ },
+ {
+  "i": 492,
+  "q": "What happens to the length of a shadow between breakfast and lunchtime?",
+  "dup": "Why is my shadow long in the evening and short at noon?"
+ },
+ {
+  "i": 493,
+  "q": "Which surface makes a toy car roll the farthest?",
+  "dup": "Why does a toy car roll farther on a smooth floor than on a carpet?"
+ },
+ {
+  "i": 494,
+  "q": "Does changing the length of a pendulum change how fast it swings?",
+  "cat": "home",
+  "age": "10-14",
+  "gist": "Yes, a longer pendulum swings more slowly and a shorter one swings faster, while the weight on the end makes almost no difference."
+ },
+ {
+  "i": 495,
+  "q": "Which cup keeps warm water warm for the longest?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "A thick insulated cup with a lid, like a foam or double-walled cup, keeps water warm longest, because insulation and a lid slow the heat from escaping."
+ },
+ {
+  "i": 496,
+  "q": "How can I change just one thing to make an experiment fair?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "Change just one thing (the variable) and keep everything else the same, so if the result changes you know that one change was the reason."
+ },
+ {
+  "i": 497,
+  "q": "Why should I repeat an experiment instead of trusting the first result?",
+  "cat": "home",
+  "age": "8-10",
+  "gist": "One result could be a fluke or a mistake, so repeating the test lets you see whether you get the same result each time and trust it more."
+ },
+ {
+  "i": 498,
+  "q": "Can two scientists get different results even if they both follow the instructions?",
+  "cat": "home",
+  "age": "10-14",
+  "gist": "Yes, small differences in measuring, materials or conditions can give different results, and that is why scientists repeat tests and compare their results."
+ },
+ {
+  "i": 499,
+  "q": "Does spotting a pattern mean one thing caused another?",
+  "cat": "home",
+  "age": "10-14",
+  "gist": "No, two things happening together doesn't prove one caused the other, because it can be chance or a third thing causing both; fair tests are needed to find causes."
+ },
+ {
+  "i": 500,
+  "q": "What would count as good evidence that my guess was wrong?",
+  "cat": "home",
+  "age": "10-14",
+  "gist": "Good evidence is a careful, repeatable test where the result clearly goes against your guess, and being willing to change your idea is how science works."
+ }
+]

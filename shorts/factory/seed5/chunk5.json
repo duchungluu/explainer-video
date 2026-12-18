@@ -1,0 +1,347 @@
+[
+ {
+  "i": 429,
+  "cat": "machines",
+  "q": "How does a crane keep its balance while lifting something heavy?"
+ },
+ {
+  "i": 430,
+  "cat": "machines",
+  "q": "How does a lift move up and down?"
+ },
+ {
+  "i": 431,
+  "cat": "machines",
+  "q": "Why are triangles used in so many bridges?"
+ },
+ {
+  "i": 432,
+  "cat": "machines",
+  "q": "Why do tall buildings sway in the wind?"
+ },
+ {
+  "i": 433,
+  "cat": "machines",
+  "q": "How do buildings stay standing during an earthquake?"
+ },
+ {
+  "i": 434,
+  "cat": "machines",
+  "q": "How do train wheels stay on the tracks?"
+ },
+ {
+  "i": 435,
+  "cat": "machines",
+  "q": "How can a submarine sink and then come back up?"
+ },
+ {
+  "i": 437,
+  "cat": "machines",
+  "q": "How do aeroplane wings help a plane stay up?"
+ },
+ {
+  "i": 439,
+  "cat": "machines",
+  "q": "How can a rocket move in space if there's no air to push against?"
+ },
+ {
+  "i": 440,
+  "cat": "machines",
+  "q": "How does a helmet help protect my head?"
+ },
+ {
+  "i": 441,
+  "cat": "machines",
+  "q": "How does a touchscreen know where my finger is?"
+ },
+ {
+  "i": 442,
+  "cat": "machines",
+  "q": "How does a screen make millions of colours?"
+ },
+ {
+  "i": 443,
+  "cat": "machines",
+  "q": "How does a phone know which way I'm holding it?"
+ },
+ {
+  "i": 444,
+  "cat": "machines",
+  "q": "How does autofocus make a photo sharper?"
+ },
+ {
+  "i": 445,
+  "cat": "machines",
+  "q": "How does my phone know where I am on a map?"
+ },
+ {
+  "i": 446,
+  "cat": "machines",
+  "q": "How does Wi-Fi send information without wires?"
+ },
+ {
+  "i": 447,
+  "cat": "machines",
+  "q": "How does a voice message travel to another country?"
+ },
+ {
+  "i": 448,
+  "cat": "machines",
+  "q": "How does a barcode tell a shop what I'm buying?"
+ },
+ {
+  "i": 449,
+  "cat": "machines",
+  "q": "How does a QR code store information in a pattern?"
+ },
+ {
+  "i": 450,
+  "cat": "machines",
+  "q": "How can a computer store a whole picture as numbers?"
+ },
+ {
+  "i": 451,
+  "cat": "machines",
+  "q": "What is a computer program?"
+ },
+ {
+  "i": 452,
+  "cat": "machines",
+  "q": "How does a computer find a word so quickly?"
+ },
+ {
+  "i": 453,
+  "cat": "machines",
+  "q": "How does a robot vacuum know it's near the stairs?"
+ },
+ {
+  "i": 454,
+  "cat": "machines",
+  "q": "How does a self-driving car notice a person crossing the road?"
+ },
+ {
+  "i": 455,
+  "cat": "machines",
+  "q": "How does a drone stay steady in the air?"
+ },
+ {
+  "i": 456,
+  "cat": "machines",
+  "q": "How can a 3D printer make something one layer at a time?"
+ },
+ {
+  "i": 457,
+  "cat": "machines",
+  "q": "How can a robot hand tell how hard to squeeze?"
+ },
+ {
+  "i": 458,
+  "cat": "machines",
+  "q": "How do translation apps turn one language into another?"
+ },
+ {
+  "i": 459,
+  "cat": "machines",
+  "q": "How can an AI system recognise a cat in a photo?"
+ },
+ {
+  "i": 460,
+  "cat": "machines",
+  "q": "Why can an AI system sound sure even when it's wrong?"
+ },
+ {
+  "i": 461,
+  "cat": "earth",
+  "q": "What's the difference between weather and climate?"
+ },
+ {
+  "i": 462,
+  "cat": "earth",
+  "q": "What is the greenhouse effect?"
+ },
+ {
+  "i": 463,
+  "cat": "earth",
+  "q": "How can Earth be warming if we still get snow?"
+ },
+ {
+  "i": 464,
+  "cat": "earth",
+  "q": "Why does the sea rise as ocean water warms?"
+ },
+ {
+  "i": 465,
+  "cat": "earth",
+  "q": "Why does melting ice on land affect sea level differently from melting ice that's already floating?"
+ },
+ {
+  "i": 466,
+  "cat": "earth",
+  "q": "Why can cities be warmer than the countryside nearby?"
+ },
+ {
+  "i": 467,
+  "cat": "earth",
+  "q": "How do street trees help cool a neighbourhood?"
+ },
+ {
+  "i": 468,
+  "cat": "earth",
+  "q": "What can ancient ice tell us about Earth's past climate?"
+ },
+ {
+  "i": 469,
+  "cat": "earth",
+  "q": "How can smoke from a wildfire travel so far?"
+ },
+ {
+  "i": 470,
+  "cat": "earth",
+  "q": "How does plastic from a street end up in the sea?"
+ },
+ {
+  "i": 471,
+  "cat": "earth",
+  "q": "What are microplastics?"
+ },
+ {
+  "i": 472,
+  "cat": "earth",
+  "q": "Why can't all kinds of plastic be recycled together?"
+ },
+ {
+  "i": 473,
+  "cat": "earth",
+  "q": "How can an old aluminium can become a new one?"
+ },
+ {
+  "i": 474,
+  "cat": "earth",
+  "q": "What turns food scraps into compost?"
+ },
+ {
+  "i": 475,
+  "cat": "earth",
+  "q": "Why can too much fertiliser cause problems in a pond?"
+ },
+ {
+  "i": 476,
+  "cat": "earth",
+  "q": "Why might a ladybird or bee struggle to find a home in a tidy garden?"
+ },
+ {
+  "i": 477,
+  "cat": "earth",
+  "q": "Why do sea turtle hatchlings sometimes crawl towards streetlights?"
+ },
+ {
+  "i": 478,
+  "cat": "earth",
+  "q": "How can a fish ladder help fish get past a dam?"
+ },
+ {
+  "i": 479,
+  "cat": "earth",
+  "q": "How can wetlands help slow down floods?"
+ },
+ {
+  "i": 480,
+  "cat": "earth",
+  "q": "How do scientists tell whether a river is healthy?"
+ },
+ {
+  "i": 481,
+  "cat": "home",
+  "q": "Which kind of paper makes a paper aeroplane glide the farthest?"
+ },
+ {
+  "i": 482,
+  "cat": "home",
+  "q": "Which paper towel soaks up the most water?"
+ },
+ {
+  "i": 483,
+  "cat": "home",
+  "q": "Which folds make a paper bridge strong enough to hold the most coins?"
+ },
+ {
+  "i": 484,
+  "cat": "home",
+  "q": "Does warm water dissolve sugar faster than cold water?"
+ },
+ {
+  "i": 485,
+  "cat": "home",
+  "q": "Which melts ice faster: a metal tray or a wooden board?"
+ },
+ {
+  "i": 486,
+  "cat": "home",
+  "q": "Which homemade shelter keeps an ice cube from melting the longest?"
+ },
+ {
+  "i": 487,
+  "cat": "home",
+  "q": "Does an unpeeled orange float differently from a peeled one?"
+ },
+ {
+  "i": 488,
+  "cat": "home",
+  "q": "What happens to a round blob of clay if I reshape it into a boat?"
+ },
+ {
+  "i": 489,
+  "cat": "home",
+  "q": "Do seeds need light before they sprout?"
+ },
+ {
+  "i": 491,
+  "cat": "home",
+  "q": "How could I tell which way the wind blows most often in my garden?"
+ },
+ {
+  "i": 492,
+  "cat": "home",
+  "q": "What happens to the length of a shadow between breakfast and lunchtime?"
+ },
+ {
+  "i": 493,
+  "cat": "home",
+  "q": "Which surface makes a toy car roll the farthest?"
+ },
+ {
+  "i": 494,
+  "cat": "home",
+  "q": "Does changing the length of a pendulum change how fast it swings?"
+ },
+ {
+  "i": 495,
+  "cat": "home",
+  "q": "Which cup keeps warm water warm for the longest?"
+ },
+ {
+  "i": 496,
+  "cat": "home",
+  "q": "How can I change just one thing to make an experiment fair?"
+ },
+ {
+  "i": 497,
+  "cat": "home",
+  "q": "Why should I repeat an experiment instead of trusting the first result?"
+ },
+ {
+  "i": 498,
+  "cat": "home",
+  "q": "Can two scientists get different results even if they both follow the instructions?"
+ },
+ {
+  "i": 499,
+  "cat": "home",
+  "q": "Does spotting a pattern mean one thing caused another?"
+ },
+ {
+  "i": 500,
+  "cat": "home",
+  "q": "What would count as good evidence that my guess was wrong?"
+ }
+]

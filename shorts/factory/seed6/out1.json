@@ -1,0 +1,353 @@
+[
+ {
+  "i": 101,
+  "q": "Why does the Moon rise at a different time each day?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "The Moon orbits Earth in the same direction Earth spins, so each day Earth must turn a bit extra to catch up with it; moonrise comes roughly 50 minutes later each day."
+ },
+ {
+  "i": 102,
+  "q": "Why does the crescent Moon sometimes look like a smile?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "A crescent is the Moon's sunlit edge; its tilt depends on where the Sun is relative to the Moon and on your latitude, so from some places it looks like a smile, from others a tilted or upright bowl."
+ },
+ {
+  "i": 103,
+  "q": "Why can I sometimes see the dark part of a crescent Moon?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "The dim glow on the dark part is earthshine: sunlight bounces off Earth onto the Moon, lighting its night side faintly, like a gentle Earth-made moonlight."
+ },
+ {
+  "i": 104,
+  "q": "Why does the Moon look orange when it's low in the sky?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Near the horizon Moonlight passes through much more air, which scatters blue light away and lets orange and red through, the same reason sunsets are red."
+ },
+ {
+  "i": 105,
+  "q": "Can people on opposite sides of Earth see the same full Moon?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Not at the same moment: when it's night for you, the Moon is on your side of Earth, but it's below the horizon for the far side. Everyone on the night side does see the same Moon phase, though."
+ },
+ {
+  "i": 106,
+  "q": "Why do I see different constellations in summer and winter?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Earth orbits the Sun, so at night we face different directions in space through the year, and the stars behind the Sun's glare in daytime change with the seasons."
+ },
+ {
+  "i": 107,
+  "q": "Why do stars look as though they move across the sky during the night?",
+  "dup": "Why do the stars seem to move across the night sky?"
+ },
+ {
+  "i": 108,
+  "q": "Could I tell what time it is just by looking at the stars?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes, roughly: the stars turn around the sky about once a day because Earth spins, so the position of known stars, like the Big Dipper around the North Star, works as a clock, with some knowledge of the date."
+ },
+ {
+  "i": 109,
+  "q": "Why can a planet be brighter than almost every star in the sky?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Planets are much closer than stars, and they reflect sunlight, so some like Venus and Jupiter look very bright, while stars are enormously far away and appear as tiny points."
+ },
+ {
+  "i": 110,
+  "q": "Why can we see Venus before sunrise or after sunset, but not in the middle of the night?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Venus orbits closer to the Sun than Earth, so from here it never strays far from the Sun in the sky; it only appears near sunrise or sunset and sets or rises a few hours after the Sun."
+ },
+ {
+  "i": 111,
+  "q": "Why does Mars sometimes seem to move backwards past the stars?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Earth overtakes Mars on its inner, faster orbit, like passing a slower car, which makes Mars appear to drift backwards for a while against the stars; it is an illusion called retrograde motion."
+ },
+ {
+  "i": 112,
+  "q": "Can one planet pass in front of another from our point of view?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes, it's called an occultation, and it is rare: one planet passes exactly in front of another along our line of sight; it is a real event but happens only a few times per century or less."
+ },
+ {
+  "i": 113,
+  "q": "Why don't we get a solar eclipse at every new Moon?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The Moon's orbit is tilted about 5 degrees compared with Earth's path around the Sun, so most new Moons, the Moon's shadow passes above or below Earth; eclipses happen only when the alignment is just right.",
+  "note": "Never look at the Sun directly, even during an eclipse, without proper eclipse glasses; no sunglasses."
+ },
+ {
+  "i": 114,
+  "q": "Why can one town see a total solar eclipse while another town sees only part of it?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The Moon's dark central shadow makes a narrow path on Earth, under about 270 kilometres wide, so only people inside it see totality; others in the lighter outer shadow see a partial eclipse.",
+  "note": "Never look at the Sun directly, even during an eclipse, without proper eclipse glasses; no sunglasses."
+ },
+ {
+  "i": 115,
+  "q": "What makes a solar eclipse look like a ring of fire?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "In an annular eclipse the Moon is a bit too far from Earth, so it looks slightly smaller than the Sun and leaves a bright ring of the Sun's surface showing around it.",
+  "note": "Never look at the Sun directly, even during an eclipse, without proper eclipse glasses; no sunglasses."
+ },
+ {
+  "i": 116,
+  "q": "Why do many meteors in a meteor shower seem to come from the same spot?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "It's perspective: the meteors travel in parallel paths, but like railway tracks that seem to meet far away, they seem to spread outward from one spot called the radiant."
+ },
+ {
+  "i": 117,
+  "q": "Why are some shooting stars green?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Some meteors glow green because of what they are made of, such as burning magnesium or nickel, or because of oxygen high in the air glowing green; scientists think both can contribute."
+ },
+ {
+  "i": 118,
+  "q": "Why do satellites sometimes disappear while crossing a clear sky?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Satellites shine only by reflecting sunlight; as they cross Earth's shadow they pass into darkness and vanish from view, even though the sky is clear."
+ },
+ {
+  "i": 119,
+  "q": "Can I see any moons besides our own with binoculars?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes: with steady binoculars you can see Jupiter's four biggest moons as tiny dots near the planet, the ones Galileo discovered in 1610; they change position from night to night."
+ },
+ {
+  "i": 120,
+  "q": "Why does it take time for my eyes to get used to the dark?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Your eyes' light-sensing cells need time to become more sensitive in dim light; the pupils open at once, but the chemical changes in the eye take about 20 to 30 minutes to fully work."
+ },
+ {
+  "i": 121,
+  "q": "Does the Sun spin like Earth?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes, the Sun spins on its axis, but not like a solid ball, taking roughly 25 days at its equator; scientists tracked this by watching sunspots move across its face.",
+  "note": "Never look at the Sun directly, even during an eclipse, without proper eclipse glasses; no sunglasses."
+ },
+ {
+  "i": 122,
+  "q": "Why does the middle of the Sun spin faster than the parts near its poles?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "The Sun is made of hot gas, not a solid, so different latitudes can spin at different speeds: about 25 days at the equator and over 30 near the poles."
+ },
+ {
+  "i": 123,
+  "q": "What is the Sun made of?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "The Sun is mostly hydrogen, about three-quarters, and helium, about a quarter, with tiny amounts of heavier elements, all as super-hot glowing gas called plasma."
+ },
+ {
+  "i": 124,
+  "q": "If the Sun has no solid ground, what do we mean by its surface?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "We call the surface the layer where the Sun's gas becomes thin enough for light to escape into space; below it we cannot see, above it the gas is much thinner."
+ },
+ {
+  "i": 125,
+  "q": "Why is the air-like layer far above the Sun's surface hotter than the surface itself?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Scientists are not fully certain, but leading ideas say the Sun's magnetic fields and waves carry energy up and heat the thin corona to millions of degrees; this is called the coronal heating problem."
+ },
+ {
+  "i": 126,
+  "q": "Why does the Sun's surface look grainy in close-up pictures?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "The grainy look comes from granules: giant bubbles of hot gas rising, cooling, and sinking again, each about the size of Texas, like boiling water in a pot."
+ },
+ {
+  "i": 127,
+  "q": "How do scientists measure vibrations inside the Sun?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Scientists watch tiny rhythmic ripples in the Sun's surface brightness and motion; these sound waves, like musical notes, reveal what's inside, in a method called helioseismology."
+ },
+ {
+  "i": 128,
+  "q": "How does energy get from the middle of the Sun to its surface?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "In the core, light carries energy outward by bouncing around for a very long time, then in the outer layers hot gas rises and sinks like boiling water, carrying it up to the surface."
+ },
+ {
+  "i": 129,
+  "q": "Why doesn't the Sun run out of fuel much faster?",
+  "dup": "Why won't the Sun run out of fuel soon?"
+ },
+ {
+  "i": 130,
+  "q": "What is the solar wind if there's no air in space?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The solar wind is a stream of tiny charged particles blasting away from the Sun, not air: it flows through space, travelling at hundreds of kilometres per second."
+ },
+ {
+  "i": 131,
+  "q": "What is a solar flare?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "A solar flare is a sudden burst of light and energy from the Sun, caused when twisted magnetic fields snap and release energy; it can be brighter than usual for minutes to hours."
+ },
+ {
+  "i": 132,
+  "q": "Why do giant loops sometimes rise above the Sun's surface?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "They are loops of hot gas called prominences, held up by the Sun's magnetic field lines arching out of the surface, like invisible magnets guiding the gas."
+ },
+ {
+  "i": 133,
+  "q": "Why do sunspots come and go in cycles?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Sunspots are places where strong magnetic fields block heat, so they look darker; scientists see them rise and fall in about an 11-year cycle, linked to the Sun's changing magnetism.",
+  "note": "Never look at the Sun directly, even during an eclipse, without proper eclipse glasses; no sunglasses."
+ },
+ {
+  "i": 134,
+  "q": "What happens when the Sun's magnetic poles swap places?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "About every 11 years, the Sun's magnetic poles flip, so north becomes south; this happens near the peak of the solar cycle, and scientists keep watching it, with no danger to us."
+ },
+ {
+  "i": 135,
+  "q": "Can a storm on the Sun affect a satellite near Earth?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes: a flare or a burst of particles can damage electronics and make the thin upper air swell, which drags on satellites; engineers watch space weather and protect them."
+ },
+ {
+  "i": 136,
+  "q": "Why do most auroras appear near Earth's poles?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Earth's magnetic field funnels charged particles from the Sun toward the poles, where they hit the air and make it glow, producing the aurora."
+ },
+ {
+  "i": 137,
+  "q": "Can other planets have auroras too?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes: any planet with an atmosphere and a magnetic field can get auroras; Jupiter and Saturn have huge ones, and astronomers have even spotted them on Uranus, Neptune, and Mars."
+ },
+ {
+  "i": 138,
+  "q": "How can a spacecraft get close to the Sun without getting too hot?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A heat shield protects it: Parker Solar Probe has a carbon foam shield, and the gas near the Sun is hot but so thin that it passes on little heat."
+ },
+ {
+  "i": 139,
+  "q": "What could happen to Earth when the Sun grows much bigger?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "In about 5 billion years the Sun will swell into a red giant; scientists think it will swallow Mercury and Venus, and Earth will be scorched, though whether it is engulfed is uncertain."
+ },
+ {
+  "i": 140,
+  "q": "Do other stars have dark spots like the Sun?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes: other stars have starspots, and astronomers can detect them by tiny changes in brightness, sometimes much bigger than sunspots; some also have magnetic cycles."
+ },
+ {
+  "i": 141,
+  "q": "Why does Mercury get so cold at night?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Mercury has almost no atmosphere to trap heat, and it spins slowly, so its night side loses heat to space and plunges to roughly minus 180 degrees Celsius."
+ },
+ {
+  "i": 142,
+  "q": "Why can Mercury have ice even though it's so close to the Sun?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Mercury has deep craters near its poles that never see sunlight, which stay extremely cold; radar and spacecraft found evidence of water ice trapped there."
+ },
+ {
+  "i": 143,
+  "q": "Why does Mercury have so many craters?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Mercury has almost no air or weather to wear craters away, and it has been hit by asteroids and comets for billions of years, so craters stay a very long time."
+ },
+ {
+  "i": 144,
+  "q": "Why does Venus spin the opposite way from most planets?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Scientists aren't certain, but leading ideas suggest that a giant impact early on or the pull of the Sun on its thick atmosphere slowed Venus and flipped its spin."
+ },
+ {
+  "i": 145,
+  "q": "What are Venus's clouds made of?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Venus's clouds are mostly droplets of sulphuric acid, a strong acid, floating high above the surface, which also reflect sunlight and make the planet bright."
+ },
+ {
+  "i": 146,
+  "q": "Why is it hard for a spacecraft to survive on the surface of Venus?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The surface of Venus is about 465 degrees Celsius, hot enough to melt lead, and the air pressure is about 90 times that of Earth, so probes there have lasted only minutes to hours."
+ },
+ {
+  "i": 147,
+  "q": "Why does Venus look like a tiny crescent through a telescope?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Venus is closer to the Sun than we are, so we see its lit side from different angles, just like the Moon, and when it is near Earth we see only a thin crescent."
+ },
+ {
+  "i": 148,
+  "q": "Is Earth's orbit a perfect circle?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "No, it is a slightly oval shape called an ellipse, but very close to a circle; Earth is a little closer to the Sun in early January than in July."
+ },
+ {
+  "i": 149,
+  "q": "What would happen to the seasons if Earth didn't tilt?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "With no tilt, the Sun would stay over the equator all year, so each place would have nearly the same weather every day and no real summer or winter."
+ },
+ {
+  "i": 150,
+  "q": "Does Earth spin at exactly the same speed it did millions of years ago?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "No: Earth's spin is slowly slowing, mostly because of the Moon's tides, so days get about 2 milliseconds longer per century; long ago days were shorter, perhaps about 23 hours when dinosaurs lived."
+ }
+]

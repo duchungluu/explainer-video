@@ -1,0 +1,452 @@
+[
+ {
+  "i": 321,
+  "q": "What is light?",
+  "cat": "light",
+  "age": "6-8",
+  "gist": "Light is a form of energy that travels in straight lines from things like the Sun and lamps, bounces off objects into our eyes, and lets us see."
+ },
+ {
+  "i": 323,
+  "q": "How does a mirror make a reflection?",
+  "dup": "Why can I see myself in a mirror?"
+ },
+ {
+  "i": 324,
+  "q": "Why can I sometimes see my reflection in a window?",
+  "cat": "light",
+  "age": "6-8",
+  "gist": "Glass lets most light through, but a little bounces off the surface; when it's brighter outside the glass than in front of it, you see the window as see-through, and when it's darker behind it (like at night) the reflection wins."
+ },
+ {
+  "i": 326,
+  "q": "Why do some shadows have fuzzy edges?",
+  "dup": "Why are some shadows blurry and some sharp?"
+ },
+ {
+  "i": 327,
+  "q": "Can a shadow have a colour?",
+  "cat": "light",
+  "age": "8-10",
+  "gist": "Yes: a shadow is where light is blocked, so it's normally dark, but coloured lights shining from different lamps can fill a shadow with the other light's colour, giving coloured shadows."
+ },
+ {
+  "i": 328,
+  "q": "Why does white light split into colours through a prism?",
+  "dup": "Why does a glass prism make a rainbow?"
+ },
+ {
+  "i": 330,
+  "q": "Why do paint colours mix differently from coloured lights?",
+  "cat": "light",
+  "age": "10-14",
+  "gist": "Paint mixes by subtraction: each colour soaks up (absorbs) some light, so mixing removes more colours and ends up dark, while lights add together and mixing red, green and blue light makes white."
+ },
+ {
+  "i": 332,
+  "q": "Why can a wet pavement look darker than a dry one?",
+  "cat": "light",
+  "age": "8-10",
+  "gist": "Wet pavement is darker because water fills the tiny rough bumps and lets more light sink in instead of scattering back to your eyes, and the smoother wet surface reflects light more like a mirror than a spread glow."
+ },
+ {
+  "i": 334,
+  "q": "How does a camera make a picture?",
+  "cat": "light",
+  "age": "8-10",
+  "gist": "A camera lens focuses light from a scene onto a sensor (or film) that records how bright and what colour the light is at each tiny spot, which makes the picture."
+ },
+ {
+  "i": 336,
+  "q": "How does a kaleidoscope make so many patterns?",
+  "cat": "light",
+  "age": "8-10",
+  "gist": "A kaleidoscope has two or three angled mirrors that bounce the light from a few coloured bits back and forth, so you see many symmetric copies that make repeating patterns."
+ },
+ {
+  "i": 337,
+  "q": "Why does a hot road sometimes look wet from far away?",
+  "cat": "light",
+  "age": "8-10",
+  "gist": "Hot air just above the road bends the light from the sky upwards toward your eyes, so the bright blue sky appears on the ground and looks like water; it's a mirage, not real water."
+ },
+ {
+  "i": 338,
+  "q": "Why do some stickers glow after the lights go off?",
+  "dup": "Why do glow-in-the-dark stars glow?"
+ },
+ {
+  "i": 339,
+  "q": "What makes laser light different from torchlight?",
+  "cat": "light",
+  "age": "10-14",
+  "gist": "A laser makes light of just one colour whose waves all march in step and travel in a narrow, straight beam, while a torch gives mixed colours that spread out in all directions."
+ },
+ {
+  "i": 340,
+  "q": "Why can looking at the Sun hurt my eyes?",
+  "cat": "light",
+  "age": "6-8",
+  "gist": "The Sun is so bright that its light can damage the sensitive back of the eye (retina), even when it doesn't feel painful, so we never look straight at it.",
+  "note": "Never look at the Sun directly, including through telescopes, binoculars or cameras; present this as 'don't try this' and only show safe eclipse glasses as a protective idea."
+ },
+ {
+  "i": 341,
+  "q": "What has to move for a sound to happen?",
+  "cat": "sound",
+  "age": "6-8",
+  "gist": "Sound happens when something vibrates, shaking back and forth quickly, and that shaking pushes the air (or water or a solid) around it so the wiggles travel to our ears."
+ },
+ {
+  "i": 343,
+  "q": "Why can I hear sounds under water?",
+  "cat": "sound",
+  "age": "6-8",
+  "gist": "Sound is a vibration that can travel through water too, and it actually moves faster and farther in water than in air, so your ears can pick it up under water."
+ },
+ {
+  "i": 345,
+  "q": "What makes a sound loud?",
+  "cat": "sound",
+  "age": "6-8",
+  "gist": "A sound is louder when the vibration is bigger, because bigger wiggles push the air harder and carry more energy to our ears."
+ },
+ {
+  "i": 346,
+  "q": "Why does a drum sound different from a guitar?",
+  "cat": "sound",
+  "age": "8-10",
+  "gist": "Each instrument vibrates in its own way: a drum skin makes thumpy, messy vibrations, while a guitar string and its hollow body strengthen a clear set of pitches, so the mixture of tones, called timbre, is different."
+ },
+ {
+  "i": 347,
+  "q": "Why does a shorter guitar string usually make a higher note?",
+  "dup": "Why does a guitar make different notes?"
+ },
+ {
+  "i": 348,
+  "q": "Why do different voices sound different?",
+  "cat": "sound",
+  "age": "8-10",
+  "gist": "Voices differ because everyone's vocal cords, throat, mouth, nose and head have different sizes and shapes, which changes the pitch and mix of tones that come out."
+ },
+ {
+  "i": 350,
+  "q": "How does an echo happen?",
+  "dup": "Why do I hear an echo in the mountains?"
+ },
+ {
+  "i": 353,
+  "q": "Why can I sometimes feel a bass note in my chest?",
+  "dup": "Why can I feel loud music in my chest?"
+ },
+ {
+  "i": 358,
+  "q": "How can a string carry sound between two cups?",
+  "dup": "Why does a string telephone made of cups work?"
+ },
+ {
+  "i": 360,
+  "q": "Why do guitar notes sound different when I pluck and when I strum?",
+  "cat": "sound",
+  "age": "10-14",
+  "gist": "Plucking one string makes a single clear note, while strumming sets several strings vibrating at once, so you hear many notes mixed together as a chord; plucking harder or softer also changes the tone."
+ },
+ {
+  "i": 361,
+  "q": "What is an atom?",
+  "cat": "materials",
+  "age": "8-10",
+  "gist": "An atom is a tiny building block of everything, with a centre (the nucleus) and even tinier electrons around it, and it's mostly empty space."
+ },
+ {
+  "i": 362,
+  "q": "Is air made of stuff even though I can't see it?",
+  "cat": "materials",
+  "age": "6-8",
+  "gist": "Yes, air is a mix of gases made of tiny particles too small to see, and it has weight and takes up space, which you can show by filling a balloon or feeling wind."
+ },
+ {
+  "i": 363,
+  "q": "What makes solids, liquids and gases different?",
+  "cat": "materials",
+  "age": "6-8",
+  "gist": "In a solid the tiny particles are locked in place, in a liquid they slide past each other, and in a gas they zoom about freely and spread out; heat changes which one you get."
+ },
+ {
+  "i": 364,
+  "q": "Can something go straight from a solid to a gas?",
+  "cat": "materials",
+  "age": "8-10",
+  "gist": "Yes, it's called sublimation: some solids like dry ice (frozen carbon dioxide) turn straight into gas without a liquid stage, and ice can slowly do it too in very cold, dry air.",
+  "note": "Dry ice is extremely cold and can burn skin and release gas in closed spaces, so show it as something only adults in labs or shops handle."
+ },
+ {
+  "i": 365,
+  "q": "Why does steam sometimes look like a white cloud?",
+  "cat": "materials",
+  "age": "6-8",
+  "gist": "Steam itself is an invisible gas; the white cloud we see is tiny droplets of liquid water formed when that hot gas cools in the air, the same stuff as a cloud."
+ },
+ {
+  "i": 368,
+  "q": "Where does sugar go when it dissolves?",
+  "dup": "Why does sugar disappear in hot tea?"
+ },
+ {
+  "i": 369,
+  "q": "Why is it harder to open a jar with wet hands?",
+  "cat": "materials",
+  "age": "6-8",
+  "gist": "Water on skin acts like a thin slippery film that cuts down friction, so your hands slide on the lid instead of gripping it."
+ },
+ {
+  "i": 370,
+  "q": "Why does iron rust?",
+  "dup": "Why does metal rust?"
+ },
+ {
+  "i": 371,
+  "q": "Why do old copper roofs sometimes turn green?",
+  "cat": "materials",
+  "age": "10-14",
+  "gist": "Copper slowly reacts with oxygen, water and carbon dioxide in the air, forming a thin green coating called patina that actually protects the metal underneath."
+ },
+ {
+  "i": 373,
+  "q": "Why is some plastic soft and some hard?",
+  "cat": "materials",
+  "age": "10-14",
+  "gist": "Plastics are made of long chains of molecules, and how the chains are built and linked decides if they are soft and bendy or hard and stiff; makers can add other substances to change it."
+ },
+ {
+  "i": 375,
+  "q": "Why does paper tear more easily when it's wet?",
+  "cat": "materials",
+  "age": "8-10",
+  "gist": "Water gets between paper's tiny fibres, weakens the bonds that hold them together and makes them slide apart, so wet paper rips more easily."
+ },
+ {
+  "i": 376,
+  "q": "Why does chalk leave a mark on a board?",
+  "cat": "materials",
+  "age": "6-8",
+  "gist": "Chalk is a soft crumbly material, so when you drag it over a rough board, tiny bits rub off and stick in the bumps, leaving a mark."
+ },
+ {
+  "i": 377,
+  "q": "Why does glue stick to things?",
+  "dup": "Why is glue sticky?"
+ },
+ {
+  "i": 378,
+  "q": "How does a non-stick pan stop food from sticking?",
+  "cat": "materials",
+  "age": "8-10",
+  "gist": "A non-stick pan has a very smooth, slippery coating (often a plastic called PTFE) that food and its sticky juices can't grip well, so it slides off."
+ },
+ {
+  "i": 379,
+  "q": "Why can some clothes keep me warm even when they don't feel thick?",
+  "cat": "materials",
+  "age": "8-10",
+  "gist": "Warmth comes from trapped air: thin, fluffy or layered fabrics like fleece or thermal wear hold lots of tiny pockets of still air that slow heat escaping from your body."
+ },
+ {
+  "i": 380,
+  "q": "How can the same element make both pencil graphite and diamonds?",
+  "cat": "materials",
+  "age": "10-14",
+  "gist": "Both are made only of carbon atoms, but they are joined in different patterns: graphite has flaky layers that slide, while diamond has a strong, rigid network under great heat and pressure."
+ },
+ {
+  "i": 385,
+  "q": "Why does an egg go solid when I cook it?",
+  "dup": "Why does an egg turn hard when we cook it?"
+ },
+ {
+  "i": 387,
+  "q": "Why do bananas change from green to yellow to brown?",
+  "cat": "food",
+  "age": "8-10",
+  "gist": "As a banana ripens, the green chlorophyll breaks down to reveal yellow, and later enzymes in the skin make brown spots as the fruit gets softer; a gas called ethylene helps start ripening."
+ },
+ {
+  "i": 389,
+  "q": "Why does fizzy water bubble when I open the bottle?",
+  "dup": "Why does soda fizz?"
+ },
+ {
+  "i": 392,
+  "q": "Why can the middle of microwaved food stay cold?",
+  "cat": "food",
+  "age": "8-10",
+  "gist": "Microwaves heat the food's water, and they only reach a short way into food, so thick or frozen parts heat mostly by conduction from outside and uneven waves leave cold spots in the middle."
+ },
+ {
+  "i": 393,
+  "q": "Why can I smell dinner from another room?",
+  "cat": "food",
+  "age": "6-8",
+  "gist": "Tiny scent particles (molecules) escape from hot food into the air and drift or are carried by air currents until they reach your nose."
+ },
+ {
+  "i": 394,
+  "q": "Why don't all liquids freeze at the same temperature?",
+  "cat": "food",
+  "age": "8-10",
+  "gist": "Freezing point depends on what the liquid is made of and what is dissolved in it: salty water or sugary drinks freeze colder than pure water, and different liquids like alcohol or oil freeze at very different temperatures."
+ },
+ {
+  "i": 395,
+  "q": "Why does adding salt to ice help make ice cream?",
+  "cat": "food",
+  "age": "10-14",
+  "gist": "Salt mixed with ice lowers its melting point so the ice melts and pulls heat out of the cream mixture, making it colder than ice alone, which freezes the cream."
+ },
+ {
+  "i": 396,
+  "q": "How does shaking cream turn it into butter?",
+  "cat": "food",
+  "age": "8-10",
+  "gist": "Shaking breaks open the tiny fat globules in cream, and the fat sticks together in clumps that separate from the watery buttermilk, leaving butter."
+ },
+ {
+  "i": 397,
+  "q": "How do bacteria turn milk into yoghurt?",
+  "cat": "food",
+  "age": "8-10",
+  "gist": "Friendly bacteria feed on milk's sugar (lactose) and turn it into lactic acid, which thickens the milk's proteins into yoghurt and gives it a tangy taste."
+ },
+ {
+  "i": 398,
+  "q": "Why do some cheeses have holes?",
+  "dup": "Why does some cheese have holes?"
+ },
+ {
+  "i": 400,
+  "q": "Why does honey sometimes turn grainy in the jar?",
+  "cat": "food",
+  "age": "8-10",
+  "gist": "Honey is a very sugary liquid, and over time the glucose in it forms tiny sugar crystals, called crystallisation, which is natural and not spoiled; gentle warming turns it runny again."
+ },
+ {
+  "i": 401,
+  "q": "What is electricity?",
+  "cat": "electricity",
+  "age": "8-10",
+  "gist": "Electricity is the flow of tiny charged particles called electrons through materials like wires, carrying energy that can light bulbs and run machines."
+ },
+ {
+  "i": 403,
+  "q": "Why won't a torch turn on if one battery is put in backwards?",
+  "dup": "Why does a torch need its batteries the right way round?"
+ },
+ {
+  "i": 404,
+  "q": "Why does a broken circuit stop a light from working?",
+  "dup": "Why do we need a complete loop for electricity to flow?"
+ },
+ {
+  "i": 405,
+  "q": "Why do wires have plastic around them?",
+  "dup": "Why are electric wires covered in plastic?"
+ },
+ {
+  "i": 408,
+  "q": "Why do some magnets pull together and others push apart?",
+  "dup": "Why do two magnets push each other away?"
+ },
+ {
+  "i": 410,
+  "q": "How can a magnet move something without touching it?",
+  "cat": "electricity",
+  "age": "8-10",
+  "gist": "A magnet is surrounded by an invisible magnetic field that pulls on iron and similar metals, so it can act across a gap without touching."
+ },
+ {
+  "i": 412,
+  "q": "What happens if a magnet breaks in two?",
+  "dup": "Why does a magnet work if I cut it in half?"
+ },
+ {
+  "i": 415,
+  "q": "Why can moving water be used to power homes?",
+  "cat": "electricity",
+  "age": "8-10",
+  "gist": "Moving water spins a turbine, which turns a generator that changes the movement energy into electricity; this is called hydropower."
+ },
+ {
+  "i": 416,
+  "q": "What's the difference between energy and power?",
+  "cat": "electricity",
+  "age": "10-14",
+  "gist": "Energy is the ability to make things happen or change, while power is how fast energy is used or transferred, so a bulb that uses more energy each second has more power."
+ },
+ {
+  "i": 417,
+  "q": "Where does the energy go when a moving bike stops?",
+  "cat": "electricity",
+  "age": "8-10",
+  "gist": "The bike's movement energy turns into heat in the brakes, tyres and road through friction, and a tiny bit into sound; energy isn't lost, it just spreads out as warmth."
+ },
+ {
+  "i": 419,
+  "q": "How does a fridge move heat out of its cold inside?",
+  "cat": "electricity",
+  "age": "10-14",
+  "gist": "A fridge pumps a special fluid round a loop, where it soaks up heat as it evaporates inside and releases it as it is squeezed back to liquid outside, which is why the back is warm."
+ },
+ {
+  "i": 420,
+  "q": "Why does a light bulb get warm?",
+  "dup": "Why does an LED light stay cool but a bulb gets hot?"
+ },
+ {
+  "i": 422,
+  "q": "How do gears help me pedal up a hill?",
+  "dup": "Why do bikes have gears?"
+ },
+ {
+  "i": 423,
+  "q": "How does a bicycle brake slow the wheel down?",
+  "cat": "machines",
+  "age": "6-8",
+  "gist": "Brake pads squeeze the wheel rim or a disc, and the friction turns the bike's movement energy into heat, slowing the wheel."
+ },
+ {
+  "i": 424,
+  "q": "Why is it easier to open a door by pushing near the handle than by pushing near the hinges?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "A door turns around its hinges, and a push farther from the hinges has a bigger turning effect (leverage), so less force is needed."
+ },
+ {
+  "i": 425,
+  "q": "How does a seesaw let a small person lift a bigger person?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "A seesaw is a lever, and a lighter person sitting farther from the middle can balance a heavier person sitting closer, because distance times weight matters."
+ },
+ {
+  "i": 426,
+  "q": "Why does a ramp make it easier to move something heavy upwards?",
+  "cat": "machines",
+  "age": "6-8",
+  "gist": "A ramp spreads the lift over a longer distance, so you need less push but must move farther, and the total work stays about the same."
+ },
+ {
+  "i": 427,
+  "q": "How does a pulley make lifting easier?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "A pulley changes the direction of a pull, and with several wheels (a block and tackle) the load is shared among more rope parts, so you pull with less force over a longer rope length."
+ },
+ {
+  "i": 428,
+  "q": "What makes a zipper open and close?",
+  "cat": "machines",
+  "age": "8-10",
+  "gist": "A zipper has two rows of tiny interlocking teeth, and a slider with a wedge shape pushes them together to lock them or pries them apart as it moves."
+ }
+]

@@ -1,0 +1,352 @@
+[
+ {
+  "i": 219,
+  "cat": "animals",
+  "q": "How do animals find new homes after a wildfire?"
+ },
+ {
+  "i": 220,
+  "cat": "animals",
+  "q": "Why is it helpful to have many kinds of living things in one place?"
+ },
+ {
+  "i": 221,
+  "cat": "body",
+  "q": "Why does my heart beat faster when I run?"
+ },
+ {
+  "i": 224,
+  "cat": "body",
+  "q": "How do my lungs fill with air?"
+ },
+ {
+  "i": 227,
+  "cat": "body",
+  "q": "Where does my food go after I swallow it?"
+ },
+ {
+  "i": 229,
+  "cat": "body",
+  "q": "Why do people fart?"
+ },
+ {
+  "i": 230,
+  "cat": "body",
+  "q": "How does my body know when I need the toilet?"
+ },
+ {
+  "i": 236,
+  "cat": "body",
+  "q": "How do muscles pull my bones to make me move?"
+ },
+ {
+  "i": 237,
+  "cat": "body",
+  "q": "Why do bruises change colour?"
+ },
+ {
+  "i": 238,
+  "cat": "body",
+  "q": "How does a scrape turn into a scab?"
+ },
+ {
+  "i": 239,
+  "cat": "body",
+  "q": "Why do skin, hair and eyes come in different colours?"
+ },
+ {
+  "i": 241,
+  "cat": "body",
+  "q": "How do my eyes focus on things near and far away?"
+ },
+ {
+  "i": 242,
+  "cat": "body",
+  "q": "Why do my pupils get bigger in the dark?"
+ },
+ {
+  "i": 243,
+  "cat": "body",
+  "q": "Why can't I see colours well in dim light?"
+ },
+ {
+  "i": 245,
+  "cat": "body",
+  "q": "Why do my eyes sometimes turn red in photos?"
+ },
+ {
+  "i": 246,
+  "cat": "body",
+  "q": "How do glasses make things less blurry?"
+ },
+ {
+  "i": 247,
+  "cat": "body",
+  "q": "How can two people see different colours in the same picture?"
+ },
+ {
+  "i": 249,
+  "cat": "body",
+  "q": "How do my ears tell which way a sound came from?"
+ },
+ {
+  "i": 251,
+  "cat": "body",
+  "q": "What makes me feel dizzy after spinning?"
+ },
+ {
+  "i": 252,
+  "cat": "body",
+  "q": "How can I touch my nose with my eyes closed?"
+ },
+ {
+  "i": 253,
+  "cat": "body",
+  "q": "Why does food taste different when I have a blocked nose?"
+ },
+ {
+  "i": 255,
+  "cat": "body",
+  "q": "Why does mint make my mouth feel cool?"
+ },
+ {
+  "i": 256,
+  "cat": "body",
+  "q": "Why does sour food make my face scrunch up?"
+ },
+ {
+  "i": 259,
+  "cat": "body",
+  "q": "Why are my fingertips more sensitive than my elbow?"
+ },
+ {
+  "i": 260,
+  "cat": "body",
+  "q": "Can humans learn to find things using echoes?"
+ },
+ {
+  "i": 261,
+  "cat": "brain",
+  "q": "What does my brain do while I sleep?"
+ },
+ {
+  "i": 262,
+  "cat": "brain",
+  "q": "Why do we dream?"
+ },
+ {
+  "i": 264,
+  "cat": "brain",
+  "q": "Why does seeing someone yawn make me want to yawn?"
+ },
+ {
+  "i": 265,
+  "cat": "brain",
+  "q": "How does my body know when it's bedtime?"
+ },
+ {
+  "i": 266,
+  "cat": "brain",
+  "q": "Why can travelling to another time zone make me feel sleepy at lunch?"
+ },
+ {
+  "i": 267,
+  "cat": "brain",
+  "q": "Why do I sometimes jolt just as I'm falling asleep?"
+ },
+ {
+  "i": 268,
+  "cat": "brain",
+  "q": "How does my brain remember a song?"
+ },
+ {
+  "i": 271,
+  "cat": "brain",
+  "q": "How do I get better at something when I practise?"
+ },
+ {
+  "i": 272,
+  "cat": "brain",
+  "q": "Why is it hard to tickle myself?"
+ },
+ {
+  "i": 273,
+  "cat": "brain",
+  "q": "Why do I get butterflies in my stomach when I'm nervous?"
+ },
+ {
+  "i": 274,
+  "cat": "brain",
+  "q": "Why do my cheeks go red when I'm embarrassed?"
+ },
+ {
+  "i": 276,
+  "cat": "brain",
+  "q": "Why can laughter spread through a room?"
+ },
+ {
+  "i": 277,
+  "cat": "brain",
+  "q": "Why does time seem to fly when I'm having fun?"
+ },
+ {
+  "i": 278,
+  "cat": "brain",
+  "q": "Why do I forget what I was going to say when someone interrupts me?"
+ },
+ {
+  "i": 279,
+  "cat": "brain",
+  "q": "Why do some people use their left hand more than their right?"
+ },
+ {
+  "i": 280,
+  "cat": "brain",
+  "q": "Does my brain get tired when I concentrate for a long time?"
+ },
+ {
+  "i": 281,
+  "cat": "body",
+  "q": "What are germs, and are all microbes harmful?"
+ },
+ {
+  "i": 282,
+  "cat": "body",
+  "q": "Why can't I see bacteria without a microscope?"
+ },
+ {
+  "i": 283,
+  "cat": "body",
+  "q": "What's the difference between a bacterium and a virus?"
+ },
+ {
+  "i": 285,
+  "cat": "body",
+  "q": "Why do some germs make me feel ill?"
+ },
+ {
+  "i": 287,
+  "cat": "body",
+  "q": "Why does my nose make extra mucus when I have a cold?"
+ },
+ {
+  "i": 288,
+  "cat": "body",
+  "q": "Why do I sometimes get a fever when I'm ill?"
+ },
+ {
+  "i": 289,
+  "cat": "body",
+  "q": "What do white blood cells do?"
+ },
+ {
+  "i": 290,
+  "cat": "body",
+  "q": "How do vaccines help my body recognise a germ?"
+ },
+ {
+  "i": 291,
+  "cat": "body",
+  "q": "Why don't antibiotics work on a cold?"
+ },
+ {
+  "i": 292,
+  "cat": "body",
+  "q": "Why are some people allergic to pollen or peanuts?"
+ },
+ {
+  "i": 293,
+  "cat": "body",
+  "q": "How do teeth get cavities?"
+ },
+ {
+  "i": 294,
+  "cat": "body",
+  "q": "How does fluoride help protect my teeth?"
+ },
+ {
+  "i": 295,
+  "cat": "body",
+  "q": "Why does my body need water?"
+ },
+ {
+  "i": 296,
+  "cat": "body",
+  "q": "Why does what I eat matter for growing?"
+ },
+ {
+  "i": 297,
+  "cat": "body",
+  "q": "Why do muscles sometimes feel sore the day after exercise?"
+ },
+ {
+  "i": 298,
+  "cat": "body",
+  "q": "Why do kids sometimes grow faster for a while?"
+ },
+ {
+  "i": 299,
+  "cat": "body",
+  "q": "Why does my voice change as I grow up?"
+ },
+ {
+  "i": 301,
+  "cat": "forces",
+  "q": "Why does a ball fall when I drop it?"
+ },
+ {
+  "i": 302,
+  "cat": "forces",
+  "q": "Does a heavy ball always fall faster than a light one?"
+ },
+ {
+  "i": 303,
+  "cat": "forces",
+  "q": "Why does a flat piece of paper fall more slowly than a scrunched-up ball?"
+ },
+ {
+  "i": 305,
+  "cat": "forces",
+  "q": "Why do I slide farther in socks than in trainers?"
+ },
+ {
+  "i": 307,
+  "cat": "forces",
+  "q": "Why do I lean forwards when a bus stops suddenly?"
+ },
+ {
+  "i": 309,
+  "cat": "forces",
+  "q": "Why can a bicycle be easier to balance when it's moving?"
+ },
+ {
+  "i": 313,
+  "cat": "forces",
+  "q": "Why is it harder to run through water than through air?"
+ },
+ {
+  "i": 315,
+  "cat": "forces",
+  "q": "How does a kite stay in the sky?"
+ },
+ {
+  "i": 316,
+  "cat": "forces",
+  "q": "Why does a swing go higher if I move my legs at the right time?"
+ },
+ {
+  "i": 317,
+  "cat": "forces",
+  "q": "Why does a spinning skater speed up by pulling their arms in?"
+ },
+ {
+  "i": 319,
+  "cat": "forces",
+  "q": "How can a roller coaster go upside down without falling off the track?"
+ },
+ {
+  "i": 320,
+  "cat": "forces",
+  "q": "Why does a balloon zoom away when I let go of it?"
+ }
+]

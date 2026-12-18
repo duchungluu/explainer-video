@@ -1,0 +1,352 @@
+[
+ {
+  "i": 321,
+  "cat": "light",
+  "q": "What is light?"
+ },
+ {
+  "i": 323,
+  "cat": "light",
+  "q": "How does a mirror make a reflection?"
+ },
+ {
+  "i": 324,
+  "cat": "light",
+  "q": "Why can I sometimes see my reflection in a window?"
+ },
+ {
+  "i": 326,
+  "cat": "light",
+  "q": "Why do some shadows have fuzzy edges?"
+ },
+ {
+  "i": 327,
+  "cat": "light",
+  "q": "Can a shadow have a colour?"
+ },
+ {
+  "i": 328,
+  "cat": "light",
+  "q": "Why does white light split into colours through a prism?"
+ },
+ {
+  "i": 330,
+  "cat": "light",
+  "q": "Why do paint colours mix differently from coloured lights?"
+ },
+ {
+  "i": 332,
+  "cat": "light",
+  "q": "Why can a wet pavement look darker than a dry one?"
+ },
+ {
+  "i": 334,
+  "cat": "light",
+  "q": "How does a camera make a picture?"
+ },
+ {
+  "i": 336,
+  "cat": "light",
+  "q": "How does a kaleidoscope make so many patterns?"
+ },
+ {
+  "i": 337,
+  "cat": "light",
+  "q": "Why does a hot road sometimes look wet from far away?"
+ },
+ {
+  "i": 338,
+  "cat": "light",
+  "q": "Why do some stickers glow after the lights go off?"
+ },
+ {
+  "i": 339,
+  "cat": "light",
+  "q": "What makes laser light different from torchlight?"
+ },
+ {
+  "i": 340,
+  "cat": "light",
+  "q": "Why can looking at the Sun hurt my eyes?"
+ },
+ {
+  "i": 341,
+  "cat": "sound",
+  "q": "What has to move for a sound to happen?"
+ },
+ {
+  "i": 343,
+  "cat": "sound",
+  "q": "Why can I hear sounds under water?"
+ },
+ {
+  "i": 345,
+  "cat": "sound",
+  "q": "What makes a sound loud?"
+ },
+ {
+  "i": 346,
+  "cat": "sound",
+  "q": "Why does a drum sound different from a guitar?"
+ },
+ {
+  "i": 347,
+  "cat": "sound",
+  "q": "Why does a shorter guitar string usually make a higher note?"
+ },
+ {
+  "i": 348,
+  "cat": "sound",
+  "q": "Why do different voices sound different?"
+ },
+ {
+  "i": 350,
+  "cat": "sound",
+  "q": "How does an echo happen?"
+ },
+ {
+  "i": 353,
+  "cat": "sound",
+  "q": "Why can I sometimes feel a bass note in my chest?"
+ },
+ {
+  "i": 358,
+  "cat": "sound",
+  "q": "How can a string carry sound between two cups?"
+ },
+ {
+  "i": 360,
+  "cat": "sound",
+  "q": "Why do guitar notes sound different when I pluck and when I strum?"
+ },
+ {
+  "i": 361,
+  "cat": "materials",
+  "q": "What is an atom?"
+ },
+ {
+  "i": 362,
+  "cat": "materials",
+  "q": "Is air made of stuff even though I can't see it?"
+ },
+ {
+  "i": 363,
+  "cat": "materials",
+  "q": "What makes solids, liquids and gases different?"
+ },
+ {
+  "i": 364,
+  "cat": "materials",
+  "q": "Can something go straight from a solid to a gas?"
+ },
+ {
+  "i": 365,
+  "cat": "materials",
+  "q": "Why does steam sometimes look like a white cloud?"
+ },
+ {
+  "i": 368,
+  "cat": "materials",
+  "q": "Where does sugar go when it dissolves?"
+ },
+ {
+  "i": 369,
+  "cat": "materials",
+  "q": "Why is it harder to open a jar with wet hands?"
+ },
+ {
+  "i": 370,
+  "cat": "materials",
+  "q": "Why does iron rust?"
+ },
+ {
+  "i": 371,
+  "cat": "materials",
+  "q": "Why do old copper roofs sometimes turn green?"
+ },
+ {
+  "i": 373,
+  "cat": "materials",
+  "q": "Why is some plastic soft and some hard?"
+ },
+ {
+  "i": 375,
+  "cat": "materials",
+  "q": "Why does paper tear more easily when it's wet?"
+ },
+ {
+  "i": 376,
+  "cat": "materials",
+  "q": "Why does chalk leave a mark on a board?"
+ },
+ {
+  "i": 377,
+  "cat": "materials",
+  "q": "Why does glue stick to things?"
+ },
+ {
+  "i": 378,
+  "cat": "materials",
+  "q": "How does a non-stick pan stop food from sticking?"
+ },
+ {
+  "i": 379,
+  "cat": "materials",
+  "q": "Why can some clothes keep me warm even when they don't feel thick?"
+ },
+ {
+  "i": 380,
+  "cat": "materials",
+  "q": "How can the same element make both pencil graphite and diamonds?"
+ },
+ {
+  "i": 385,
+  "cat": "food",
+  "q": "Why does an egg go solid when I cook it?"
+ },
+ {
+  "i": 387,
+  "cat": "food",
+  "q": "Why do bananas change from green to yellow to brown?"
+ },
+ {
+  "i": 389,
+  "cat": "food",
+  "q": "Why does fizzy water bubble when I open the bottle?"
+ },
+ {
+  "i": 392,
+  "cat": "food",
+  "q": "Why can the middle of microwaved food stay cold?"
+ },
+ {
+  "i": 393,
+  "cat": "food",
+  "q": "Why can I smell dinner from another room?"
+ },
+ {
+  "i": 394,
+  "cat": "food",
+  "q": "Why don't all liquids freeze at the same temperature?"
+ },
+ {
+  "i": 395,
+  "cat": "food",
+  "q": "Why does adding salt to ice help make ice cream?"
+ },
+ {
+  "i": 396,
+  "cat": "food",
+  "q": "How does shaking cream turn it into butter?"
+ },
+ {
+  "i": 397,
+  "cat": "food",
+  "q": "How do bacteria turn milk into yoghurt?"
+ },
+ {
+  "i": 398,
+  "cat": "food",
+  "q": "Why do some cheeses have holes?"
+ },
+ {
+  "i": 400,
+  "cat": "food",
+  "q": "Why does honey sometimes turn grainy in the jar?"
+ },
+ {
+  "i": 401,
+  "cat": "electricity",
+  "q": "What is electricity?"
+ },
+ {
+  "i": 403,
+  "cat": "electricity",
+  "q": "Why won't a torch turn on if one battery is put in backwards?"
+ },
+ {
+  "i": 404,
+  "cat": "electricity",
+  "q": "Why does a broken circuit stop a light from working?"
+ },
+ {
+  "i": 405,
+  "cat": "electricity",
+  "q": "Why do wires have plastic around them?"
+ },
+ {
+  "i": 408,
+  "cat": "electricity",
+  "q": "Why do some magnets pull together and others push apart?"
+ },
+ {
+  "i": 410,
+  "cat": "electricity",
+  "q": "How can a magnet move something without touching it?"
+ },
+ {
+  "i": 412,
+  "cat": "electricity",
+  "q": "What happens if a magnet breaks in two?"
+ },
+ {
+  "i": 415,
+  "cat": "electricity",
+  "q": "Why can moving water be used to power homes?"
+ },
+ {
+  "i": 416,
+  "cat": "electricity",
+  "q": "What's the difference between energy and power?"
+ },
+ {
+  "i": 417,
+  "cat": "electricity",
+  "q": "Where does the energy go when a moving bike stops?"
+ },
+ {
+  "i": 419,
+  "cat": "electricity",
+  "q": "How does a fridge move heat out of its cold inside?"
+ },
+ {
+  "i": 420,
+  "cat": "electricity",
+  "q": "Why does a light bulb get warm?"
+ },
+ {
+  "i": 422,
+  "cat": "machines",
+  "q": "How do gears help me pedal up a hill?"
+ },
+ {
+  "i": 423,
+  "cat": "machines",
+  "q": "How does a bicycle brake slow the wheel down?"
+ },
+ {
+  "i": 424,
+  "cat": "machines",
+  "q": "Why is it easier to open a door by pushing near the handle than by pushing near the hinges?"
+ },
+ {
+  "i": 425,
+  "cat": "machines",
+  "q": "How does a seesaw let a small person lift a bigger person?"
+ },
+ {
+  "i": 426,
+  "cat": "machines",
+  "q": "Why does a ramp make it easier to move something heavy upwards?"
+ },
+ {
+  "i": 427,
+  "cat": "machines",
+  "q": "How does a pulley make lifting easier?"
+ },
+ {
+  "i": 428,
+  "cat": "machines",
+  "q": "What makes a zipper open and close?"
+ }
+]

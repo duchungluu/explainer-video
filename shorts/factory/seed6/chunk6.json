@@ -1,0 +1,202 @@
+[
+ {
+  "i": 61,
+  "cat": "space",
+  "q": "Why do rockets drop some of their parts after launch?"
+ },
+ {
+  "i": 62,
+  "cat": "space",
+  "q": "Why doesn't the International Space Station fall straight down?"
+ },
+ {
+  "i": 63,
+  "cat": "space",
+  "q": "Can astronauts sleep upside down?"
+ },
+ {
+  "i": 64,
+  "cat": "space",
+  "q": "What happens to your tears if you cry in space?"
+ },
+ {
+  "i": 65,
+  "cat": "space",
+  "q": "How do astronauts wash their hair without a shower?"
+ },
+ {
+  "i": 66,
+  "cat": "space",
+  "q": "Why do astronauts need to exercise in space?"
+ },
+ {
+  "i": 67,
+  "cat": "space",
+  "q": "How can an astronaut talk to someone on Earth if sound can't travel through empty space?"
+ },
+ {
+  "i": 68,
+  "cat": "space",
+  "q": "Why do astronauts need bulky suits for spacewalks?"
+ },
+ {
+  "i": 69,
+  "cat": "space",
+  "q": "How do Mars rovers get instructions from Earth?"
+ },
+ {
+  "i": 70,
+  "cat": "space",
+  "q": "How would you make a sandwich in space without the crumbs floating away?"
+ },
+ {
+  "i": 71,
+  "cat": "space",
+  "q": "Why can I see more stars in the countryside than in a city?"
+ },
+ {
+  "i": 72,
+  "cat": "space",
+  "q": "How can I tell whether a bright dot is a star, a planet or a satellite?"
+ },
+ {
+  "i": 73,
+  "cat": "space",
+  "q": "Why does the North Star seem to stay in almost the same place?"
+ },
+ {
+  "i": 74,
+  "cat": "space",
+  "q": "Why can people in different parts of Earth see different constellations?"
+ },
+ {
+  "i": 75,
+  "cat": "space",
+  "q": "Are the stars in a constellation really close together?"
+ },
+ {
+  "i": 76,
+  "cat": "space",
+  "q": "Why do astronomers put some telescopes in space?"
+ },
+ {
+  "i": 77,
+  "cat": "space",
+  "q": "How can a telescope see light that our eyes can't?"
+ },
+ {
+  "i": 78,
+  "cat": "space",
+  "q": "Why do some space photos use colours we wouldn't see with our own eyes?"
+ },
+ {
+  "i": 79,
+  "cat": "space",
+  "q": "How can a tiny dip in a star's brightness give away a hidden planet?"
+ },
+ {
+  "i": 80,
+  "cat": "space",
+  "q": "How do scientists measure the distance to a star they can't visit?"
+ },
+ {
+  "i": 81,
+  "cat": "space",
+  "q": "Why does the Milky Way look like a faint stripe across the sky?"
+ },
+ {
+  "i": 82,
+  "cat": "space",
+  "q": "How do we know what our galaxy looks like if we're inside it?"
+ },
+ {
+  "i": 83,
+  "cat": "space",
+  "q": "Why are some galaxies shaped like spirals?"
+ },
+ {
+  "i": 84,
+  "cat": "space",
+  "q": "What happens when two galaxies collide?"
+ },
+ {
+  "i": 85,
+  "cat": "space",
+  "q": "How can scientists find a black hole if they can't see it directly?"
+ },
+ {
+  "i": 86,
+  "cat": "space",
+  "q": "What would happen to Earth's orbit if the Sun were replaced by a black hole with the same mass?"
+ },
+ {
+  "i": 87,
+  "cat": "space",
+  "q": "What was the Big Bang?"
+ },
+ {
+  "i": 88,
+  "cat": "space",
+  "q": "What do scientists mean when they say the universe is expanding?"
+ },
+ {
+  "i": 89,
+  "cat": "space",
+  "q": "Is there a centre of the universe?"
+ },
+ {
+  "i": 90,
+  "cat": "space",
+  "q": "Why does looking far into space also mean looking back in time?"
+ },
+ {
+  "i": 91,
+  "cat": "space",
+  "q": "Could a planet have two suns?"
+ },
+ {
+  "i": 92,
+  "cat": "space",
+  "q": "Could a planet drift through space without going around a star?"
+ },
+ {
+  "i": 93,
+  "cat": "space",
+  "q": "What would make a planet a good home for life?"
+ },
+ {
+  "i": 94,
+  "cat": "space",
+  "q": "Could something live underground on Mars?"
+ },
+ {
+  "i": 95,
+  "cat": "space",
+  "q": "Would alien plants have to be green?"
+ },
+ {
+  "i": 96,
+  "cat": "space",
+  "q": "What clues would scientists look for in the air around a distant planet to see if anything might live there?"
+ },
+ {
+  "i": 97,
+  "cat": "space",
+  "q": "How could we tell whether a strange radio signal came from nature or from aliens?"
+ },
+ {
+  "i": 98,
+  "cat": "space",
+  "q": "If aliens had a powerful telescope, could they see Earth as it was when dinosaurs lived?"
+ },
+ {
+  "i": 99,
+  "cat": "space",
+  "q": "What would a football match be like on the Moon?"
+ },
+ {
+  "i": 100,
+  "cat": "space",
+  "q": "If you could send a postcard to aliens, what picture would best explain what life on Earth is like?"
+ }
+]

@@ -1,0 +1,462 @@
+[
+ {
+  "i": 119,
+  "q": "Why do mushrooms sometimes grow in a circle?",
+  "cat": "plants",
+  "age": "4-6",
+  "gist": "Fungus spreads underground as threads in all directions; the mushrooms pop up at the edge of the growing circle, where the fungus is young and active."
+ },
+ {
+  "i": 120,
+  "q": "Why do some flowers open only at night?",
+  "cat": "plants",
+  "age": "6-8",
+  "gist": "Some flowers, like evening primrose and moonflower, open at night because their pollinators, such as moths and bats, are active then; many also release scent after dark."
+ },
+ {
+  "i": 121,
+  "q": "Why is a spider not an insect?",
+  "cat": "bugs",
+  "age": "4-6",
+  "gist": "Insects have six legs and three body parts, while spiders have eight legs and two body parts and no antennae, so spiders belong to a different group called arachnids."
+ },
+ {
+  "i": 123,
+  "q": "How do ants find their way back home?",
+  "cat": "bugs",
+  "age": "6-8",
+  "gist": "Ants leave scent trails that nestmates follow back, and they also use landmarks, the sun's direction and counting their steps to find the way home."
+ },
+ {
+  "i": 131,
+  "q": "Why do mosquitoes bite some people more than others?",
+  "cat": "bugs",
+  "age": "8-10",
+  "gist": "Mosquitoes find people by smelling the carbon dioxide we breathe out and chemicals on our skin; differences in skin chemicals, bacteria, body heat and breath make some people more attractive."
+ },
+ {
+  "i": 132,
+  "q": "How do crickets make their chirping sound?",
+  "cat": "bugs",
+  "age": "6-8",
+  "gist": "Male crickets rub a scraper on one wing against a row of ridges on the other wing, and the wings vibrate like a tiny violin to make the chirp."
+ },
+ {
+  "i": 134,
+  "q": "How do dragonflies hover in the air?",
+  "cat": "bugs",
+  "age": "8-10",
+  "gist": "Dragonflies flap their four wings separately and tilt them to push air down and back or forward, so they can hover, dart and even fly backwards."
+ },
+ {
+  "i": 135,
+  "q": "Why do water striders stay on top of a pond?",
+  "dup": "Why can water striders walk on water?"
+ },
+ {
+  "i": 136,
+  "q": "Why do snails leave a slimy trail?",
+  "cat": "bugs",
+  "age": "4-6",
+  "gist": "A snail's foot makes slimy mucus that helps it glide smoothly, stick to surfaces, and protects its soft body from rough ground."
+ },
+ {
+  "i": 138,
+  "q": "How does a stick insect hide in plain sight?",
+  "dup": "Why do stick insects look like sticks?"
+ },
+ {
+  "i": 139,
+  "q": "Why do ladybirds have spots?",
+  "dup": "Why do ladybugs have spots?"
+ },
+ {
+  "i": 141,
+  "q": "Why do cats purr?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Cats purr by rapidly twitching muscles in their voice box as they breathe; they do it when content, but also when stressed or hurt, and scientists aren't sure why exactly."
+ },
+ {
+  "i": 143,
+  "q": "How can cats turn around in mid-air?",
+  "dup": "Why do cats always land on their feet?"
+ },
+ {
+  "i": 144,
+  "q": "Why can dogs smell things we can't?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Dogs have hundreds of millions of smell receptors (we have far fewer), a big brain area for smell, and a special nose design that holds scents, so they detect odours far too faint for us."
+ },
+ {
+  "i": 147,
+  "q": "Why do rabbits thump their feet?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Rabbits thump a back foot to warn other rabbits of danger; the thump travels through the ground and tells everyone to be alert or run."
+ },
+ {
+  "i": 149,
+  "q": "How do squirrels find the nuts they buried?",
+  "cat": "animals",
+  "age": "8-10",
+  "gist": "Squirrels remember where they hid many nuts using landmarks and smell, but they don't find all of them, and forgotten nuts can grow into new trees."
+ },
+ {
+  "i": 150,
+  "q": "Why do some animals hibernate?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "In winter food is scarce, so some animals sleep deeply with a slowed heartbeat and low body temperature, using stored fat to save energy until spring."
+ },
+ {
+  "i": 151,
+  "q": "How do bats find food in the dark?",
+  "dup": "Why do bats use echoes to find their way?"
+ },
+ {
+  "i": 153,
+  "q": "Why are giraffes' tongues so dark?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Giraffe tongues are dark purple-black; scientists think the dark colour may protect them from sunburn while they reach out to eat in strong sun, but this isn't fully proven."
+ },
+ {
+  "i": 155,
+  "q": "Why is a polar bear's skin dark under its fur?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "A polar bear's skin is black, which absorbs sunlight and helps it stay warm, while its clear, hollow-looking fur looks white because it scatters light."
+ },
+ {
+  "i": 156,
+  "q": "How does a kangaroo joey find its way into the pouch?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "A tiny, blind newborn joey crawls by itself up through its mother's belly fur into the pouch, guided by instinct, smell and touch."
+ },
+ {
+  "i": 157,
+  "q": "Why do sloths move so slowly?",
+  "dup": "Why are sloths so slow?"
+ },
+ {
+  "i": 158,
+  "q": "How do beavers build dams that hold back water?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Beavers cut trees with strong teeth and pile logs, sticks and mud across a stream; the water slows and pools behind the dam, and the packed material is hard for water to push through."
+ },
+ {
+  "i": 159,
+  "q": "Why do pandas eat so much bamboo?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Bamboo gives little energy per bite and pandas digest it poorly, so they must eat 10 kilograms or more a day and spend most of their time eating."
+ },
+ {
+  "i": 160,
+  "q": "How can a platypus be a mammal if it lays eggs?",
+  "cat": "animals",
+  "age": "8-10",
+  "gist": "Mammals are defined by fur and feeding babies milk, not by how they give birth; the platypus has fur and makes milk, though it lays eggs, so it is a mammal."
+ },
+ {
+  "i": 161,
+  "q": "How do birds stay up in the air?",
+  "dup": "Why can birds fly but we can't?"
+ },
+ {
+  "i": 162,
+  "q": "How do feathers keep birds warm?",
+  "cat": "birds",
+  "age": "6-8",
+  "gist": "Feathers trap a layer of air close to a bird's body, and air is a poor conductor of heat, so the bird's body heat stays in."
+ },
+ {
+  "i": 164,
+  "q": "How do migrating birds know where to go?",
+  "dup": "Why don't birds get lost when they migrate?"
+ },
+ {
+  "i": 166,
+  "q": "How do hummingbirds fly backwards?",
+  "cat": "birds",
+  "age": "8-10",
+  "gist": "Hummingbirds rotate their wings in a figure-eight at the shoulder so they get lift on both the forward and backward stroke, which lets them hover and fly backwards."
+ },
+ {
+  "i": 170,
+  "q": "How do parrots copy human words?",
+  "dup": "Why can parrots talk?"
+ },
+ {
+  "i": 172,
+  "q": "How does a chick breathe inside an egg?",
+  "cat": "birds",
+  "age": "8-10",
+  "gist": "A chick breathes through thousands of tiny pores in the eggshell; oxygen goes in and carbon dioxide goes out, carried by blood vessels in a membrane, then it breathes air as it hatches."
+ },
+ {
+  "i": 173,
+  "q": "Why do snakes shed their skin?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "A snake's skin doesn't grow as the snake does, so it grows a new layer underneath and sheds the old one; young snakes shed more often, and shedding also removes parasites."
+ },
+ {
+  "i": 175,
+  "q": "Why do lizards lie in the sun?",
+  "cat": "animals",
+  "age": "4-6",
+  "gist": "Lizards are cold-blooded, so they can't make much body heat; they bask in the sun to warm up and get energy to move, hunt and digest food."
+ },
+ {
+  "i": 177,
+  "q": "Can a turtle crawl out of its shell?",
+  "cat": "animals",
+  "age": "4-6",
+  "gist": "No, a turtle's shell is part of its skeleton, fused to its backbone and ribs, so it cannot crawl out of it."
+ },
+ {
+  "i": 178,
+  "q": "How do tadpoles turn into frogs?",
+  "cat": "animals",
+  "age": "4-6",
+  "gist": "Tadpoles go through metamorphosis, growing legs, absorbing their tails, and developing lungs, so they change from water-breathing swimmers into air-breathing frogs."
+ },
+ {
+  "i": 180,
+  "q": "How can some frogs survive being partly frozen?",
+  "cat": "animals",
+  "age": "10-14",
+  "gist": "Some wood frogs make a natural antifreeze from sugar in their blood, so ice forms only between cells while the heart stops until they thaw in spring; most frogs cannot survive freezing."
+ },
+ {
+  "i": 181,
+  "q": "How do bones turn into fossils?",
+  "dup": "Why do dinosaur bones look like rocks?"
+ },
+ {
+  "i": 182,
+  "q": "Why don't most animals become fossils?",
+  "dup": "Why are dinosaur fossils so rare?"
+ },
+ {
+  "i": 183,
+  "q": "How do scientists work out how old a fossil is?",
+  "cat": "dinosaurs",
+  "age": "10-14",
+  "gist": "Scientists measure how much of a radioactive element in rocks near the fossil has turned into another element, which works like a slow clock; fossils themselves are rarely dated directly."
+ },
+ {
+  "i": 184,
+  "q": "How do scientists find fossils without breaking them?",
+  "dup": "Why do scientists brush dinosaur bones so gently?"
+ },
+ {
+  "i": 185,
+  "q": "What can a fossil footprint tell us?",
+  "cat": "dinosaurs",
+  "age": "6-8",
+  "gist": "A footprint shows how big the animal was, how it walked or ran, how fast it moved, whether it travelled in a group, and what ground it crossed."
+ },
+ {
+  "i": 186,
+  "q": "How do we know what dinosaurs ate?",
+  "cat": "dinosaurs",
+  "age": "8-10",
+  "gist": "Scientists look at tooth shape, fossilised poo and stomach contents, and damage marks on bones to learn what dinosaurs ate, since sharp teeth suggest meat and flat teeth suggest plants."
+ },
+ {
+  "i": 187,
+  "q": "How do scientists guess what colour a dinosaur was?",
+  "cat": "dinosaurs",
+  "age": "10-14",
+  "gist": "Scientists have found tiny pigment structures called melanosomes in some fossil feathers, and their shapes can show colours such as black, brown or reddish, though many dinosaurs' colours remain unknown."
+ },
+ {
+  "i": 189,
+  "q": "Did dinosaurs really roar like they do in films?",
+  "cat": "dinosaurs",
+  "age": "8-10",
+  "gist": "Nobody knows exactly, since sound doesn't fossilise; scientists think many dinosaurs made closed-mouth booms, hoots or coos like birds and crocodiles, not film-style roars."
+ },
+ {
+  "i": 191,
+  "q": "Could a dinosaur fit in my classroom?",
+  "cat": "dinosaurs",
+  "age": "6-8",
+  "gist": "Small dinosaurs, some chicken-sized, would fit easily, but giants like Argentinosaurus were longer than several classrooms and far taller, so they would not."
+ },
+ {
+  "i": 194,
+  "q": "Why aren't pterosaurs called dinosaurs?",
+  "cat": "dinosaurs",
+  "age": "8-10",
+  "gist": "Dinosaurs are a specific group defined by their hips and legs standing upright under the body; pterosaurs were flying reptiles, close relatives but a separate group."
+ },
+ {
+  "i": 195,
+  "q": "What happened to the dinosaurs that aren't birds?",
+  "dup": "Why did the dinosaurs disappear?"
+ },
+ {
+  "i": 196,
+  "q": "How did some animals survive when so many dinosaurs died out?",
+  "dup": "Why did little mammals survive when dinosaurs didn't?"
+ },
+ {
+  "i": 197,
+  "q": "What animal alive today is most closely related to mammoths?",
+  "cat": "dinosaurs",
+  "age": "8-10",
+  "gist": "DNA from frozen mammoths shows their closest living relative is the Asian elephant, more closely than African elephants."
+ },
+ {
+  "i": 198,
+  "q": "Why did some ancient animals have sabre-shaped teeth?",
+  "cat": "dinosaurs",
+  "age": "8-10",
+  "gist": "Sabre teeth were long stabbing teeth that helped some predators like Smilodon bring down big prey; scientists think they ambushed and held prey, using strong shoulders."
+ },
+ {
+  "i": 199,
+  "q": "Why might an animal that lives in dark caves lose its eyesight over many generations?",
+  "cat": "dinosaurs",
+  "age": "10-14",
+  "gist": "In dark caves eyes give no advantage and cost energy, so over many generations animals with smaller eyes survived as well or better and the trait became common through natural selection."
+ },
+ {
+  "i": 200,
+  "q": "How do scientists tell whether two animals share an ancestor?",
+  "cat": "dinosaurs",
+  "age": "10-14",
+  "gist": "Scientists compare features and DNA; the more similar they are, the more recently two animals probably shared an ancestor, drawn on a branching family tree."
+ },
+ {
+  "i": 201,
+  "q": "What makes a place a good home for an animal?",
+  "cat": "animals",
+  "age": "4-6",
+  "gist": "A good animal home has food, water, shelter and a safe place to raise young, with the right temperature for that animal."
+ },
+ {
+  "i": 202,
+  "q": "Why do deserts have cold nights?",
+  "cat": "earth",
+  "age": "8-10",
+  "gist": "Deserts have dry air with little water vapour and few clouds, so heat escapes quickly to space after sunset and nights get cold."
+ },
+ {
+  "i": 203,
+  "q": "How do desert animals find enough water?",
+  "cat": "animals",
+  "age": "8-10",
+  "gist": "Desert animals get water from food, drink dew, stay in burrows by day and come out at night, and some, like kangaroo rats, make very little pee to save water."
+ },
+ {
+  "i": 204,
+  "q": "Why are there so many different species in rainforests?",
+  "cat": "animals",
+  "age": "10-14",
+  "gist": "Rainforests are warm and wet all year, giving lots of food, space and places to live at every level, so many species can fit in; scientists think stable climate over long times also helped."
+ },
+ {
+  "i": 205,
+  "q": "Why are there so few tall trees in the Arctic tundra?",
+  "cat": "animals",
+  "age": "8-10",
+  "gist": "In the tundra the ground below the surface stays frozen, roots can't go deep, and the summer is short and windy, so only low plants survive."
+ },
+ {
+  "i": 206,
+  "q": "What is a food chain?",
+  "cat": "animals",
+  "age": "4-6",
+  "gist": "A food chain shows who eats whom, starting with plants that make food from sunlight, then animals that eat plants, then animals that eat those animals."
+ },
+ {
+  "i": 207,
+  "q": "Why is a food web more like a spider's web than a chain?",
+  "cat": "animals",
+  "age": "8-10",
+  "gist": "Most animals eat several things and are eaten by several things, so many food chains cross and link together into a web."
+ },
+ {
+  "i": 208,
+  "q": "What happens when a predator disappears from an area?",
+  "cat": "animals",
+  "age": "8-10",
+  "gist": "Without a predator, the animals it ate can increase and eat too much of their own food, which changes the whole area; wolves in Yellowstone are a well-known example."
+ },
+ {
+  "i": 209,
+  "q": "Why do some animals pretend to be dead?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Playing dead can trick predators that want living prey, or lose interest in something that doesn't move; opossums and some snakes and sharks do this, and it's an instinct, not a plan."
+ },
+ {
+  "i": 210,
+  "q": "Why do some harmless animals look like dangerous ones?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Harmless animals like hoverflies copy the colours of stinging wasps, so predators that learned to avoid the dangerous animal avoid the copycat too; this is called mimicry."
+ },
+ {
+  "i": 211,
+  "q": "How does camouflage work if an animal moves?",
+  "cat": "animals",
+  "age": "8-10",
+  "gist": "Moving animals can use body patterns that break up their outline, freeze when danger is near, or, like cuttlefish and chameleons, change colour to match as they go."
+ },
+ {
+  "i": 212,
+  "q": "Why are some animals brightly coloured instead of hiding?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Bright colours like a poison dart frog's warn predators that the animal tastes bad or is poisonous, so predators learn to leave it alone."
+ },
+ {
+  "i": 213,
+  "q": "Why do some animals hunt at night?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Hunting at night avoids daytime heat and daytime predators, and animals with good night senses like smell, hearing or big eyes can find food with less competition."
+ },
+ {
+  "i": 214,
+  "q": "How do plants and their pollinators help each other?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Pollinators like bees get nectar to eat from flowers, and as they move from flower to flower they carry pollen that helps plants make seeds."
+ },
+ {
+  "i": 215,
+  "q": "Why do tiny fish clean the teeth of larger fish?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Cleaner fish and shrimp eat tiny parasites and dead skin off bigger fish, so the cleaners get a meal and the big fish gets healthier and doesn't eat them."
+ },
+ {
+  "i": 216,
+  "q": "Why do clownfish live among stinging tentacles?",
+  "dup": "Why do clownfish live safely inside sea anemones?"
+ },
+ {
+  "i": 217,
+  "q": "What happens to fallen leaves on a forest floor?",
+  "cat": "animals",
+  "age": "6-8",
+  "gist": "Fungi, bacteria, worms and insects break down fallen leaves into nutrients that go back into the soil, which feeds new plant growth."
+ },
+ {
+  "i": 218,
+  "q": "Why can an animal cause problems when it moves to a new habitat?",
+  "cat": "animals",
+  "age": "8-10",
+  "gist": "Newcomers called invasive species may have no natural predators or diseases there, so they multiply and eat or crowd out local species."
+ }
+]

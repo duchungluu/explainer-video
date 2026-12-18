@@ -1,0 +1,4478 @@
+[
+ {
+  "i": 1,
+  "cat": "space",
+  "q": "Why does the Moon seem to follow me?",
+  "score": 0.75,
+  "match": "Why does the Moon seem to follow our car?",
+  "matchId": "0046-the-moon-seem-to-follow-our-car",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 2,
+  "cat": "space",
+  "q": "Why does the Moon change shape?",
+  "score": 1,
+  "match": "Why does the Moon change shape?",
+  "matchId": "0001-the-moon-change-shape",
+  "matchStatus": "published"
+ },
+ {
+  "i": 3,
+  "cat": "space",
+  "q": "Why can I sometimes see the Moon during the day?",
+  "score": 0.5,
+  "match": "Why can we sometimes see the Moon in the daytime?",
+  "matchId": "0009-we-sometimes-see-the-moon-in-the",
+  "matchStatus": "published"
+ },
+ {
+  "i": 4,
+  "cat": "space",
+  "q": "What would it be like to jump on the Moon?",
+  "score": 0.38,
+  "match": "Why can I jump higher on the moon?",
+  "matchId": "0617-i-jump-higher-on-the-moon",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 5,
+  "cat": "space",
+  "q": "Why are there craters on the Moon?",
+  "score": 0.8,
+  "match": "Why does the Moon have so many craters?",
+  "matchId": "0014-the-moon-have-so-many-craters",
+  "matchStatus": "published"
+ },
+ {
+  "i": 6,
+  "cat": "space",
+  "q": "Why do stars twinkle?",
+  "score": 1,
+  "match": "Why do stars twinkle?",
+  "matchId": "0004-stars-twinkle",
+  "matchStatus": "published"
+ },
+ {
+  "i": 7,
+  "cat": "space",
+  "q": "Is the Sun a star?",
+  "score": 0.5,
+  "match": "Why does the Sun look so much bigger than other stars?",
+  "matchId": "0017-the-sun-look-so-much-bigger-than",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 8,
+  "cat": "space",
+  "q": "Why does the Sun look bigger than other stars?",
+  "score": 0.91,
+  "match": "Why does the Sun look so much bigger than other stars?",
+  "matchId": "0017-the-sun-look-so-much-bigger-than",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 9,
+  "cat": "space",
+  "q": "Why do we have day and night?",
+  "score": 1,
+  "match": "Why do we have day and night?",
+  "matchId": "0050-we-have-day-and-night",
+  "matchStatus": "published"
+ },
+ {
+  "i": 10,
+  "cat": "space",
+  "q": "What makes a year a year?",
+  "score": 0.25,
+  "match": "Why do we have a leap year?",
+  "matchId": "0083-we-have-a-leap-year",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 11,
+  "cat": "space",
+  "q": "Why does Earth have seasons?",
+  "score": 0.67,
+  "match": "Why do we have seasons?",
+  "matchId": "0054-we-have-seasons",
+  "matchStatus": "published"
+ },
+ {
+  "i": 12,
+  "cat": "space",
+  "q": "Why does Saturn have rings?",
+  "score": 1,
+  "match": "Why does Saturn have rings?",
+  "matchId": "0008-saturn-have-rings",
+  "matchStatus": "published"
+ },
+ {
+  "i": 13,
+  "cat": "space",
+  "q": "Why is Mars red?",
+  "score": 1,
+  "match": "Why is Mars red?",
+  "matchId": "0005-mars-red",
+  "matchStatus": "published"
+ },
+ {
+  "i": 14,
+  "cat": "space",
+  "q": "What is a shooting star?",
+  "score": 0.57,
+  "match": "Why do shooting stars streak across the sky?",
+  "matchId": "0015-shooting-stars-streak-across-the-sky",
+  "matchStatus": "published"
+ },
+ {
+  "i": 15,
+  "cat": "space",
+  "q": "What's the difference between a comet and an asteroid?",
+  "score": 0.14,
+  "match": "Why do comets have tails?",
+  "matchId": "0016-comets-have-tails",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 16,
+  "cat": "space",
+  "q": "What happens during a solar eclipse?",
+  "score": 0.17,
+  "match": "Why does lightning happen?",
+  "matchId": "0106-lightning-happen",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 17,
+  "cat": "space",
+  "q": "What is a black hole?",
+  "score": 0.67,
+  "match": "Why can't anything escape a black hole?",
+  "matchId": "0035-anything-escape-a-black-hole",
+  "matchStatus": "published"
+ },
+ {
+  "i": 18,
+  "cat": "space",
+  "q": "Why do astronauts float?",
+  "score": 0.8,
+  "match": "Why do astronauts float in space?",
+  "matchId": "0006-astronauts-float-in-space",
+  "matchStatus": "published"
+ },
+ {
+  "i": 19,
+  "cat": "space",
+  "q": "How do astronauts go to the toilet in space?",
+  "score": 0.38,
+  "match": "Why do astronauts float in space?",
+  "matchId": "0006-astronauts-float-in-space",
+  "matchStatus": "published"
+ },
+ {
+  "i": 20,
+  "cat": "space",
+  "q": "Could there be life on another planet?",
+  "score": 0.1,
+  "match": "Why are planets and stars round?",
+  "matchId": "0038-planets-and-stars-round",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 21,
+  "cat": "weather",
+  "q": "Why is the sky blue?",
+  "score": 1,
+  "match": "Why is the sky blue?",
+  "matchId": "0052-the-sky-blue",
+  "matchStatus": "published"
+ },
+ {
+  "i": 22,
+  "cat": "weather",
+  "q": "Why do sunsets turn pink and orange?",
+  "score": 0.38,
+  "match": "Why is the sunset red and orange?",
+  "matchId": "0504-the-sunset-red-and-orange",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 23,
+  "cat": "weather",
+  "q": "What are clouds made of?",
+  "score": 0.25,
+  "match": "Why are clouds white?",
+  "matchId": "0102-clouds-white",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 24,
+  "cat": "weather",
+  "q": "Why don't clouds fall out of the sky?",
+  "score": 1,
+  "match": "Why don't clouds fall out of the sky?",
+  "matchId": "0101-clouds-fall-out-of-the-sky",
+  "matchStatus": "published"
+ },
+ {
+  "i": 25,
+  "cat": "weather",
+  "q": "Why do some clouds turn dark before it rains?",
+  "score": 0.75,
+  "match": "Why are rain clouds dark?",
+  "matchId": "0103-rain-clouds-dark",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 26,
+  "cat": "weather",
+  "q": "Where does rain come from?",
+  "score": 0.8,
+  "match": "Why do worms come out when it rains?",
+  "matchId": "0799-worms-come-out-when-it-rains",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 27,
+  "cat": "weather",
+  "q": "Why do we see lightning before we hear thunder?",
+  "score": 1,
+  "match": "Why do we see lightning before we hear thunder?",
+  "matchId": "0107-we-see-lightning-before-we-hear-thunder",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 28,
+  "cat": "weather",
+  "q": "How does lightning zigzag across the sky?",
+  "score": 0.67,
+  "match": "Why does lightning zigzag?",
+  "matchId": "0137-lightning-zigzag",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 29,
+  "cat": "weather",
+  "q": "How does a rainbow get its colours?",
+  "score": 0.67,
+  "match": "Why do soap bubbles have rainbow colours?",
+  "matchId": "0699-soap-bubbles-have-rainbow-colours",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 30,
+  "cat": "weather",
+  "q": "Why do we sometimes see two rainbows?",
+  "score": 1,
+  "match": "Why do we sometimes see two rainbows?",
+  "matchId": "0116-we-sometimes-see-two-rainbows",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 31,
+  "cat": "weather",
+  "q": "How do snowflakes get their shapes?",
+  "score": 0.2,
+  "match": "Why do snowflakes have six sides?",
+  "matchId": "0108-snowflakes-have-six-sides",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 32,
+  "cat": "weather",
+  "q": "Why do snowflakes have six sides?",
+  "score": 1,
+  "match": "Why do snowflakes have six sides?",
+  "matchId": "0108-snowflakes-have-six-sides",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 33,
+  "cat": "weather",
+  "q": "How can hail fall on a warm day?",
+  "score": 0.25,
+  "match": "Why does hail fall during a storm?",
+  "matchId": "0112-hail-fall-during-a-storm",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 34,
+  "cat": "weather",
+  "q": "What makes the wind blow?",
+  "score": 0.8,
+  "match": "Why does the wind blow?",
+  "matchId": "0110-the-wind-blow",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 35,
+  "cat": "weather",
+  "q": "How do tornadoes form?",
+  "score": 0
+ },
+ {
+  "i": 36,
+  "cat": "weather",
+  "q": "Why do hurricanes have an eye?",
+  "score": 0.14,
+  "match": "Why can dolphins sleep with one eye open?",
+  "matchId": "0296-dolphins-sleep-with-one-eye-open",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 37,
+  "cat": "weather",
+  "q": "What makes fog form close to the ground?",
+  "score": 0.14,
+  "match": "Why does fog happen?",
+  "matchId": "0111-fog-happen",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 38,
+  "cat": "weather",
+  "q": "Why is grass sometimes wet when it hasn't rained?",
+  "score": 0.64,
+  "match": "Why is the grass wet in the morning when it hasn't rained?",
+  "matchId": "0077-the-grass-wet-in-the-morning-when",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 39,
+  "cat": "weather",
+  "q": "What causes the northern and southern lights?",
+  "score": 0.17,
+  "match": "Why do fireflies light up?",
+  "matchId": "0980-fireflies-light-up",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 40,
+  "cat": "weather",
+  "q": "How do meteorologists predict tomorrow's weather?",
+  "score": 0.1,
+  "match": "Why does the weather change from day to day?",
+  "matchId": "0120-the-weather-change-from-day-to-day",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 41,
+  "cat": "rocks",
+  "q": "What's inside the Earth?",
+  "score": 0.38,
+  "match": "Why can we stand on Earth if the inside is melted?",
+  "matchId": "0075-we-stand-on-earth-if-the-inside",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 42,
+  "cat": "rocks",
+  "q": "How do scientists know what's deep underground?",
+  "score": 0.14,
+  "match": "Why are canyons so deep?",
+  "matchId": "0082-canyons-so-deep",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 43,
+  "cat": "rocks",
+  "q": "Why is Earth round instead of flat?",
+  "score": 0.67,
+  "match": "Why is the Earth round?",
+  "matchId": "0000-earth-round",
+  "matchStatus": "published"
+ },
+ {
+  "i": 44,
+  "cat": "rocks",
+  "q": "Why don't people on the other side of Earth fall off?",
+  "score": 1,
+  "match": "Why don't people on the other side of Earth fall off?",
+  "matchId": "0056-people-on-the-other-side-of-earth",
+  "matchStatus": "published"
+ },
+ {
+  "i": 45,
+  "cat": "rocks",
+  "q": "How do mountains grow?",
+  "score": 0.25,
+  "match": "Why do we grow taller?",
+  "matchId": "0387-we-grow-taller",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 46,
+  "cat": "rocks",
+  "q": "What makes an earthquake happen?",
+  "score": 0.2,
+  "match": "Why does lightning happen?",
+  "matchId": "0106-lightning-happen",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 47,
+  "cat": "rocks",
+  "q": "How do people measure earthquakes?",
+  "score": 0.2,
+  "match": "Why do some people have freckles?",
+  "matchId": "0391-some-people-have-freckles",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 48,
+  "cat": "rocks",
+  "q": "Why do volcanoes erupt?",
+  "score": 1,
+  "match": "Why do volcanoes erupt?",
+  "matchId": "0061-volcanoes-erupt",
+  "matchStatus": "published"
+ },
+ {
+  "i": 49,
+  "cat": "rocks",
+  "q": "What's the difference between magma and lava?",
+  "score": 0.08,
+  "match": "Why is lava so hot and glowing?",
+  "matchId": "0827-lava-so-hot-and-glowing",
+  "matchStatus": "published"
+ },
+ {
+  "i": 50,
+  "cat": "rocks",
+  "q": "How can a volcano make a new island?",
+  "score": 1,
+  "match": "Why do volcanoes make new islands?",
+  "matchId": "0084-volcanoes-make-new-islands",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 51,
+  "cat": "rocks",
+  "q": "Why are some rocks full of holes?",
+  "score": 0.38,
+  "match": "Why are there tiny holes in lava rock?",
+  "matchId": "0857-there-tiny-holes-in-lava-rock",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 52,
+  "cat": "rocks",
+  "q": "How does sand form?",
+  "score": 0.25,
+  "match": "Why is there sand on the beach?",
+  "matchId": "0079-there-sand-on-the-beach",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 53,
+  "cat": "rocks",
+  "q": "Why are some beaches black instead of sandy yellow?",
+  "score": 0.14,
+  "match": "Why is there sand on the beach?",
+  "matchId": "0079-there-sand-on-the-beach",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 54,
+  "cat": "rocks",
+  "q": "How do crystals grow inside rocks?",
+  "score": 0.22,
+  "match": "Why do we find dinosaur bones inside rock?",
+  "matchId": "0737-we-find-dinosaur-bones-inside-rock",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 55,
+  "cat": "rocks",
+  "q": "How do diamonds form?",
+  "score": 0.25,
+  "match": "Why do diamonds sparkle?",
+  "matchId": "0838-diamonds-sparkle",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 56,
+  "cat": "rocks",
+  "q": "Why do some rocks have stripes?",
+  "score": 1,
+  "match": "Why do some rocks have stripes?",
+  "matchId": "0848-some-rocks-have-stripes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 57,
+  "cat": "rocks",
+  "q": "How do caves form?",
+  "score": 0.2,
+  "match": "Why do glow worms glow in caves?",
+  "matchId": "0817-glow-worms-glow-in-caves",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 58,
+  "cat": "rocks",
+  "q": "Why do some caves have stone spikes hanging from the ceiling?",
+  "score": 0.16,
+  "match": "Why do caves have pointy rocks hanging down?",
+  "matchId": "0840-caves-have-pointy-rocks-hanging-down",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 59,
+  "cat": "rocks",
+  "q": "Can continents really move?",
+  "score": 0.2,
+  "match": "Why do glaciers move?",
+  "matchId": "0863-glaciers-move",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 60,
+  "cat": "rocks",
+  "q": "What would happen if you could drop a ball through a tunnel across Earth?",
+  "score": 0.09,
+  "match": "Why is the Earth round?",
+  "matchId": "0000-earth-round",
+  "matchStatus": "published"
+ },
+ {
+  "i": 61,
+  "cat": "ocean",
+  "q": "Why is the sea salty?",
+  "score": 1,
+  "match": "Why is the sea salty?",
+  "matchId": "0250-the-sea-salty",
+  "matchStatus": "published"
+ },
+ {
+  "i": 62,
+  "cat": "ocean",
+  "q": "Why does the ocean look blue from far away but clear in a glass?",
+  "score": 0.4,
+  "match": "Why is the ocean blue?",
+  "matchId": "0251-the-ocean-blue",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 63,
+  "cat": "ocean",
+  "q": "What makes waves roll onto the beach?",
+  "score": 0.33,
+  "match": "Why do waves crash on the beach?",
+  "matchId": "0968-waves-crash-on-the-beach",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 64,
+  "cat": "ocean",
+  "q": "Why does the tide go in and out?",
+  "score": 1,
+  "match": "Why does the tide go in and out?",
+  "matchId": "0253-the-tide-go-in-and-out",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 65,
+  "cat": "ocean",
+  "q": "Why is the water so dark in the deep ocean?",
+  "score": 0.67,
+  "match": "Why is the ocean so deep?",
+  "matchId": "0276-the-ocean-so-deep",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 66,
+  "cat": "ocean",
+  "q": "How do fish breathe underwater?",
+  "score": 0.5,
+  "match": "Why do we have to breathe?",
+  "matchId": "0361-we-have-to-breathe",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 67,
+  "cat": "ocean",
+  "q": "Do fish ever get thirsty?",
+  "score": 0.5,
+  "match": "Why do we get thirsty?",
+  "matchId": "0370-we-get-thirsty",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 68,
+  "cat": "ocean",
+  "q": "Can fish sleep with their eyes open?",
+  "score": 0.25,
+  "match": "Why are a fish's eyes on the sides of its head?",
+  "matchId": "0293-a-fishs-eyes-on-the-sides-of",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 69,
+  "cat": "ocean",
+  "q": "Why do some fish swim together in huge groups?",
+  "score": 0.5,
+  "match": "Why do fish swim in big groups?",
+  "matchId": "0273-fish-swim-in-big-groups",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 70,
+  "cat": "ocean",
+  "q": "How do sharks find food in murky water?",
+  "score": 0.14,
+  "match": "Why do we cook food?",
+  "matchId": "0462-we-cook-food",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 71,
+  "cat": "ocean",
+  "q": "Why don't whales breathe underwater like fish?",
+  "score": 0.33,
+  "match": "Why do we have to breathe?",
+  "matchId": "0361-we-have-to-breathe",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 72,
+  "cat": "ocean",
+  "q": "What are whales saying when they sing?",
+  "score": 0.2,
+  "match": "Why do birds sing?",
+  "matchId": "0203-birds-sing",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 73,
+  "cat": "ocean",
+  "q": "How many hearts does an octopus have?",
+  "score": 0.2,
+  "match": "Why are there so many stars?",
+  "matchId": "0027-there-so-many-stars",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 74,
+  "cat": "ocean",
+  "q": "How does an octopus change colour so quickly?",
+  "score": 0.38,
+  "match": "Why can an octopus change its color?",
+  "matchId": "0283-an-octopus-change-its-color",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 75,
+  "cat": "ocean",
+  "q": "How can a jellyfish live without a brain?",
+  "score": 0.4,
+  "match": "Why do we have a brain?",
+  "matchId": "0416-we-have-a-brain",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 76,
+  "cat": "ocean",
+  "q": "Can a starfish grow back a lost arm?",
+  "score": 0.5,
+  "match": "Why can a starfish grow a new arm?",
+  "matchId": "0298-a-starfish-grow-a-new-arm",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 77,
+  "cat": "ocean",
+  "q": "How does a seahorse dad carry his babies?",
+  "score": 0.89,
+  "match": "Why do seahorse dads carry the babies?",
+  "matchId": "0269-seahorse-dads-carry-the-babies",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 78,
+  "cat": "ocean",
+  "q": "How do some sea creatures make their own light?",
+  "score": 0.16,
+  "match": "Why do waves make cliffs fall into the sea?",
+  "matchId": "0843-waves-make-cliffs-fall-into-the-sea",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 79,
+  "cat": "ocean",
+  "q": "Are corals animals, plants or rocks?",
+  "score": 0.5,
+  "match": "Why do corals look like rocks if they are animals?",
+  "matchId": "0279-corals-look-like-rocks-if-they-are",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 80,
+  "cat": "ocean",
+  "q": "How do scientists explore the deepest parts of the ocean?",
+  "score": 0.14,
+  "match": "Why is the ocean salty?",
+  "matchId": "0057-the-ocean-salty",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 81,
+  "cat": "earth",
+  "q": "Where does a river begin?",
+  "score": 0.2,
+  "match": "Why do salmon swim up rivers?",
+  "matchId": "0274-salmon-swim-up-rivers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 82,
+  "cat": "earth",
+  "q": "Why do some rivers curve instead of flowing straight?",
+  "score": 0.08,
+  "match": "Why do salmon swim up rivers?",
+  "matchId": "0274-salmon-swim-up-rivers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 83,
+  "cat": "earth",
+  "q": "How does a waterfall form?",
+  "score": 0.25,
+  "match": "Why do waterfalls fall?",
+  "matchId": "0087-waterfalls-fall",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 84,
+  "cat": "earth",
+  "q": "Can a river flow underground?",
+  "score": 0.38,
+  "match": "Why do rivers always flow to the sea?",
+  "matchId": "0080-rivers-always-flow-to-the-sea",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 85,
+  "cat": "earth",
+  "q": "How does a river carve a canyon?",
+  "score": 0.44,
+  "match": "Why do rivers carve valleys?",
+  "matchId": "0842-rivers-carve-valleys",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 86,
+  "cat": "earth",
+  "q": "What happens when a river meets the sea?",
+  "score": 0.25,
+  "match": "Why do rivers always flow to the sea?",
+  "matchId": "0080-rivers-always-flow-to-the-sea",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 87,
+  "cat": "earth",
+  "q": "What's the difference between a pond and a lake?",
+  "score": 0
+ },
+ {
+  "i": 88,
+  "cat": "earth",
+  "q": "Why are some lakes salty?",
+  "score": 0.25,
+  "match": "Why is the ocean salty?",
+  "matchId": "0057-the-ocean-salty",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 89,
+  "cat": "earth",
+  "q": "Why does a puddle disappear even when it isn't hot outside?",
+  "score": 0.2,
+  "match": "Why does sugar disappear in hot tea?",
+  "matchId": "0483-sugar-disappear-in-hot-tea",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 90,
+  "cat": "earth",
+  "q": "Where does rainwater go after it soaks into the ground?",
+  "score": 0.14,
+  "match": "Why does the tide go in and out?",
+  "matchId": "0253-the-tide-go-in-and-out",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 91,
+  "cat": "earth",
+  "q": "How can water shoot up from a geyser?",
+  "score": 0.86,
+  "match": "Why does a geyser shoot water into the sky?",
+  "matchId": "0850-a-geyser-shoot-water-into-the-sky",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 92,
+  "cat": "earth",
+  "q": "How does water get into the tap?",
+  "score": 0.25,
+  "match": "Why does the tap drip?",
+  "matchId": "0952-the-tap-drip",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 93,
+  "cat": "earth",
+  "q": "Why does ice float?",
+  "score": 0.8,
+  "match": "Why does ice float on water?",
+  "matchId": "0085-ice-float-on-water",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 94,
+  "cat": "earth",
+  "q": "Why do lakes freeze at the top first?",
+  "score": 0.1,
+  "match": "Why is it windier on top of a hill?",
+  "matchId": "0117-it-windier-on-top-of-a-hill",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 95,
+  "cat": "earth",
+  "q": "How do fish survive beneath a frozen lake?",
+  "score": 0.14,
+  "match": "Why do fish have scales?",
+  "matchId": "0261-fish-have-scales",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 96,
+  "cat": "earth",
+  "q": "Why can a full bottle crack if the water inside freezes?",
+  "score": 0.07,
+  "match": "Why does ice float on water?",
+  "matchId": "0085-ice-float-on-water",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 97,
+  "cat": "earth",
+  "q": "How can a glacier move if it's made of solid ice?",
+  "score": 0.57,
+  "match": "Why do glaciers move?",
+  "matchId": "0863-glaciers-move",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 98,
+  "cat": "earth",
+  "q": "Why do icebergs have so much ice underwater?",
+  "score": 0.17,
+  "match": "Why do icebergs float?",
+  "matchId": "0277-icebergs-float",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 99,
+  "cat": "earth",
+  "q": "Why does salt help melt ice on roads?",
+  "score": 0.89,
+  "match": "Why does salt melt ice on roads?",
+  "matchId": "0708-salt-melt-ice-on-roads",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 100,
+  "cat": "earth",
+  "q": "Could the water I drink today have once passed through a dinosaur?",
+  "score": 0.1,
+  "match": "Why can't we drink seawater?",
+  "matchId": "0278-we-drink-seawater",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 101,
+  "cat": "plants",
+  "q": "How does a seed know which way to grow?",
+  "score": 0.22,
+  "match": "Why does a tiny seed grow into a giant plant?",
+  "matchId": "0310-a-tiny-seed-grow-into-a-giant",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 102,
+  "cat": "plants",
+  "q": "What wakes a seed up underground?",
+  "score": 0.11,
+  "match": "Why do apples have seeds inside?",
+  "matchId": "0313-apples-have-seeds-inside",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 103,
+  "cat": "plants",
+  "q": "Why are most leaves green?",
+  "score": 1,
+  "match": "Why are leaves green?",
+  "matchId": "0299-leaves-green",
+  "matchStatus": "published"
+ },
+ {
+  "i": 104,
+  "cat": "plants",
+  "q": "How do plants make food from sunlight?",
+  "score": 0.38,
+  "match": "Why do plants need sunlight?",
+  "matchId": "0302-plants-need-sunlight",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 105,
+  "cat": "plants",
+  "q": "Do plants breathe?",
+  "score": 0.67,
+  "match": "Why do we have to breathe?",
+  "matchId": "0361-we-have-to-breathe",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 106,
+  "cat": "plants",
+  "q": "Why do leaves change colour in autumn?",
+  "score": 0.25,
+  "match": "Why do leaves change color in the fall?",
+  "matchId": "0300-leaves-change-color-in-the-fall",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 107,
+  "cat": "plants",
+  "q": "Why do some trees keep their leaves in winter?",
+  "score": 0.56,
+  "match": "Why do trees drop their leaves in winter?",
+  "matchId": "0301-trees-drop-their-leaves-in-winter",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 108,
+  "cat": "plants",
+  "q": "How does water travel to the top of a tall tree?",
+  "score": 0.22,
+  "match": "Why do speedboats go up on top of the water?",
+  "matchId": "0920-speedboats-go-up-on-top-of-the",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 109,
+  "cat": "plants",
+  "q": "How can tree rings tell us a tree's age?",
+  "score": 0.3,
+  "match": "Why do trees have rings inside?",
+  "matchId": "0308-trees-have-rings-inside",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 110,
+  "cat": "plants",
+  "q": "Why do sunflowers turn towards the light?",
+  "score": 0.25,
+  "match": "Why do moths fly toward lights?",
+  "matchId": "0197-moths-fly-toward-lights",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 111,
+  "cat": "plants",
+  "q": "Why do some plants grow thorns?",
+  "score": 0.44,
+  "match": "Why do plants grow flowers?",
+  "matchId": "0343-plants-grow-flowers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 112,
+  "cat": "plants",
+  "q": "How do cacti survive without much rain?",
+  "score": 0.33,
+  "match": "Why does it rain?",
+  "matchId": "0100-it-rain",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 113,
+  "cat": "plants",
+  "q": "Why do some flowers smell lovely and others smell rotten?",
+  "score": 0.36,
+  "match": "Why do some flowers smell like rotten food?",
+  "matchId": "0347-some-flowers-smell-like-rotten-food",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 114,
+  "cat": "plants",
+  "q": "How do fruits help plants spread their seeds?",
+  "score": 0.16,
+  "match": "Why does a tiny seed grow into a giant plant?",
+  "matchId": "0310-a-tiny-seed-grow-into-a-giant",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 115,
+  "cat": "plants",
+  "q": "Why do dandelion seeds look like tiny parachutes?",
+  "score": 0.2,
+  "match": "Why do stick insects look like sticks?",
+  "matchId": "0811-stick-insects-look-like-sticks",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 116,
+  "cat": "plants",
+  "q": "How does a Venus flytrap know when to snap shut?",
+  "score": 0.89,
+  "match": "Why does a Venus flytrap snap shut?",
+  "matchId": "0315-a-venus-flytrap-snap-shut",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 117,
+  "cat": "plants",
+  "q": "Can plants sense when they're being touched?",
+  "score": 0.08,
+  "match": "Why do plants need sunlight?",
+  "matchId": "0302-plants-need-sunlight",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 118,
+  "cat": "plants",
+  "q": "Are mushrooms plants?",
+  "score": 0.2,
+  "match": "Why do plants need sunlight?",
+  "matchId": "0302-plants-need-sunlight",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 119,
+  "cat": "plants",
+  "q": "Why do mushrooms sometimes grow in a circle?",
+  "score": 0.17,
+  "match": "Why do we grow taller?",
+  "matchId": "0387-we-grow-taller",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 120,
+  "cat": "plants",
+  "q": "Why do some flowers open only at night?",
+  "score": 0.38,
+  "match": "Why do some flowers close at night?",
+  "matchId": "0335-some-flowers-close-at-night",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 121,
+  "cat": "bugs",
+  "q": "Why is a spider not an insect?",
+  "score": 0.33,
+  "match": "Why does spider silk not break easily?",
+  "matchId": "0794-spider-silk-not-break-easily",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 122,
+  "cat": "bugs",
+  "q": "Why don't spiders usually get stuck in their own webs?",
+  "score": 0.89,
+  "match": "Why don't spiders get stuck in their own webs?",
+  "matchId": "0177-spiders-get-stuck-in-their-own-webs",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 123,
+  "cat": "bugs",
+  "q": "How do ants find their way back home?",
+  "score": 0.16,
+  "match": "Why do bats use echoes to find their way?",
+  "matchId": "0585-bats-use-echoes-to-find-their-way",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 124,
+  "cat": "bugs",
+  "q": "Why do ants walk in lines?",
+  "score": 0.44,
+  "match": "Why do ants walk in a line?",
+  "matchId": "0176-ants-walk-in-a-line",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 125,
+  "cat": "bugs",
+  "q": "How do bees make honey?",
+  "score": 1,
+  "match": "Why do bees make honey?",
+  "matchId": "0786-bees-make-honey",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 126,
+  "cat": "bugs",
+  "q": "Why do bees dance?",
+  "score": 1,
+  "match": "Why do bees dance?",
+  "matchId": "0178-bees-dance",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 127,
+  "cat": "bugs",
+  "q": "How does a caterpillar turn into a butterfly?",
+  "score": 1,
+  "match": "Why do caterpillars turn into butterflies?",
+  "matchId": "0199-caterpillars-turn-into-butterflies",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 128,
+  "cat": "bugs",
+  "q": "Why do some moths fly towards lights?",
+  "score": 1,
+  "match": "Why do moths fly toward lights?",
+  "matchId": "0197-moths-fly-toward-lights",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 129,
+  "cat": "bugs",
+  "q": "How do fireflies light up without getting hot?",
+  "score": 0.57,
+  "match": "Why do fireflies light up?",
+  "matchId": "0980-fireflies-light-up",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 130,
+  "cat": "bugs",
+  "q": "How can a fly walk on the ceiling?",
+  "score": 0.75,
+  "match": "Why can flies walk upside down on the ceiling?",
+  "matchId": "0984-flies-walk-upside-down-on-the-ceiling",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 131,
+  "cat": "bugs",
+  "q": "Why do mosquitoes bite some people more than others?",
+  "score": 0.67,
+  "match": "Why do mosquitoes bite?",
+  "matchId": "0787-mosquitoes-bite",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 132,
+  "cat": "bugs",
+  "q": "How do crickets make their chirping sound?",
+  "score": 0.38,
+  "match": "Why does a whistle make a sound?",
+  "matchId": "0558-a-whistle-make-a-sound",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 133,
+  "cat": "bugs",
+  "q": "Why do cicadas spend years underground?",
+  "score": 0.56,
+  "match": "Why do cicadas stay underground for years?",
+  "matchId": "0806-cicadas-stay-underground-for-years",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 134,
+  "cat": "bugs",
+  "q": "How do dragonflies hover in the air?",
+  "score": 0.44,
+  "match": "Why can hummingbirds hover in the air?",
+  "matchId": "0220-hummingbirds-hover-in-the-air",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 135,
+  "cat": "bugs",
+  "q": "Why do water striders stay on top of a pond?",
+  "score": 0.33,
+  "match": "Why does a spinning top stay up?",
+  "matchId": "0603-a-spinning-top-stay-up",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 136,
+  "cat": "bugs",
+  "q": "Why do snails leave a slimy trail?",
+  "score": 0.22,
+  "match": "Why do airplanes leave white trails in the sky?",
+  "matchId": "0123-airplanes-leave-white-trails-in-the-sky",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 137,
+  "cat": "bugs",
+  "q": "Why do earthworms come out after rain?",
+  "score": 0.4,
+  "match": "Why does it rain?",
+  "matchId": "0100-it-rain",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 138,
+  "cat": "bugs",
+  "q": "How does a stick insect hide in plain sight?",
+  "score": 0.22,
+  "match": "Why do stick insects look like sticks?",
+  "matchId": "0811-stick-insects-look-like-sticks",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 139,
+  "cat": "bugs",
+  "q": "Why do ladybirds have spots?",
+  "score": 0.25,
+  "match": "Why do leopards have spots?",
+  "matchId": "0168-leopards-have-spots",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 140,
+  "cat": "bugs",
+  "q": "How do termites build such tall mounds?",
+  "score": 1,
+  "match": "Why do termites build such tall mounds?",
+  "matchId": "0808-termites-build-such-tall-mounds",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 141,
+  "cat": "animals",
+  "q": "Why do cats purr?",
+  "score": 0.25,
+  "match": "Why do cats have whiskers?",
+  "matchId": "0159-cats-have-whiskers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 142,
+  "cat": "animals",
+  "q": "Why do cats have whiskers?",
+  "score": 1,
+  "match": "Why do cats have whiskers?",
+  "matchId": "0159-cats-have-whiskers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 143,
+  "cat": "animals",
+  "q": "How can cats turn around in mid-air?",
+  "score": 0.16,
+  "match": "Why can owls turn their heads so far around?",
+  "matchId": "0209-owls-turn-their-heads-so-far-around",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 144,
+  "cat": "animals",
+  "q": "Why can dogs smell things we can't?",
+  "score": 0.2,
+  "match": "Why do dogs bark?",
+  "matchId": "0184-dogs-bark",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 145,
+  "cat": "animals",
+  "q": "Why do dogs pant when they're hot?",
+  "score": 0.86,
+  "match": "Why do dogs pant when it's hot?",
+  "matchId": "0158-dogs-pant-when-its-hot",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 146,
+  "cat": "animals",
+  "q": "Does a wagging tail always mean a dog is happy?",
+  "score": 0.3,
+  "match": "Why do dogs wag their tails?",
+  "matchId": "0151-dogs-wag-their-tails",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 147,
+  "cat": "animals",
+  "q": "Why do rabbits thump their feet?",
+  "score": 0.1,
+  "match": "Why do cats always land on their feet?",
+  "matchId": "0150-cats-always-land-on-their-feet",
+  "matchStatus": "published"
+ },
+ {
+  "i": 148,
+  "cat": "animals",
+  "q": "Why do hamsters stuff food into their cheeks?",
+  "score": 0.86,
+  "match": "Why do hamsters stuff their cheeks?",
+  "matchId": "0174-hamsters-stuff-their-cheeks",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 149,
+  "cat": "animals",
+  "q": "How do squirrels find the nuts they buried?",
+  "score": 0.38,
+  "match": "Why do squirrels bury nuts?",
+  "matchId": "0186-squirrels-bury-nuts",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 150,
+  "cat": "animals",
+  "q": "Why do some animals hibernate?",
+  "score": 0.14,
+  "match": "Why do some sea animals live inside shells?",
+  "matchId": "0270-some-sea-animals-live-inside-shells",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 151,
+  "cat": "animals",
+  "q": "How do bats find food in the dark?",
+  "score": 0.22,
+  "match": "Why do bats use echoes to find their way?",
+  "matchId": "0585-bats-use-echoes-to-find-their-way",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 152,
+  "cat": "animals",
+  "q": "How do elephants use their trunks?",
+  "score": 0.8,
+  "match": "Why do elephants have trunks?",
+  "matchId": "0188-elephants-have-trunks",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 153,
+  "cat": "animals",
+  "q": "Why are giraffes' tongues so dark?",
+  "score": 0.2,
+  "match": "Why is it dark at night?",
+  "matchId": "0060-it-dark-at-night",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 154,
+  "cat": "animals",
+  "q": "Why do zebras have stripes?",
+  "score": 1,
+  "match": "Why do zebras have stripes?",
+  "matchId": "0154-zebras-have-stripes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 155,
+  "cat": "animals",
+  "q": "Why is a polar bear's skin dark under its fur?",
+  "score": 0.3,
+  "match": "Why are polar bears white?",
+  "matchId": "0169-polar-bears-white",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 156,
+  "cat": "animals",
+  "q": "How does a kangaroo joey find its way into the pouch?",
+  "score": 0.16,
+  "match": "Why do bats use echoes to find their way?",
+  "matchId": "0585-bats-use-echoes-to-find-their-way",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 157,
+  "cat": "animals",
+  "q": "Why do sloths move so slowly?",
+  "score": 0.2,
+  "match": "Why are sloths so slow?",
+  "matchId": "0185-sloths-so-slow",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 158,
+  "cat": "animals",
+  "q": "How do beavers build dams that hold back water?",
+  "score": 0.07,
+  "match": "Why does ice float on water?",
+  "matchId": "0085-ice-float-on-water",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 159,
+  "cat": "animals",
+  "q": "Why do pandas eat so much bamboo?",
+  "score": 0.25,
+  "match": "Why did dinosaurs need to eat so much?",
+  "matchId": "0784-dinosaurs-need-to-eat-so-much",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 160,
+  "cat": "animals",
+  "q": "How can a platypus be a mammal if it lays eggs?",
+  "score": 0.38,
+  "match": "Why did dinosaurs lay eggs?",
+  "matchId": "0747-dinosaurs-lay-eggs",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 161,
+  "cat": "birds",
+  "q": "How do birds stay up in the air?",
+  "score": 0.2,
+  "match": "Why do birds have feathers?",
+  "matchId": "0202-birds-have-feathers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 162,
+  "cat": "birds",
+  "q": "How do feathers keep birds warm?",
+  "score": 0.67,
+  "match": "Why do birds have feathers?",
+  "matchId": "0202-birds-have-feathers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 163,
+  "cat": "birds",
+  "q": "Why do some birds fly in a V shape?",
+  "score": 0.56,
+  "match": "Why do geese fly in a V shape?",
+  "matchId": "0205-geese-fly-in-a-v-shape",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 164,
+  "cat": "birds",
+  "q": "How do migrating birds know where to go?",
+  "score": 0.17,
+  "match": "Why do birds have feathers?",
+  "matchId": "0202-birds-have-feathers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 165,
+  "cat": "birds",
+  "q": "Why can penguins swim but not fly?",
+  "score": 0.57,
+  "match": "Why can't penguins fly?",
+  "matchId": "0207-penguins-fly",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 166,
+  "cat": "birds",
+  "q": "How do hummingbirds fly backwards?",
+  "score": 0.2,
+  "match": "Why can't penguins fly?",
+  "matchId": "0207-penguins-fly",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 167,
+  "cat": "birds",
+  "q": "Why are flamingos pink?",
+  "score": 1,
+  "match": "Why are flamingos pink?",
+  "matchId": "0211-flamingos-pink",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 168,
+  "cat": "birds",
+  "q": "How can owls fly so quietly?",
+  "score": 0.33,
+  "match": "Why can owls fly without making a sound?",
+  "matchId": "0245-owls-fly-without-making-a-sound",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 169,
+  "cat": "birds",
+  "q": "Why do woodpeckers peck trees?",
+  "score": 1,
+  "match": "Why do woodpeckers peck on trees?",
+  "matchId": "0210-woodpeckers-peck-on-trees",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 170,
+  "cat": "birds",
+  "q": "How do parrots copy human words?",
+  "score": 0.17,
+  "match": "Why can parrots talk?",
+  "matchId": "0219-parrots-talk",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 171,
+  "cat": "birds",
+  "q": "Why do different birds have different beaks?",
+  "score": 0.86,
+  "match": "Why do birds have different shaped beaks?",
+  "matchId": "0227-birds-have-different-shaped-beaks",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 172,
+  "cat": "birds",
+  "q": "How does a chick breathe inside an egg?",
+  "score": 0.4,
+  "match": "Why do we have to breathe?",
+  "matchId": "0361-we-have-to-breathe",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 173,
+  "cat": "birds",
+  "q": "Why do snakes shed their skin?",
+  "score": 0.11,
+  "match": "Why do snakes flick their tongues?",
+  "matchId": "0167-snakes-flick-their-tongues",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 174,
+  "cat": "birds",
+  "q": "Why do snakes flick their tongues?",
+  "score": 1,
+  "match": "Why do snakes flick their tongues?",
+  "matchId": "0167-snakes-flick-their-tongues",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 175,
+  "cat": "birds",
+  "q": "Why do lizards lie in the sun?",
+  "score": 0.2,
+  "match": "Why is the Sun so hot?",
+  "matchId": "0003-the-sun-so-hot",
+  "matchStatus": "published"
+ },
+ {
+  "i": 176,
+  "cat": "birds",
+  "q": "Why do chameleons change colour?",
+  "score": 0.44,
+  "match": "Why do chameleons change color?",
+  "matchId": "0160-chameleons-change-color",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 177,
+  "cat": "birds",
+  "q": "Can a turtle crawl out of its shell?",
+  "score": 0.2,
+  "match": "Why do turtles have shells?",
+  "matchId": "0191-turtles-have-shells",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 178,
+  "cat": "birds",
+  "q": "How do tadpoles turn into frogs?",
+  "score": 0.2,
+  "match": "Why do frogs croak?",
+  "matchId": "0181-frogs-croak",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 179,
+  "cat": "birds",
+  "q": "Why do frogs croak after rain?",
+  "score": 0.67,
+  "match": "Why do frogs croak?",
+  "matchId": "0181-frogs-croak",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 180,
+  "cat": "birds",
+  "q": "How can some frogs survive being partly frozen?",
+  "score": 0.14,
+  "match": "Why do frogs croak?",
+  "matchId": "0181-frogs-croak",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 181,
+  "cat": "dinosaurs",
+  "q": "How do bones turn into fossils?",
+  "score": 0.5,
+  "match": "Why do we have bones?",
+  "matchId": "0356-we-have-bones",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 182,
+  "cat": "dinosaurs",
+  "q": "Why don't most animals become fossils?",
+  "score": 0.11,
+  "match": "Why do we dig up fossils in the ground?",
+  "matchId": "0745-we-dig-up-fossils-in-the-ground",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 183,
+  "cat": "dinosaurs",
+  "q": "How do scientists work out how old a fossil is?",
+  "score": 0.1,
+  "match": "Why do we dig up fossils in the ground?",
+  "matchId": "0745-we-dig-up-fossils-in-the-ground",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 184,
+  "cat": "dinosaurs",
+  "q": "How do scientists find fossils without breaking them?",
+  "score": 0.07,
+  "match": "Why do leaves have lines in them?",
+  "matchId": "0326-leaves-have-lines-in-them",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 185,
+  "cat": "dinosaurs",
+  "q": "What can a fossil footprint tell us?",
+  "score": 0.1,
+  "match": "Why is there air for us to breathe?",
+  "matchId": "0066-there-air-for-us-to-breathe",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 186,
+  "cat": "dinosaurs",
+  "q": "How do we know what dinosaurs ate?",
+  "score": 0.38,
+  "match": "Why don't we know what color dinosaurs were?",
+  "matchId": "0759-we-know-what-color-dinosaurs-were",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 187,
+  "cat": "dinosaurs",
+  "q": "How do scientists guess what colour a dinosaur was?",
+  "score": 0.16,
+  "match": "Why do scientists brush dinosaur bones so gently?",
+  "matchId": "0746-scientists-brush-dinosaur-bones-so-gently",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 188,
+  "cat": "dinosaurs",
+  "q": "Did any dinosaurs have feathers?",
+  "score": 0.8,
+  "match": "Why did some dinosaurs have feathers?",
+  "matchId": "0739-some-dinosaurs-have-feathers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 189,
+  "cat": "dinosaurs",
+  "q": "Did dinosaurs really roar like they do in films?",
+  "score": 0.16,
+  "match": "Why do dinosaur bones look like rocks?",
+  "matchId": "0778-dinosaur-bones-look-like-rocks",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 190,
+  "cat": "dinosaurs",
+  "q": "Why did some dinosaurs grow so big?",
+  "score": 0.8,
+  "match": "Why did dinosaurs get so big?",
+  "matchId": "0735-dinosaurs-get-so-big",
+  "matchStatus": "published"
+ },
+ {
+  "i": 191,
+  "cat": "dinosaurs",
+  "q": "Could a dinosaur fit in my classroom?",
+  "score": 0.17,
+  "match": "Why did dinosaurs get so big?",
+  "matchId": "0735-dinosaurs-get-so-big",
+  "matchStatus": "published"
+ },
+ {
+  "i": 192,
+  "cat": "dinosaurs",
+  "q": "Did humans and dinosaurs ever live at the same time?",
+  "score": 0.41,
+  "match": "Why did dinosaurs not live at the same time as cavemen?",
+  "matchId": "0767-dinosaurs-not-live-at-the-same-time",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 193,
+  "cat": "dinosaurs",
+  "q": "Are birds really living dinosaurs?",
+  "score": 0.56,
+  "match": "Why are birds called living dinosaurs?",
+  "matchId": "0740-birds-called-living-dinosaurs",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 194,
+  "cat": "dinosaurs",
+  "q": "Why aren't pterosaurs called dinosaurs?",
+  "score": 0.25,
+  "match": "Why are birds called living dinosaurs?",
+  "matchId": "0740-birds-called-living-dinosaurs",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 195,
+  "cat": "dinosaurs",
+  "q": "What happened to the dinosaurs that aren't birds?",
+  "score": 0.25,
+  "match": "Why are birds called living dinosaurs?",
+  "matchId": "0740-birds-called-living-dinosaurs",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 196,
+  "cat": "dinosaurs",
+  "q": "How did some animals survive when so many dinosaurs died out?",
+  "score": 0.33,
+  "match": "Why did dinosaurs have so many teeth?",
+  "matchId": "0751-dinosaurs-have-so-many-teeth",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 197,
+  "cat": "dinosaurs",
+  "q": "What animal alive today is most closely related to mammoths?",
+  "score": 0.04,
+  "match": "Why do some sea animals live inside shells?",
+  "matchId": "0270-some-sea-animals-live-inside-shells",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 198,
+  "cat": "dinosaurs",
+  "q": "Why did some ancient animals have sabre-shaped teeth?",
+  "score": 0.08,
+  "match": "Why do sharks have so many teeth?",
+  "matchId": "0290-sharks-have-so-many-teeth",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 199,
+  "cat": "dinosaurs",
+  "q": "Why might an animal that lives in dark caves lose its eyesight over many generations?",
+  "score": 0.08,
+  "match": "Why are there so many stars?",
+  "matchId": "0027-there-so-many-stars",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 200,
+  "cat": "dinosaurs",
+  "q": "How do scientists tell whether two animals share an ancestor?",
+  "score": 0.11,
+  "match": "Why do we have two eyes?",
+  "matchId": "0351-we-have-two-eyes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 201,
+  "cat": "animals",
+  "q": "What makes a place a good home for an animal?",
+  "score": 0.08,
+  "match": "Why are we so good at remembering faces?",
+  "matchId": "0436-we-so-good-at-remembering-faces",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 202,
+  "cat": "animals",
+  "q": "Why do deserts have cold nights?",
+  "score": 0.2,
+  "match": "Why is Neptune so cold?",
+  "matchId": "0029-neptune-so-cold",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 203,
+  "cat": "animals",
+  "q": "How do desert animals find enough water?",
+  "score": 0.14,
+  "match": "Why are deserts so dry?",
+  "matchId": "0068-deserts-so-dry",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 204,
+  "cat": "animals",
+  "q": "Why are there so many different species in rainforests?",
+  "score": 0.22,
+  "match": "Why were there so many different kinds of dinosaurs?",
+  "matchId": "0775-were-there-so-many-different-kinds-of",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 205,
+  "cat": "animals",
+  "q": "Why are there so few tall trees in the Arctic tundra?",
+  "score": 0.33,
+  "match": "Why do some trees grow so tall?",
+  "matchId": "0336-some-trees-grow-so-tall",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 206,
+  "cat": "animals",
+  "q": "What is a food chain?",
+  "score": 0.25,
+  "match": "Why do we cook food?",
+  "matchId": "0462-we-cook-food",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 207,
+  "cat": "animals",
+  "q": "Why is a food web more like a spider's web than a chain?",
+  "score": 0.33,
+  "match": "Why do spiders spin webs?",
+  "matchId": "0793-spiders-spin-webs",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 208,
+  "cat": "animals",
+  "q": "What happens when a predator disappears from an area?",
+  "score": 0.17,
+  "match": "Why does lightning happen?",
+  "matchId": "0106-lightning-happen",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 209,
+  "cat": "animals",
+  "q": "Why do some animals pretend to be dead?",
+  "score": 0.08,
+  "match": "Why do some sea animals live inside shells?",
+  "matchId": "0270-some-sea-animals-live-inside-shells",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 210,
+  "cat": "animals",
+  "q": "Why do some harmless animals look like dangerous ones?",
+  "score": 0.33,
+  "match": "Why do corals look like rocks if they are animals?",
+  "matchId": "0279-corals-look-like-rocks-if-they-are",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 211,
+  "cat": "animals",
+  "q": "How does camouflage work if an animal moves?",
+  "score": 0.06,
+  "match": "Why do batteries make things work?",
+  "matchId": "0641-batteries-make-things-work",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 212,
+  "cat": "animals",
+  "q": "Why are some animals brightly coloured instead of hiding?",
+  "score": 0.06,
+  "match": "Why does it snow instead of rain sometimes?",
+  "matchId": "0127-it-snow-instead-of-rain-sometimes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 213,
+  "cat": "animals",
+  "q": "Why do some animals hunt at night?",
+  "score": 0.2,
+  "match": "Why do we have day and night?",
+  "matchId": "0050-we-have-day-and-night",
+  "matchStatus": "published"
+ },
+ {
+  "i": 214,
+  "cat": "animals",
+  "q": "How do plants and their pollinators help each other?",
+  "score": 0.15,
+  "match": "Why can whales hear each other from so far away?",
+  "matchId": "0571-whales-hear-each-other-from-so-far",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 215,
+  "cat": "animals",
+  "q": "Why do tiny fish clean the teeth of larger fish?",
+  "score": 0.14,
+  "match": "Why do fish have scales?",
+  "matchId": "0261-fish-have-scales",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 216,
+  "cat": "animals",
+  "q": "Why do clownfish live among stinging tentacles?",
+  "score": 0.15,
+  "match": "Why do clownfish live safely inside sea anemones?",
+  "matchId": "0268-clownfish-live-safely-inside-sea-anemones",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 217,
+  "cat": "animals",
+  "q": "What happens to fallen leaves on a forest floor?",
+  "score": 0.14,
+  "match": "Why does lightning happen?",
+  "matchId": "0106-lightning-happen",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 218,
+  "cat": "animals",
+  "q": "Why can an animal cause problems when it moves to a new habitat?",
+  "score": 0.05,
+  "match": "Why do volcanoes make new islands?",
+  "matchId": "0084-volcanoes-make-new-islands",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 219,
+  "cat": "animals",
+  "q": "How do animals find new homes after a wildfire?",
+  "score": 0.07,
+  "match": "Why is it so quiet after it snows?",
+  "matchId": "0581-it-so-quiet-after-it-snows",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 220,
+  "cat": "animals",
+  "q": "Why is it helpful to have many kinds of living things in one place?",
+  "score": 0.13,
+  "match": "Why were there so many different kinds of dinosaurs?",
+  "matchId": "0775-were-there-so-many-different-kinds-of",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 221,
+  "cat": "body",
+  "q": "Why does my heart beat faster when I run?",
+  "score": 0.17,
+  "match": "Why do batteries run out?",
+  "matchId": "0650-batteries-run-out",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 222,
+  "cat": "body",
+  "q": "Why is blood red?",
+  "score": 1,
+  "match": "Why is blood red?",
+  "matchId": "0373-blood-red",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 223,
+  "cat": "body",
+  "q": "Why do the veins in my wrist look blue?",
+  "score": 0.5,
+  "match": "Why do veins look blue when blood is red?",
+  "matchId": "0374-veins-look-blue-when-blood-is-red",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 224,
+  "cat": "body",
+  "q": "How do my lungs fill with air?",
+  "score": 0.11,
+  "match": "Why is there air for us to breathe?",
+  "matchId": "0066-there-air-for-us-to-breathe",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 225,
+  "cat": "body",
+  "q": "Why do I hiccup?",
+  "score": 1,
+  "match": "Why do we get hiccups?",
+  "matchId": "0349-we-get-hiccups",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 226,
+  "cat": "body",
+  "q": "Why does my tummy rumble?",
+  "score": 1,
+  "match": "Why does my tummy rumble?",
+  "matchId": "0955-my-tummy-rumble",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 227,
+  "cat": "body",
+  "q": "Where does my food go after I swallow it?",
+  "score": 0.38,
+  "match": "Why does food go bad?",
+  "matchId": "0473-food-go-bad",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 228,
+  "cat": "body",
+  "q": "What makes people burp?",
+  "score": 0.5,
+  "match": "Why do we burp?",
+  "matchId": "0359-we-burp",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 229,
+  "cat": "body",
+  "q": "Why do people fart?",
+  "score": 0.25,
+  "match": "Why do some people have freckles?",
+  "matchId": "0391-some-people-have-freckles",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 230,
+  "cat": "body",
+  "q": "How does my body know when I need the toilet?",
+  "score": 0.17,
+  "match": "Why do we need to sleep?",
+  "matchId": "0400-we-need-to-sleep",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 231,
+  "cat": "body",
+  "q": "Why do I have a belly button?",
+  "score": 1,
+  "match": "Why do we have a belly button?",
+  "matchId": "0357-we-have-a-belly-button",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 232,
+  "cat": "body",
+  "q": "Why do babies lose their first teeth?",
+  "score": 0.38,
+  "match": "Why do baby teeth fall out?",
+  "matchId": "0354-baby-teeth-fall-out",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 233,
+  "cat": "body",
+  "q": "Why do fingers wrinkle in the bath?",
+  "score": 0.44,
+  "match": "Why do my fingers get wrinkly in the bath?",
+  "matchId": "0922-my-fingers-get-wrinkly-in-the-bath",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 234,
+  "cat": "body",
+  "q": "How do my bones grow as I get taller?",
+  "score": 0.67,
+  "match": "Why do we grow taller?",
+  "matchId": "0387-we-grow-taller",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 235,
+  "cat": "body",
+  "q": "Why do I have fingerprints?",
+  "score": 1,
+  "match": "Why do we have fingerprints?",
+  "matchId": "0366-we-have-fingerprints",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 236,
+  "cat": "body",
+  "q": "How do muscles pull my bones to make me move?",
+  "score": 0.33,
+  "match": "Why do we have bones?",
+  "matchId": "0356-we-have-bones",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 237,
+  "cat": "body",
+  "q": "Why do bruises change colour?",
+  "score": 0.11,
+  "match": "Why does the Moon change shape?",
+  "matchId": "0001-the-moon-change-shape",
+  "matchStatus": "published"
+ },
+ {
+  "i": 238,
+  "cat": "body",
+  "q": "How does a scrape turn into a scab?",
+  "score": 0.11,
+  "match": "Why do caterpillars turn into butterflies?",
+  "matchId": "0199-caterpillars-turn-into-butterflies",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 239,
+  "cat": "body",
+  "q": "Why do skin, hair and eyes come in different colours?",
+  "score": 0.13,
+  "match": "Why do we have two eyes?",
+  "matchId": "0351-we-have-two-eyes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 240,
+  "cat": "body",
+  "q": "Why do we sweat when we're hot?",
+  "score": 0.5,
+  "match": "Why do we sweat?",
+  "matchId": "0364-we-sweat",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 241,
+  "cat": "body",
+  "q": "How do my eyes focus on things near and far away?",
+  "score": 0.13,
+  "match": "Why do we have two eyes?",
+  "matchId": "0351-we-have-two-eyes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 242,
+  "cat": "body",
+  "q": "Why do my pupils get bigger in the dark?",
+  "score": 0.2,
+  "match": "Why is it dark at night?",
+  "matchId": "0060-it-dark-at-night",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 243,
+  "cat": "body",
+  "q": "Why can't I see colours well in dim light?",
+  "score": 0.33,
+  "match": "Why do I need light to see?",
+  "matchId": "0505-i-need-light-to-see",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 244,
+  "cat": "body",
+  "q": "Why do I see spots after a bright flash?",
+  "score": 0.64,
+  "match": "Why do I see spots after a camera flash?",
+  "matchId": "0509-i-see-spots-after-a-camera-flash",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 245,
+  "cat": "body",
+  "q": "Why do my eyes sometimes turn red in photos?",
+  "score": 0.22,
+  "match": "Why do tomatoes turn red when they are ripe?",
+  "matchId": "0331-tomatoes-turn-red-when-they-are-ripe",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 246,
+  "cat": "body",
+  "q": "How do glasses make things less blurry?",
+  "score": 0.22,
+  "match": "Why do batteries make things work?",
+  "matchId": "0641-batteries-make-things-work",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 247,
+  "cat": "body",
+  "q": "How can two people see different colours in the same picture?",
+  "score": 0.18,
+  "match": "Why do we sometimes see two rainbows?",
+  "matchId": "0116-we-sometimes-see-two-rainbows",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 248,
+  "cat": "body",
+  "q": "Why does a pencil look bent in a glass of water?",
+  "score": 0.64,
+  "match": "Why does a straw look bent in a glass of water?",
+  "matchId": "0503-a-straw-look-bent-in-a-glass",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 249,
+  "cat": "body",
+  "q": "How do my ears tell which way a sound came from?",
+  "score": 0.14,
+  "match": "Why do we have two ears?",
+  "matchId": "0352-we-have-two-ears",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 250,
+  "cat": "body",
+  "q": "Why do my ears pop on a plane?",
+  "score": 0.86,
+  "match": "Why do our ears pop on a plane?",
+  "matchId": "0379-our-ears-pop-on-a-plane",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 251,
+  "cat": "body",
+  "q": "What makes me feel dizzy after spinning?",
+  "score": 0.33,
+  "match": "Why don't we feel the Earth spinning?",
+  "matchId": "0055-we-feel-the-earth-spinning",
+  "matchStatus": "published"
+ },
+ {
+  "i": 252,
+  "cat": "body",
+  "q": "How can I touch my nose with my eyes closed?",
+  "score": 0.4,
+  "match": "Why do we have a nose?",
+  "matchId": "0392-we-have-a-nose",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 253,
+  "cat": "body",
+  "q": "Why does food taste different when I have a blocked nose?",
+  "score": 0.33,
+  "match": "Why do we have a nose?",
+  "matchId": "0392-we-have-a-nose",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 254,
+  "cat": "body",
+  "q": "Why does spicy food feel hot even when it's cold?",
+  "score": 0.8,
+  "match": "Why does spicy food feel hot?",
+  "matchId": "0457-spicy-food-feel-hot",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 255,
+  "cat": "body",
+  "q": "Why does mint make my mouth feel cool?",
+  "score": 0.22,
+  "match": "Why does the wind make it feel colder?",
+  "matchId": "0135-the-wind-make-it-feel-colder",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 256,
+  "cat": "body",
+  "q": "Why does sour food make my face scrunch up?",
+  "score": 0.22,
+  "match": "Why does the microwave make food hot?",
+  "matchId": "0937-the-microwave-make-food-hot",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 257,
+  "cat": "body",
+  "q": "Why do I stop noticing a smell after a while?",
+  "score": 1,
+  "match": "Why do we stop noticing a smell after a while?",
+  "matchId": "0445-we-stop-noticing-a-smell-after-a",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 258,
+  "cat": "body",
+  "q": "Why does a metal spoon feel colder than a wooden one in the same room?",
+  "score": 0.86,
+  "match": "Why does a metal spoon feel colder than a wooden one?",
+  "matchId": "0978-a-metal-spoon-feel-colder-than-a",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 259,
+  "cat": "body",
+  "q": "Why are my fingertips more sensitive than my elbow?",
+  "score": 0.2,
+  "match": "Why do we have knees and elbows?",
+  "matchId": "0388-we-have-knees-and-elbows",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 260,
+  "cat": "body",
+  "q": "Can humans learn to find things using echoes?",
+  "score": 0.15,
+  "match": "Why do bats use echoes to find their way?",
+  "matchId": "0585-bats-use-echoes-to-find-their-way",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 261,
+  "cat": "brain",
+  "q": "What does my brain do while I sleep?",
+  "score": 0.5,
+  "match": "Why do we have a brain?",
+  "matchId": "0416-we-have-a-brain",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 262,
+  "cat": "brain",
+  "q": "Why do we dream?",
+  "score": 0.67,
+  "match": "Why are dreams so weird?",
+  "matchId": "0403-dreams-so-weird",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 263,
+  "cat": "brain",
+  "q": "Why do I forget some dreams as soon as I wake up?",
+  "score": 0.33,
+  "match": "Why do we forget our dreams soon after waking up?",
+  "matchId": "0402-we-forget-our-dreams-soon-after-waking",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 264,
+  "cat": "brain",
+  "q": "Why does seeing someone yawn make me want to yawn?",
+  "score": 0.33,
+  "match": "Why do we yawn?",
+  "matchId": "0398-we-yawn",
+  "matchStatus": "published"
+ },
+ {
+  "i": 265,
+  "cat": "brain",
+  "q": "How does my body know when it's bedtime?",
+  "score": 0.1,
+  "match": "Why don't we know what color dinosaurs were?",
+  "matchId": "0759-we-know-what-color-dinosaurs-were",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 266,
+  "cat": "brain",
+  "q": "Why can travelling to another time zone make me feel sleepy at lunch?",
+  "score": 0.17,
+  "match": "Why does the wind make it feel colder?",
+  "matchId": "0135-the-wind-make-it-feel-colder",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 267,
+  "cat": "brain",
+  "q": "Why do I sometimes jolt just as I'm falling asleep?",
+  "score": 0.07,
+  "match": "Why can't we fall asleep when we are excited?",
+  "matchId": "0428-we-fall-asleep-when-we-are-excited",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 268,
+  "cat": "brain",
+  "q": "How does my brain remember a song?",
+  "score": 0.5,
+  "match": "Why do we have a brain?",
+  "matchId": "0416-we-have-a-brain",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 269,
+  "cat": "brain",
+  "q": "Why do songs get stuck in my head?",
+  "score": 0.86,
+  "match": "Why do songs get stuck in our heads?",
+  "matchId": "0424-songs-get-stuck-in-our-heads",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 270,
+  "cat": "brain",
+  "q": "Why can a smell bring back an old memory?",
+  "score": 0.89,
+  "match": "Why can a smell bring back a memory?",
+  "matchId": "0414-a-smell-bring-back-a-memory",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 271,
+  "cat": "brain",
+  "q": "How do I get better at something when I practise?",
+  "score": 0.08,
+  "match": "Why do hugs make us feel better?",
+  "matchId": "0410-hugs-make-us-feel-better",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 272,
+  "cat": "brain",
+  "q": "Why is it hard to tickle myself?",
+  "score": 0.2,
+  "match": "Why can't we tickle ourselves?",
+  "matchId": "0380-we-tickle-ourselves",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 273,
+  "cat": "brain",
+  "q": "Why do I get butterflies in my stomach when I'm nervous?",
+  "score": 0.25,
+  "match": "Why do we get butterflies in our tummy when nervous?",
+  "matchId": "0408-we-get-butterflies-in-our-tummy-when",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 274,
+  "cat": "brain",
+  "q": "Why do my cheeks go red when I'm embarrassed?",
+  "score": 0.14,
+  "match": "Why is Mars red?",
+  "matchId": "0005-mars-red",
+  "matchStatus": "published"
+ },
+ {
+  "i": 275,
+  "cat": "brain",
+  "q": "Why do I cry when I'm sad, happy or frustrated?",
+  "score": 0.33,
+  "match": "Why do we cry when we feel sad?",
+  "matchId": "0406-we-cry-when-we-feel-sad",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 276,
+  "cat": "brain",
+  "q": "Why can laughter spread through a room?",
+  "score": 0.1,
+  "match": "Why are jellyfish see-through?",
+  "matchId": "0257-jellyfish-seethrough",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 277,
+  "cat": "brain",
+  "q": "Why does time seem to fly when I'm having fun?",
+  "score": 0.13,
+  "match": "Why can't penguins fly?",
+  "matchId": "0207-penguins-fly",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 278,
+  "cat": "brain",
+  "q": "Why do I forget what I was going to say when someone interrupts me?",
+  "score": 0.13,
+  "match": "Why do we forget things?",
+  "matchId": "0411-we-forget-things",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 279,
+  "cat": "brain",
+  "q": "Why do some people use their left hand more than their right?",
+  "score": 0.14,
+  "match": "Why do some people have freckles?",
+  "matchId": "0391-some-people-have-freckles",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 280,
+  "cat": "brain",
+  "q": "Does my brain get tired when I concentrate for a long time?",
+  "score": 0.33,
+  "match": "Why do we have a brain?",
+  "matchId": "0416-we-have-a-brain",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 281,
+  "cat": "body",
+  "q": "What are germs, and are all microbes harmful?",
+  "score": 0.06,
+  "match": "Why do bears sleep all winter?",
+  "matchId": "0163-bears-sleep-all-winter",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 282,
+  "cat": "body",
+  "q": "Why can't I see bacteria without a microscope?",
+  "score": 0.17,
+  "match": "Why can't we see the wind?",
+  "matchId": "0126-we-see-the-wind",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 283,
+  "cat": "body",
+  "q": "What's the difference between a bacterium and a virus?",
+  "score": 0
+ },
+ {
+  "i": 284,
+  "cat": "body",
+  "q": "How does soap help wash germs off my hands?",
+  "score": 0.3,
+  "match": "Why does soap clean my hands?",
+  "matchId": "0930-soap-clean-my-hands",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 285,
+  "cat": "body",
+  "q": "Why do some germs make me feel ill?",
+  "score": 0.25,
+  "match": "Why does the wind make it feel colder?",
+  "matchId": "0135-the-wind-make-it-feel-colder",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 286,
+  "cat": "body",
+  "q": "Why do I sneeze?",
+  "score": 1,
+  "match": "Why do we sneeze?",
+  "matchId": "0348-we-sneeze",
+  "matchStatus": "published"
+ },
+ {
+  "i": 287,
+  "cat": "body",
+  "q": "Why does my nose make extra mucus when I have a cold?",
+  "score": 0.33,
+  "match": "Why do we have a nose?",
+  "matchId": "0392-we-have-a-nose",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 288,
+  "cat": "body",
+  "q": "Why do I sometimes get a fever when I'm ill?",
+  "score": 0.06,
+  "match": "Why can we sometimes see the Moon in the daytime?",
+  "matchId": "0009-we-sometimes-see-the-moon-in-the",
+  "matchStatus": "published"
+ },
+ {
+  "i": 289,
+  "cat": "body",
+  "q": "What do white blood cells do?",
+  "score": 0.2,
+  "match": "Why are clouds white?",
+  "matchId": "0102-clouds-white",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 290,
+  "cat": "body",
+  "q": "How do vaccines help my body recognise a germ?",
+  "score": 0.04,
+  "match": "Why does sleep help us remember things?",
+  "matchId": "0423-sleep-help-us-remember-things",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 291,
+  "cat": "body",
+  "q": "Why don't antibiotics work on a cold?",
+  "score": 0.2,
+  "match": "Why is Neptune so cold?",
+  "matchId": "0029-neptune-so-cold",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 292,
+  "cat": "body",
+  "q": "Why are some people allergic to pollen or peanuts?",
+  "score": 0.17,
+  "match": "Why do some people have freckles?",
+  "matchId": "0391-some-people-have-freckles",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 293,
+  "cat": "body",
+  "q": "How do teeth get cavities?",
+  "score": 0.2,
+  "match": "Why do sharks have so many teeth?",
+  "matchId": "0290-sharks-have-so-many-teeth",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 294,
+  "cat": "body",
+  "q": "How does fluoride help protect my teeth?",
+  "score": 0.1,
+  "match": "Why do sharks have so many teeth?",
+  "matchId": "0290-sharks-have-so-many-teeth",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 295,
+  "cat": "body",
+  "q": "Why does my body need water?",
+  "score": 0.44,
+  "match": "Why do plants need water?",
+  "matchId": "0322-plants-need-water",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 296,
+  "cat": "body",
+  "q": "Why does what I eat matter for growing?",
+  "score": 0.11,
+  "match": "Why do some plants eat bugs?",
+  "matchId": "0316-some-plants-eat-bugs",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 297,
+  "cat": "body",
+  "q": "Why do muscles sometimes feel sore the day after exercise?",
+  "score": 0.11,
+  "match": "Why do we have day and night?",
+  "matchId": "0050-we-have-day-and-night",
+  "matchStatus": "published"
+ },
+ {
+  "i": 298,
+  "cat": "body",
+  "q": "Why do kids sometimes grow faster for a while?",
+  "score": 0.16,
+  "match": "Why does the sun sometimes shine while it is raining?",
+  "matchId": "0139-the-sun-sometimes-shine-while-it-is",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 299,
+  "cat": "body",
+  "q": "Why does my voice change as I grow up?",
+  "score": 0.17,
+  "match": "Why do we grow taller?",
+  "matchId": "0387-we-grow-taller",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 300,
+  "cat": "body",
+  "q": "Why do some people get freckles in the sun?",
+  "score": 0.8,
+  "match": "Why do some people have freckles?",
+  "matchId": "0391-some-people-have-freckles",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 301,
+  "cat": "forces",
+  "q": "Why does a ball fall when I drop it?",
+  "score": 0.2,
+  "match": "Why do waterfalls fall?",
+  "matchId": "0087-waterfalls-fall",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 302,
+  "cat": "forces",
+  "q": "Does a heavy ball always fall faster than a light one?",
+  "score": 0.23,
+  "match": "Why is a heavy box harder to push than a light one?",
+  "matchId": "0623-a-heavy-box-harder-to-push-than",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 303,
+  "cat": "forces",
+  "q": "Why does a flat piece of paper fall more slowly than a scrunched-up ball?",
+  "score": 0.13,
+  "match": "Why does a spinning coin finally fall flat?",
+  "matchId": "0624-a-spinning-coin-finally-fall-flat",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 304,
+  "cat": "forces",
+  "q": "How does a parachute slow someone down?",
+  "score": 0.86,
+  "match": "Why does a parachute slow you down?",
+  "matchId": "0595-a-parachute-slow-you-down",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 305,
+  "cat": "forces",
+  "q": "Why do I slide farther in socks than in trainers?",
+  "score": 0.25,
+  "match": "Why do I slide in socks on a smooth floor?",
+  "matchId": "0600-i-slide-in-socks-on-a-smooth",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 306,
+  "cat": "forces",
+  "q": "Why do tyres have grooves?",
+  "score": 1,
+  "match": "Why do tyres have grooves?",
+  "matchId": "0627-tyres-have-grooves",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 307,
+  "cat": "forces",
+  "q": "Why do I lean forwards when a bus stops suddenly?",
+  "score": 0.08,
+  "match": "Why does a rolling ball stop?",
+  "matchId": "0610-a-rolling-ball-stop",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 308,
+  "cat": "forces",
+  "q": "Why does a spinning top stay upright for a while?",
+  "score": 0.75,
+  "match": "Why does a spinning top stay up?",
+  "matchId": "0603-a-spinning-top-stay-up",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 309,
+  "cat": "forces",
+  "q": "Why can a bicycle be easier to balance when it's moving?",
+  "score": 0.1,
+  "match": "Why do escalators have moving stairs?",
+  "matchId": "0912-escalators-have-moving-stairs",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 310,
+  "cat": "forces",
+  "q": "Why does a ball bounce lower each time?",
+  "score": 0.91,
+  "match": "Why does a bouncing ball bounce lower each time?",
+  "matchId": "0605-a-bouncing-ball-bounce-lower-each-time",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 311,
+  "cat": "forces",
+  "q": "Why can a big steel ship float when a steel coin sinks?",
+  "score": 0.69,
+  "match": "Why do big ships float but a coin sinks?",
+  "matchId": "0874-big-ships-float-but-a-coin-sinks",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 312,
+  "cat": "forces",
+  "q": "Why is it easier to float in salty water?",
+  "score": 0.5,
+  "match": "Why is it easy to float in very salty water?",
+  "matchId": "0629-it-easy-to-float-in-very-salty",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 313,
+  "cat": "forces",
+  "q": "Why is it harder to run through water than through air?",
+  "score": 0.16,
+  "match": "Why do dandelion seeds float through the air?",
+  "matchId": "0311-dandelion-seeds-float-through-the-air",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 314,
+  "cat": "forces",
+  "q": "What makes a boomerang come back?",
+  "score": 0.86,
+  "match": "Why does a boomerang come back?",
+  "matchId": "0633-a-boomerang-come-back",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 315,
+  "cat": "forces",
+  "q": "How does a kite stay in the sky?",
+  "score": 0.44,
+  "match": "Why do airplanes stay up in the sky?",
+  "matchId": "0620-airplanes-stay-up-in-the-sky",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 316,
+  "cat": "forces",
+  "q": "Why does a swing go higher if I move my legs at the right time?",
+  "score": 0.18,
+  "match": "Why does time go slowly when we are bored?",
+  "matchId": "0420-time-go-slowly-when-we-are-bored",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 317,
+  "cat": "forces",
+  "q": "Why does a spinning skater speed up by pulling their arms in?",
+  "score": 0.11,
+  "match": "Why do ice skaters spin faster when they pull their arms in?",
+  "matchId": "0608-ice-skaters-spin-faster-when-they-pull",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 318,
+  "cat": "forces",
+  "q": "Why do I feel heavier for a moment when a lift starts going up?",
+  "score": 0.58,
+  "match": "Why do I feel heavier when an elevator starts going up?",
+  "matchId": "0632-i-feel-heavier-when-an-elevator-starts",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 319,
+  "cat": "forces",
+  "q": "How can a roller coaster go upside down without falling off the track?",
+  "score": 0.22,
+  "match": "Why does a seesaw go up and down?",
+  "matchId": "0616-a-seesaw-go-up-and-down",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 320,
+  "cat": "forces",
+  "q": "Why does a balloon zoom away when I let go of it?",
+  "score": 0.22,
+  "match": "Why does a balloon squeal when you let the air out?",
+  "matchId": "0591-a-balloon-squeal-when-you-let-the",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 321,
+  "cat": "light",
+  "q": "What is light?",
+  "score": 0.67,
+  "match": "Why do fireflies light up?",
+  "matchId": "0980-fireflies-light-up",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 322,
+  "cat": "light",
+  "q": "Why can I see through glass but not through wood?",
+  "score": 0.67,
+  "match": "Why can we see through glass?",
+  "matchId": "0690-we-see-through-glass",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 323,
+  "cat": "light",
+  "q": "How does a mirror make a reflection?",
+  "score": 0.33,
+  "match": "Why do funhouse mirrors make me look wobbly?",
+  "matchId": "0521-funhouse-mirrors-make-me-look-wobbly",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 324,
+  "cat": "light",
+  "q": "Why can I sometimes see my reflection in a window?",
+  "score": 0.25,
+  "match": "Why can we sometimes see the Moon in the daytime?",
+  "matchId": "0009-we-sometimes-see-the-moon-in-the",
+  "matchStatus": "published"
+ },
+ {
+  "i": 325,
+  "cat": "light",
+  "q": "Why do shadows change length during the day?",
+  "score": 0.33,
+  "match": "Why does the weather change from day to day?",
+  "matchId": "0120-the-weather-change-from-day-to-day",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 326,
+  "cat": "light",
+  "q": "Why do some shadows have fuzzy edges?",
+  "score": 0.5,
+  "match": "Why do I have a shadow?",
+  "matchId": "0499-i-have-a-shadow",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 327,
+  "cat": "light",
+  "q": "Can a shadow have a colour?",
+  "score": 0.67,
+  "match": "Why do I have a shadow?",
+  "matchId": "0499-i-have-a-shadow",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 328,
+  "cat": "light",
+  "q": "Why does white light split into colours through a prism?",
+  "score": 0.15,
+  "match": "Why does the sun look yellow if its light is white?",
+  "matchId": "0518-the-sun-look-yellow-if-its-light",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 329,
+  "cat": "light",
+  "q": "Why does a red shirt look red?",
+  "score": 0.44,
+  "match": "Why does a red apple look red?",
+  "matchId": "0534-a-red-apple-look-red",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 330,
+  "cat": "light",
+  "q": "Why do paint colours mix differently from coloured lights?",
+  "score": 0.13,
+  "match": "Why do fireflies light up?",
+  "matchId": "0980-fireflies-light-up",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 331,
+  "cat": "light",
+  "q": "Why do bubbles shimmer with rainbow colours?",
+  "score": 0.56,
+  "match": "Why do soap bubbles have rainbow colours?",
+  "matchId": "0699-soap-bubbles-have-rainbow-colours",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 332,
+  "cat": "light",
+  "q": "Why can a wet pavement look darker than a dry one?",
+  "score": 0.15,
+  "match": "Why do sunglasses make everything look darker?",
+  "matchId": "0995-sunglasses-make-everything-look-darker",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 333,
+  "cat": "light",
+  "q": "How does a magnifying glass make letters look bigger?",
+  "score": 0.69,
+  "match": "Why does a magnifying glass make things look bigger?",
+  "matchId": "0513-a-magnifying-glass-make-things-look-bigger",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 334,
+  "cat": "light",
+  "q": "How does a camera make a picture?",
+  "score": 0.11,
+  "match": "Why does a whistle make a sound?",
+  "matchId": "0558-a-whistle-make-a-sound",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 335,
+  "cat": "light",
+  "q": "Why do my face and the room look different in a curved spoon?",
+  "score": 0.33,
+  "match": "Why does my face look upside down in a spoon?",
+  "matchId": "0502-my-face-look-upside-down-in-a",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 336,
+  "cat": "light",
+  "q": "How does a kaleidoscope make so many patterns?",
+  "score": 0.17,
+  "match": "Why are there so many stars?",
+  "matchId": "0027-there-so-many-stars",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 337,
+  "cat": "light",
+  "q": "Why does a hot road sometimes look wet from far away?",
+  "score": 0.11,
+  "match": "Why is the Sun so hot?",
+  "matchId": "0003-the-sun-so-hot",
+  "matchStatus": "published"
+ },
+ {
+  "i": 338,
+  "cat": "light",
+  "q": "Why do some stickers glow after the lights go off?",
+  "score": 0.15,
+  "match": "Why do some rocks glow under special light?",
+  "matchId": "0860-some-rocks-glow-under-special-light",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 339,
+  "cat": "light",
+  "q": "What makes laser light different from torchlight?",
+  "score": 0.14,
+  "match": "Why do fireflies light up?",
+  "matchId": "0980-fireflies-light-up",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 340,
+  "cat": "light",
+  "q": "Why can looking at the Sun hurt my eyes?",
+  "score": 0.17,
+  "match": "Why is the Sun so hot?",
+  "matchId": "0003-the-sun-so-hot",
+  "matchStatus": "published"
+ },
+ {
+  "i": 341,
+  "cat": "sound",
+  "q": "What has to move for a sound to happen?",
+  "score": 0.2,
+  "match": "Why does lightning happen?",
+  "matchId": "0106-lightning-happen",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 342,
+  "cat": "sound",
+  "q": "Why can't sound travel through empty space?",
+  "score": 0.33,
+  "match": "Why is there no sound in space?",
+  "matchId": "0007-there-no-sound-in-space",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 343,
+  "cat": "sound",
+  "q": "Why can I hear sounds under water?",
+  "score": 0.38,
+  "match": "Why can't you hear sounds in space?",
+  "matchId": "0544-you-hear-sounds-in-space",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 344,
+  "cat": "sound",
+  "q": "What makes one sound high and another low?",
+  "score": 0.67,
+  "match": "Why are some sounds high and some low?",
+  "matchId": "0547-some-sounds-high-and-some-low",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 345,
+  "cat": "sound",
+  "q": "What makes a sound loud?",
+  "score": 0.38,
+  "match": "Why does a drum make a loud sound?",
+  "matchId": "0546-a-drum-make-a-loud-sound",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 346,
+  "cat": "sound",
+  "q": "Why does a drum sound different from a guitar?",
+  "score": 0.25,
+  "match": "Why does a drum make a loud sound?",
+  "matchId": "0546-a-drum-make-a-loud-sound",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 347,
+  "cat": "sound",
+  "q": "Why does a shorter guitar string usually make a higher note?",
+  "score": 0.18,
+  "match": "Why does a guitar make different notes?",
+  "matchId": "0548-a-guitar-make-different-notes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 348,
+  "cat": "sound",
+  "q": "Why do different voices sound different?",
+  "score": 0.38,
+  "match": "Why does my voice sound different on a recording?",
+  "matchId": "0550-my-voice-sound-different-on-a-recording",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 349,
+  "cat": "sound",
+  "q": "Why does my voice sound strange in a recording?",
+  "score": 0.56,
+  "match": "Why does my voice sound different on a recording?",
+  "matchId": "0550-my-voice-sound-different-on-a-recording",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 350,
+  "cat": "sound",
+  "q": "How does an echo happen?",
+  "score": 0.25,
+  "match": "Why does lightning happen?",
+  "matchId": "0106-lightning-happen",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 351,
+  "cat": "sound",
+  "q": "Why does an empty room sound louder than a room with furniture?",
+  "score": 0.36,
+  "match": "Why does clapping in an empty room sound echoey?",
+  "matchId": "0560-clapping-in-an-empty-room-sound-echoey",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 352,
+  "cat": "sound",
+  "q": "Why does a siren sound different as it passes me?",
+  "score": 0.58,
+  "match": "Why does a siren sound different as it drives past?",
+  "matchId": "0905-a-siren-sound-different-as-it-drives",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 353,
+  "cat": "sound",
+  "q": "Why can I sometimes feel a bass note in my chest?",
+  "score": 0.22,
+  "match": "Why can I feel loud music in my chest?",
+  "matchId": "0565-i-feel-loud-music-in-my-chest",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 354,
+  "cat": "sound",
+  "q": "How do speakers turn electricity into sound?",
+  "score": 0.38,
+  "match": "Why does a speaker make sound?",
+  "matchId": "0577-a-speaker-make-sound",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 355,
+  "cat": "sound",
+  "q": "How do noise-cancelling headphones make things quieter?",
+  "score": 0.33,
+  "match": "Why do ear defenders make things quieter?",
+  "matchId": "0572-ear-defenders-make-things-quieter",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 356,
+  "cat": "sound",
+  "q": "Why can dogs hear whistles that people can't?",
+  "score": 0.38,
+  "match": "Why can't we hear a dog whistle?",
+  "matchId": "0570-we-hear-a-dog-whistle",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 357,
+  "cat": "sound",
+  "q": "Why does a seashell sound like the ocean when I hold it to my ear?",
+  "score": 0.3,
+  "match": "Why can you hear the ocean in a seashell?",
+  "matchId": "0271-you-hear-the-ocean-in-a-seashell",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 358,
+  "cat": "sound",
+  "q": "How can a string carry sound between two cups?",
+  "score": 0.15,
+  "match": "Why does a string telephone made of cups work?",
+  "matchId": "0562-a-string-telephone-made-of-cups-work",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 359,
+  "cat": "sound",
+  "q": "Why does blowing across a bottle make a note?",
+  "score": 1,
+  "match": "Why does blowing across a bottle make a note?",
+  "matchId": "0551-blowing-across-a-bottle-make-a-note",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 360,
+  "cat": "sound",
+  "q": "Why do guitar notes sound different when I pluck and when I strum?",
+  "score": 0.45,
+  "match": "Why does a guitar make different notes?",
+  "matchId": "0548-a-guitar-make-different-notes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 361,
+  "cat": "materials",
+  "q": "What is an atom?",
+  "score": 0
+ },
+ {
+  "i": 362,
+  "cat": "materials",
+  "q": "Is air made of stuff even though I can't see it?",
+  "score": 0.15,
+  "match": "Why can I see a beam of light in dusty air?",
+  "matchId": "0519-i-see-a-beam-of-light-in",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 363,
+  "cat": "materials",
+  "q": "What makes solids, liquids and gases different?",
+  "score": 0.08,
+  "match": "Why are some stars different colors?",
+  "matchId": "0018-some-stars-different-colors",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 364,
+  "cat": "materials",
+  "q": "Can something go straight from a solid to a gas?",
+  "score": 0.14,
+  "match": "Why does the tide go in and out?",
+  "matchId": "0253-the-tide-go-in-and-out",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 365,
+  "cat": "materials",
+  "q": "Why does steam sometimes look like a white cloud?",
+  "score": 0.67,
+  "match": "Why do clouds look white?",
+  "matchId": "0533-clouds-look-white",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 366,
+  "cat": "materials",
+  "q": "Why do bubbles usually make round shapes?",
+  "score": 0.36,
+  "match": "Why do bubbles always make a round shape?",
+  "matchId": "0932-bubbles-always-make-a-round-shape",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 367,
+  "cat": "materials",
+  "q": "Why do oil and water separate?",
+  "score": 0.44,
+  "match": "Why don't oil and water mix?",
+  "matchId": "0477-oil-and-water-mix",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 368,
+  "cat": "materials",
+  "q": "Where does sugar go when it dissolves?",
+  "score": 0.2,
+  "match": "Why does the tide go in and out?",
+  "matchId": "0253-the-tide-go-in-and-out",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 369,
+  "cat": "materials",
+  "q": "Why is it harder to open a jar with wet hands?",
+  "score": 0.08,
+  "match": "Why are dogs' noses wet?",
+  "matchId": "0170-dogs-noses-wet",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 370,
+  "cat": "materials",
+  "q": "Why does iron rust?",
+  "score": 0.25,
+  "match": "Why does metal rust?",
+  "matchId": "0695-metal-rust",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 371,
+  "cat": "materials",
+  "q": "Why do old copper roofs sometimes turn green?",
+  "score": 0.13,
+  "match": "Why are leaves green?",
+  "matchId": "0299-leaves-green",
+  "matchStatus": "published"
+ },
+ {
+  "i": 372,
+  "cat": "materials",
+  "q": "Why does rubber stretch instead of snapping right away?",
+  "score": 0.3,
+  "match": "Why can a rubber band stretch?",
+  "matchId": "0693-a-rubber-band-stretch",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 373,
+  "cat": "materials",
+  "q": "Why is some plastic soft and some hard?",
+  "score": 0.11,
+  "match": "Why does bread get hard and stale?",
+  "matchId": "0487-bread-get-hard-and-stale",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 374,
+  "cat": "materials",
+  "q": "How can glass be hard but break so easily?",
+  "score": 0.75,
+  "match": "Why does glass break so easily?",
+  "matchId": "0691-glass-break-so-easily",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 375,
+  "cat": "materials",
+  "q": "Why does paper tear more easily when it's wet?",
+  "score": 0.86,
+  "match": "Why does paper tear easily?",
+  "matchId": "0703-paper-tear-easily",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 376,
+  "cat": "materials",
+  "q": "Why does chalk leave a mark on a board?",
+  "score": 0.06,
+  "match": "Why do airplanes leave white trails in the sky?",
+  "matchId": "0123-airplanes-leave-white-trails-in-the-sky",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 377,
+  "cat": "materials",
+  "q": "Why does glue stick to things?",
+  "score": 0.2,
+  "match": "Why do we forget things?",
+  "matchId": "0411-we-forget-things",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 378,
+  "cat": "materials",
+  "q": "How does a non-stick pan stop food from sticking?",
+  "score": 0.2,
+  "match": "Why does food sizzle in a hot pan?",
+  "matchId": "0495-food-sizzle-in-a-hot-pan",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 379,
+  "cat": "materials",
+  "q": "Why can some clothes keep me warm even when they don't feel thick?",
+  "score": 0.15,
+  "match": "Why do white clothes keep you cooler in the sun?",
+  "matchId": "0510-white-clothes-keep-you-cooler-in-the",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 380,
+  "cat": "materials",
+  "q": "How can the same element make both pencil graphite and diamonds?",
+  "score": 0.11,
+  "match": "Why do diamonds sparkle?",
+  "matchId": "0838-diamonds-sparkle",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 381,
+  "cat": "food",
+  "q": "Why does popcorn pop?",
+  "score": 1,
+  "match": "Why does popcorn pop?",
+  "matchId": "0449-popcorn-pop",
+  "matchStatus": "published"
+ },
+ {
+  "i": 382,
+  "cat": "food",
+  "q": "Why does toast turn brown?",
+  "score": 1,
+  "match": "Why does toast turn brown?",
+  "matchId": "0451-toast-turn-brown",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 383,
+  "cat": "food",
+  "q": "How does yeast make bread rise?",
+  "score": 0.67,
+  "match": "Why does bread rise?",
+  "matchId": "0448-bread-rise",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 384,
+  "cat": "food",
+  "q": "What makes a cake rise in the oven?",
+  "score": 0.38,
+  "match": "Why do cakes rise in the oven?",
+  "matchId": "0452-cakes-rise-in-the-oven",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 385,
+  "cat": "food",
+  "q": "Why does an egg go solid when I cook it?",
+  "score": 0.25,
+  "match": "Why does an egg turn hard when we cook it?",
+  "matchId": "0454-an-egg-turn-hard-when-we-cook",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 386,
+  "cat": "food",
+  "q": "Why does a cut apple turn brown?",
+  "score": 0.45,
+  "match": "Why do apples turn brown after we cut them?",
+  "matchId": "0459-apples-turn-brown-after-we-cut-them",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 387,
+  "cat": "food",
+  "q": "Why do bananas change from green to yellow to brown?",
+  "score": 0.16,
+  "match": "Why do bananas get sweeter as they turn yellow?",
+  "matchId": "0460-bananas-get-sweeter-as-they-turn-yellow",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 388,
+  "cat": "food",
+  "q": "Why do onions make my eyes water?",
+  "score": 0.38,
+  "match": "Why do onions make me cry?",
+  "matchId": "0929-onions-make-me-cry",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 389,
+  "cat": "food",
+  "q": "Why does fizzy water bubble when I open the bottle?",
+  "score": 0.33,
+  "match": "Why does water bubble when it boils?",
+  "matchId": "0463-water-bubble-when-it-boils",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 390,
+  "cat": "food",
+  "q": "Why do pasta and rice get bigger when they're cooked?",
+  "score": 0.33,
+  "match": "Why does rice get bigger when we cook it?",
+  "matchId": "0476-rice-get-bigger-when-we-cook-it",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 391,
+  "cat": "food",
+  "q": "How does a microwave heat food?",
+  "score": 1,
+  "match": "Why does a microwave heat up food?",
+  "matchId": "0472-a-microwave-heat-up-food",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 392,
+  "cat": "food",
+  "q": "Why can the middle of microwaved food stay cold?",
+  "score": 0.14,
+  "match": "Why is Neptune so cold?",
+  "matchId": "0029-neptune-so-cold",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 393,
+  "cat": "food",
+  "q": "Why can I smell dinner from another room?",
+  "score": 0.1,
+  "match": "Why do skunks smell so bad?",
+  "matchId": "0162-skunks-smell-so-bad",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 394,
+  "cat": "food",
+  "q": "Why don't all liquids freeze at the same temperature?",
+  "score": 0.06,
+  "match": "Why do bears sleep all winter?",
+  "matchId": "0163-bears-sleep-all-winter",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 395,
+  "cat": "food",
+  "q": "Why does adding salt to ice help make ice cream?",
+  "score": 0.3,
+  "match": "Why does ice cream melt?",
+  "matchId": "0453-ice-cream-melt",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 396,
+  "cat": "food",
+  "q": "How does shaking cream turn it into butter?",
+  "score": 0.17,
+  "match": "Why does butter melt?",
+  "matchId": "0464-butter-melt",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 397,
+  "cat": "food",
+  "q": "How do bacteria turn milk into yoghurt?",
+  "score": 0.38,
+  "match": "Why does milk turn into cheese?",
+  "matchId": "0455-milk-turn-into-cheese",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 398,
+  "cat": "food",
+  "q": "Why do some cheeses have holes?",
+  "score": 0.25,
+  "match": "Why does some cheese have holes?",
+  "matchId": "0480-some-cheese-have-holes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 399,
+  "cat": "food",
+  "q": "Why does food stay fresh longer in the fridge?",
+  "score": 0.5,
+  "match": "Why does a fridge keep food fresh?",
+  "matchId": "0474-a-fridge-keep-food-fresh",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 400,
+  "cat": "food",
+  "q": "Why does honey sometimes turn grainy in the jar?",
+  "score": 0.08,
+  "match": "Why do caterpillars turn into butterflies?",
+  "matchId": "0199-caterpillars-turn-into-butterflies",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 401,
+  "cat": "electricity",
+  "q": "What is electricity?",
+  "score": 0.4,
+  "match": "Why can electric eels make electricity?",
+  "matchId": "0297-electric-eels-make-electricity",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 402,
+  "cat": "electricity",
+  "q": "How does a battery make a toy work?",
+  "score": 0.56,
+  "match": "Why do batteries make things work?",
+  "matchId": "0641-batteries-make-things-work",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 403,
+  "cat": "electricity",
+  "q": "Why won't a torch turn on if one battery is put in backwards?",
+  "score": 0.11,
+  "match": "Why do batteries run out?",
+  "matchId": "0650-batteries-run-out",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 404,
+  "cat": "electricity",
+  "q": "Why does a broken circuit stop a light from working?",
+  "score": 0.15,
+  "match": "Why does a remote control stop working without batteries?",
+  "matchId": "0659-a-remote-control-stop-working-without-batteries",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 405,
+  "cat": "electricity",
+  "q": "Why do wires have plastic around them?",
+  "score": 0.25,
+  "match": "Why are electric wires covered in plastic?",
+  "matchId": "0648-electric-wires-covered-in-plastic",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 406,
+  "cat": "electricity",
+  "q": "Why can a balloon stick to the wall after I rub it on my hair?",
+  "score": 0.91,
+  "match": "Why does a balloon stick to the wall after I rub it?",
+  "matchId": "0936-a-balloon-stick-to-the-wall-after",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 407,
+  "cat": "electricity",
+  "q": "Why do I sometimes get a tiny shock from a doorknob?",
+  "score": 0.38,
+  "match": "Why do I get a little shock from a doorknob?",
+  "matchId": "0124-i-get-a-little-shock-from-a",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 408,
+  "cat": "electricity",
+  "q": "Why do some magnets pull together and others push apart?",
+  "score": 0.25,
+  "match": "Why do two magnets push each other away?",
+  "matchId": "0651-two-magnets-push-each-other-away",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 409,
+  "cat": "electricity",
+  "q": "Why do magnets stick to some metals but not others?",
+  "score": 0.69,
+  "match": "Why does a magnet stick to some coins but not others?",
+  "matchId": "0663-a-magnet-stick-to-some-coins-but",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 410,
+  "cat": "electricity",
+  "q": "How can a magnet move something without touching it?",
+  "score": 0.22,
+  "match": "Why do sailboats move without an engine?",
+  "matchId": "0892-sailboats-move-without-an-engine",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 411,
+  "cat": "electricity",
+  "q": "Why does a compass needle point north?",
+  "score": 0.86,
+  "match": "Why does a compass point north?",
+  "matchId": "0072-a-compass-point-north",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 412,
+  "cat": "electricity",
+  "q": "What happens if a magnet breaks in two?",
+  "score": 0.2,
+  "match": "Why do two magnets push each other away?",
+  "matchId": "0651-two-magnets-push-each-other-away",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 413,
+  "cat": "electricity",
+  "q": "How do solar panels turn sunlight into electricity?",
+  "score": 0.64,
+  "match": "Why do solar panels make electricity from sunlight?",
+  "matchId": "0658-solar-panels-make-electricity-from-sunlight",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 414,
+  "cat": "electricity",
+  "q": "How does wind turn into electricity?",
+  "score": 0.38,
+  "match": "Why does a wind turbine make electricity?",
+  "matchId": "0657-a-wind-turbine-make-electricity",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 415,
+  "cat": "electricity",
+  "q": "Why can moving water be used to power homes?",
+  "score": 0.08,
+  "match": "Why does ice float on water?",
+  "matchId": "0085-ice-float-on-water",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 416,
+  "cat": "electricity",
+  "q": "What's the difference between energy and power?",
+  "score": 0.06,
+  "match": "Why can a lemon power a tiny clock?",
+  "matchId": "0655-a-lemon-power-a-tiny-clock",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 417,
+  "cat": "electricity",
+  "q": "Where does the energy go when a moving bike stops?",
+  "score": 0.22,
+  "match": "Why does a bike bell go ding?",
+  "matchId": "0887-a-bike-bell-go-ding",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 418,
+  "cat": "electricity",
+  "q": "Why does rubbing my hands together warm them up?",
+  "score": 0.5,
+  "match": "Why do my hands get warm when I rub them?",
+  "matchId": "0611-my-hands-get-warm-when-i-rub",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 419,
+  "cat": "electricity",
+  "q": "How does a fridge move heat out of its cold inside?",
+  "score": 0.14,
+  "match": "Why is Neptune so cold?",
+  "matchId": "0029-neptune-so-cold",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 420,
+  "cat": "electricity",
+  "q": "Why does a light bulb get warm?",
+  "score": 0.33,
+  "match": "Why does the moon shine if it is not a light bulb?",
+  "matchId": "0507-the-moon-shine-if-it-is-not",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 421,
+  "cat": "machines",
+  "q": "Why are round wheels easier to roll than square wheels?",
+  "score": 0.33,
+  "match": "Why is it easier to roll things on wheels than to drag them?",
+  "matchId": "0619-it-easier-to-roll-things-on-wheels",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 422,
+  "cat": "machines",
+  "q": "How do gears help me pedal up a hill?",
+  "score": 0.17,
+  "match": "Why do bikes have gears?",
+  "matchId": "0886-bikes-have-gears",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 423,
+  "cat": "machines",
+  "q": "How does a bicycle brake slow the wheel down?",
+  "score": 0.33,
+  "match": "Why does a parachute slow you down?",
+  "matchId": "0595-a-parachute-slow-you-down",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 424,
+  "cat": "machines",
+  "q": "Why is it easier to open a door by pushing near the handle than by pushing near the hinges?",
+  "score": 0.17,
+  "match": "Why do I get a little zap from a door handle?",
+  "matchId": "0646-i-get-a-little-zap-from-a",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 425,
+  "cat": "machines",
+  "q": "How does a seesaw let a small person lift a bigger person?",
+  "score": 0.07,
+  "match": "Why are the waves bigger in a storm?",
+  "matchId": "0294-the-waves-bigger-in-a-storm",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 426,
+  "cat": "machines",
+  "q": "Why does a ramp make it easier to move something heavy upwards?",
+  "score": 0.11,
+  "match": "Why do glaciers move?",
+  "matchId": "0863-glaciers-move",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 427,
+  "cat": "machines",
+  "q": "How does a pulley make lifting easier?",
+  "score": 0.1,
+  "match": "Why does a whistle make a sound?",
+  "matchId": "0558-a-whistle-make-a-sound",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 428,
+  "cat": "machines",
+  "q": "What makes a zipper open and close?",
+  "score": 0.38,
+  "match": "Why do pinecones open and close?",
+  "matchId": "0341-pinecones-open-and-close",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 429,
+  "cat": "machines",
+  "q": "How does a crane keep its balance while lifting something heavy?",
+  "score": 0.18,
+  "match": "Why can a crane lift heavy things?",
+  "matchId": "0902-a-crane-lift-heavy-things",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 430,
+  "cat": "machines",
+  "q": "How does a lift move up and down?",
+  "score": 0.2,
+  "match": "Why do glaciers move?",
+  "matchId": "0863-glaciers-move",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 431,
+  "cat": "machines",
+  "q": "Why are triangles used in so many bridges?",
+  "score": 0.17,
+  "match": "Why are there so many stars?",
+  "matchId": "0027-there-so-many-stars",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 432,
+  "cat": "machines",
+  "q": "Why do tall buildings sway in the wind?",
+  "score": 0.25,
+  "match": "Why are tall buildings wide at the bottom?",
+  "matchId": "0618-tall-buildings-wide-at-the-bottom",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 433,
+  "cat": "machines",
+  "q": "How do buildings stay standing during an earthquake?",
+  "score": 0.08,
+  "match": "Why does the ground shake in an earthquake?",
+  "matchId": "0069-the-ground-shake-in-an-earthquake",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 434,
+  "cat": "machines",
+  "q": "How do train wheels stay on the tracks?",
+  "score": 0.38,
+  "match": "Why do trains run on tracks?",
+  "matchId": "0888-trains-run-on-tracks",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 435,
+  "cat": "machines",
+  "q": "How can a submarine sink and then come back up?",
+  "score": 0.33,
+  "match": "Why does a boomerang come back?",
+  "matchId": "0633-a-boomerang-come-back",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 436,
+  "cat": "machines",
+  "q": "Why does a hot-air balloon rise?",
+  "score": 0.56,
+  "match": "Why do hot air balloons go up?",
+  "matchId": "0895-hot-air-balloons-go-up",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 437,
+  "cat": "machines",
+  "q": "How do aeroplane wings help a plane stay up?",
+  "score": 0.08,
+  "match": "Why does a spinning top stay up?",
+  "matchId": "0603-a-spinning-top-stay-up",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 438,
+  "cat": "machines",
+  "q": "How does a helicopter hover in one spot?",
+  "score": 0.38,
+  "match": "Why can helicopters hover in the air?",
+  "matchId": "0894-helicopters-hover-in-the-air",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 439,
+  "cat": "machines",
+  "q": "How can a rocket move in space if there's no air to push against?",
+  "score": 0.24,
+  "match": "Why is there no sound in space?",
+  "matchId": "0007-there-no-sound-in-space",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 440,
+  "cat": "machines",
+  "q": "How does a helmet help protect my head?",
+  "score": 0.1,
+  "match": "Why don't starfish have a head or a brain?",
+  "matchId": "0260-starfish-have-a-head-or-a-brain",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 441,
+  "cat": "machines",
+  "q": "How does a touchscreen know where my finger is?",
+  "score": 0.11,
+  "match": "Why do my fingers get wrinkly in the bath?",
+  "matchId": "0922-my-fingers-get-wrinkly-in-the-bath",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 442,
+  "cat": "machines",
+  "q": "How does a screen make millions of colours?",
+  "score": 0.1,
+  "match": "Why does a whistle make a sound?",
+  "matchId": "0558-a-whistle-make-a-sound",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 443,
+  "cat": "machines",
+  "q": "How does a phone know which way I'm holding it?",
+  "score": 0.08,
+  "match": "Why does a phone get warm when it charges?",
+  "matchId": "0678-a-phone-get-warm-when-it-charges",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 444,
+  "cat": "machines",
+  "q": "How does autofocus make a photo sharper?",
+  "score": 0.1,
+  "match": "Why does a whistle make a sound?",
+  "matchId": "0558-a-whistle-make-a-sound",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 445,
+  "cat": "machines",
+  "q": "How does my phone know where I am on a map?",
+  "score": 0.1,
+  "match": "Why does a phone get warm when it charges?",
+  "matchId": "0678-a-phone-get-warm-when-it-charges",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 446,
+  "cat": "machines",
+  "q": "How does Wi-Fi send information without wires?",
+  "score": 0.15,
+  "match": "Why does a TV remote work without wires?",
+  "matchId": "0963-a-tv-remote-work-without-wires",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 447,
+  "cat": "machines",
+  "q": "How does a voice message travel to another country?",
+  "score": 0.16,
+  "match": "Why is it morning in one country when it's night in another?",
+  "matchId": "0070-it-morning-in-one-country-when-its",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 448,
+  "cat": "machines",
+  "q": "How does a barcode tell a shop what I'm buying?",
+  "score": 0
+ },
+ {
+  "i": 449,
+  "cat": "machines",
+  "q": "How does a QR code store information in a pattern?",
+  "score": 0.06,
+  "match": "Why do car tires have bumpy patterns?",
+  "matchId": "0883-car-tires-have-bumpy-patterns",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 450,
+  "cat": "machines",
+  "q": "How can a computer store a whole picture as numbers?",
+  "score": 0.05,
+  "match": "Why doesn't the whole ocean freeze solid?",
+  "matchId": "0288-the-whole-ocean-freeze-solid",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 451,
+  "cat": "machines",
+  "q": "What is a computer program?",
+  "score": 0
+ },
+ {
+  "i": 452,
+  "cat": "machines",
+  "q": "How does a computer find a word so quickly?",
+  "score": 0.1,
+  "match": "Why can you find seashells on mountains?",
+  "matchId": "0846-you-find-seashells-on-mountains",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 453,
+  "cat": "machines",
+  "q": "How does a robot vacuum know it's near the stairs?",
+  "score": 0.08,
+  "match": "Why is it hotter near the equator?",
+  "matchId": "0062-it-hotter-near-the-equator",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 454,
+  "cat": "machines",
+  "q": "How does a self-driving car notice a person crossing the road?",
+  "score": 0.07,
+  "match": "Why do cars have seat belts?",
+  "matchId": "0621-cars-have-seat-belts",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 455,
+  "cat": "machines",
+  "q": "How does a drone stay steady in the air?",
+  "score": 0.1,
+  "match": "Why is there air for us to breathe?",
+  "matchId": "0066-there-air-for-us-to-breathe",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 456,
+  "cat": "machines",
+  "q": "How can a 3D printer make something one layer at a time?",
+  "score": 0.11,
+  "match": "Why do rocks have layers?",
+  "matchId": "0091-rocks-have-layers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 457,
+  "cat": "machines",
+  "q": "How can a robot hand tell how hard to squeeze?",
+  "score": 0.08,
+  "match": "Why does bread get hard and stale?",
+  "matchId": "0487-bread-get-hard-and-stale",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 458,
+  "cat": "machines",
+  "q": "How do translation apps turn one language into another?",
+  "score": 0.15,
+  "match": "Why is it morning in one country when it's night in another?",
+  "matchId": "0070-it-morning-in-one-country-when-its",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 459,
+  "cat": "machines",
+  "q": "How can an AI system recognise a cat in a photo?",
+  "score": 0.14,
+  "match": "Why do cats have whiskers?",
+  "matchId": "0159-cats-have-whiskers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 460,
+  "cat": "machines",
+  "q": "Why can an AI system sound sure even when it's wrong?",
+  "score": 0.07,
+  "match": "Why is there no sound in space?",
+  "matchId": "0007-there-no-sound-in-space",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 461,
+  "cat": "earth",
+  "q": "What's the difference between weather and climate?",
+  "score": 0.08,
+  "match": "Why does the weather change from day to day?",
+  "matchId": "0120-the-weather-change-from-day-to-day",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 462,
+  "cat": "earth",
+  "q": "What is the greenhouse effect?",
+  "score": 0
+ },
+ {
+  "i": 463,
+  "cat": "earth",
+  "q": "How can Earth be warming if we still get snow?",
+  "score": 0.17,
+  "match": "Why is the Earth round?",
+  "matchId": "0000-earth-round",
+  "matchStatus": "published"
+ },
+ {
+  "i": 464,
+  "cat": "earth",
+  "q": "Why does the sea rise as ocean water warms?",
+  "score": 0.3,
+  "match": "Why does warm air rise?",
+  "matchId": "0125-warm-air-rise",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 465,
+  "cat": "earth",
+  "q": "Why does melting ice on land affect sea level differently from melting ice that's already floating?",
+  "score": 0.08,
+  "match": "Why does the sea have waves?",
+  "matchId": "0078-the-sea-have-waves",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 466,
+  "cat": "earth",
+  "q": "Why can cities be warmer than the countryside nearby?",
+  "score": 0.06,
+  "match": "Why can't we see many stars in the city?",
+  "matchId": "0071-we-see-many-stars-in-the-city",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 467,
+  "cat": "earth",
+  "q": "How do street trees help cool a neighbourhood?",
+  "score": 0.14,
+  "match": "Why do trees have bark?",
+  "matchId": "0317-trees-have-bark",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 468,
+  "cat": "earth",
+  "q": "What can ancient ice tell us about Earth's past climate?",
+  "score": 0.1,
+  "match": "Why is the Earth round?",
+  "matchId": "0000-earth-round",
+  "matchStatus": "published"
+ },
+ {
+  "i": 469,
+  "cat": "earth",
+  "q": "How can smoke from a wildfire travel so far?",
+  "score": 0.1,
+  "match": "Why can eagles see so far?",
+  "matchId": "0225-eagles-see-so-far",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 470,
+  "cat": "earth",
+  "q": "How does plastic from a street end up in the sea?",
+  "score": 0.17,
+  "match": "Why does the sea have waves?",
+  "matchId": "0078-the-sea-have-waves",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 471,
+  "cat": "earth",
+  "q": "What are microplastics?",
+  "score": 0
+ },
+ {
+  "i": 472,
+  "cat": "earth",
+  "q": "Why can't all kinds of plastic be recycled together?",
+  "score": 0.08,
+  "match": "Why do penguins huddle together?",
+  "matchId": "0240-penguins-huddle-together",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 473,
+  "cat": "earth",
+  "q": "How can an old aluminium can become a new one?",
+  "score": 0.11,
+  "match": "Why does the whole string of old fairy lights go out when one bulb breaks?",
+  "matchId": "0673-the-whole-string-of-old-fairy-lights",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 474,
+  "cat": "earth",
+  "q": "What turns food scraps into compost?",
+  "score": 0.17,
+  "match": "Why do we cook food?",
+  "matchId": "0462-we-cook-food",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 475,
+  "cat": "earth",
+  "q": "Why can too much fertiliser cause problems in a pond?",
+  "score": 0.07,
+  "match": "Why do cats sleep so much?",
+  "matchId": "0192-cats-sleep-so-much",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 476,
+  "cat": "earth",
+  "q": "Why might a ladybird or bee struggle to find a home in a tidy garden?",
+  "score": 0.06,
+  "match": "Why can you find seashells on mountains?",
+  "matchId": "0846-you-find-seashells-on-mountains",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 477,
+  "cat": "earth",
+  "q": "Why do sea turtle hatchlings sometimes crawl towards streetlights?",
+  "score": 0.11,
+  "match": "Why does the sea have waves?",
+  "matchId": "0078-the-sea-have-waves",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 478,
+  "cat": "earth",
+  "q": "How can a fish ladder help fish get past a dam?",
+  "score": 0.14,
+  "match": "Why do fish have scales?",
+  "matchId": "0261-fish-have-scales",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 479,
+  "cat": "earth",
+  "q": "How can wetlands help slow down floods?",
+  "score": 0.33,
+  "match": "Why does a parachute slow you down?",
+  "matchId": "0595-a-parachute-slow-you-down",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 480,
+  "cat": "earth",
+  "q": "How do scientists tell whether a river is healthy?",
+  "score": 0.08,
+  "match": "Why do salmon swim up rivers?",
+  "matchId": "0274-salmon-swim-up-rivers",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 481,
+  "cat": "home",
+  "q": "Which kind of paper makes a paper aeroplane glide the farthest?",
+  "score": 0.3,
+  "match": "Why can a paper plane glide?",
+  "matchId": "0609-a-paper-plane-glide",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 482,
+  "cat": "home",
+  "q": "Which paper towel soaks up the most water?",
+  "score": 0.38,
+  "match": "Why does a sponge soak up water?",
+  "matchId": "0702-a-sponge-soak-up-water",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 483,
+  "cat": "home",
+  "q": "Which folds make a paper bridge strong enough to hold the most coins?",
+  "score": 0.1,
+  "match": "Why are ants so strong?",
+  "matchId": "0803-ants-so-strong",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 484,
+  "cat": "home",
+  "q": "Does warm water dissolve sugar faster than cold water?",
+  "score": 0.15,
+  "match": "Why does a cold glass of water get wet on the outside?",
+  "matchId": "0130-a-cold-glass-of-water-get-wet",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 485,
+  "cat": "home",
+  "q": "Which melts ice faster: a metal tray or a wooden board?",
+  "score": 0.44,
+  "match": "Why does ice melt?",
+  "matchId": "0689-ice-melt",
+  "matchStatus": "published"
+ },
+ {
+  "i": 486,
+  "cat": "home",
+  "q": "Which homemade shelter keeps an ice cube from melting the longest?",
+  "score": 0.11,
+  "match": "Why does ice melt?",
+  "matchId": "0689-ice-melt",
+  "matchStatus": "published"
+ },
+ {
+  "i": 487,
+  "cat": "home",
+  "q": "Does an unpeeled orange float differently from a peeled one?",
+  "score": 0.13,
+  "match": "Why do icebergs float?",
+  "matchId": "0277-icebergs-float",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 488,
+  "cat": "home",
+  "q": "What happens to a round blob of clay if I reshape it into a boat?",
+  "score": 0.13,
+  "match": "Why is the Earth round?",
+  "matchId": "0000-earth-round",
+  "matchStatus": "published"
+ },
+ {
+  "i": 489,
+  "cat": "home",
+  "q": "Do seeds need light before they sprout?",
+  "score": 0.33,
+  "match": "Why do I need light to see?",
+  "matchId": "0505-i-need-light-to-see",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 490,
+  "cat": "home",
+  "q": "How could I find out whether a plant bends towards a window?",
+  "score": 0.53,
+  "match": "Why do plants on a windowsill bend toward the window?",
+  "matchId": "0307-plants-on-a-windowsill-bend-toward-the",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 491,
+  "cat": "home",
+  "q": "How could I tell which way the wind blows most often in my garden?",
+  "score": 0.44,
+  "match": "Why does the wind blow?",
+  "matchId": "0110-the-wind-blow",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 492,
+  "cat": "home",
+  "q": "What happens to the length of a shadow between breakfast and lunchtime?",
+  "score": 0.29,
+  "match": "Why do I have a shadow?",
+  "matchId": "0499-i-have-a-shadow",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 493,
+  "cat": "home",
+  "q": "Which surface makes a toy car roll the farthest?",
+  "score": 0.23,
+  "match": "Why does a toy car roll farther on a smooth floor than on a carpet?",
+  "matchId": "0636-a-toy-car-roll-farther-on-a",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 494,
+  "cat": "home",
+  "q": "Does changing the length of a pendulum change how fast it swings?",
+  "score": 0.07,
+  "match": "Why does the Moon change shape?",
+  "matchId": "0001-the-moon-change-shape",
+  "matchStatus": "published"
+ },
+ {
+  "i": 495,
+  "cat": "home",
+  "q": "Which cup keeps warm water warm for the longest?",
+  "score": 0.16,
+  "match": "Why do woolly jumpers keep us warm?",
+  "matchId": "0713-woolly-jumpers-keep-us-warm",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 496,
+  "cat": "home",
+  "q": "How can I change just one thing to make an experiment fair?",
+  "score": 0.18,
+  "match": "Why do batteries make things work?",
+  "matchId": "0641-batteries-make-things-work",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 497,
+  "cat": "home",
+  "q": "Why should I repeat an experiment instead of trusting the first result?",
+  "score": 0.05,
+  "match": "Why does it snow instead of rain sometimes?",
+  "matchId": "0127-it-snow-instead-of-rain-sometimes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 498,
+  "cat": "home",
+  "q": "Can two scientists get different results even if they both follow the instructions?",
+  "score": 0.1,
+  "match": "Why do we have two eyes?",
+  "matchId": "0351-we-have-two-eyes",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 499,
+  "cat": "home",
+  "q": "Does spotting a pattern mean one thing caused another?",
+  "score": 0.13,
+  "match": "Why is it morning in one country when it's night in another?",
+  "matchId": "0070-it-morning-in-one-country-when-its",
+  "matchStatus": "todo"
+ },
+ {
+  "i": 500,
+  "cat": "home",
+  "q": "What would count as good evidence that my guess was wrong?",
+  "score": 0.06,
+  "match": "Why are we so good at remembering faces?",
+  "matchId": "0436-we-so-good-at-remembering-faces",
+  "matchStatus": "todo"
+ }
+]

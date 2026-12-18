@@ -1,0 +1,354 @@
+[
+ {
+  "i": 251,
+  "q": "Why does a candle flame look different in microgravity?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "With no gravity, hot gas does not rise, so the flame forms a dim, rounded blue ball and burns slowly, fed only by oxygen drifting in.",
+  "note": "Real fire is for adults and astronauts; do not try lighting candles yourself without an adult."
+ },
+ {
+  "i": 252,
+  "q": "Can plants grow roots in the right direction in space?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes: in space experiments roots still grow and find water, steering by other clues like light and moisture, though they can wander more without gravity to point them down."
+ },
+ {
+  "i": 253,
+  "q": "Why does a spacecraft need a heat shield when coming back to Earth?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "A returning spacecraft hits air at about 28,000 km/h, squashing the air in front so hard it gets extremely hot, and the heat shield soaks up or burns away that heat."
+ },
+ {
+  "i": 254,
+  "q": "Why can a spacecraft streak across the sky like a meteor during re-entry?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Entering the air at huge speed, the spacecraft compresses air into a glowing hot layer that also heats and burns off bits of the craft, so it leaves a bright streak like a meteor."
+ },
+ {
+  "i": 255,
+  "q": "How do two spacecraft meet up when both are racing around Earth?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "They match orbits: a craft behind moves to a lower, faster orbit to catch up, then raises its orbit and slows to arrive gently, since speeding up directly moves you to a higher orbit."
+ },
+ {
+  "i": 256,
+  "q": "How can a spacecraft use a planet's gravity to change speed?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A spacecraft swinging past a moving planet gets a gravity tug that steals a tiny bit of the planet's orbital energy, boosting its speed without using fuel."
+ },
+ {
+  "i": 257,
+  "q": "Why can't a Mars rover be steered as quickly as a toy car on Earth?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Radio signals take minutes to travel between Earth and Mars (roughly 3 to 22 minutes one way), so drivers send plans a day ahead and the rover does careful driving by itself."
+ },
+ {
+  "i": 258,
+  "q": "How do engineers keep a spacecraft warm when it's far from the Sun?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Engineers wrap spacecraft in layered insulation blankets, add small electric heaters, and some use a little radioactive heat source, to hold in warmth where sunlight is very weak."
+ },
+ {
+  "i": 259,
+  "q": "Why could moon dust be a problem for spacesuits?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Moon dust is sharp, gritty and clings by static electricity, so Apollo astronauts found it scratched suit parts, jammed seals and got everywhere inside the lander."
+ },
+ {
+  "i": 260,
+  "q": "How could people on the Moon tell when to go to bed if the Sun stayed up for days?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "One Moon day lasts about 29.5 Earth days, so people there would likely use clocks and an Earth-style schedule, and blinds or lamps, rather than the Sun's position."
+ },
+ {
+  "i": 261,
+  "q": "How can scientists tell a distant galaxy from a nearby star in a tiny dot of light?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Astronomers split the light into a spectrum: galaxies look fuzzy, mix many stars' light, and show a big redshift from their distance, while nearby stars are sharp points with their own pattern."
+ },
+ {
+  "i": 262,
+  "q": "Are there stars that don't belong to any galaxy?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes: some stars have been flung out of galaxies and others drift between galaxies in clusters, so astronomers find lonely 'intergalactic' stars."
+ },
+ {
+  "i": 263,
+  "q": "Why are some galaxies round or oval instead of spiral-shaped?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Scientists think round or oval galaxies often form when galaxies collide and merge, stirring stars into random orbits and using up the gas that makes new stars."
+ },
+ {
+  "i": 264,
+  "q": "What are the bright streaks that stretch out from some interacting galaxies?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Tides: when galaxies pass close, their gravity stretches long tails and bridges of stars and gas out from them, like the Antennae galaxies."
+ },
+ {
+  "i": 265,
+  "q": "Why are galaxies often found in groups?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Gravity pulls nearby galaxies together over billions of years, starting from slightly denser patches in the early universe, so galaxies gather into groups and clusters."
+ },
+ {
+  "i": 266,
+  "q": "What is a supercluster of galaxies?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "A supercluster is a huge region where many groups and clusters of galaxies are gathered together; our Milky Way sits in one called Laniakea."
+ },
+ {
+  "i": 267,
+  "q": "Why do maps of galaxies look like a giant spider's web?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Gravity pulled matter, mostly dark matter, into long threads called filaments with galaxies along them and empty gaps between, making a cosmic web."
+ },
+ {
+  "i": 268,
+  "q": "Are there huge parts of space with hardly any galaxies?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes, called cosmic voids: vast regions hundreds of millions of light-years across that contain far fewer galaxies than average, though not truly nothing."
+ },
+ {
+  "i": 269,
+  "q": "Why do scientists think galaxies contain matter they can't see?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Stars at galaxy edges orbit faster than the visible matter's gravity explains, and galaxies bend light more than expected, so scientists think unseen dark matter adds extra gravity."
+ },
+ {
+  "i": 270,
+  "q": "Why isn't dark matter the same thing as dark energy?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Dark matter adds gravity that pulls things together, while dark energy is the name for whatever makes the universe's expansion speed up; scientists don't yet know what either really is."
+ },
+ {
+  "i": 271,
+  "q": "What evidence tells us that the universe's expansion is speeding up?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "In the late 1990s astronomers found distant exploding stars called Type Ia supernovae fainter than expected, meaning the universe has been expanding faster over time."
+ },
+ {
+  "i": 272,
+  "q": "What is the faint afterglow left over from the early universe?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "It is the cosmic microwave background, light released about 380,000 years after the Big Bang, which has since cooled to microwaves and reaches us from every direction."
+ },
+ {
+  "i": 273,
+  "q": "Was the early universe dark before the first stars formed?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Scientists think so: after the early glow faded, there was a cosmic dark age lasting a few hundred million years until the first stars and galaxies lit up."
+ },
+ {
+  "i": 274,
+  "q": "How can astronomers tell which galaxies they're seeing as they looked long ago?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Light stretches as space expands, shifting its colours redward; the bigger the redshift, the farther the galaxy and the longer ago the light left it."
+ },
+ {
+  "i": 275,
+  "q": "How can a galaxy's gravity bend light from another galaxy behind it?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Massive things curve space, and light follows that curve, so a galaxy's gravity can act like a lens that bends and magnifies light from a galaxy behind it."
+ },
+ {
+  "i": 276,
+  "q": "Why can one distant galaxy appear several times in the same picture?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Gravitational lensing can bend light around different sides of a nearby mass, sending it along several paths, so the faraway galaxy shows up as multiple images or arcs."
+ },
+ {
+  "i": 277,
+  "q": "What is the point of no return around a black hole?",
+  "dup": "Why can't anything escape a black hole?"
+ },
+ {
+  "i": 278,
+  "q": "How can matter around a black hole glow so brightly?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Gas spiraling in forms a swirling disk where friction and squeezing heat it to millions of degrees, so it shines brightly before it crosses the black hole's edge."
+ },
+ {
+  "i": 279,
+  "q": "What happens when two black holes merge?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "They spiral together faster and faster, send out gravitational waves, and merge into one bigger black hole whose mass is slightly less than the two added up."
+ },
+ {
+  "i": 280,
+  "q": "How can scientists detect ripples in space itself?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Detectors like LIGO use laser beams in long tunnels to measure incredibly tiny stretching of space as a gravitational wave passes, first seen in 2015 from two black holes merging."
+ },
+ {
+  "i": 281,
+  "q": "What would the night sky look like from a planet near the centre of our galaxy?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Scientists expect a sky crowded with far more, brighter stars than ours, so night would never be very dark, though dust clouds could hide some of them; it's an imagined scene."
+ },
+ {
+  "i": 282,
+  "q": "If Earth stopped spinning for good, what would happen to daylight and darkness?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "As a thought experiment: if Earth stopped turning relative to the stars, one day would last a whole year; if it stayed locked facing the Sun, one side would have endless day and the other endless night."
+ },
+ {
+  "i": 283,
+  "q": "If Earth spun twice as fast, how long would a day last?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "In this thought experiment a day would be about 12 hours, since one spin would take half as long."
+ },
+ {
+  "i": 284,
+  "q": "What would a shadow look like on a planet with two suns?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "You would see two shadows, each fainter, overlapping in the middle and pointing in different directions, because each sun blocks light from a different direction."
+ },
+ {
+  "i": 285,
+  "q": "Could a moon have its own little moon?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Scientists think it's possible but rare: tides and the planet's gravity usually destabilize a moon's moon over time, and none have been confirmed in our Solar System."
+ },
+ {
+  "i": 286,
+  "q": "Could two planets share nearly the same path around a star?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Yes: Jupiter's Trojan asteroids share its orbit, and Saturn's moons Janus and Epimetheus swap places; scientists think two planets could share an orbit too, though none are confirmed."
+ },
+ {
+  "i": 287,
+  "q": "Could a planet be thrown out of its solar system?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes: a close pass by a giant planet or another star can fling a planet away, and astronomers have found likely free-floating 'rogue' planets drifting between stars."
+ },
+ {
+  "i": 288,
+  "q": "Could a planet have rings that are wider than the distance from Earth to the Moon?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes: Saturn's faint Phoebe ring stretches millions of kilometres, far wider than the Earth-Moon distance of about 384,000 km, though it's very thin and sparse."
+ },
+ {
+  "i": 289,
+  "q": "What would Earth's rings look like from the ground if we had rings like Saturn's?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "In this thought experiment you would see a bright band arching across the sky, thin and overhead near the equator and wider farther away, casting shadows on the ground."
+ },
+ {
+  "i": 290,
+  "q": "How high could you throw a ball on a tiny asteroid before it never came back?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "On a very small asteroid gravity is so weak that a gentle throw may reach escape speed and never return, though it depends on the asteroid's size and mass."
+ },
+ {
+  "i": 291,
+  "q": "Could a spacecraft sail on sunlight the way a boat sails on wind?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes: sunlight pushes very gently on a big, thin mirror-like sail, and craft such as IKAROS and LightSail 2 have used it to change course without fuel."
+ },
+ {
+  "i": 292,
+  "q": "How would a compass behave on the Moon?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "A compass would not point reliably, because the Moon has no global magnetic field like Earth's, only weak patches in its rocks.",
+  "note": "Never take off a spacesuit or helmet in a vacuum; this is only a thought experiment."
+ },
+ {
+  "i": 293,
+  "q": "Could you hear a bell on Mars if you could stand outside without a helmet?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Mars has a thin air, so sound could travel but would be quiet and hard to hear, and without a helmet you could not survive, so this is only a thought experiment.",
+  "note": "Not safe to imagine as an experiment: without a spacesuit a person could not breathe or survive on Mars."
+ },
+ {
+  "i": 294,
+  "q": "Could you see stars from inside a brightly lit spaceship?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Mostly no: bright cabin lights and window reflections dim your eyes' view, so you'd see stars better with the lights off and your eyes used to the dark."
+ },
+ {
+  "i": 295,
+  "q": "How would a birthday candle behave on the Moon if you lit it inside a room full of air?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "With weaker gravity hot gas rises less, so the flame would be shorter, rounder and dimmer than on Earth, though it would still burn inside a room of air.",
+  "note": "Only a thought experiment; always have an adult with you around real candles and flames."
+ },
+ {
+  "i": 296,
+  "q": "Why is a light-year a distance and not a length of time?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "A light-year is how far light travels in one year, about 9.5 trillion kilometres, so we use it to measure distance, not time."
+ },
+ {
+  "i": 297,
+  "q": "Would you ever reach the edge of the part of the universe we can see?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "No: space keeps expanding, so the edge of what we can see keeps moving away, and it is just how far light has had time to reach us rather than a wall."
+ },
+ {
+  "i": 298,
+  "q": "Why might two identical clocks tick at different rates near a black hole?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "According to Einstein's gravity theory, time runs slower where gravity is stronger, so a clock near a black hole ticks slower than one far away."
+ },
+ {
+  "i": 299,
+  "q": "If you travelled very close to the speed of light and came back, could your friends be older than you?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Yes: per Einstein's relativity, a fast traveller's clock runs slower, so the traveller returns having aged less than friends who stayed home; it's a thought experiment since we can't yet travel that fast."
+ },
+ {
+  "i": 300,
+  "q": "If you could send one telescope anywhere in space, where would you put it and what would you look for?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Possible answers: the James Webb telescope sits about 1.5 million km away in a cold, steady spot to study early galaxies; others suggest the Moon's far side for quiet radio signals."
+ }
+]

@@ -1,0 +1,264 @@
+[
+ {
+  "i": 21,
+  "q": "Why do we always see nearly the same side of the Moon?",
+  "dup": "Why do we only ever see one side of the Moon?"
+ },
+ {
+  "i": 22,
+  "q": "Is the far side of the Moon always dark?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "No. The far side gets just as much sunlight as the near side; it is only called 'far' because it always faces away from us. Both sides have two weeks of day and two of night."
+ },
+ {
+  "i": 23,
+  "q": "Why does the Moon sometimes look huge near the horizon?",
+  "dup": "Why does the Moon look bigger near the horizon?"
+ },
+ {
+  "i": 24,
+  "q": "Why does the Moon turn red during a lunar eclipse?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "During a total lunar eclipse, Earth blocks direct sunlight, but Earth's air bends red light around the planet onto the Moon, like all the world's sunrises and sunsets at once."
+ },
+ {
+  "i": 25,
+  "q": "Is there water on the Moon?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes, but not much: spacecraft have found ice hidden in permanently shadowed craters near the poles, plus tiny traces of water in the soil. It is far drier than any desert on Earth."
+ },
+ {
+  "i": 26,
+  "q": "Why does the Moon have dust if there's no wind to blow it around?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Moon dust is made by countless meteorite impacts smashing rock into tiny sharp grains over billions of years. With no wind or water to wear them smooth, the grains stay jagged."
+ },
+ {
+  "i": 27,
+  "q": "How long could an astronaut's footprint last on the Moon?",
+  "dup": "Why do astronaut footprints stay on the Moon for so long?"
+ },
+ {
+  "i": 28,
+  "q": "What would Earth look like from the Moon?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Earth would look like a big blue-and-white marble about four times wider than the Moon looks to us, hanging in the black sky, and it would stay nearly in the same spot."
+ },
+ {
+  "i": 29,
+  "q": "How did the Moon form?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The leading idea is that a Mars-sized object crashed into the young Earth about 4.5 billion years ago, and the debris thrown into orbit clumped together to form the Moon."
+ },
+ {
+  "i": 30,
+  "q": "What would happen to Earth's tides if the Moon disappeared?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Tides would become much smaller, since the Sun would still cause weaker ones. Earth would also wobble more and, over a very long time, its days might change length and seasons shift."
+ },
+ {
+  "i": 31,
+  "q": "How does the Sun shine without burning like a campfire?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "The Sun is not burning like a fire: in its core, hydrogen atoms are squeezed together into helium by nuclear fusion, which releases far more energy than burning and needs no oxygen.",
+  "note": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing."
+ },
+ {
+  "i": 32,
+  "q": "How long does sunlight take to reach Earth?",
+  "dup": "Why does sunlight take eight minutes to reach us?"
+ },
+ {
+  "i": 33,
+  "q": "Why do some stars look blue and others look red?",
+  "dup": "Why are some stars different colors?"
+ },
+ {
+  "i": 34,
+  "q": "How do scientists tell how hot a star is without touching it?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Stars give off light, and its color shows temperature: blue-white stars are hotter and red ones cooler. Splitting starlight into a spectrum also reveals the gases in the star and their heat."
+ },
+ {
+  "i": 35,
+  "q": "How is a star born?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "A star is born when a huge cloud of gas and dust collapses under its own gravity. The middle gets so hot and squeezed that nuclear fusion starts, and the star begins to shine."
+ },
+ {
+  "i": 36,
+  "q": "Can two stars orbit each other?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Yes! Many stars come in pairs or small groups, called binary stars, circling their shared balance point. Scientists think a large share of the stars in our galaxy have a companion."
+ },
+ {
+  "i": 37,
+  "q": "What happens when a giant star explodes?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "When a giant star runs out of fuel, its core collapses and the outer layers blast off in a supernova, which can outshine a galaxy for a short time. It leaves behind a neutron star or black hole."
+ },
+ {
+  "i": 38,
+  "q": "Can we see the light from a star that no longer exists?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes. Starlight takes years to reach us, so if a distant star died during that time we would keep seeing its old light until the last of it arrives. We see the star as it used to be."
+ },
+ {
+  "i": 39,
+  "q": "What are the dark spots on the Sun?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Sunspots are cooler, darker patches on the Sun's surface where strong magnetic fields block some heat from rising. They look dark only next to the hotter, brighter gas around them.",
+  "note": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing."
+ },
+ {
+  "i": 40,
+  "q": "What will happen to the Sun when it gets very old?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "In about 5 billion years the Sun will swell into a red giant, then shed its outer layers and shrink into a small, faint, Earth-sized white dwarf that slowly cools."
+ },
+ {
+  "i": 41,
+  "q": "Why is Venus hotter than Mercury even though it's farther from the Sun?",
+  "dup": "Why is Venus hotter than Mercury even though it is farther from the Sun?"
+ },
+ {
+  "i": 42,
+  "q": "Why is a day longer than a year on Venus?",
+  "dup": "Why is a day on Venus so long?"
+ },
+ {
+  "i": 43,
+  "q": "Could you stand on Jupiter, or would you sink into it?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "You could not stand on Jupiter: it is mostly hydrogen and helium gas with no solid surface. You would sink deeper into thicker, hotter, higher-pressure gas until the pressure crushed any spacecraft."
+ },
+ {
+  "i": 44,
+  "q": "What is Jupiter's Great Red Spot?",
+  "dup": "Why does Jupiter have a giant red spot?"
+ },
+ {
+  "i": 45,
+  "q": "Why does Uranus spin on its side?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Scientists think a giant collision long ago, probably with an Earth-sized object, knocked Uranus over, so it now spins tilted about 98 degrees, almost rolling along its orbit like a ball."
+ },
+ {
+  "i": 46,
+  "q": "Why is Pluto called a dwarf planet?",
+  "dup": "Why isn't Pluto called a planet anymore?"
+ },
+ {
+  "i": 47,
+  "q": "Why do some planets have lots of moons while others have none?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Big planets have strong gravity that can capture or build many moons from nearby rocks and debris. Small planets close to the Sun, like Mercury and Venus, have too little pull to hold onto a moon."
+ },
+ {
+  "i": 48,
+  "q": "Are Saturn's rings solid, or are there gaps you could fly through?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "Saturn's rings are billions of separate chunks of ice, from dust-sized to house-sized, orbiting together. Seen from afar they look solid, but the rings are mostly empty space and have gaps in them."
+ },
+ {
+  "i": 49,
+  "q": "Could there be an ocean under the ice on one of Jupiter's moons?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes. Evidence from spacecraft suggests Jupiter's moon Europa has a salty ocean under its icy shell, kept liquid by heat from Jupiter's tides, and scientists are sending probes to study it."
+ },
+ {
+  "i": 50,
+  "q": "What would a sunset look like on Mars?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Mars sunsets look blue near the Sun. Fine red dust in the sky scatters red light away from the Sun and lets blue light pass through, the opposite of colors on Earth."
+ },
+ {
+  "i": 51,
+  "q": "What's the difference between a meteor and a meteorite?",
+  "cat": "space",
+  "age": "6-8",
+  "gist": "A meteor is the streak of light when a space rock burns up in the air. A meteorite is a piece of space rock that survives and lands on the ground."
+ },
+ {
+  "i": 52,
+  "q": "Why do we see more shooting stars on some nights than on others?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Meteor showers happen when Earth passes through trails of dust left by comets. On those nights we plow into lots of grains at once, so we see far more shooting stars than usual."
+ },
+ {
+  "i": 53,
+  "q": "Why does a comet's tail point away from the Sun?",
+  "dup": "Why do comets have tails?"
+ },
+ {
+  "i": 54,
+  "q": "Where do comets come from?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Most comets come from the cold outer Solar System: the Kuiper Belt beyond Neptune and the far-off Oort Cloud. Gravity sometimes nudges an icy body toward the Sun, where it grows a tail."
+ },
+ {
+  "i": 55,
+  "q": "Could an asteroid have its own moon?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Yes. Astronomers have found many small moons orbiting asteroids, and NASA's DART mission even visited and changed the orbit of Dimorphos, a small moon of the asteroid Didymos."
+ },
+ {
+  "i": 56,
+  "q": "Can an asteroid be shaped like a potato?",
+  "cat": "space",
+  "age": "8-10",
+  "gist": "Yes. Asteroids are too small for their gravity to pull them into a ball, so they stay lumpy and irregular, and some look like potatoes, peanuts, or even two lumps stuck together."
+ },
+ {
+  "i": 57,
+  "q": "Why don't asteroids in the asteroid belt bump into one another all the time?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Space is so enormous that the belt is mostly empty. Asteroids are typically hundreds of thousands of kilometres apart, so spacecraft can cross it safely and collisions between them are rare."
+ },
+ {
+  "i": 58,
+  "q": "How can scientists tell what an asteroid is made of from far away?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Scientists split an asteroid's reflected sunlight into a spectrum. Different minerals absorb different colors, so the pattern is like a fingerprint that shows whether it is rocky, metallic, or carbon-rich."
+ },
+ {
+  "i": 59,
+  "q": "How do scientists work out whether a space rock might pass close to Earth?",
+  "cat": "space",
+  "age": "10-14",
+  "gist": "Astronomers watch an asteroid's position many times, calculate its orbit, and predict where it will be years ahead. They keep checking and refining it to see if any could come near Earth."
+ },
+ {
+  "i": 60,
+  "q": "What could a tiny grain of space dust tell us about how Earth formed?",
+  "cat": "space",
+  "age": "14-18",
+  "gist": "Tiny grains from comets and asteroids are leftovers from the Solar System's birth. Studying their minerals and chemistry shows what the young Sun's disk was made of and how planets grew."
+ }
+]

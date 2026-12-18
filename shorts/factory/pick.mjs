@@ -48,7 +48,7 @@ for (const [i, q] of picked.entries()) {
   q.status = "todo";
   const dir = episodeDir(q);
   fs.mkdirSync(path.join(dir, "out"), { recursive: true });
-  fs.writeFileSync(path.join(dir, "episode.json"), JSON.stringify({ id: q.id, question: q.question, gist: q.gist, age: q.age, category: q.category, hook: hookFor(made + i) }, null, 2) + "\n");
+  fs.writeFileSync(path.join(dir, "episode.json"), JSON.stringify({ id: q.id, question: q.question, gist: q.gist, age: q.age, category: q.category, hook: hookFor(made + i), ...(q.note ? { safety: q.note } : {}) }, null, 2) + "\n");
   console.log([q.id, q.question, q.age, q.gist, rel(dir)].join("\t"));
 }
 saveBank(bank); // statuses restored to todo; nothing else changes

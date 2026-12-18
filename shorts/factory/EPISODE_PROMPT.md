@@ -4,7 +4,7 @@ Episode id: `{{ID}}`
 Question: **{{QUESTION}}**
 Answer gist (scientifically checked): {{GIST}}
 Target age: {{AGE}}
-Episode folder: `{{DIR}}` (it already contains `episode.json`)
+Episode folder: `{{DIR}}` (it already contains `episode.json`; if it has a `safety` field, follow it strictly)
 
 ## 0. Study the house style first
 - Read `shorts/why-earth-round/index.html`: the pilot and the quality bar (story beats, faces, timing, labels). Look at the stills in `shorts/why-earth-round/README.md`'s beat table.
@@ -72,7 +72,7 @@ First write the 3 searches this video should win, exactly as a kid, teen or pare
 {
   "queries": ["why is the ocean salty", "why is the sea salty", "where does ocean salt come from"],
   "title": "Why Is the Ocean Salty? Where Sea Salt Comes From 🌊",
-  "description": "LINE 1: the question in search wording + the plain answer in one sentence.\nLINE 2: the bonus fact for older kids (a real term or a surprising detail).\n\n🤔 A new \"why\" question answered every day. Subscribe to DaddyWhy?\n\n#topic1 #topic2 #topic3 #scienceforkids #shorts",
+  "description": "LINE 1: the question in search wording + the plain answer in one sentence.\nLINE 2: the bonus fact for older kids (a real term or a surprising detail).\n\n🤔 A new \"why\" question answered every day. Subscribe to Daddy Why?\n\n#topic1 #topic2 #topic3 #scienceforkids #shorts",
   "tags": ["why is the ocean salty", "why is the sea salty", "…exact query variants and topic terms…", "science shorts", "daddywhy"],
   "notes": "anything a human reviewer should double-check (optional)"
 }

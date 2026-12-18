@@ -1,0 +1,352 @@
+[
+ {
+  "i": 119,
+  "cat": "plants",
+  "q": "Why do mushrooms sometimes grow in a circle?"
+ },
+ {
+  "i": 120,
+  "cat": "plants",
+  "q": "Why do some flowers open only at night?"
+ },
+ {
+  "i": 121,
+  "cat": "bugs",
+  "q": "Why is a spider not an insect?"
+ },
+ {
+  "i": 123,
+  "cat": "bugs",
+  "q": "How do ants find their way back home?"
+ },
+ {
+  "i": 131,
+  "cat": "bugs",
+  "q": "Why do mosquitoes bite some people more than others?"
+ },
+ {
+  "i": 132,
+  "cat": "bugs",
+  "q": "How do crickets make their chirping sound?"
+ },
+ {
+  "i": 134,
+  "cat": "bugs",
+  "q": "How do dragonflies hover in the air?"
+ },
+ {
+  "i": 135,
+  "cat": "bugs",
+  "q": "Why do water striders stay on top of a pond?"
+ },
+ {
+  "i": 136,
+  "cat": "bugs",
+  "q": "Why do snails leave a slimy trail?"
+ },
+ {
+  "i": 138,
+  "cat": "bugs",
+  "q": "How does a stick insect hide in plain sight?"
+ },
+ {
+  "i": 139,
+  "cat": "bugs",
+  "q": "Why do ladybirds have spots?"
+ },
+ {
+  "i": 141,
+  "cat": "animals",
+  "q": "Why do cats purr?"
+ },
+ {
+  "i": 143,
+  "cat": "animals",
+  "q": "How can cats turn around in mid-air?"
+ },
+ {
+  "i": 144,
+  "cat": "animals",
+  "q": "Why can dogs smell things we can't?"
+ },
+ {
+  "i": 147,
+  "cat": "animals",
+  "q": "Why do rabbits thump their feet?"
+ },
+ {
+  "i": 149,
+  "cat": "animals",
+  "q": "How do squirrels find the nuts they buried?"
+ },
+ {
+  "i": 150,
+  "cat": "animals",
+  "q": "Why do some animals hibernate?"
+ },
+ {
+  "i": 151,
+  "cat": "animals",
+  "q": "How do bats find food in the dark?"
+ },
+ {
+  "i": 153,
+  "cat": "animals",
+  "q": "Why are giraffes' tongues so dark?"
+ },
+ {
+  "i": 155,
+  "cat": "animals",
+  "q": "Why is a polar bear's skin dark under its fur?"
+ },
+ {
+  "i": 156,
+  "cat": "animals",
+  "q": "How does a kangaroo joey find its way into the pouch?"
+ },
+ {
+  "i": 157,
+  "cat": "animals",
+  "q": "Why do sloths move so slowly?"
+ },
+ {
+  "i": 158,
+  "cat": "animals",
+  "q": "How do beavers build dams that hold back water?"
+ },
+ {
+  "i": 159,
+  "cat": "animals",
+  "q": "Why do pandas eat so much bamboo?"
+ },
+ {
+  "i": 160,
+  "cat": "animals",
+  "q": "How can a platypus be a mammal if it lays eggs?"
+ },
+ {
+  "i": 161,
+  "cat": "birds",
+  "q": "How do birds stay up in the air?"
+ },
+ {
+  "i": 162,
+  "cat": "birds",
+  "q": "How do feathers keep birds warm?"
+ },
+ {
+  "i": 164,
+  "cat": "birds",
+  "q": "How do migrating birds know where to go?"
+ },
+ {
+  "i": 166,
+  "cat": "birds",
+  "q": "How do hummingbirds fly backwards?"
+ },
+ {
+  "i": 170,
+  "cat": "birds",
+  "q": "How do parrots copy human words?"
+ },
+ {
+  "i": 172,
+  "cat": "birds",
+  "q": "How does a chick breathe inside an egg?"
+ },
+ {
+  "i": 173,
+  "cat": "birds",
+  "q": "Why do snakes shed their skin?"
+ },
+ {
+  "i": 175,
+  "cat": "birds",
+  "q": "Why do lizards lie in the sun?"
+ },
+ {
+  "i": 177,
+  "cat": "birds",
+  "q": "Can a turtle crawl out of its shell?"
+ },
+ {
+  "i": 178,
+  "cat": "birds",
+  "q": "How do tadpoles turn into frogs?"
+ },
+ {
+  "i": 180,
+  "cat": "birds",
+  "q": "How can some frogs survive being partly frozen?"
+ },
+ {
+  "i": 181,
+  "cat": "dinosaurs",
+  "q": "How do bones turn into fossils?"
+ },
+ {
+  "i": 182,
+  "cat": "dinosaurs",
+  "q": "Why don't most animals become fossils?"
+ },
+ {
+  "i": 183,
+  "cat": "dinosaurs",
+  "q": "How do scientists work out how old a fossil is?"
+ },
+ {
+  "i": 184,
+  "cat": "dinosaurs",
+  "q": "How do scientists find fossils without breaking them?"
+ },
+ {
+  "i": 185,
+  "cat": "dinosaurs",
+  "q": "What can a fossil footprint tell us?"
+ },
+ {
+  "i": 186,
+  "cat": "dinosaurs",
+  "q": "How do we know what dinosaurs ate?"
+ },
+ {
+  "i": 187,
+  "cat": "dinosaurs",
+  "q": "How do scientists guess what colour a dinosaur was?"
+ },
+ {
+  "i": 189,
+  "cat": "dinosaurs",
+  "q": "Did dinosaurs really roar like they do in films?"
+ },
+ {
+  "i": 191,
+  "cat": "dinosaurs",
+  "q": "Could a dinosaur fit in my classroom?"
+ },
+ {
+  "i": 194,
+  "cat": "dinosaurs",
+  "q": "Why aren't pterosaurs called dinosaurs?"
+ },
+ {
+  "i": 195,
+  "cat": "dinosaurs",
+  "q": "What happened to the dinosaurs that aren't birds?"
+ },
+ {
+  "i": 196,
+  "cat": "dinosaurs",
+  "q": "How did some animals survive when so many dinosaurs died out?"
+ },
+ {
+  "i": 197,
+  "cat": "dinosaurs",
+  "q": "What animal alive today is most closely related to mammoths?"
+ },
+ {
+  "i": 198,
+  "cat": "dinosaurs",
+  "q": "Why did some ancient animals have sabre-shaped teeth?"
+ },
+ {
+  "i": 199,
+  "cat": "dinosaurs",
+  "q": "Why might an animal that lives in dark caves lose its eyesight over many generations?"
+ },
+ {
+  "i": 200,
+  "cat": "dinosaurs",
+  "q": "How do scientists tell whether two animals share an ancestor?"
+ },
+ {
+  "i": 201,
+  "cat": "animals",
+  "q": "What makes a place a good home for an animal?"
+ },
+ {
+  "i": 202,
+  "cat": "animals",
+  "q": "Why do deserts have cold nights?"
+ },
+ {
+  "i": 203,
+  "cat": "animals",
+  "q": "How do desert animals find enough water?"
+ },
+ {
+  "i": 204,
+  "cat": "animals",
+  "q": "Why are there so many different species in rainforests?"
+ },
+ {
+  "i": 205,
+  "cat": "animals",
+  "q": "Why are there so few tall trees in the Arctic tundra?"
+ },
+ {
+  "i": 206,
+  "cat": "animals",
+  "q": "What is a food chain?"
+ },
+ {
+  "i": 207,
+  "cat": "animals",
+  "q": "Why is a food web more like a spider's web than a chain?"
+ },
+ {
+  "i": 208,
+  "cat": "animals",
+  "q": "What happens when a predator disappears from an area?"
+ },
+ {
+  "i": 209,
+  "cat": "animals",
+  "q": "Why do some animals pretend to be dead?"
+ },
+ {
+  "i": 210,
+  "cat": "animals",
+  "q": "Why do some harmless animals look like dangerous ones?"
+ },
+ {
+  "i": 211,
+  "cat": "animals",
+  "q": "How does camouflage work if an animal moves?"
+ },
+ {
+  "i": 212,
+  "cat": "animals",
+  "q": "Why are some animals brightly coloured instead of hiding?"
+ },
+ {
+  "i": 213,
+  "cat": "animals",
+  "q": "Why do some animals hunt at night?"
+ },
+ {
+  "i": 214,
+  "cat": "animals",
+  "q": "How do plants and their pollinators help each other?"
+ },
+ {
+  "i": 215,
+  "cat": "animals",
+  "q": "Why do tiny fish clean the teeth of larger fish?"
+ },
+ {
+  "i": 216,
+  "cat": "animals",
+  "q": "Why do clownfish live among stinging tentacles?"
+ },
+ {
+  "i": 217,
+  "cat": "animals",
+  "q": "What happens to fallen leaves on a forest floor?"
+ },
+ {
+  "i": 218,
+  "cat": "animals",
+  "q": "Why can an animal cause problems when it moves to a new habitat?"
+ }
+]
