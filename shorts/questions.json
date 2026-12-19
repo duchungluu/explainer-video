@@ -9585,12 +9585,16 @@
    "gist": "Yes, but not much: spacecraft have found ice hidden in permanently shadowed craters near the poles, plus tiny traces of water in the soil. It is far drier than any desert on Earth.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 25,
    "folder": "shorts/episodes/1007-there-water-on-the-moon",
-   "updated": "2026-12-18T23:31:02.920Z"
+   "updated": "2026-12-19T00:31:20.262Z",
+   "video": "shorts/episodes/1007-there-water-on-the-moon/out/1007-there-water-on-the-moon-9x16.mp4",
+   "videoId": "lfiulRZWSLg",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1008,
@@ -9635,12 +9639,16 @@
    "gist": "The leading idea is that a Mars-sized object crashed into the young Earth about 4.5 billion years ago, and the debris thrown into orbit clumped together to form the Moon.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 29,
    "folder": "shorts/episodes/1010-the-moon-form",
-   "updated": "2026-12-19T00:07:44.230Z"
+   "updated": "2026-12-19T01:15:18.751Z",
+   "video": "shorts/episodes/1010-the-moon-form/out/1010-the-moon-form-9x16.mp4",
+   "videoId": "TcsvxescirU",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1011,
@@ -9667,13 +9675,17 @@
    "gist": "The Sun is not burning like a fire: in its core, hydrogen atoms are squeezed together into helium by nuclear fusion, which releases far more energy than burning and needs no oxygen.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 31,
    "note": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing.",
    "folder": "shorts/episodes/1012-the-sun-shine-without-burning-like-a",
-   "updated": "2026-12-18T23:30:09.480Z"
+   "updated": "2026-12-19T00:21:35.454Z",
+   "video": "shorts/episodes/1012-the-sun-shine-without-burning-like-a/out/1012-the-sun-shine-without-burning-like-a-9x16.mp4",
+   "videoId": "rAAFjWc_avU",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1013,
@@ -9682,12 +9694,16 @@
    "gist": "Stars give off light, and its color shows temperature: blue-white stars are hotter and red ones cooler. Splitting starlight into a spectrum also reveals the gases in the star and their heat.",
    "age": "10-14",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 34,
    "folder": "shorts/episodes/1013-scientists-tell-how-hot-a-star-is",
-   "updated": "2026-12-18T23:41:42.675Z"
+   "updated": "2026-12-19T00:42:27.883Z",
+   "video": "shorts/episodes/1013-scientists-tell-how-hot-a-star-is/out/1013-scientists-tell-how-hot-a-star-is-9x16.mp4",
+   "videoId": "AhmcnaR7ypA",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1014,
@@ -9696,12 +9712,16 @@
    "gist": "A star is born when a huge cloud of gas and dust collapses under its own gravity. The middle gets so hot and squeezed that nuclear fusion starts, and the star begins to shine.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 35,
    "folder": "shorts/episodes/1014-a-star-born",
-   "updated": "2026-12-18T23:43:21.575Z"
+   "updated": "2026-12-19T00:53:39.917Z",
+   "video": "shorts/episodes/1014-a-star-born/out/1014-a-star-born-9x16.mp4",
+   "videoId": "-akYAqppzwo",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1015,
@@ -9710,12 +9730,16 @@
    "gist": "Yes! Many stars come in pairs or small groups, called binary stars, circling their shared balance point. Scientists think a large share of the stars in our galaxy have a companion.",
    "age": "6-8",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 36,
    "folder": "shorts/episodes/1015-two-stars-orbit-each-other",
-   "updated": "2026-12-18T23:47:50.347Z"
+   "updated": "2026-12-19T01:04:19.038Z",
+   "video": "shorts/episodes/1015-two-stars-orbit-each-other/out/1015-two-stars-orbit-each-other-9x16.mp4",
+   "videoId": "zgngfgcjwv0",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1016,
@@ -9724,12 +9748,16 @@
    "gist": "When a giant star runs out of fuel, its core collapses and the outer layers blast off in a supernova, which can outshine a galaxy for a short time. It leaves behind a neutron star or black hole.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 37,
    "folder": "shorts/episodes/1016-when-a-giant-star-explodes",
-   "updated": "2026-12-19T00:13:00.639Z"
+   "updated": "2026-12-19T01:26:30.089Z",
+   "video": "shorts/episodes/1016-when-a-giant-star-explodes/out/1016-when-a-giant-star-explodes-9x16.mp4",
+   "videoId": "iEA-KfBVco8",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1017,
@@ -9738,12 +9766,16 @@
    "gist": "Yes. Starlight takes years to reach us, so if a distant star died during that time we would keep seeing its old light until the last of it arrives. We see the star as it used to be.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 38,
    "folder": "shorts/episodes/1017-we-see-the-light-from-a-star",
-   "updated": "2026-12-19T00:13:36.041Z"
+   "updated": "2026-12-19T01:37:13.132Z",
+   "video": "shorts/episodes/1017-we-see-the-light-from-a-star/out/1017-we-see-the-light-from-a-star-9x16.mp4",
+   "videoId": "G_Z0EZYCYrM",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1018,
@@ -9752,13 +9784,17 @@
    "gist": "Sunspots are cooler, darker patches on the Sun's surface where strong magnetic fields block some heat from rising. They look dark only next to the hotter, brighter gas around them.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 39,
    "note": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing.",
    "folder": "shorts/episodes/1018-the-dark-spots-on-the-sun",
-   "updated": "2026-12-19T00:17:22.670Z"
+   "updated": "2026-12-19T01:58:02.354Z",
+   "video": "shorts/episodes/1018-the-dark-spots-on-the-sun/out/1018-the-dark-spots-on-the-sun-9x16.mp4",
+   "videoId": "aIV18qokyJ8",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1019,
@@ -9767,12 +9803,16 @@
    "gist": "In about 5 billion years the Sun will swell into a red giant, then shed its outer layers and shrink into a small, faint, Earth-sized white dwarf that slowly cools.",
    "age": "8-10",
    "category": "space",
-   "status": "made",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 40,
    "folder": "shorts/episodes/1019-will-happen-to-the-sun-when-it",
-   "updated": "2026-12-19T00:15:48.881Z"
+   "updated": "2026-12-19T01:48:13.328Z",
+   "video": "shorts/episodes/1019-will-happen-to-the-sun-when-it/out/1019-will-happen-to-the-sun-when-it-9x16.mp4",
+   "videoId": "KlINyC7AX6E",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1020,
