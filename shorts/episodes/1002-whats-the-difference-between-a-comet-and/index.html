@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What's the difference between a comet and an asteroid? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, atan2 } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    tail1: at("growing"), tail1b: at("tail"), secret: at("secret"),
+    comet: at("comet"), snowball: at("snowball"), frozen: at("frozen"), dust: at("dust"), rock: at("rock"),
+    when: at("When"), swings: at("swings"), sun: at("Sun"), ice: at("ice"), warms: at("warms"), gas: at("gas", 2),
+    that: at("That"), stream: at("stream"), sparkling: at("sparkling"),
+    an: at("An"), lump: at("lump"), metal: at("metal"), hardly: at("hardly"), melt: at("melt"), stays: at("stays"),
+    bonus: at("Bonus"), points: at("points"), away: at("away"), sun2: at("Sun", 2),
+    makes: at("makes"), rock2: at("rock", 3), rock1b: at("rock", 2), plain2: at("plain", 2),
+  };
+  const st = K.createEpisode({
+    id: "1002-whats-the-difference-between-a-comet-and",
+    title: "What's the difference between a comet and an asteroid?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.4, "pop"], [T.tail1b - 0.1, "chime"],
+      [T.secret, "whoosh"], [T.comet, "pop"], [T.frozen, "pop"], [T.dust, "pop"], [T.rock, "pop"],
+      [T.when, "whoosh"], [T.sun, "pop"], [T.warms - 0.1, "riser"], [T.gas, "pop"],
+      [T.that, "whoosh"], [T.sparkling, "chime"],
+      [T.an, "whoosh"], [T.an + 0.2, "pop"], [T.metal, "pop"], [T.hardly, "click"], [T.stays, "pop"],
+      [T.bonus, "whoosh"], [T.points, "pop"], [T.away + 0.2, "chime"],
+      [T.makes - 0.1, "whoosh"], [T.makes + 0.2, "pop"], [T.rock2, "pop"], [T.plain2, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+
+  const rng = K.createRng("comet-1002");
+  const SPECKS = Array.from({ length: 9 }, () => [rng() * K.TAU, 0.62 + rng() * 0.28, 0.05 + rng() * 0.05]);
+  const TWINKLE = Array.from({ length: 16 }, () => [rng(), (rng() - 0.5) * 2, rng() * K.TAU]);
+  const PUFFS = Array.from({ length: 14 }, () => [rng(), (rng() - 0.5) * 2, rng()]);
+
+  // ── Local props ────────────────────────────────────────────────────────────
+  // A comet: icy snowball body with dirt specks + a gas tail and a curved dust tail pointing along `ang`.
+  function cometTail(x, y, R, ang, len, t) {
+    if (len < 4) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang);
+    // gas tail (straight, icy blue)
+    let gr = g.createLinearGradient(0, 0, len, 0);
+    gr.addColorStop(0, "rgba(190,245,255,0.9)");
+    gr.addColorStop(1, "rgba(120,210,255,0)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(0, -R * 0.8);
+    g.quadraticCurveTo(len * 0.55, -R * 1.25, len, -R * 0.15);
+    g.quadraticCurveTo(len * 0.55, R * 0.55, 0, R * 0.8);
+    g.closePath();
+    g.fill();
+    // dust tail (curved, warm)
+    gr = g.createLinearGradient(0, 0, len, len * 0.3);
+    gr.addColorStop(0, "rgba(255,226,160,0.9)");
+    gr.addColorStop(1, "rgba(255,190,120,0)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(0, R * 0.1);
+    g.quadraticCurveTo(len * 0.5, R * 0.55, len * 0.92, len * 0.3);
+    g.quadraticCurveTo(len * 0.6, R * 1.35, 0, R * 0.95);
+    g.closePath();
+    g.fill();
+    // sparkles riding the tail
+    for (const [k, off, ph] of TWINKLE) {
+      const p = (k + t * 0.25) % 1;
+      if (p * len > len * 0.95) continue;
+      K.sparkle(p * len, off * R * 0.7 * (1 - p * 0.5), (0.07 + 0.08 * (0.5 + 0.5 * sin(t * 6 + ph))) * R * (1 - p * 0.6), "#FFFFFF");
+    }
+    g.restore();
+  }
+  function comet(x, y, R, t, o = {}) {
+    const { ang = 0, len = 0, mouth = "smile", blink = 0, look = 0, alpha = 1, rot = 0 } = o;
+    if (R <= 1 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    cometTail(x, y, R, ang, len, t);
+    K.body(x, y, R, { fill: "#E6F8FF", rim: "#5E9ED2", lump: 0.04, seed: 2 });
+    for (const [a, d, r] of SPECKS) {
+      const px = x + cos(a + rot) * R * d, py = y + sin(a + rot) * R * d;
+      if (py > y - R * 0.3 && py < y + R * 0.5 && Math.abs(px - x) < R * 0.6) continue;
+      K.disc(px, py, R * r, "#8D6F5F");
+    }
+    K.face(x, y + R * 0.1, max(R, 95 * K.u) / 200, { mouth, blink, look });
+    g.restore();
+  }
+  function asteroid(x, y, R, t, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, rot = 0, metal = false, alpha = 1 } = o;
+    if (R <= 1 || alpha <= 0.01) return;
+    K.body(x, y, R, {
+      rock: metal ? 0 : 1, fill: metal ? "#C9D4E6" : null, rim: metal ? "#6A7896" : null,
+      n: 2.2, lump: 0.1, seed: 3, rot, alpha, faceOn: true, faceOpts: { mouth, blink, look },
+    });
+  }
+  function iceCube(x, y, r, alpha = 1) {
+    if (alpha <= 0.01) return;
+    K.g.save();
+    K.g.globalAlpha *= alpha;
+    K.roundRect(x - r, y - r, 2 * r, 2 * r, r * 0.25, "#E6F8FF", "#5E9ED2", max(2, r * 0.18));
+    K.sparkle(x + r * 0.4, y - r * 0.4, r * 0.5, "#FFFFFF");
+    K.g.restore();
+  }
+  function tag(text, x, y, t, t0, t1, color) { K.label(text, x, y, t, t0, t1, { size: K.P ? 60 : 54, color }); }
+
+  // Sun scene shared by "swings close" (cut) and "tail streams" (continuous).
+  const SUNP = () => [X(-310), Y(-30)];
+  const cometPos = (t) => {
+    const k = ease(t, T.swings - 0.3, T.gas - T.swings + 1.0);
+    const slow = ease(t, T.gas, 5);
+    return [X(300 - 300 * k - 40 * slow), Y(190 - 200 * k - 20 * slow)];
+  };
+  function sunScene(t) {
+    const [sx, sy] = SUNP();
+    const [x, y] = cometPos(t);
+    K.sun(sx, sy, L(115), t, 1, { mouth: "smile", blink: blinkAt(t, 0.7) });
+    const ang = atan2(y - sy, x - sx);
+    const melt = ease(t, T.warms, 2.6);
+    const tailLen = L(380) * K.Easing.easeInOutCubic(K.clamp((t - T.warms - 0.6) / 3.2));
+    const R = L(105);
+    // warm glow on the sun side as the ice heats up
+    K.glow(x - cos(ang) * R * 0.5, y - sin(ang) * R * 0.5, R * 1.6, "#FFB13C", 0.35 * melt);
+    // little gas puffs leaving the ice before the tail is long
+    for (const [k, off, ph] of PUFFS) {
+      const p = (k * 0.6 + t * 0.35 + ph) % 1;
+      const a = melt * K.clamp(1.2 - p * 1.1);
+      if (a <= 0.02) continue;
+      const dx = cos(ang) * R * (0.9 + p * 1.8) - sin(ang) * off * R * 0.8;
+      const dy = sin(ang) * R * (0.9 + p * 1.8) + cos(ang) * off * R * 0.8;
+      K.disc(x + dx, y + dy, R * (0.1 + 0.12 * p), `rgba(255,255,255,${0.7 * a})`);
+    }
+    comet(x, y, R, t, { ang, len: tailLen, mouth: t < T.warms ? "smile" : t < T.that ? "wow" : "grin", blink: blinkAt(t, 1.4), look: -1 });
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1  hook: two space travelers
+    { start: 0, end: T.secret - 0.1,
+      draw: (t) => {
+        const kIn = ease(t, 0.15, 1.3);
+        const tailK = K.Easing.easeOutCubic(K.clamp((t - T.tail1) / 1.1));
+        const cxp = X(-140 + (1 - kIn) * 600 + 40 * sin(t * 1.3)), cyp = Y(-150 + 12 * sin(t * 2.1));
+        comet(cxp, cyp, L(115), t, { ang: -0.12 + 0.05 * sin(t * 2), len: L(420) * tailK, mouth: t > T.tail1 ? "grin" : "smile", blink: blinkAt(t), look: 1 });
+        const axp = X(140 + (1 - ease(t, 0.35, 1.3)) * 600), ayp = Y(140 + 12 * sin(t * 1.7 + 1));
+        asteroid(axp, ayp, L(105), t, { mouth: "smile", blink: blinkAt(t, 1.5), rot: t * 0.25 });
+        if (t > T.tail1) K.burst(cxp + L(120), cyp, t, T.tail1b, L(160));
+      },
+      ui: (t) => K.headline("ONE HAS A TAIL!", t, 2.3, T.secret - 0.25) },
+
+    // 2  a comet is a dirty snowball
+    { start: T.secret - 0.1, end: T.when - 0.05,
+      draw: (t) => {
+        const k = K.pop(t, T.comet - 0.1, 0.5);
+        const bob = 8 * sin(t * 2);
+        const sparkIn = K.clamp((t - T.snowball) / 0.6);
+        comet(X(0), Y(0 + bob / L(1)), L(200) * k, t, { mouth: t < T.snowball ? "smile" : "wow", blink: blinkAt(t), rot: sin(t * 0.5) * 0.1 });
+        for (const [a, r] of [[-0.6, 0.35], [2.2, 0.22], [3.6, 0.28]]) K.sparkle(X(0) + cos(a) * L(250), Y(0) + sin(a) * L(250), L(30) * r * 3 * sparkIn, "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("COMET", t, T.comet - 0.1, T.when - 0.3);
+        tag("FROZEN GAS", X(-130), Y(-290), t, T.frozen, T.when - 0.3, "#9BE8FF");
+        tag("DUST", X(-250), Y(270), t, T.dust, T.when - 0.3, "#FFD9A0");
+        tag("ROCK", X(240), Y(270), t, T.rock, T.when - 0.3, "#E6C9B6");
+      } },
+
+    // 3  close to the Sun, the ice warms into gas
+    { start: T.when - 0.05, end: T.that - 0.05, draw: sunScene,
+      ui: (t) => {
+        K.headline("CLOSE TO THE SUN", t, T.when + 0.1, T.ice - 0.1);
+        tag("ICE → GAS", X(120), Y(-250), t, T.ice, T.that - 0.3, "#FFF6C8");
+      } },
+
+    // 4  the tail streams out (same shot continues)
+    { start: T.that - 0.05, end: T.an - 0.1, cut: false, draw: sunScene,
+      ui: (t) => {
+        K.headline("A GLOWING TAIL", t, T.that + 0.1, T.an - 0.3);
+        tag("GAS", X(150), Y(-250), t, T.stream, T.sparkling - 0.1, "#9BE8FF");
+        tag("DUST", X(170), Y(250), t, T.stream + 0.3, T.an - 0.3, "#FFD9A0");
+      } },
+
+    // 5  asteroid: rock or metal, no ice, no tail
+    { start: T.an - 0.1, end: T.bonus - 0.05,
+      draw: (t) => {
+        const k = K.pop(t, T.an + 0.1, 0.5);
+        const sx = X(300), sy = Y(-260);
+        K.sun(sx, sy, L(55), t, K.pop(t, T.an + 0.2, 0.5), { mouth: "smile" });
+        const drift = 16 * sin(t * 1.4);
+        asteroid(X(-60), Y(-10) + drift, L(185) * k, t, { mouth: t > T.hardly ? "smile" : "grin", blink: blinkAt(t, 0.4), rot: t * 0.12 });
+        const mk = K.pop(t, T.metal - 0.1, 0.5);
+        asteroid(X(190), Y(150) - drift * 0.6, L(85) * mk, t, { metal: true, mouth: "smile", blink: blinkAt(t, 2.2), rot: -t * 0.2 });
+        // "hardly any ice": one tiny cube, then it is just a speck
+        iceCube(X(-250), Y(160), L(26) * K.pop(t, T.hardly, 0.4), 1 - K.smoothstep(T.melt + 0.2, T.melt + 0.7, t));
+        K.sparkle(X(-250), Y(160), L(38) * K.bump(t, T.melt + 0.2, 0.7), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("ASTEROID", t, T.an + 0.1, T.stays - 0.3);
+        tag("ROCK", X(-120), Y(250), t, T.rock1b, T.stays - 0.3, "#E6C9B6");
+        tag("METAL", X(200), Y(250), t, T.metal, T.stays - 0.3, "#DDE6F5");
+        K.headline("NO TAIL", t, T.stays - 0.1, T.bonus - 0.2, K.C.CYAN);
+      } },
+
+    // 6  bonus: the tail always points away from the Sun
+    { start: T.bonus - 0.05, end: T.makes - 0.1,
+      draw: (t) => {
+        const sx = X(-250), sy = Y(0);
+        K.sun(sx, sy, L(90), t, 1, { mouth: "smile", blink: blinkAt(t, 0.3) });
+        const orbit = L(290);
+        // dotted orbit arc
+        const g = K.g;
+        g.save();
+        g.setLineDash([L(10), L(16)]);
+        g.strokeStyle = "rgba(255,255,255,0.35)";
+        g.lineWidth = L(5);
+        g.beginPath(); g.arc(sx, sy, orbit, -0.6, 0.6); g.stroke();
+        g.restore();
+        const th = -0.55 + 1.1 * ease(t, T.points - 0.9, T.sun2 - T.points + 1.2);
+        const x = sx + cos(th) * orbit, y = sy + sin(th) * orbit;
+        const len = L(200) * K.pop(t, T.bonus + 0.4, 0.6);
+        comet(x, y, L(72), t, { ang: th, len, mouth: "grin", blink: blinkAt(t, 0.9), look: 0 });
+        // arrow showing "away" from the Sun
+        const aA = K.smoothstep(T.points, T.points + 0.5, t);
+        const ax0 = sx + cos(th) * (orbit + L(215)), ay0 = sy + sin(th) * (orbit + L(215));
+        const ax1 = sx + cos(th) * (orbit + L(215) + L(100) * aA), ay1 = sy + sin(th) * (orbit + L(215) + L(100) * aA);
+        if (aA > 0.05) K.arrow(ax0, ay0 + 0, ax1, ay1, L(18), K.C.CYAN, aA);
+      },
+      ui: (t) => K.headline("TAIL POINTS AWAY", t, T.bonus + 0.3, T.makes - 0.05) },
+
+    // 7  takeaway
+    { start: T.makes - 0.1, end: T.end,
+      draw: (t) => {
+        const a = K.pop(t, T.makes - 0.05, 0.5), b = K.pop(t, T.rock2 - 0.1, 0.5);
+        comet(X(-190), Y(-20), L(125) * a, t, { ang: -0.5, len: L(300) * a, mouth: "grin", blink: blinkAt(t, 0.2) });
+        asteroid(X(200), Y(40), L(125) * b, t, { mouth: "grin", blink: blinkAt(t, 1.8), rot: sin(t) * 0.1 });
+        K.burst(X(-190), Y(-20), t, T.makes + 0.1, L(190));
+        K.burst(X(200), Y(40), t, T.plain2, L(190));
+      },
+      ui: (t) => {
+        K.headline("ICE MAKES TAILS", t, T.makes - 0.05, T.rock2 - 0.2);
+        K.headline("ROCK STAYS PLAIN", t, T.rock2 - 0.05, T.end, K.C.CYAN);
+        tag("COMET", X(-190), Y(210), t, T.makes + 0.3, T.end, "#9BE8FF");
+        tag("ASTEROID", X(200), Y(240), t, T.rock2 + 0.2, T.end, "#E6C9B6");
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

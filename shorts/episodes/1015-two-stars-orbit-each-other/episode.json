@@ -1,0 +1,14 @@
+{
+  "id": "1015-two-stars-orbit-each-other",
+  "question": "Can two stars orbit each other?",
+  "gist": "Yes! Many stars come in pairs or small groups, called binary stars, circling their shared balance point. Scientists think a large share of the stars in our galaxy have a companion.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.592
+}

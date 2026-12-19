@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does the Moon have dust if there's no wind to blow it around? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, sqrt, abs } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const sstep = K.smoothstep, clamp = K.clamp, lerp = K.lerp;
+
+  // ── Beats, all pinned to spoken words ──────────────────────────────────────
+  const T = {
+    dust1: at("dust"), shelf: at("shelf"), wind1: at("wind"), people: at("people"), carry: at("carry"),
+    so: at("so"), moon1: at("moon"), dust2: at("dust", 2), nowind: at("no"), all: at("all"),
+    surprise: at("surprise"), space: at("space"), make: at("make"),
+    forr: at("for"), billions: at("billions"), meteorites: at("meteorites"), crashed: at("crashed"),
+    smashing: at("smashing"), tiny: at("tiny"), grains1: at("grains"),
+    the5: at("the", 5), pile: at("pile"), thick: at("thick"), blanket1: at("blanket"),
+    on: at("on", 2), earth: at("earth"), wind2: at("wind", 2), water: at("water"), rub: at("rub"), smooth: at("smooth"),
+    the6: at("the", 6), neither: at("neither"), sharp: at("sharp"), jagged: at("jagged"),
+    scientists: at("scientists"), regolith: at("regolith"), moon4: at("moon", 4), made: at("made"), crashes: at("crashes"),
+  };
+  const E = 0.05;
+  const B = { s2: T.so - E, s3: T.surprise - 0.55, s4: T.forr - E, s5: T.the5 - E, s6: T.on - E, s7: T.the6 - E, s8: T.scientists - E };
+
+  const IMPACTS8 = [T.made + 0.1, T.made + 0.65, T.crashes - 0.05];
+  const st = K.createEpisode({
+    id: "1008-the-moon-have-dust-if-theres-no", title: "Why does the Moon have dust if there's no wind to blow it around?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.3, "pop"], [T.wind1, "whoosh"], [T.people, "pop"],
+      [B.s2, "whoosh"], [T.dust2, "pop"], [T.nowind - 0.1, "click"],
+      [B.s3, "riser"], [T.surprise + 0.45, "chime"], [T.make, "pop"],
+      [B.s4, "whoosh"], [10.3, "click"], [10.9, "click"], [11.35, "click"], [T.crashed + 0.05, "stamp"], [T.smashing + 0.1, "stamp"],
+      [T.tiny, "pop"], [B.s5, "whoosh"], [T.thick, "pop"],
+      [B.s6, "whoosh"], [T.rub, "click"], [T.smooth, "pop"],
+      [B.s7, "whoosh"], [T.sharp, "pop"], [T.jagged, "chime"],
+      [B.s8, "whoosh"], [T.regolith, "chime"], ...IMPACTS8.map((x) => [x, "pop"]), [T.crashes + 0.15, "chime"],
+    ],
+  });
+  const T0 = { end: st.meta.duration };
+
+  const rng = K.createRng("moon-dust-1008");
+  const bump = (t, t0, d) => K.bump(t, t0, d);
+  const R0 = () => 270 * K.u * K.S;               // hero radius
+  const faceTo = (t, base, o = {}) => ({ blink: bump(t, base + 2.1, 0.18) + bump(t, base + 5.3, 0.18), ...o });
+
+  // ── small art helpers (kit has no dust/rock-with-spikes/person) ─────────────
+  const GRAINV = Array.from({ length: 12 }, (_, i) => (i % 2 ? 0.62 : 1.08)); // sharp, spiky grain
+  const grainShape = (k) => GRAINV.map((v) => lerp(v, 1, k)); // k=0 jagged, k=1 smooth round
+
+  function grain(x, y, r, rot, k, col = "#CFC9E6", alpha = 1) {
+    if (r <= 0.5 || alpha <= 0.01) return;
+    K.rockPoly(x, y, r, grainShape(k), rot, col, alpha);
+  }
+  function grainHero(x, y, r, t, rot, k, o = {}) {
+    const g = K.g;
+    K.glow(x, y, r * 1.8, "#FFF6C8", 0.18);
+    grain(x, y, r, rot, k, "#D6D0EC");
+    // face stays upright
+    K.face(x, y + r * 0.1, r / 200, o);
+    g.save(); g.restore();
+  }
+  function motes(cx0, cy0, spread, t, n, seed, alpha = 1) {
+    const r2 = K.createRng("m" + seed);
+    for (let i = 0; i < n; i++) {
+      const a = r2() * K.TAU, d = (0.35 + 0.65 * r2()) * spread, ph = r2() * 6;
+      K.disc(cx0 + cos(a + t * 0.2 + ph) * d, cy0 + sin(a * 1.3 + t * 0.25 + ph) * d * 0.7, (4 + 6 * r2()) * K.u, K.withAlpha("#CFC9E6", 0.8 * alpha));
+    }
+  }
+  function person(x, y, s, t, walk) {
+    const g = K.g;
+    const sw = sin(t * 7) * 0.5 * walk;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    for (const side of [-1, 1]) K.roundRect(-18 + side * 24 + side * sw * 18 - 14, 80, 28, 100, 14, "#3F5BD8", K.C.INK, 5);
+    K.roundRect(-56, -40, 112, 140, 40, "#FF8A5C", K.C.INK, 6);
+    K.disc(0, -84, 58, "#FFD9B0"); K.disc(0, -84, 58, "rgba(0,0,0,0)");
+    g.lineWidth = 6; g.strokeStyle = K.C.INK; g.beginPath(); g.arc(0, -84, 58, 0, K.TAU); g.stroke();
+    K.face(0, -78, 0.34, { mouth: "smile", cheeks: true });
+    K.ellipse(0, -128, 50, 22, "#5B3A29");
+    g.restore();
+  }
+  function indoorBg(t) {
+    const g = K.g, { W, H } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#FFEACD"); grd.addColorStop(1, "#FFC993");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    K.glow(W * 0.8, H * 0.15, W * 0.6, "#FFFFFF", 0.35);
+    g.fillStyle = "rgba(255,255,255,0.18)";
+    for (let i = 0; i < 6; i++) g.fillRect(((i * 0.19) % 1) * W, 0, 70 * K.u, H);
+  }
+
+  // ── Moon hero ──────────────────────────────────────────────────────────────
+  function moonHero(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", blink = 0, look = 0, dustAmt = 0, squash = 0 } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k * (1 + 0.05 * squash), k * (1 - 0.05 * squash));
+    K.glow(0, 0, R * 1.7, "#E9E4FF", 0.25);
+    K.disc(0, 0, R, K.C.MOON);
+    g.save(); g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.clip();
+    for (const [cxm, cym, cr] of [[-0.55, -0.45, 0.2], [0.6, -0.35, 0.15], [0.55, 0.55, 0.22], [-0.6, 0.45, 0.12]]) {
+      K.disc(cxm * R, cym * R, cr * R * 1.1, "#ECE9F7"); K.disc(cxm * R, cym * R, cr * R, "#A29DBD");
+    }
+    if (dustAmt > 0.01) { // a soft blanket of dust over the lower rim
+      g.beginPath(); g.ellipse(0, R * 1.05, R * 1.3, R * (0.55 * dustAmt), 0, 0, K.TAU);
+      g.fillStyle = K.withAlpha("#B6AFC9", 0.9); g.fill();
+      const r2 = K.createRng("moondust");
+      for (let i = 0; i < 40; i++) { const a = r2() * K.TAU, d = r2() * R * 0.9; K.disc(cos(a) * d, sin(a) * d * 0.9 + R * 0.1, (3 + 4 * r2()) * K.u, K.withAlpha("#A9A2BE", 0.55 * dustAmt)); }
+    }
+    const grd = g.createRadialGradient(-R * 0.4, -R * 0.45, R * 0.1, 0, 0, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.25)"); grd.addColorStop(0.6, "rgba(255,255,255,0)"); grd.addColorStop(1, "rgba(30,20,70,0.35)");
+    g.fillStyle = grd; g.fillRect(-R, -R, 2 * R, 2 * R);
+    g.restore();
+    g.lineWidth = R * 0.05; g.strokeStyle = "#8D88AB"; g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.stroke();
+    K.face(0, R * 0.12, (R * 1.4) / 200, { mouth, blink, look });
+    g.restore();
+  }
+
+  const ROCKV = [1, 0.82, 1.05, 0.9, 1.1, 0.86, 0.98, 0.8];
+  function rockFace(x, y, r, rot, o = {}) {
+    const { mouth = "grin", blink = 0, alpha = 1, k = 1 } = o;
+    if (k <= 0.01) return;
+    K.rockPoly(x, y, r * k, ROCKV, rot, K.C.ROCK, alpha);
+    const g = K.g; g.save(); g.globalAlpha *= alpha;
+    K.face(x, y + r * k * 0.12, (r * k) / 165, { mouth, blink });
+    g.restore();
+  }
+  function puff(x, y, t, t0, R, col = "rgba(230,226,245,0.9)") {
+    const q = clamp((t - t0) / 0.6);
+    if (q <= 0 || q >= 1) return;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * K.TAU + 0.3, d = R * (0.3 + 0.9 * K.Easing.easeOutCubic(q));
+      K.disc(x + cos(a) * d, y + sin(a) * d, R * 0.16 * (1 - q), col);
+    }
+    K.burst(x, y, t, t0, R * 0.8, "#FFF6C8");
+  }
+  // rock streaking in to hit (tx,ty) at tHit, coming from direction dir (radians)
+  function incoming(t, tHit, tx, ty, dir, dist, r, o = {}) {
+    const dur = o.dur ?? 0.85, p = (t - (tHit - dur)) / dur;
+    if (p < 0 || p >= 1) return false;
+    const e = K.Easing.easeInCubic(p);
+    const sx = tx + cos(dir) * dist, sy = ty + sin(dir) * dist;
+    const x = lerp(sx, tx, e), y = lerp(sy, ty, e);
+    K.flowLine([[sx + (x - sx) * 0.35, sy + (y - sy) * 0.35], [x, y]], t, "#FFE9B8", 0.6, 6);
+    if (o.face === false) K.rockPoly(x, y, r, ROCKV, t * 4, K.C.ROCK);
+    else rockFace(x, y, r, t * 3, { mouth: "grin" });
+    return true;
+  }
+
+  // ── Scene 1: shelf dust on Earth ───────────────────────────────────────────
+  function sceneShelf(t) {
+    const g = K.g, { cx, cy, u, S } = K;
+    const R = 170 * u * S * (K.P ? 1.15 : 1), sy = cy + R * 0.95;
+    // shelf
+    K.roundRect(cx - 430 * u, sy, 860 * u, 44 * u, 14 * u, "#B97A4A", K.C.INK, 6 * u);
+    K.roundRect(cx - 360 * u, sy + 44 * u, 40 * u, 110 * u, 8 * u, "#8E5A33");
+    K.roundRect(cx + 320 * u, sy + 44 * u, 40 * u, 110 * u, 8 * u, "#8E5A33");
+    // dust bunny hero (gets blown a bit when wind arrives)
+    const gust = sstep(T.wind1, T.wind1 + 0.9, t) * (1 - sstep(T.carry + 0.8, T.carry + 1.4, t));
+    const wob = sin(t * 9) * 0.04 * gust;
+    const px = cx + gust * 40 * u + sin(t * 1.4) * 4 * u, py = sy - R * 0.95 * K.Easing.easeOutBack(clamp((t - 0.15) / 0.5)) - 0 + R * 0.05;
+    const k = K.Easing.easeOutBack(clamp((t - 0.15) / 0.5));
+    g.save(); g.translate(px, sy - R * 0.9 * k); g.rotate(wob); g.scale(1 + 0.04 * gust, 1 - 0.04 * gust);
+    K.body(0, 0, R * k, { fill: "#DAD4E8", rim: "#8E86A6", lump: 0.07, seed: 3, faceOn: true, faceOpts: { mouth: gust > 0.3 ? "wow" : "smile", blink: bump(t, 1.9, 0.18) } });
+    g.restore();
+    // floating motes
+    motes(px, sy - R * 1.1, R * 1.5, t, 14, 1, sstep(T.dust1 + 0.2, T.dust1 + 0.7, t));
+    // wind lines
+    const wa = sstep(T.wind1, T.wind1 + 0.3, t) * (1 - sstep(T.carry + 0.7, T.carry + 1.1, t));
+    if (wa > 0.01) for (let i = 0; i < 3; i++) K.flowLine([[cx - 700 * u, sy - R * (0.5 + i * 0.45)], [cx - 250 * u, sy - R * (0.5 + i * 0.45) + 20 * u], [cx + 700 * u, sy - R * (0.7 + i * 0.45)]], t + i, K.C.CYAN, 0.8 * wa, 8);
+    // person walking by
+    const pq = clamp((t - T.people + 0.2) / 1.5);
+    if (pq > 0 && pq < 1) person(lerp(cx - 760 * u, cx - 340 * u, K.Easing.easeOutCubic(pq)), sy + 40 * u - 120 * u * 0, 0.9 * u * (K.P ? 1 : 0.9), t, 1 - pq);
+    puff(cx - 120 * u, sy - R * 0.3, t, T.carry, R * 0.7);
+  }
+
+  // ── Scene 2/3/8: Moon on its own ───────────────────────────────────────────
+  function sceneMoonQuestion(t) {
+    const { cx, cy, u } = K, R = R0();
+    const k = K.pop(t, B.s2, 0.5);
+    const noWind = sstep(T.nowind - 0.1, T.nowind + 0.3, t);
+    // wind lines fade away at "no wind"
+    const wa = sstep(T.moon1, T.moon1 + 0.4, t) * (1 - sstep(T.nowind - 0.1, T.nowind + 0.5, t));
+    if (wa > 0.01) for (let i = 0; i < 3; i++) K.flowLine([[cx - R * 2.0, cy - R * (0.5 - i * 0.55)], [cx + R * 2.0, cy - R * (0.4 - i * 0.55)]], t + i, K.C.CYAN, 0.7 * wa, 8);
+    moonHero(cx, cy, R, t, { k, mouth: noWind > 0.5 ? "worry" : "smile", look: noWind > 0.5 ? -0.5 : 0, blink: bump(t, B.s2 + 1.9, 0.18), dustAmt: 0.5 * sstep(T.dust2, T.dust2 + 0.8, t) });
+    // dust motes around the Moon
+    motes(cx, cy, R * 1.5, t, 16, 2, sstep(T.dust2, T.dust2 + 0.6, t));
+  }
+  function sceneSurprise(t) {
+    const { cx, cy, u, S } = K, R = R0();
+    const k = 1 + 0.03 * sin(t * 2);
+    const mouth = t < T.space ? "wow" : "grin";
+    moonHero(cx - (K.P ? 0 : 120 * u), cy, R * 0.9, t, { mouth, blink: bump(t, B.s3 + 1.8, 0.18), look: t > T.space ? 0.6 : 0, squash: bump(t, T.make, 0.4) });
+    const rx = cx + (K.P ? 260 * u : 380 * u), ry = cy - R * 0.95;
+    const q = K.Easing.easeOutCubic(clamp((t - T.space) / 0.9));
+    const wob = bump(t, T.make, 0.4) * 10 * u;
+    rockFace(lerp(cx + 900 * u, rx, q) + wob, lerp(ry - 400 * u, ry, q), 100 * u * S * 1.35, t * 1.2, { mouth: "grin", k: K.pop(t, T.space, 0.4), blink: bump(t, T.space + 1.4, 0.18) });
+    if (q > 0) K.flowLine([[lerp(cx + 1100 * u, rx, q) + 60 * u, lerp(ry - 520 * u, ry, q) - 70 * u], [lerp(cx + 900 * u, rx, q) + 20 * u, lerp(ry - 400 * u, ry, q) - 20 * u]], t, "#FFE9B8", 0.7 * (1 - q), 6);
+    K.burst(rx, ry, t, T.make, 120 * u, "#FFF6C8");
+  }
+
+  // ── Scenes 4+5: side view of the Moon's surface ────────────────────────────
+  // Boulder gets hit and crumbles into grains that fly in no-air arcs and settle, then pile up into a blanket.
+  const N6 = 26, GR = 2400; // grain count, gravity (px/s^2, scaled with u)
+  const GS = Array.from({ length: N6 }, () => ({ vx: (rng() - 0.5) * 900, vy: 520 + rng() * 520, lx: (rng() - 0.5) * 1.5, r: 9 + rng() * 11, rot: rng() * 6, sp: (rng() - 0.5) * 8 }));
+  const DENTS = [[10.45, -0.62], [10.95, 0.55], [11.4, -0.18]]; // small early impacts [time, x offset in W]
+  function layerH(t) { return (10 + 150 * sstep(T.pile, T.blanket1 + 0.2, t)) * K.u; }
+  function groundY() { return K.cy + 270 * K.u * K.S; }
+  function groundShape(t) {
+    const g = K.g, { W, H, u } = K, gy = groundY(), lh = layerH(t), bed = gy + 30 * u;
+    const bg = g.createLinearGradient(0, bed, 0, H);
+    bg.addColorStop(0, "#5B5483"); bg.addColorStop(1, "#322C5A");
+    g.fillStyle = bg; g.fillRect(0, bed, W, H);
+    const r2 = K.createRng("bedrock");
+    for (let i = 0; i < 30; i++) K.ellipse(r2() * W, bed + 60 * u + r2() * (H - bed - 60 * u), (30 + 50 * r2()) * u, (10 + 14 * r2()) * u, "rgba(20,12,50,0.25)");
+    g.beginPath(); g.moveTo(0, bed + 4 * u);
+    const N = 40;
+    for (let i = 0; i <= N; i++) { const x = (i / N) * W; g.lineTo(x, gy - lh + sin(i * 0.8) * 6 * u + sin(i * 2.3) * 3 * u); }
+    g.lineTo(W, bed + 4 * u); g.closePath(); g.fillStyle = "#CFC9E6"; g.fill();
+    g.lineWidth = 6 * u; g.strokeStyle = "#8D88AB"; g.stroke();
+    for (const [td, xo] of DENTS) { const q = sstep(td, td + 0.15, t); if (q > 0) K.ellipse(K.cx + xo * W * 0.55, gy - lh + 8 * u, 46 * u * q, 11 * u * q, "#9E98BC"); }
+  }
+  function sceneSurface(t) {
+    const g = K.g, { cx, cy, u, S, W } = K, gy = groundY(), lh = layerH(t);
+    // faint Moon far away + stars come from the background
+    groundShape(t);
+    const top = gy - lh;
+    // 1) quick small impacts during "billions of years"
+    DENTS.forEach(([td, xo], i) => {
+      const x = cx + xo * W * 0.55;
+      incoming(t, td, x, top, -PI / 2 + 0.5 - i * 0.4, 700 * u, 24 * u, { dur: 0.45, face: false });
+      puff(x, top, t, td, 90 * u);
+    });
+    // 2) meteorite with a face crashes into the ground (right)
+    const mx = cx + 300 * u * (K.P ? 1 : 1.6), tA = T.crashed + 0.15;
+    incoming(t, tA, mx, top - 40 * u, -PI / 2 + 0.55, 900 * u, 80 * u * S * (K.P ? 1.2 : 1.1), { dur: 0.9 });
+    puff(mx, top - 20 * u, t, tA, 170 * u);
+    // 3) boulder (left) that gets smashed
+    const bx = cx - 190 * u * (K.P ? 1 : 1.6), bR = 120 * u * S * (K.P ? 1.2 : 1.1), tS = T.smashing + 0.15;
+    const bk = K.pop(t, B.s4 + 0.1, 0.5) * (1 - sstep(tS, tS + 0.12, t));
+    const shake = bump(t, tS - 0.6, 0.55) * 5 * u * sin(t * 70);
+    if (bk > 0.01) K.rockPoly(bx + shake, top - bR * 0.55 * bk, bR * bk, [1, 0.88, 1.05, 0.9, 1.08, 0.84, 1, 0.9, 1.04, 0.86], 0.3, "#8E7B70", 1);
+    incoming(t, tS, bx, top - bR * 0.6, -PI / 2 - 0.5, 1000 * u, 110 * u * S * (K.P ? 1.2 : 1.1), { dur: 0.7 });
+    puff(bx, top - bR * 0.5, t, tS, 220 * u);
+    // 4) grains fly in no-air arcs, then rest on the surface
+    if (t >= tS) GS.forEach((s, i) => {
+      const tau = t - tS - 0.03;
+      if (tau < 0) return;
+      const y0 = top - bR * 0.6, vy = s.vy * u, gg = GR * u;
+      const land = (vy + sqrt(vy * vy + 2 * gg * (top - y0 + 4 * u))) / gg;
+      const tt = min(tau, land);
+      const x = bx + (s.vx * u) * tt, y = y0 - vy * tt + 0.5 * gg * tt * tt;
+      const sink = t > T.pile ? sstep(T.pile, T.blanket1 + 0.4, t) : 0;
+      const fall = tau >= land ? lh * 0.15 + (i % 3) * 3 * u : 0;
+      grain(x, min(y, top + 4 * u) + fall * 0, s.r * u * 1.7, s.rot + s.sp * tt, 0, "#D6D0EC", 1 - 0.85 * sink);
+    });
+  }
+
+  // ── Scene 6: Earth, wind and water rub the grain smooth ────────────────────
+  function sceneEarthGrain(t) {
+    const g = K.g, { cx, cy, u, S, W } = K, r = 200 * u * S * (K.P ? 1.2 : 1.05);
+    const k = sstep(B.s6 + 0.6, T.smooth + 0.1, t); // 0 jagged → 1 round
+    const pk = K.pop(t, B.s6, 0.45);
+    const sway = sin(t * 3) * 0.06;
+    g.save(); g.translate(cx, cy); g.rotate(sway); g.scale(pk, pk);
+    K.glow(0, 0, r * 1.6, "#FFFFFF", 0.3);
+    grain(0, 0, r, 0, k, "#E7C98F");
+    g.restore();
+    // keep the face upright and cute
+    g.save(); g.globalAlpha = pk;
+    K.face(cx, cy + r * 0.1 * pk, r * pk / 200, { mouth: k < 0.7 ? "worry" : "grin", blink: bump(t, B.s6 + 2.2, 0.18) });
+    g.restore();
+    // wind lines
+    const a = sstep(T.wind2 - 0.1, T.wind2 + 0.3, t);
+    for (let i = 0; i < 3; i++) K.flowLine([[cx - W * 0.5, cy - r * (0.9 - i * 0.9)], [cx - r * 0.5, cy - r * (0.9 - i * 0.9) + 14 * u], [cx + W * 0.5, cy - r * (0.9 - i * 0.9)]], t + i, K.C.WHITE, 0.85 * a, 9);
+    // water drops rubbing the grain
+    const wa = sstep(T.water - 0.05, T.water + 0.3, t);
+    for (let i = 0; i < 10; i++) {
+      const ph = (t * 1.4 + i * 0.37) % 1, x = cx + (i - 4.5) * r * 0.28;
+      K.disc(x, cy - r * 1.7 + ph * r * 2.2, 11 * u * (K.P ? 1.2 : 1), K.withAlpha(K.C.OCEAN, 0.9 * wa * (1 - ph * 0.3)));
+    }
+    // sparkle when smooth
+    K.burst(cx, cy, t, T.smooth, r * 1.1, "#FFF6C8");
+  }
+
+  // ── Scene 7: on the Moon the grain stays sharp ─────────────────────────────
+  function sceneMoonGrain(t) {
+    const g = K.g, { cx, cy, u, S } = K, r = 200 * u * S * (K.P ? 1.2 : 1.05);
+    const pk = K.pop(t, B.s7, 0.45);
+    g.save(); g.translate(cx, cy); g.rotate(sin(t * 1.5) * 0.05); g.scale(pk * (1 + 0.05 * bump(t, T.jagged, 0.4)), pk * (1 + 0.05 * bump(t, T.jagged, 0.4)));
+    K.glow(0, 0, r * 1.6, "#E9E4FF", 0.3);
+    grain(0, 0, r, 0, 0, "#D6D0EC");
+    g.restore();
+    g.save(); g.globalAlpha = pk;
+    K.face(cx, cy + r * 0.1 * pk, r * pk / 200, { mouth: t < T.sharp ? "smile" : "grin", blink: bump(t, B.s7 + 2.0, 0.18) });
+    g.restore();
+    // empty air: only a calm, faint dust drift
+    motes(cx, cy, r * 2.0, t, 12, 7, 0.6);
+    K.burst(cx, cy, t, T.sharp, r * 1.2, "#FFF6C8");
+  }
+
+  // ── Scene 8: the dusty blanket, regolith ───────────────────────────────────
+  function sceneFinale(t) {
+    const { cx, cy, u, S } = K, R = R0();
+    const k = K.pop(t, B.s8, 0.5);
+    const hit = IMPACTS8.reduce((a, th) => a + bump(t, th, 0.3), 0);
+    moonHero(cx, cy, R, t, { k, mouth: t < T.regolith ? "smile" : "grin", squash: hit, blink: bump(t, B.s8 + 2.2, 0.18), dustAmt: sstep(B.s8, B.s8 + 0.9, t) });
+    const dirs = [-0.6, -2.4, -1.2];
+    IMPACTS8.forEach((th, i) => {
+      const a = dirs[i], tx = cx + cos(a + PI) * R * 0.2 + (i - 1) * R * 0.9, ty = cy - R * 0.9 + i * R * 0.55 - (i === 1 ? R * 0.6 : 0);
+      incoming(t, th, tx, ty, -PI / 2 + (i - 1) * 0.6, 520 * u, 26 * u, { dur: 0.4, face: false });
+      puff(tx, ty, t, th, 70 * u);
+    });
+    K.burst(cx, cy, t, T.regolith, R * 1.3, "#FFF6C8");
+  }
+
+  // ── Scene list ─────────────────────────────────────────────────────────────
+  const SCENES = [
+    { start: 0, end: B.s2, bg: indoorBg, draw: sceneShelf, ui: (t) => K.headline("DUST ON EARTH", t, 0.3, B.s2 - 0.1, "#7A3E14") },
+    { start: B.s2, end: B.s3, draw: sceneMoonQuestion, ui: (t) => {
+      K.headline("DUST ON THE MOON?", t, B.s2 + 0.15, B.s3 - 0.1);
+      K.label("NO WIND", K.cx, K.cy + R0() + 120 * K.u, t, T.nowind - 0.1, B.s3 - 0.1, { size: 72 * (K.P ? 1 : 0.9), color: K.C.CYAN });
+    } },
+    { start: B.s3, end: B.s4, draw: sceneSurprise, ui: (t) => K.headline("SPACE ROCKS!", t, T.surprise, B.s4 - 0.1) },
+    { start: B.s4, end: B.s5, draw: sceneSurface, ui: (t) => {
+      K.headline("BILLIONS OF YEARS", t, T.billions - 0.1, T.smashing - 0.1);
+      K.headline("TINY GRAINS", t, T.tiny - 0.1, B.s5 - 0.05);
+    } },
+    { start: B.s5, end: B.s6, cut: false, draw: sceneSurface, ui: (t) => K.headline("A THICK BLANKET", t, T.thick - 0.1, B.s6 - 0.1) },
+    { start: B.s6, end: B.s7, bg: K.skyBackground, draw: sceneEarthGrain, ui: (t) => {
+      K.headline("WIND + WATER", t, B.s6 + 0.2, B.s7 - 0.1);
+      K.label("SMOOTH!", K.cx, K.cy + 200 * K.u * K.S * (K.P ? 1.2 : 1.05) + 130 * K.u, t, T.smooth, B.s7 - 0.1, { size: 70, color: K.C.WHITE });
+    } },
+    { start: B.s7, end: B.s8, draw: sceneMoonGrain, ui: (t) => {
+      K.headline("NO WIND, NO WATER", t, B.s7 + 0.2, T.jagged - 0.1);
+      K.label("SHARP + JAGGED", K.cx, K.cy + 200 * K.u * K.S * (K.P ? 1.2 : 1.05) + 130 * K.u, t, T.jagged - 0.15, B.s8 - 0.1, { size: 70, color: K.C.GOLD });
+    } },
+    { start: B.s8, end: T0.end + 1, draw: sceneFinale, ui: (t) => {
+      K.headline("REGOLITH", t, T.regolith - 0.15, T.made - 0.2);
+      K.headline("MADE BY CRASHES", t, T.made - 0.1, T0.end);
+    } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

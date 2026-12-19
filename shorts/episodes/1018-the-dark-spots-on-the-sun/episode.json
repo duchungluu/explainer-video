@@ -1,0 +1,15 @@
+{
+  "id": "1018-the-dark-spots-on-the-sun",
+  "question": "What are the dark spots on the Sun?",
+  "gist": "Sunspots are cooler, darker patches on the Sun's surface where strong magnetic fields block some heat from rising. They look dark only next to the hotter, brighter gas around them.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "safety": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing.",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.128
+}

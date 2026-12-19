@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What would happen to Earth's tides if the Moon disappeared? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    moon: at("moon"), vanishes: at("vanishes"), dont: at("don't"), whatif: at("whatif"),
+    pull: at("pull"), bulge: at("bulge"), tide: at("tide"),
+    without: at("without"), sun: at("sun"), half: at("half"), so: at("so"),
+    tilt: at("tilt"), without2: at("without", 2), wobble: at("wobble"), seasons: at("seasons"),
+    sci: at("scientists"), obl: at("obliquity"), last: at("moon", 3), maker: at("maker"),
+  };
+  const st = K.createEpisode({
+    id: "1011-happen-to-earths-tides-if-the-moon", title: "What would happen to Earth's tides if the Moon disappeared?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.4, "pop"], [T.vanishes, "pop"], [T.dont, "chime"],
+      [T.pull - 0.4, "whoosh"], [T.bulge, "pop"], [T.without - 0.1, "whoosh"], [T.sun, "pop"], [T.half, "pop"],
+      [T.tilt - 0.3, "whoosh"], [T.tilt + 0.1, "pop"], [T.without2, "pop"], [T.wobble - 0.3, "riser"],
+      [T.sci, "whoosh"], [T.obl, "pop"], [T.last, "pop"], [T.maker, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.1 : 1);
+  const L = (v) => v * K.u * K.S;
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const blink = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const rng = K.createRng("tides-1011");
+  const FOAM = Array.from({ length: 9 }, () => [rng(), rng()]);
+
+  // ── Beach scene ────────────────────────────────────────────────────────
+  function beachBg(t) {
+    K.skyBackground(t, { ground: 2, top: "#7FD8FF", bottom: "#D6F6FF" });
+    const g = K.g, W = K.W, H = K.H;
+    const hz = K.cy + L(40);
+    // sea
+    const grd = g.createLinearGradient(0, hz, 0, H);
+    grd.addColorStop(0, "#3DB3F0"); grd.addColorStop(1, "#1F86CC");
+    g.fillStyle = grd; g.fillRect(0, hz, W, H - hz);
+    // sand
+    const sandTop = H * 0.62 + L(50);
+    g.fillStyle = "#F6DDA0";
+    g.beginPath(); g.moveTo(0, sandTop + 40); g.quadraticCurveTo(W * 0.5, sandTop - 40, W, sandTop + 40);
+    g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+  }
+  function beachDraw(t, moonK, moonWink, tideK) {
+    const g = K.g, W = K.W, H = K.H;
+    const hz = K.cy + L(40);
+    const sandTop = H * 0.62 + L(50);
+    // waves
+    for (let i = 0; i < 3; i++) {
+      const y = hz + L(70 + i * 70) + 14 * sin(t * 1.4 + i * 1.7) * K.u;
+      g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = L(7);
+      g.beginPath();
+      for (let x = 0; x <= W; x += 30) g.lineTo(x, y + 10 * K.u * sin(x * 0.015 + t * 2 + i));
+      g.stroke();
+    }
+    // foam edge
+    g.fillStyle = "rgba(255,255,255,0.9)";
+    g.beginPath(); g.moveTo(0, sandTop - 20);
+    for (let x = 0; x <= W; x += 20) g.lineTo(x, sandTop - 20 + 12 * K.u * sin(x * 0.02 + t * 1.6) - 30 * (x / W) * (1 - (x / W)) * 4 * -1);
+    g.lineTo(W, sandTop + 40); g.lineTo(0, sandTop + 40); g.closePath(); g.fill();
+    // moon in the sky
+    if (moonK > 0.01) {
+      const mx = X(250), my = Y(-300);
+      K.glow(mx, my, L(200) * moonK, "#FFFFFF", 0.35);
+      K.moon(mx, my + 6 * K.u * sin(t * 1.5), L(120), moonK, { mouth: "smile", blink: blink(t, 0.6) });
+      if (moonWink) K.sparkle(mx + L(120), my - L(120), L(26), "#FFF6C8");
+    }
+    // child watching (back view)
+    const fx = X(-250), fy = sandTop + L(110);
+    g.save(); g.translate(fx, fy); g.scale(1.7, 1.7); g.translate(-fx, -fy);
+    K.roundRect(fx - L(46), fy - L(40), L(92), L(120), L(30), "#FF7A59", "#16123A", L(6));
+    K.disc(fx, fy - L(78), L(46), "#8A5A3C");
+    g.lineWidth = L(6); g.strokeStyle = "#16123A"; g.beginPath(); g.arc(fx, fy - L(78), L(46), 0, K.TAU); g.stroke();
+    g.restore();
+  }
+
+  // ── Space-scene pieces ─────────────────────────────────────────────────
+  const WATER = "#5CCBFF", WATER_RIM = "#1F86CC";
+  // Earth with ocean bulge along direction ang, amount b (px-units of R), second bulge on far side
+  function earthWithTide(x, y, R, ang, b, o = {}) {
+    const g = K.g;
+    if (b > 0.001) {
+      g.save(); g.translate(x, y); g.rotate(ang);
+      K.ellipse(0, 0, R * (1 + b), R * 1.0, WATER);
+      g.lineWidth = max(3, R * 0.03); g.strokeStyle = WATER_RIM;
+      g.beginPath(); g.ellipse(0, 0, R * (1 + b), R, 0, 0, K.TAU); g.stroke();
+      g.restore();
+    }
+    K.body(x, y, R, { spin: o.spin || 0, faceOn: true, faceOpts: { mouth: o.mouth || "smile", blink: o.blink || 0, look: o.look || 0 } });
+  }
+  function tiltAxis(x, y, R, deg, alpha = 1) {
+    const g = K.g;
+    g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.rotate(deg * PI / 180);
+    g.strokeStyle = K.C.GOLD; g.lineWidth = L(9);
+    g.beginPath(); g.moveTo(0, -R * 1.5); g.lineTo(0, R * 1.5); g.stroke();
+    K.disc(0, -R * 1.5, L(14), K.C.GOLD); K.disc(0, R * 1.5, L(14), K.C.GOLD);
+    g.restore();
+  }
+  function pullArrows(x, y, dirx, diry, R0, len, w, alpha) {
+    for (const k of [-1, 0, 1]) {
+      const px = -diry * k * R * 0, py = dirx * k * 0;
+    }
+  }
+  let R = 0;
+
+  const SCENES = [
+    // 1. beach, moon vanishes
+    { start: 0, end: T.dont - 0.1,
+      bg: beachBg,
+      draw: (t) => {
+        const gone = K.clamp((t - T.vanishes) / 0.35);
+        const k = (1 - gone) * K.pop(t, 0.05, 0.5);
+        beachDraw(t, k, false);
+        K.burst(X(250), Y(-300), t, T.vanishes, L(160), "#FFF6C8");
+      },
+      ui: (t) => K.headline("IMAGINE...", t, 0.2, T.moon + 0.6) },
+    // 2. it's only a what-if: moon pops back
+    { start: T.dont - 0.1, end: T.pull - 0.3, cut: false,
+      bg: beachBg,
+      draw: (t) => {
+        const back = K.pop(t, T.dont + 0.1, 0.5);
+        beachDraw(t, back, true);
+        K.burst(X(250), Y(-300), t, T.dont + 0.1, L(160), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("JUST A WHAT-IF!", t, T.dont, T.pull - 0.3);
+        K.label("Moon is staying!", X(250), Y(-300) + L(170), t, T.dont + 0.9, T.pull - 0.3, { size: K.P ? 64 : 52, color: K.C.WHITE });
+      } },
+    // 3. Moon's pull makes the bulge
+    { start: T.pull - 0.3, end: T.without - 0.15,
+      draw: (t) => {
+        R = L(190);
+        const ex = X(-130), ey = Y(40);
+        const mx = X(330), my = Y(-90);
+        const ang = Math.atan2(my - ey, mx - ex);
+        const bulge = 0.2 * ease(t, T.pull + 0.1, 1.2) * (1 + 0.04 * sin(t * 3));
+        // arrows
+        const a = ease(t, T.pull, 0.6);
+        for (const off of [-1, 0, 1]) {
+          const ox = -sin(ang) * off * R * 0.5, oy = cos(ang) * off * R * 0.5;
+          K.arrow(ex + cos(ang) * R * 1.45 + ox, ey + sin(ang) * R * 1.45 + oy, ex + cos(ang) * (R * 1.45 + (L(95)) * a) + ox, ey + sin(ang) * (R * 1.45 + L(95) * a) + oy, L(16), K.C.GOLD, a);
+        }
+        earthWithTide(ex, ey, R, ang, bulge, { spin: t * 0.2, mouth: t > T.bulge ? "wow" : "smile", blink: blink(t, 0.4), look: 1 });
+        K.moon(mx, my + 8 * K.u * sin(t * 1.6), L(95), K.pop(t, T.pull - 0.3, 0.4), { mouth: "smile", blink: blink(t, 1.1) });
+      },
+      ui: (t) => {
+        K.headline("THE MOON'S PULL", t, T.pull - 0.2, T.without - 0.2);
+        K.label("HIGH TIDE", X(-130), Y(40) + L(190) * 1.4 * (K.P ? 1.1 : 1), t, T.bulge, T.without - 0.2, { size: K.P ? 54 : 44, color: K.C.CYAN });
+      } },
+    // 4. no Moon: Sun still pulls, half as hard
+    { start: T.without - 0.15, end: T.tilt - 0.3,
+      draw: (t) => {
+        R = L(190);
+        const ex = X(60), ey = Y(70);
+        const sx = X(-300), sy = Y(-180);
+        const ang = Math.atan2(sy - ey, sx - ex);
+        // lingering moon ghost fades out
+        const ghost = 1 - K.clamp((t - T.without) / 0.5);
+        if (ghost > 0.01) { K.g.save(); K.g.globalAlpha *= ghost; K.moon(X(330), Y(-90), L(95) * (0.6 + 0.4 * ghost), 1, null); K.g.restore(); K.burst(X(330), Y(-90), t, T.without, L(110), "#FFF6C8"); }
+        K.sun(sx, sy, L(95) * K.pop(t, T.sun - 0.1, 0.5), t, K.pop(t, T.sun - 0.1, 0.5), { mouth: "grin", blink: blink(t) });
+        const bulge = (0.2 - 0.1 * ease(t, T.without, 0.9)) * (T.so > t ? 1 : 0.9 + 0.1 * ease(t, T.so, 1.0) * 0 ) ;
+        const small = 0.2 - 0.11 * ease(t, T.half - 0.5, 0.9);
+        const a = ease(t, T.sun, 0.6);
+        for (const off of [-1, 0, 1]) {
+          const ox = -sin(ang) * off * R * 0.5, oy = cos(ang) * off * R * 0.5;
+          const ln = L(55) * a;
+          K.arrow(ex + cos(ang) * R * 1.35 + ox, ey + sin(ang) * R * 1.35 + oy, ex + cos(ang) * (R * 1.35 + ln) + ox, ey + sin(ang) * (R * 1.35 + ln) + oy, L(10), K.C.ORANGE, a);
+        }
+        earthWithTide(ex, ey, R, ang, small, { spin: t * 0.2, mouth: t > T.half ? "grin" : "smile", blink: blink(t, 0.7), look: -1 });
+      },
+      ui: (t) => {
+        K.headline("ONLY THE SUN", t, T.without + 0.1, T.so + 0.2);
+        K.headline("SMALLER TIDES", t, T.so + 0.3, T.tilt - 0.35);
+        K.label("about half!", K.cx, K.P ? K.H * 0.18 + 40 : 200, t, T.half, T.tilt - 0.35, { size: K.P ? 60 : 50, color: K.C.ORANGE });
+      } },
+    // 5. Moon keeps the tilt steady
+    { start: T.tilt - 0.3, end: T.without2 - 0.1,
+      draw: (t) => {
+        R = L(190);
+        const ex = X(-60), ey = Y(40);
+        const a = ease(t, T.tilt - 0.1, 0.6);
+        tiltAxis(ex, ey, R, 23.5, a);
+        earthWithTide(ex, ey, R, 0, 0, { spin: t * 0.25, mouth: "smile", blink: blink(t, 0.3) });
+        K.moon(X(330), Y(-120), L(90), K.pop(t, T.tilt - 0.2, 0.4), { mouth: "smile", blink: blink(t, 1.3) });
+        // gentle "holding" lines from Moon to Earth
+        K.g.save(); K.g.globalAlpha *= 0.7; K.g.setLineDash([L(18), L(16)]); K.g.lineDashOffset = -t * 40;
+        K.g.strokeStyle = K.C.CYAN; K.g.lineWidth = L(8);
+        K.g.beginPath(); K.g.moveTo(X(330) - L(100), Y(-120) + L(40)); K.g.lineTo(ex + R * 1.1, ey - L(10)); K.g.stroke(); K.g.restore();
+      },
+      ui: (t) => K.headline("STEADY TILT", t, T.tilt - 0.1, T.without2 - 0.1) },
+    // 6. no Moon: tilt wobbles over a very long time
+    { start: T.without2 - 0.1, end: T.sci - 0.2, cut: false,
+      draw: (t) => {
+        R = L(190);
+        const ex = X(-60), ey = Y(40);
+        const m = 1 - K.clamp((t - T.without2) / 0.5);
+        if (m > 0.01) { K.g.save(); K.g.globalAlpha *= m; K.moon(X(330), Y(-120), L(90), 1, null); K.g.restore(); K.burst(X(330), Y(-120), t, T.without2, L(110), "#FFF6C8"); }
+        const w = K.clamp((t - T.wobble + 0.3) / 3.5);
+        const deg = 23.5 + 17 * sin(w * 2.6 * PI) * K.smoothstep(0, 0.15, w);
+        tiltAxis(ex, ey, R, deg, 1);
+        earthWithTide(ex, ey, R, 0, 0, { spin: t * 0.25, mouth: t > T.wobble ? "wow" : "smile", blink: blink(t, 0.3) });
+        // slow-time clock-ish dots: "very slow"
+        for (let i = 0; i < 3; i++) K.disc(X(280 + i * 46), Y(-60), L(12), withA(i, t));
+      },
+      ui: (t) => {
+        K.headline("A WOBBLY TILT", t, T.wobble - 0.2, T.sci - 0.2);
+        K.label("over millions of years", K.cx, K.P ? K.H * 0.18 + 40 : 200, t, T.wobble + 0.2, T.sci - 0.2, { size: K.P ? 54 : 44, color: K.C.CYAN });
+      } },
+    // 7. bonus + takeaway
+    { start: T.sci - 0.2, end: T.end,
+      draw: (t) => {
+        R = L(190);
+        const ex = X(-40), ey = Y(40);
+        const back = K.pop(t, T.last - 0.1, 0.5);
+        tiltAxis(ex, ey, R, 23.5, 1);
+        const ang = 0.15;
+        earthWithTide(ex, ey, R, ang, 0.2 * ease(t, T.last, 0.8), { spin: t * 0.25, mouth: t > T.last ? "grin" : "smile", blink: blink(t, 0.5) });
+        if (back > 0.01) K.moon(X(310), Y(-100) + 8 * K.u * sin(t * 1.5), L(90), back, { mouth: "grin", blink: blink(t, 1.2) });
+        K.burst(X(310), Y(-100), t, T.last, L(120), "#FFF6C8");
+        K.burst(ex, ey, t, T.maker, R * 1.1, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("OBLIQUITY", t, T.sci + 0.3, T.last - 0.1);
+        K.label("= Earth's tilt", K.cx, K.P ? K.H * 0.18 + 40 : 200, t, T.obl, T.last - 0.1, { size: K.P ? 56 : 46, color: K.C.WHITE });
+        K.headline("TIDE MAKER!", t, T.last + 0.2, T.end);
+      } },
+  ];
+  function withA(i, t) { return `rgba(255,255,255,${0.35 + 0.65 * K.bump((t * 0.8 + i * 0.33) % 1, 0, 1)})`; }
+  K.run(st, SCENES);
+</script></body></html>

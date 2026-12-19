@@ -1,0 +1,15 @@
+{
+  "id": "1012-the-sun-shine-without-burning-like-a",
+  "question": "How does the Sun shine without burning like a campfire?",
+  "gist": "The Sun is not burning like a fire: in its core, hydrogen atoms are squeezed together into helium by nuclear fusion, which releases far more energy than burning and needs no oxygen.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "safety": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing.",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.128
+}

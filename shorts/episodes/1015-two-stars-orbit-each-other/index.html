@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Can two stars orbit each other? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    guess: at("guess"), yes: at("yes"), meet: at("meet"), goldie: at("goldie"), blue: at("blue"),
+    pairs: at("pairs"), binary: at("binary"),
+    heres: at("here's"), neither: at("neither"), both: at("both"), balance: at("balance"),
+    heavier: at("heavier"), small: at("small"), lighter: at("lighter"), big: at("big"),
+    gravity: at("gravity"), pull: at("pull"), together: at("together"),
+    scientists: at("scientists"), barycenter: at("barycenter"),
+    they: at("they", 2), large: at("large"), galaxy: at("galaxy"), companion: at("companion"),
+    love: at("love"), company: at("company"),
+  };
+
+  const st = K.createEpisode({
+    id: "1015-two-stars-orbit-each-other", title: "Can two stars orbit each other?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [T.guess, "pop"], [T.yes, "chime"],
+      [T.meet, "whoosh"], [T.goldie, "pop"], [T.blue, "pop"],
+      [T.pairs, "whoosh"], [T.binary, "chime"],
+      [T.heres - 0.5, "riser"], [T.heres, "whoosh"], [T.balance, "pop"],
+      [T.heavier, "whoosh"], [T.small, "pop"], [T.big, "pop"],
+      [T.gravity, "whoosh"], [T.pull, "pop"], [T.together, "chime"],
+      [T.scientists, "whoosh"], [T.barycenter, "stamp"],
+      [T.they, "whoosh"], [T.galaxy, "pop"], [T.companion, "chime"],
+      [T.love, "pop"], [T.company, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const BX = () => K.cx, BY = () => Y(K.P ? 30 : 10);
+  const DIST = () => L(K.P ? 540 : 470);          // distance between the two stars
+  // Both stars circle one balance point. Goldie is twice as heavy as Blue, so she sits closer to it.
+  const theta = (t) => 0.3 * t + 0.6 * max(0, t - T.yes);
+  const R1 = () => L(118), R2 = () => L(78);
+  const pos = (t, d, bx, by, th = theta(t)) => ({
+    g: [bx + cos(th) * d / 3, by + sin(th) * d / 3],
+    b: [bx - cos(th) * d * 2 / 3, by - sin(th) * d * 2 / 3],
+  });
+
+  // ── Local characters ──────────────────────────────────────────────────────
+  function goldie(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", look = 0, lookY = 0, blink = blinkAt(t, 0.3) } = o;
+    if (k <= 0.01) return;
+    K.sun(x, y, R, t, k, { mouth, blink, look, lookY });
+  }
+  function blue(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", look = 0, lookY = 0, blink = blinkAt(t, 1.5) } = o;
+    if (k <= 0.01) return;
+    K.glow(x, y, R * 2.4 * k, "#7FC4FF", 0.5);
+    for (let i = 0; i < 10; i++) {
+      const a = i * K.TAU / 10 + t * 0.4;
+      K.g.save(); K.g.translate(x, y); K.g.rotate(a);
+      K.g.fillStyle = "#9BD6FF"; K.g.beginPath();
+      K.g.moveTo(R * k * 1.05, -R * k * 0.12); K.g.lineTo(R * k * 1.38, 0); K.g.lineTo(R * k * 1.05, R * k * 0.12);
+      K.g.closePath(); K.g.fill(); K.g.restore();
+    }
+    K.body(x, y, R * k, { fill: "#6FB6FF", rim: "#2E7FD6", faceOn: true, faceOpts: { mouth, blink, look, lookY } });
+  }
+  function stars2(t, pr, o = {}) {
+    const { k1 = 1, k2 = 1, m1 = "smile", m2 = "smile", sc = 1 } = o;
+    const [gx, gy] = pr.g, [bx, by] = pr.b;
+    blue(bx, by, R2() * sc, t, { k: k2, mouth: m2, look: (gx - bx) / DIST() * 0.9, lookY: (gy - by) / DIST() * 0.9 });
+    goldie(gx, gy, R1() * sc, t, { k: k1, mouth: m1, look: (bx - gx) / DIST() * 0.9, lookY: (by - gy) / DIST() * 0.9 });
+  }
+  const ring = (x, y, r, color, alpha, t, w = 6) => {
+    const pts = Array.from({ length: 73 }, (_, i) => { const a = (i / 72) * K.TAU; return [x + cos(a) * r, y + sin(a) * r]; });
+    K.flowLine(pts, t, color, alpha, w);
+  };
+  const rng = K.createRng("stars-1015");
+  const PAIRS = Array.from({ length: 11 }, () => [rng(), rng(), rng(), rng()]);
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: quick guess, can two stars circle each other? Yes!
+    {
+      start: 0, end: T.meet,
+      draw: (t) => {
+        const pr = pos(t, DIST() * 0.95, BX(), BY());
+        const wowing = t < T.yes;
+        stars2(t, pr, { k1: K.pop(t, 0.15, 0.5), k2: K.pop(t, 0.35, 0.5), m1: wowing ? "wow" : "grin", m2: wowing ? "wow" : "grin" });
+        K.burst(BX(), BY(), t, T.yes, L(330), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("QUICK GUESS!", t, 0.3, T.yes);
+        K.headline("YES, THEY CAN!", t, T.yes, T.meet);
+        for (const [dx, dy, d] of [[-330, -230, 0], [330, 260, 0.25]]) {
+          if (t < T.yes) K.label("?", X(dx), Y(dy), t, T.guess + d, T.yes, { size: 120 * K.S, color: K.C.CYAN });
+        }
+      },
+    },
+    // 2 · Meet Goldie and Blue
+    {
+      start: T.meet, end: T.pairs,
+      draw: (t) => {
+        const hop1 = K.bump(t, T.goldie, 0.45) * L(36), hop2 = K.bump(t, T.blue, 0.45) * L(36);
+        const gx = X(K.P ? -150 : -230), bx = X(K.P ? 190 : 240), y = Y(K.P ? 0 : -10);
+        blue(bx, y - hop2, R2() * 1.35, t, { k: K.pop(t, T.blue - 0.3, 0.45), mouth: "grin", look: -0.6 });
+        goldie(gx, y - hop1, R1() * 1.35, t, { k: K.pop(t, T.meet, 0.5), mouth: "grin", look: 0.6 });
+        for (let i = 0; i < 6; i++) {
+          const a = i * 1.1 + t * 0.4;
+          K.sparkle(K.cx + cos(a) * L(430), y + sin(a) * L(330), L(16) * K.pop(t, T.goldie + i * 0.08, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("MEET THE STARS!", t, T.meet + 0.05, T.pairs);
+        K.label("GOLDIE", X(K.P ? -150 : -230), Y(K.P ? 250 : 260), t, T.goldie, T.pairs, { size: 62 * K.S, color: K.C.GOLD });
+        K.label("BLUE", X(K.P ? 190 : 240), Y(K.P ? 250 : 260), t, T.blue, T.pairs, { size: 62 * K.S, color: K.C.SKY });
+      },
+    },
+    // 3 · Binary stars: they circle each other
+    {
+      start: T.pairs, end: T.heres,
+      draw: (t) => {
+        const pr = pos(t, DIST(), BX(), BY());
+        // soft "twin" link between them
+        K.flowLine([pr.g, pr.b], t, "#FFF6C8", 0.5 * K.smoothstep(T.pairs, T.pairs + 0.4, t), 6);
+        stars2(t, pr, { k1: 1, k2: 1, m1: t < T.binary ? "smile" : "grin", m2: t < T.binary ? "smile" : "grin" });
+        K.burst(BX(), BY(), t, T.binary, L(300), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("A PAIR OF STARS", t, T.pairs + 0.05, T.binary);
+        K.headline("BINARY STARS", t, T.binary, T.heres, K.C.CYAN);
+      },
+    },
+    // 4 · Neither star sits still: both swing around a shared balance point
+    {
+      start: T.heres, end: T.heavier,
+      draw: (t) => {
+        const d = DIST();
+        const pr = pos(t, d, BX(), BY());
+        const kk = K.smoothstep(T.both - 0.2, T.balance + 0.2, t);
+        ring(BX(), BY(), d / 3, "#FFE9A8", 0.4 * kk, t * 0.6);
+        ring(BX(), BY(), d * 2 / 3, "#BDEBFF", 0.4 * kk, t * 0.6);
+        K.flowLine([pr.g, pr.b], t, "#FFFFFF", 0.35 * kk, 5);
+        stars2(t, pr, { m1: t < T.balance ? "wow" : "smile", m2: t < T.balance ? "wow" : "smile" });
+        // balance point: a little pivot dot with a ring
+        const bk = K.pop(t, T.balance - 0.1, 0.4);
+        K.disc(BX(), BY(), L(20) * bk, K.C.WHITE);
+        K.disc(BX(), BY(), L(10) * bk, K.C.CORAL);
+        K.burst(BX(), BY(), t, T.balance, L(120), "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("NEITHER SITS STILL", t, T.heres, T.both);
+        K.headline("SHARED BALANCE POINT", t, T.both, T.heavier, K.C.CYAN, K.P ? 70 : 72);
+      },
+    },
+    // 5 · Heavier star: small circle. Lighter star: big circle.
+    {
+      start: T.heavier, end: T.gravity,
+      draw: (t) => {
+        const d = DIST() * (K.P ? 0.92 : 1);
+        const pr = pos(t, d, BX(), BY());
+        const p1 = K.smoothstep(T.heavier, T.small + 0.5, t), p2 = K.smoothstep(T.lighter, T.big + 0.5, t);
+        ring(BX(), BY(), d / 3, K.C.GOLD, 0.95 * p1, t * 0.6, 10);
+        ring(BX(), BY(), d * 2 / 3, K.C.SKY, 0.95 * p2, t * 0.6, 10);
+        K.disc(BX(), BY(), L(14), K.C.CORAL);
+        stars2(t, pr, { m1: t < T.lighter ? "grin" : "smile", m2: t < T.big ? "smile" : "grin", sc: 1 });
+      },
+      ui: (t) => {
+        K.headline("HEAVY: SMALL CIRCLE", t, T.heavier, T.lighter, K.C.GOLD, K.P ? 70 : 72);
+        K.headline("LIGHT: BIG CIRCLE", t, T.lighter, T.gravity, K.C.SKY, K.P ? 76 : 76);
+      },
+    },
+    // 6 · Gravity: the invisible pull that keeps them together
+    {
+      start: T.gravity, end: T.scientists,
+      draw: (t) => {
+        const d = DIST();
+        const pr = pos(t, d, BX(), BY());
+        const [gx, gy] = pr.g, [bx, by] = pr.b;
+        const ak = K.smoothstep(T.pull - 0.2, T.pull + 0.3, t);
+        const ux = (bx - gx) / d, uy = (by - gy) / d;
+        // pull arrows: each star is tugged toward the other
+        K.arrow(gx + ux * R1() * 1.5, gy + uy * R1() * 1.5, gx + ux * (R1() * 1.5 + L(120)), gy + uy * (R1() * 1.5 + L(120)), L(16), K.C.PINK, ak);
+        K.arrow(bx - ux * R2() * 1.5, by - uy * R2() * 1.5, bx - ux * (R2() * 1.5 + L(120)), by - uy * (R2() * 1.5 + L(120)), L(16), K.C.PINK, ak);
+        K.flowLine([[gx, gy], [bx, by]], t, "#FFF6C8", 0.7 * ak, 8);
+        stars2(t, pr, { m1: "smile", m2: "smile" });
+        K.burst(BX(), BY(), t, T.together, L(260), K.C.PINK);
+      },
+      ui: (t) => {
+        K.headline("GRAVITY", t, T.gravity, T.together, K.C.PINK);
+        K.headline("KEEPS THEM TOGETHER", t, T.together, T.scientists, K.C.CYAN, K.P ? 64 : 70);
+      },
+    },
+    // 7 · The barycenter
+    {
+      start: T.scientists, end: T.they,
+      draw: (t) => {
+        const d = DIST() * 0.8;
+        const pr = pos(t, d, BX(), BY());
+        ring(BX(), BY(), d / 3, "#FFE9A8", 0.4, t * 0.6);
+        ring(BX(), BY(), d * 2 / 3, "#BDEBFF", 0.4, t * 0.6);
+        stars2(t, pr, { m1: "grin", m2: "grin", sc: 0.8 });
+        const bk = K.pop(t, T.barycenter - 0.15, 0.4);
+        K.glow(BX(), BY(), L(110) * bk, "#FFFFFF", 0.5);
+        K.disc(BX(), BY(), L(22) * bk, K.C.WHITE);
+        K.disc(BX(), BY(), L(12) * bk, K.C.CORAL);
+        K.burst(BX(), BY(), t, T.barycenter, L(200), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("THE BARYCENTER", t, T.scientists + 0.1, T.they, K.C.CYAN);
+        K.label("BALANCE POINT", BX(), Y(K.P ? 300 : 250), t, T.barycenter + 0.3, T.they, { size: 54 * K.S, color: K.C.WHITE });
+      },
+    },
+    // 8 · Many stars have a companion; stars love company
+    {
+      start: T.they, end: T.end + 1,
+      draw: (t) => {
+        // little pairs scattered across the sky, each orbiting its own balance point
+        PAIRS.forEach(([a, b, c, d], i) => {
+          const px = K.cx + (a - 0.5) * L(K.P ? 880 : 1500);
+          const py = Y(-330) + b * L(K.P ? 700 : 600);
+          const r = L(30 + 22 * c), th = t * (0.9 + c * 0.7) + d * 6;
+          const k = K.pop(t, T.large + 0.05 + i * 0.16, 0.35);
+          if (k <= 0.02) return;
+          K.glow(px, py, r * 2.2 * k, "#FFF6C8", 0.25);
+          K.disc(px + cos(th) * r * 0.55, py + sin(th) * r * 0.55, r * 0.5 * k, "#FFD84D");
+          K.disc(px - cos(th) * r * 1.0, py - sin(th) * r * 1.0, r * 0.38 * k, "#7FC4FF");
+        });
+        // our pair, bright in the middle
+        const pr = pos(t, DIST() * 0.6, BX(), BY() + L(K.P ? 60 : 0));
+        const k = 1 - K.smoothstep(T.large, T.large + 0.4, t) * 0.0;
+        stars2(t, pr, { sc: 0.62 * k, m1: t < T.love ? "smile" : "grin", m2: t < T.love ? "smile" : "grin" });
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.26 + t * 0.5;
+          if (t > T.love) K.sparkle(BX() + cos(a) * L(300), BY() + sin(a) * L(230), L(16) * K.pop(t, T.love + i * 0.08, 0.3), "#FFC6E0");
+        }
+        K.burst(BX(), BY(), t, T.company, L(300), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("MANY STARS HAVE A PARTNER", t, T.they, T.love, K.C.GOLD, K.P ? 64 : 70);
+        K.headline("STARS LOVE COMPANY!", t, T.love, T.end + 1, K.C.PINK, K.P ? 76 : 78);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

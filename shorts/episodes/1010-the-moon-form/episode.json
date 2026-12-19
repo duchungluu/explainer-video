@@ -1,0 +1,14 @@
+{
+  "id": "1010-the-moon-form",
+  "question": "How did the Moon form?",
+  "gist": "The leading idea is that a Mars-sized object crashed into the young Earth about 4.5 billion years ago, and the debris thrown into orbit clumped together to form the Moon.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.08
+}

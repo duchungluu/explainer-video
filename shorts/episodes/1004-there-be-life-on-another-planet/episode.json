@@ -1,0 +1,14 @@
+{
+  "id": "1004-there-be-life-on-another-planet",
+  "question": "Could there be life on another planet?",
+  "gist": "We don't know yet; there are billions of planets, some in the right zone for liquid water, but so far no life has been found beyond Earth.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.2
+}

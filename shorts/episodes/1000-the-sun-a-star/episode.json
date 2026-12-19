@@ -1,0 +1,14 @@
+{
+  "id": "1000-the-sun-a-star",
+  "question": "Is the Sun a star?",
+  "gist": "Yes, the Sun is a star, a giant ball of hot glowing gas that looks big and bright only because it is much closer to us than other stars.",
+  "age": "4-6",
+  "category": "space",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.68
+}

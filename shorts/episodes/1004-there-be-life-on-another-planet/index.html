@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Could there be life on another planet? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, sqrt } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  const T = {
+    hook: 0,
+    ask: at("is", 2),            // "Is anyone else out there?"
+    bill: at("our"),             // "Our galaxy has billions of planets."
+    zone: at("some"),            // "Some circle their stars ..."
+    right: at("just"),           // "just the right distance"
+    hot: at("hot"), cold: at("cold"),
+    water: at("so"),             // "so water can stay liquid, like oceans and rain."
+    life: at("every"),           // "Every living thing we know needs liquid water."
+    scope: at("so", 2),          // "So telescopes search those planets for clues."
+    far: at("but"),              // "But so far, we have found life only on Earth."
+    name: at("astronomers"),     // "Astronomers call that sweet spot the habitable zone."
+    end0: at("the", 3),          // "The biggest discovery is still waiting!"
+    end: 0,
+  };
+
+  const st = K.createEpisode({ id: "1004-there-be-life-on-another-planet", title: "Could there be life on another planet?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [at("secret"), "pop"], [at("yet") + 0.2, "riser"],
+      [T.ask, "whoosh"], [at("there"), "pop"],
+      [T.bill, "whoosh"], [at("billions"), "chime"],
+      [T.zone, "whoosh"], [at("right"), "pop"], [T.hot, "pop"], [T.cold, "pop"],
+      [T.water, "whoosh"], [at("oceans"), "pop"], [at("rain"), "pop"],
+      [T.life, "whoosh"], [at("liquid", 2), "pop"],
+      [T.scope, "whoosh"], [at("clues"), "pop"],
+      [T.far, "whoosh"], [at("earth"), "chime"],
+      [T.name, "whoosh"], [at("habitable"), "pop"],
+      [T.end0, "whoosh"], [at("waiting"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+  const rng = K.createRng("life-elsewhere");
+
+  // ── Shared drawing helpers ────────────────────────────────────────────────
+  const blinkAt = (t) => K.bump(t % 3.4, 3.1, 0.18);
+  const bob = (t, a = 10, sp = 1.6, ph = 0) => sin(t * sp + ph) * a * K.u;
+  const R0 = () => 190 * K.u * K.S;               // hero size
+  const earth = (x, y, R, t, mouth, extra = {}) =>
+    K.body(x, y, R, { spin: t * 0.25, faceOn: true, faceOpts: { mouth, blink: blinkAt(t), look: extra.look || 0 }, ...extra });
+  const ball = (x, y, R, fill, rim, mouth, t, face = true, alpha = 1) =>
+    K.body(x, y, R, { fill, rim, faceOn: face, alpha, faceOpts: { mouth, blink: blinkAt(t) } });
+  function drop(x, y, R, t, mouth = "smile") {
+    const g = K.g;
+    g.save();
+    g.fillStyle = "#4FC3F7"; g.strokeStyle = "#1A6BAE"; g.lineWidth = max(3, R * 0.05);
+    g.beginPath();
+    g.moveTo(x, y - R * 1.95);
+    g.lineTo(x + R * 0.88, y - R * 0.45);
+    g.arc(x, y, R, -0.52, PI + 0.52, false);
+    g.lineTo(x, y - R * 1.95);
+    g.closePath();
+    g.fill(); g.stroke();
+    K.glow(x - R * 0.3, y - R * 0.3, R * 0.6, "#FFFFFF", 0.3);
+    g.restore();
+    K.face(x, y + R * 0.1, R / 200, { mouth, blink: blinkAt(t) });
+  }
+  function sprout(x, y, s, t) {
+    const g = K.g, sw = sin(t * 2) * 0.06;
+    g.save(); g.translate(x, y); g.rotate(sw);
+    g.strokeStyle = "#3C9A5A"; g.lineWidth = 12 * s; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -110 * s); g.stroke();
+    K.ellipse(-42 * s, -118 * s, 46 * s, 22 * s, "#5CD67A", -0.5);
+    K.ellipse(42 * s, -128 * s, 46 * s, 22 * s, "#7BE08F", 0.5);
+    g.restore();
+    K.ellipse(x, y + 8 * s, 55 * s, 16 * s, "#8B5E3C");
+  }
+  function fish(x, y, s, t) {
+    const g = K.g, w = sin(t * 5) * 0.15;
+    g.save(); g.translate(x, y);
+    g.fillStyle = C.ORANGE;
+    g.beginPath(); g.moveTo(-40 * s, 0); g.lineTo(-85 * s, -32 * s + w * 40 * s); g.lineTo(-85 * s, 32 * s + w * 40 * s); g.closePath(); g.fill();
+    K.ellipse(0, 0, 58 * s, 38 * s, C.ORANGE);
+    K.ellipse(8 * s, -10 * s, 30 * s, 12 * s, "#FFD28A");
+    K.disc(26 * s, -8 * s, 9 * s, C.WHITE); K.disc(28 * s, -8 * s, 5 * s, C.INK);
+    g.restore();
+  }
+  function heat(x, y, R, t) {
+    const g = K.g;
+    g.save(); g.strokeStyle = "rgba(255,200,90,0.8)"; g.lineWidth = 7 * K.u; g.lineCap = "round";
+    for (let i = -1; i <= 1; i++) {
+      g.beginPath();
+      for (let k = 0; k <= 10; k++) { const q = k / 10; g.lineTo(x + i * R * 0.6 + sin(q * 9 + t * 5 + i) * 7 * K.u, y - R * 1.15 - q * R * 0.6); }
+      g.stroke();
+    }
+    g.restore();
+  }
+  function snow(x, y, R, t) {
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.1 + t * 0.6, d = R * (1.25 + 0.15 * sin(t * 2 + i));
+      K.sparkle(x + cos(a) * d, y + sin(a) * d * 0.9, 16 * K.u, "#E8FBFF");
+    }
+  }
+  function telescope(x, y, s, ang, t) {
+    const g = K.g;
+    g.save();
+    g.strokeStyle = "#6D5A8C"; g.lineWidth = 16 * s; g.lineCap = "round";
+    for (const dx of [-90, 0, 90]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx * s, y + 170 * s); g.stroke(); }
+    g.translate(x, y); g.rotate(ang);
+    K.roundRect(-30 * s, -34 * s, 330 * s, 68 * s, 24 * s, "#4A6FE3", C.INK, 6 * s);
+    K.roundRect(-70 * s, -24 * s, 90 * s, 48 * s, 14 * s, "#7B4FC9", C.INK, 6 * s);
+    K.roundRect(280 * s, -46 * s, 60 * s, 92 * s, 18 * s, "#FFD349", C.INK, 6 * s);
+    g.restore();
+    K.disc(x, y, 26 * s, "#FFD349");
+  }
+  const spark = (x, y, r, t, ph = 0) => K.sparkle(x, y, r * (0.7 + 0.3 * sin(t * 4 + ph)));
+
+  // ── Scene A: hook + ask ───────────────────────────────────────────────────
+  function sceneA(t) {
+    const g = K.g, R = R0(), s = K.pop(t, 0.1, 0.6);
+    const mouth = t < at("yet") ? "smile" : t < T.ask ? "wow" : "worry";
+    const x = K.cx, y = K.cy + bob(t);
+    // twinkling background sparkles that make it feel like a secret
+    for (let i = 0; i < 9; i++) {
+      const a = i * 0.7 + 0.4, d = R * (1.7 + 0.35 * (i % 3));
+      spark(x + cos(a * 1.9) * d * (K.P ? 0.85 : 1.8), y + sin(a * 1.9) * d * 0.85, 20 * K.u, t, i);
+    }
+    // the "secret" box: a closed mystery glow behind the planet
+    K.glow(x, y, R * 2.6, C.PURPLE, 0.35 * smoothstep(1, 2.5, t));
+    const look = t > T.ask ? sin((t - T.ask) * 1.6) * 1.1 : 0;
+    earth(x, y, R * s, t, mouth, { look });
+    // after the question: little question-bubbles of distant worlds appear around Earth
+    for (let i = 0; i < 4; i++) {
+      const t0 = at("out") + i * 0.18, a = -2.3 + i * 0.95, d = R * 1.85;
+      const k = K.pop(t, t0, 0.4);
+      if (t < t0) continue;
+      const px = x + cos(a) * d * (K.P ? 0.95 : 2.0), py = y + sin(a) * d * 0.9 + bob(t, 8, 2, i);
+      ball(px, py, 54 * K.u * k, ["#B58CFF", "#FF9E7A", "#6FE3D0", "#FFD349"][i], "#3A2F6E", "smile", t, false);
+    }
+  }
+  function uiA(t) {
+    K.headline("A SPACE SECRET", t, 0.3, T.ask - 0.1);
+    K.headline("ANYONE OUT THERE?", t, T.ask + 0.1, T.bill - 0.1, C.CYAN, K.P ? 80 : 74);
+  }
+
+  // ── Scene B: billions of planets in the galaxy ────────────────────────────
+  const GAL = Array.from({ length: 260 }, (_, i) => {
+    const r = sqrt(rng()), arm = i % 2;
+    return { r, a: r * 5.2 + arm * PI + (rng() - 0.5) * 0.7, z: 0.4 + rng() * 0.8 };
+  });
+  const PCOL = ["#B58CFF", "#FF9E7A", "#6FE3D0", "#FFD349", "#7FB6FF", "#FF7FB0", "#9BEA8F"];
+  const PLAN = Array.from({ length: 40 }, (_, i) => {
+    const r = 0.1 + 0.85 * sqrt(rng());
+    return { r, a: r * 5.2 + (i % 2) * PI + (rng() - 0.5) * 0.9, c: PCOL[i % PCOL.length], s: 0.7 + rng() * 0.9 };
+  });
+  function sceneB(t) {
+    const Rg = (K.P ? 470 : 560) * K.u, rot = t * 0.12;
+    const pt = (r, a) => [K.cx + cos(a + rot) * r * Rg, K.cy + sin(a + rot) * r * Rg * 0.5];
+    K.glow(K.cx, K.cy, Rg * 1.1, C.PURPLE, 0.45 * K.pop(t, T.bill, 0.5));
+    K.glow(K.cx, K.cy, Rg * 0.35, "#FFE9A8", 0.55 * K.pop(t, T.bill, 0.5));
+    for (const p of GAL) { const [x, y] = pt(p.r, p.a); K.disc(x, y, 4.5 * K.u * p.z, "rgba(235,245,255,0.8)"); }
+    const b0 = at("billions");
+    PLAN.forEach((p, i) => {
+      const k = K.pop(t, b0 - 0.2 + i * 0.035, 0.35);
+      if (t < b0 - 0.2 + i * 0.035) return;
+      const [x, y] = pt(p.r, p.a);
+      K.body(x, y, 13 * K.u * p.s * k, { fill: p.c, rim: "#2A2158" });
+    });
+    // our little Earth, peeking in
+    const [ex, ey] = pt(0.62, 0.9);
+    const k = K.pop(t, T.bill + 0.3, 0.5);
+    K.glow(ex, ey, 70 * K.u, "#9EE7FF", 0.5 * k);
+    earth(ex, ey, 40 * K.u * k, t, "wow");
+  }
+  const uiB = (t) => K.headline("BILLIONS OF PLANETS", t, T.bill + 0.2, T.zone - 0.1, C.GOLD, K.P ? 78 : 74);
+
+  // ── Scene C/H: the habitable zone ─────────────────────────────────────────
+  function zoneLayout() {
+    const W = K.W;
+    return { xs: W * 0.09, x1: W * (K.P ? 0.36 : 0.32), x2: W * (K.P ? 0.62 : 0.56), x3: W * (K.P ? 0.88 : 0.82), y: K.cy + 40 * K.u };
+  }
+  function drawZone(t, t0, glowK) {
+    const g = K.g, L = zoneLayout(), s = K.u * K.S, Rp = 74 * K.u;
+    const starK = K.pop(t, t0, 0.6);
+    // the green "just right" band
+    const bandA = glowK * 0.9;
+    if (bandA > 0.01) {
+      const d = (L.x2 - L.xs), w = 150 * K.u + 12 * K.u * sin(t * 3);
+      g.save(); g.lineCap = "butt"; g.lineWidth = w; g.strokeStyle = withAlpha("#5CD67A", 0.32 * bandA);
+      const ha = Math.asin(min(0.9, 250 * K.u / (d + w / 2)));
+      g.beginPath(); g.arc(L.xs, L.y, d, -ha, ha); g.stroke();
+      g.lineWidth = 6 * K.u; g.strokeStyle = withAlpha("#9BEA8F", 0.8 * bandA);
+      g.beginPath(); g.arc(L.xs, L.y, d - w / 2, -ha, ha); g.stroke();
+      g.beginPath(); g.arc(L.xs, L.y, d + w / 2, -ha, ha); g.stroke();
+      g.restore();
+    }
+    // dotted orbit lines
+    g.save(); g.strokeStyle = "rgba(255,255,255,0.28)"; g.lineWidth = 3 * K.u; g.setLineDash([10 * K.u, 14 * K.u]);
+    for (const x of [L.x1, L.x2, L.x3]) { const ha = Math.asin(min(0.9, 250 * K.u / (x - L.xs))); g.beginPath(); g.arc(L.xs, L.y, x - L.xs, -ha, ha); g.stroke(); }
+    g.restore();
+    K.sun(L.xs, L.y, 92 * K.u * starK, t, 1, { mouth: "smile" });
+    const pk = (t1) => K.pop(t, t1, 0.5);
+    const kH = pk(T.zone + 0.5), kM = pk(T.zone + 0.9), kC = pk(T.zone + 1.3);
+    const bonusHot = glowK < 0.5 ? K.smoothstep(T.hot - 0.2, T.hot + 0.2, t) : 1;
+    const hotFill = lerpC("#FFB13C", "#FF5A3C", bonusHot);
+    if (kH > 0.01) { ball(L.x1, L.y + bob(t, 6, 2), Rp * kH, hotFill, "#A8301F", t > T.hot ? "worry" : "smile", t); if (t > T.hot - 0.1) heat(L.x1, L.y, Rp, t); }
+    if (kM > 0.01) {
+      const lit = glowK;
+      if (lit > 0.01) K.glow(L.x2, L.y, Rp * 2.2, "#9BEA8F", 0.5 * lit);
+      earth(L.x2, L.y + bob(t, 6, 2, 1), Rp * kM * 1.12, t, t > T.right ? "grin" : "smile");
+      if (lit > 0.5) { spark(L.x2 + Rp * 1.3, L.y - Rp * 1.2, 22 * K.u, t, 0); spark(L.x2 - Rp * 1.4, L.y - Rp * 0.9, 16 * K.u, t, 2); }
+    }
+    if (kC > 0.01) { ball(L.x3, L.y + bob(t, 6, 2, 2), Rp * kC, "#CDEFFF", "#5E8FB5", t > T.cold ? "worry" : "smile", t); if (t > T.cold - 0.1) snow(L.x3, L.y, Rp, t); }
+  }
+  function lerpC(a, b, k) { return K.lerpColor(a, b, k); }
+  const sceneC = (t) => drawZone(t, T.zone, smoothstep(T.right, T.right + 0.4, t));
+  function uiC(t) {
+    const L = zoneLayout(), Rp = 74 * K.u;
+    K.headline("JUST THE RIGHT SPOT", t, T.right - 0.1, T.water - 0.1, C.GOLD, K.P ? 72 : 70);
+    K.label("TOO HOT", L.x1, L.y + Rp * 1.9, t, T.hot, T.water - 0.1, { size: 46, color: "#FFB13C" });
+    K.label("TOO COLD", L.x3 - (K.P ? 20 : 0), L.y + Rp * 1.9, t, T.cold, T.water - 0.1, { size: 46, color: "#9FE8FF" });
+  }
+  const sceneH = (t) => drawZone(t, T.name - 3, smoothstep(T.name, T.name + 0.3, t) * 1);
+  function uiH(t) {
+    const L = zoneLayout();
+    K.headline("HABITABLE ZONE", t, T.name + 0.6, T.end0 - 0.1, C.LEMON);
+    K.label("LIQUID WATER", L.x2, L.y - 74 * K.u * 2.1, t, T.name + 1.4, T.end0 - 0.1, { size: 44, color: C.CYAN });
+  }
+
+  // ── Scene D: liquid water, oceans and rain ────────────────────────────────
+  function sceneD(t) {
+    const g = K.g, R = R0() * 1.0, x = K.cx, y = K.cy + 70 * K.u;
+    earth(x, y + bob(t, 8, 1.4), R, t, "grin");
+    const dk = K.pop(t, at("water"), 0.5);
+    if (dk > 0.01) drop(x + R * (K.P ? 1.25 : 1.6), y - R * 0.5 + bob(t, 8, 2), 52 * K.u * dk, t, "smile");
+    // rain clouds
+    const cl = K.pop(t, at("oceans"), 0.5);
+    for (const [dx, dy, r] of [[-0.9, -1.7, 90], [0.2, -1.95, 110], [1.0, -1.6, 80]]) K.cloud(x + dx * R, y + dy * R * 0.95, r * K.u * cl, "#FFFFFF", 0.96);
+    // raindrops
+    for (let i = 0; i < 14; i++) {
+      const ph = (t * 0.9 + i * 0.37) % 1, dx = (((i * 0.61) % 1) - 0.5) * 2.4;
+      const a = t > at("rain") - 0.3 ? 1 : 0;
+      if (!a) continue;
+      K.ellipse(x + dx * R * 0.9, y - R * 1.5 + ph * R * 1.7, 6 * K.u, 12 * K.u, "#7ED8FF");
+    }
+    // ocean waves on the planet's side
+    const ok = K.pop(t, at("oceans"), 0.4);
+    if (ok > 0.01) for (let i = 0; i < 3; i++) K.sparkle(x - R * 1.35 + i * 0, y + R * (0.1 + i * 0.35) + bob(t, 6, 3, i), 16 * K.u * ok, "#C8F4FF");
+  }
+  const uiD = (t) => K.headline("OCEANS AND RAIN", t, T.water + 0.2, T.life - 0.1, C.CYAN, K.P ? 80 : 74);
+
+  // ── Scene E: all life needs liquid water ──────────────────────────────────
+  function sceneE(t) {
+    const R = 125 * K.u * (K.P ? 1.15 : 1.1), x = K.cx, y = K.cy + 90 * K.u;
+    const k = K.pop(t, T.life, 0.5), sep = (K.P ? 300 : 440) * K.u;
+    K.glow(x, y, R * 2.6, "#4FC3F7", 0.35);
+    drop(x, y + bob(t, 8, 1.8), R * k, t, t > at("water", 2) - 0.5 ? "grin" : "smile");
+    const kS = K.pop(t, at("living"), 0.5), kF = K.pop(t, at("thing"), 0.5);
+    if (kS > 0.01) sprout(x - sep, y + 130 * K.u, 1.5 * K.u * kS, t);
+    if (kF > 0.01) fish(x + sep, y + 70 * K.u + bob(t, 14, 2.4), 1.35 * K.u * kF, t);
+    // little sparkle trails of water going to each
+    const f = K.clamp((t - at("needs")) / 1.2);
+    if (f > 0) for (let i = 0; i < 5; i++) {
+      const q = (f * 1.0 + i * 0.12) % 1;
+      K.disc(lerp(x - R * 0.9, x - sep + 10 * K.u, q), lerp(y, y + 60 * K.u, q) - sin(q * PI) * 40 * K.u, 7 * K.u, "#7ED8FF");
+      K.disc(lerp(x + R * 0.9, x + sep - 40 * K.u, q), lerp(y, y + 40 * K.u, q) - sin(q * PI) * 40 * K.u, 7 * K.u, "#7ED8FF");
+    }
+  }
+  const uiE = (t) => K.headline("LIFE NEEDS WATER", t, T.life + 0.2, T.scope - 0.1, C.CYAN, K.P ? 80 : 74);
+
+  // ── Scene F: telescopes search ────────────────────────────────────────────
+  const FP = [[0.2, -0.95, "#B58CFF"], [0.62, -0.42, "#FF9E7A"], [0.32, 0.05, "#6FE3D0"]];
+  function sceneF(t) {
+    const g = K.g, s = K.u * K.S * (K.P ? 1.25 : 1), bx = K.cx - (K.P ? 280 : 560) * K.u, by = K.cy + 190 * K.u;
+    const ang = -0.95 + 0.18 * sin(t * 1.5);
+    // scanning beam
+    g.save(); g.translate(bx, by); g.rotate(ang);
+    const grd = g.createLinearGradient(0, 0, 900 * K.u, 0);
+    grd.addColorStop(0, "rgba(255,246,200,0.5)"); grd.addColorStop(1, "rgba(255,246,200,0)");
+    g.fillStyle = grd; g.beginPath(); g.moveTo(300 * s, -30 * s); g.lineTo(1100 * K.u, -240 * K.u); g.lineTo(1100 * K.u, 240 * K.u); g.lineTo(300 * s, 30 * s); g.closePath(); g.fill();
+    g.restore();
+    FP.forEach(([fx, fy, col], i) => {
+      const k = K.pop(t, T.scope + 0.4 + i * 0.35, 0.5);
+      const px = K.cx + (K.P ? 60 + fx * 360 : 120 + fx * 640) * K.u, py = K.cy + fy * 330 * K.u * (K.P ? 1.1 : 0.8);
+      ball(px, py + bob(t, 6, 2, i), 58 * K.u * k, col, "#3A2F6E", "smile", t, false);
+      if (t > T.scope + 0.7 + i * 0.35) spark(px + 70 * K.u, py - 60 * K.u, 20 * K.u, t, i);
+    });
+    telescope(bx, by, s, ang, t);
+  }
+  const uiF = (t) => K.headline("SEARCHING FOR CLUES", t, T.scope + 0.2, T.far - 0.1, C.GOLD, K.P ? 72 : 72);
+
+  // ── Scene G: so far, life only on Earth ───────────────────────────────────
+  function sceneG(t) {
+    const R = R0() * 1.05, x = K.cx, y = K.cy + 60 * K.u;
+    const k = K.pop(t, T.far, 0.5), lit = smoothstep(at("earth") - 0.2, at("earth") + 0.3, t);
+    K.glow(x, y, R * 2.4, "#9BEA8F", 0.45 * lit);
+    earth(x, y + bob(t, 8, 1.4), R * k, t, lit > 0.5 ? "grin" : "smile");
+    // hearts of life: little sparkles around Earth when we say Earth
+    if (lit > 0.01) for (let i = 0; i < 6; i++) spark(x + cos(i * 1.05 + t * 0.7) * R * 1.4 * (K.P ? 1 : 1.5), y + sin(i * 1.05 + t * 0.7) * R * 1.3, 22 * K.u * lit, t, i);
+    // other worlds: quiet, grey, unknown
+    [[-1, -0.95], [1, -0.85], [-1.05, 0.95], [1.05, 0.9]].forEach(([dx, dy], i) => {
+      const kk = K.pop(t, T.far + 0.8 + i * 0.25, 0.4);
+      ball(x + dx * R * 1.55 * (K.P ? 0.9 : 1.7), y + dy * R * 1.2, 46 * K.u * kk, "#8F89B5", "#3A2F6E", "flat", t, false, 0.9);
+    });
+  }
+  function uiG(t) {
+    const R = R0() * 1.05, x = K.cx, y = K.cy + 60 * K.u;
+    K.headline("ONLY EARTH SO FAR", t, T.far + 0.2, T.name - 0.1, C.GOLD);
+    [[-1, -0.95], [1, -0.85], [-1.05, 0.95], [1.05, 0.9]].forEach(([dx, dy], i) =>
+      K.label("?", x + dx * R * 1.55 * (K.P ? 0.9 : 1.7), y + dy * R * 1.2 - 4 * K.u, t, T.far + 1.0 + i * 0.25, T.name - 0.1, { size: 54, color: C.WHITE }));
+  }
+
+  // ── Scene I: the discovery is still waiting ───────────────────────────────
+  function sceneI(t) {
+    const R = R0() * 0.9, x = K.cx - (K.P ? 0 : 280 * K.u), y = K.cy + 80 * K.u;
+    K.glow(x, y - 20 * K.u, R * 2.4, C.PURPLE, 0.35);
+    earth(x, y + bob(t, 8, 1.4), R, t, "grin", { look: 0.9 });
+    const g = K.g, s = K.u * 0.8;
+    // telescope eyes the sky; a far-off planet twinkles with a big question
+    const px = x + (K.P ? 250 : 560) * K.u, py = y - (K.P ? 330 : 190) * K.u;
+    K.glow(px, py, 130 * K.u, "#FFE9A8", 0.5 + 0.2 * sin(t * 3));
+    ball(px, py + bob(t, 8, 2), 64 * K.u * K.pop(t, T.end0, 0.5), "#B58CFF", "#3A2F6E", "smile", t, false);
+    for (let i = 0; i < 5; i++) spark(x + cos(i * 1.3 + 0.5) * R * (1.5 + 0.2 * (i % 2)) * (K.P ? 1.1 : 2), y + sin(i * 1.3 + 0.5) * R * 1.3, 20 * K.u, t, i);
+    K.burst(x, y, t, at("waiting"), R * 1.2);
+  }
+  function uiI(t) {
+    const R = R0() * 0.9, x = K.cx - (K.P ? 0 : 280 * K.u), y = K.cy + 80 * K.u;
+    const px = x + (K.P ? 250 : 560) * K.u, py = y - (K.P ? 330 : 190) * K.u;
+    K.headline("STILL TO DISCOVER", t, T.end0 + 0.1, T.end, C.GOLD);
+    K.label("?", px, py - 4 * K.u, t, T.end0 + 0.5, T.end, { size: 64, color: C.WHITE });
+  }
+
+  const SCENES = [
+    { start: 0, end: T.bill, draw: sceneA, ui: uiA },
+    { start: T.bill, end: T.zone, draw: sceneB, ui: uiB },
+    { start: T.zone, end: T.water, draw: sceneC, ui: uiC },
+    { start: T.water, end: T.life, draw: sceneD, ui: uiD },
+    { start: T.life, end: T.scope, draw: sceneE, ui: uiE },
+    { start: T.scope, end: T.far, draw: sceneF, ui: uiF },
+    { start: T.far, end: T.name, draw: sceneG, ui: uiG },
+    { start: T.name, end: T.end0, draw: sceneH, ui: uiH },
+    { start: T.end0, end: T.end + 1, draw: sceneI, ui: uiI },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

@@ -9458,10 +9458,16 @@
    "gist": "Yes, the Sun is a star, a giant ball of hot glowing gas that looks big and bright only because it is much closer to us than other stars.",
    "age": "4-6",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 7
+   "seq": 7,
+   "folder": "shorts/episodes/1000-the-sun-a-star",
+   "updated": "2026-12-18T22:32:13.866Z",
+   "video": "shorts/episodes/1000-the-sun-a-star/out/1000-the-sun-a-star-9x16.mp4",
+   "videoId": "AETZN9ENQW8",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1001,
@@ -9470,10 +9476,16 @@
    "gist": "A year is the time Earth takes to travel once around the Sun, about 365 and a quarter days.",
    "age": "6-8",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 10
+   "seq": 10,
+   "folder": "shorts/episodes/1001-a-year-a-year",
+   "updated": "2026-12-18T22:46:53.131Z",
+   "video": "shorts/episodes/1001-a-year-a-year/out/1001-a-year-a-year-9x16.mp4",
+   "videoId": "MVjOW4jomz8",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1002,
@@ -9482,10 +9494,16 @@
    "gist": "Comets are icy balls of frozen gas, dust and rock that grow glowing tails near the Sun, while asteroids are mostly rocky or metal lumps without tails.",
    "age": "6-8",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 15
+   "seq": 15,
+   "folder": "shorts/episodes/1002-whats-the-difference-between-a-comet-and",
+   "updated": "2026-12-18T22:37:08.787Z",
+   "video": "shorts/episodes/1002-whats-the-difference-between-a-comet-and/out/1002-whats-the-difference-between-a-comet-and-9x16.mp4",
+   "videoId": "dFq0qXkYbpA",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1003,
@@ -9494,11 +9512,17 @@
    "gist": "Astronaut toilets use suction air flow instead of gravity to pull waste away; urine is recycled into drinking water and solid waste is stored and later burned up in a disposable spacecraft.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 19,
-   "note": "Keep to astronaut toilets only; nothing kids should copy."
+   "note": "Keep to astronaut toilets only; nothing kids should copy.",
+   "folder": "shorts/episodes/1003-astronauts-go-to-the-toilet-in-space",
+   "updated": "2026-12-18T22:22:54.324Z",
+   "video": "shorts/episodes/1003-astronauts-go-to-the-toilet-in-space/out/1003-astronauts-go-to-the-toilet-in-space-9x16.mp4",
+   "videoId": "siHj4XlgA3w",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1004,
@@ -9507,10 +9531,16 @@
    "gist": "We don't know yet; there are billions of planets, some in the right zone for liquid water, but so far no life has been found beyond Earth.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 20
+   "seq": 20,
+   "folder": "shorts/episodes/1004-there-be-life-on-another-planet",
+   "updated": "2026-12-18T22:58:57.779Z",
+   "video": "shorts/episodes/1004-there-be-life-on-another-planet/out/1004-there-be-life-on-another-planet-9x16.mp4",
+   "videoId": "gF3phrVIV5o",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1005,
@@ -9519,10 +9549,16 @@
    "gist": "No. The far side gets just as much sunlight as the near side; it is only called 'far' because it always faces away from us. Both sides have two weeks of day and two of night.",
    "age": "6-8",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 22
+   "seq": 22,
+   "folder": "shorts/episodes/1005-the-far-side-of-the-moon-always",
+   "updated": "2026-12-18T23:41:21.773Z",
+   "video": "shorts/episodes/1005-the-far-side-of-the-moon-always/out/1005-the-far-side-of-the-moon-always-9x16.mp4",
+   "videoId": "X7fFYjokVt4",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1006,
@@ -9531,10 +9567,16 @@
    "gist": "During a total lunar eclipse, Earth blocks direct sunlight, but Earth's air bends red light around the planet onto the Moon, like all the world's sunrises and sunsets at once.",
    "age": "6-8",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 24
+   "seq": 24,
+   "folder": "shorts/episodes/1006-the-moon-turn-red-during-a-lunar",
+   "updated": "2026-12-18T23:26:54.112Z",
+   "video": "shorts/episodes/1006-the-moon-turn-red-during-a-lunar/out/1006-the-moon-turn-red-during-a-lunar-9x16.mp4",
+   "videoId": "z9iC2JjCWpg",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1007,
@@ -9543,10 +9585,12 @@
    "gist": "Yes, but not much: spacecraft have found ice hidden in permanently shadowed craters near the poles, plus tiny traces of water in the soil. It is far drier than any desert on Earth.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 25
+   "seq": 25,
+   "folder": "shorts/episodes/1007-there-water-on-the-moon",
+   "updated": "2026-12-18T23:31:02.920Z"
   },
   {
    "n": 1008,
@@ -9555,10 +9599,16 @@
    "gist": "Moon dust is made by countless meteorite impacts smashing rock into tiny sharp grains over billions of years. With no wind or water to wear them smooth, the grains stay jagged.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 26
+   "seq": 26,
+   "folder": "shorts/episodes/1008-the-moon-have-dust-if-theres-no",
+   "updated": "2026-12-18T23:56:58.542Z",
+   "video": "shorts/episodes/1008-the-moon-have-dust-if-theres-no/out/1008-the-moon-have-dust-if-theres-no-9x16.mp4",
+   "videoId": "oWi3ppwoqvc",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1009,
@@ -9567,10 +9617,16 @@
    "gist": "Earth would look like a big blue-and-white marble about four times wider than the Moon looks to us, hanging in the black sky, and it would stay nearly in the same spot.",
    "age": "6-8",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 28
+   "seq": 28,
+   "folder": "shorts/episodes/1009-earth-look-like-from-the-moon",
+   "updated": "2026-12-18T23:14:54.566Z",
+   "video": "shorts/episodes/1009-earth-look-like-from-the-moon/out/1009-earth-look-like-from-the-moon-9x16.mp4",
+   "videoId": "DsFFdphafkQ",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1010,
@@ -9579,10 +9635,12 @@
    "gist": "The leading idea is that a Mars-sized object crashed into the young Earth about 4.5 billion years ago, and the debris thrown into orbit clumped together to form the Moon.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 29
+   "seq": 29,
+   "folder": "shorts/episodes/1010-the-moon-form",
+   "updated": "2026-12-19T00:07:44.230Z"
   },
   {
    "n": 1011,
@@ -9591,10 +9649,16 @@
    "gist": "Tides would become much smaller, since the Sun would still cause weaker ones. Earth would also wobble more and, over a very long time, its days might change length and seasons shift.",
    "age": "10-14",
    "category": "space",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 30
+   "seq": 30,
+   "folder": "shorts/episodes/1011-happen-to-earths-tides-if-the-moon",
+   "updated": "2026-12-19T00:09:52.114Z",
+   "video": "shorts/episodes/1011-happen-to-earths-tides-if-the-moon/out/1011-happen-to-earths-tides-if-the-moon-9x16.mp4",
+   "videoId": "RAWt5EbWmA4",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1012,
@@ -9603,11 +9667,13 @@
    "gist": "The Sun is not burning like a fire: in its core, hydrogen atoms are squeezed together into helium by nuclear fusion, which releases far more energy than burning and needs no oxygen.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 31,
-   "note": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing."
+   "note": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing.",
+   "folder": "shorts/episodes/1012-the-sun-shine-without-burning-like-a",
+   "updated": "2026-12-18T23:30:09.480Z"
   },
   {
    "n": 1013,
@@ -9616,10 +9682,12 @@
    "gist": "Stars give off light, and its color shows temperature: blue-white stars are hotter and red ones cooler. Splitting starlight into a spectrum also reveals the gases in the star and their heat.",
    "age": "10-14",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 34
+   "seq": 34,
+   "folder": "shorts/episodes/1013-scientists-tell-how-hot-a-star-is",
+   "updated": "2026-12-18T23:41:42.675Z"
   },
   {
    "n": 1014,
@@ -9628,10 +9696,12 @@
    "gist": "A star is born when a huge cloud of gas and dust collapses under its own gravity. The middle gets so hot and squeezed that nuclear fusion starts, and the star begins to shine.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 35
+   "seq": 35,
+   "folder": "shorts/episodes/1014-a-star-born",
+   "updated": "2026-12-18T23:43:21.575Z"
   },
   {
    "n": 1015,
@@ -9640,10 +9710,12 @@
    "gist": "Yes! Many stars come in pairs or small groups, called binary stars, circling their shared balance point. Scientists think a large share of the stars in our galaxy have a companion.",
    "age": "6-8",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 36
+   "seq": 36,
+   "folder": "shorts/episodes/1015-two-stars-orbit-each-other",
+   "updated": "2026-12-18T23:47:50.347Z"
   },
   {
    "n": 1016,
@@ -9652,10 +9724,12 @@
    "gist": "When a giant star runs out of fuel, its core collapses and the outer layers blast off in a supernova, which can outshine a galaxy for a short time. It leaves behind a neutron star or black hole.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 37
+   "seq": 37,
+   "folder": "shorts/episodes/1016-when-a-giant-star-explodes",
+   "updated": "2026-12-19T00:13:00.639Z"
   },
   {
    "n": 1017,
@@ -9664,10 +9738,12 @@
    "gist": "Yes. Starlight takes years to reach us, so if a distant star died during that time we would keep seeing its old light until the last of it arrives. We see the star as it used to be.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 38
+   "seq": 38,
+   "folder": "shorts/episodes/1017-we-see-the-light-from-a-star",
+   "updated": "2026-12-19T00:13:36.041Z"
   },
   {
    "n": 1018,
@@ -9676,11 +9752,13 @@
    "gist": "Sunspots are cooler, darker patches on the Sun's surface where strong magnetic fields block some heat from rising. They look dark only next to the hotter, brighter gas around them.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
    "seq": 39,
-   "note": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing."
+   "note": "Never look directly at the Sun; use certified eclipse glasses or a projection method for any solar viewing.",
+   "folder": "shorts/episodes/1018-the-dark-spots-on-the-sun",
+   "updated": "2026-12-19T00:17:22.670Z"
   },
   {
    "n": 1019,
@@ -9689,10 +9767,12 @@
    "gist": "In about 5 billion years the Sun will swell into a red giant, then shed its outer layers and shrink into a small, faint, Earth-sized white dwarf that slowly cools.",
    "age": "8-10",
    "category": "space",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 2,
-   "seq": 40
+   "seq": 40,
+   "folder": "shorts/episodes/1019-will-happen-to-the-sun-when-it",
+   "updated": "2026-12-19T00:15:48.881Z"
   },
   {
    "n": 1020,

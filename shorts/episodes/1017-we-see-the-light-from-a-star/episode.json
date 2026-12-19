@@ -1,0 +1,14 @@
+{
+  "id": "1017-we-see-the-light-from-a-star",
+  "question": "Can we see the light from a star that no longer exists?",
+  "gist": "Yes. Starlight takes years to reach us, so if a distant star died during that time we would keep seeing its old light until the last of it arrives. We see the star as it used to be.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.664
+}

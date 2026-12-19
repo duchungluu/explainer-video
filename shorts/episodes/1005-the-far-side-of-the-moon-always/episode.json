@@ -1,0 +1,14 @@
+{
+  "id": "1005-the-far-side-of-the-moon-always",
+  "question": "Is the far side of the Moon always dark?",
+  "gist": "No. The far side gets just as much sunlight as the near side; it is only called 'far' because it always faces away from us. Both sides have two weeks of day and two of night.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.272
+}

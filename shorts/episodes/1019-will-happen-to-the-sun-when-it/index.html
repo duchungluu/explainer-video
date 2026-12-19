@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What will happen to the Sun when it gets very old? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    imagine: at("imagine"), billion: at("billion"), old: at("old"), fuel: at("fuel"), low: at("low"),
+    swell: at("swell"), giant: at("giant"), ball: at("ball"),
+    then: at("then"), puff: at("puff"), glowing: at("glowing"), gas: at("gas"),
+    left: at("left"), tiny: at("tiny"), earth: at("earth"), cools: at("cools"),
+    worry: at("worry"), billions: at("billions"), away: at("away"), gentle: at("gentle"), boom: at("boom"),
+    scientists: at("scientists"), planetary: at("planetary"), dwarf: at("dwarf"),
+  };
+  const st = K.createEpisode({
+    id: "1019-will-happen-to-the-sun-when-it", title: "What will happen to the Sun when it gets very old?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.4, "pop"], [T.old - 0.4, "whoosh"], [T.fuel, "pop"],
+      [T.swell - 0.5, "riser"], [T.swell, "whoosh"], [T.giant, "pop"],
+      [T.then, "whoosh"], [T.puff, "pop"], [T.glowing, "chime"],
+      [T.left - 0.1, "whoosh"], [T.tiny, "pop"], [T.earth, "pop"], [T.cools, "data_tick"],
+      [T.worry - 0.1, "whoosh"], [T.billions, "pop"], [T.gentle, "chime"],
+      [T.scientists - 0.1, "whoosh"], [T.planetary, "pop"], [T.dwarf, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const lerp = K.lerp, clamp = K.clamp, C = K.C;
+  const rng = K.createRng("old-sun-1019");
+  const SPARK = Array.from({ length: 22 }, () => [rng() * K.TAU, 0.6 + rng() * 0.9, rng(), rng()]);
+
+  // A star blob with a face: the Sun in any phase (color, size, rays).
+  function star(x, y, R, t, o = {}) {
+    const { fill = C.SUN, rim = "#F08A24", rayCol = C.ORANGE, rays = 1, glowCol = C.ORANGE, glowA = 0.5, mouth = "smile", blink = 0, look = 0, alpha = 1 } = o;
+    if (R <= 1 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, R * 2.3, glowCol, glowA);
+    if (rays > 0.01) {
+      g.save(); g.translate(x, y); g.rotate(t * 0.25);
+      for (let i = 0; i < 14; i++) {
+        g.rotate(K.TAU / 14);
+        g.fillStyle = rayCol;
+        g.beginPath();
+        g.moveTo(R * 1.06, -R * 0.12 * rays);
+        g.lineTo(R * (1.06 + 0.34 * rays), 0);
+        g.lineTo(R * 1.06, R * 0.12 * rays);
+        g.closePath(); g.fill();
+      }
+      g.restore();
+    }
+    K.disc(x, y, R, fill);
+    K.glow(x - R * 0.3, y - R * 0.35, R * 0.9, "#FFFFFF", 0.3);
+    g.lineWidth = max(3, R * 0.05); g.strokeStyle = rim;
+    g.beginPath(); g.arc(x, y, R, 0, K.TAU); g.stroke();
+    K.face(x, y + R * 0.08, max(R, 80 * K.u) / 200, { mouth, blink, look });
+    g.restore();
+  }
+
+  // Glowing planetary nebula: soft colorful rings of gas around a point.
+  function nebula(x, y, R, t, alpha = 1) {
+    if (R <= 2 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, R * 1.6, "#FF7FB6", 0.35);
+    const cols = ["#FF7FB6", "#B38CFF", "#56FFE8", "#FFD349"];
+    for (let i = 3; i >= 0; i--) {
+      const r = R * (0.55 + i * 0.2) * (1 + 0.015 * sin(t * 1.2 + i));
+      g.lineWidth = R * 0.16;
+      g.strokeStyle = K.withAlpha(cols[i], 0.5);
+      g.beginPath(); g.ellipse(x, y, r, r * 0.92, 0.3, 0, K.TAU); g.stroke();
+    }
+    for (const [a, d, s, p] of SPARK) {
+      const tw = 0.5 + 0.5 * sin(t * 2 + p * 9);
+      K.sparkle(x + cos(a) * R * d, y + sin(a) * R * d * 0.92, R * 0.07 * (0.5 + s) * tw, "#FFF6C8");
+    }
+    g.restore();
+  }
+
+  // White dwarf: tiny, bright, cools from white to a calmer blue-grey.
+  function dwarf(x, y, R, t, cool = 0, o = {}) {
+    const col = K.lerpColor("#FFFFFF", "#BFD6F5", cool);
+    const rim = K.lerpColor("#9DB8E8", "#7E93C4", cool);
+    star(x, y, R, t, { fill: col, rim, rays: 0, glowCol: "#BFE3FF", glowA: 0.6 - 0.35 * cool, ...o });
+  }
+
+  const SCENES = [
+    // 1. Hook: the happy Sun
+    { start: 0, end: T.old - 0.3,
+      draw: (t) => {
+        const k = K.pop(t, 0.1, 0.5);
+        star(X(0), Y(0) + 6 * sin(t * 2), L(190) * k, t, { mouth: t < T.billion ? "smile" : "grin", blink: blinkAt(t) });
+      },
+      ui: (t) => K.headline("5 BILLION YEARS", t, T.billion - 0.1, T.old - 0.4) },
+    // 2. Old Sun, fuel running low
+    { start: T.old - 0.3, end: T.swell - 0.1,
+      draw: (t) => {
+        const q = ease(t, T.fuel, T.low - T.fuel + 0.3);
+        const col = K.lerpColor(C.SUN, "#FFB04A", q);
+        star(X(0), Y(-40) + 4 * sin(t * 1.5), L(170), t, { fill: col, rays: 1 - 0.3 * q, glowA: 0.5 - 0.2 * q, mouth: q > 0.5 ? "flat" : "smile", blink: blinkAt(t) + 0.45 * q, look: -0.5 * q });
+        // fuel gauge
+        const gx = X(0), gy = Y(250), gw = L(420), gh = L(54);
+        const a = K.fadeWindow(t, T.fuel - 0.3, T.swell - 0.2, 0.3) * K.pop(t, T.fuel - 0.3, 0.4);
+        const g = K.g;
+        g.save(); g.globalAlpha *= a;
+        K.roundRect(gx - gw / 2 - 8, gy - gh / 2 - 8, gw + 16, gh + 16, 20, "#3A3470", C.INK, 6);
+        const lvl = 1 - 0.85 * q;
+        K.roundRect(gx - gw / 2, gy - gh / 2, gw * lvl, gh, 14, lvl > 0.35 ? C.GOLD : C.CORAL);
+        g.restore();
+      },
+      ui: (t) => { K.headline("VERY OLD", t, T.old - 0.1, T.fuel - 0.1); K.headline("FUEL RUNNING LOW", t, T.fuel, T.swell - 0.2, C.ORANGE, K.P ? 76 : 68); } },
+    // 3. Swell into a red giant
+    { start: T.swell - 0.1, end: T.then - 0.2,
+      draw: (t) => {
+        const q = ease(t, T.swell, 1.9);
+        const R = lerp(L(170), L(335), q) * (1 + 0.02 * sin(t * 4));
+        star(X(0), Y(0), R, t, { fill: K.lerpColor("#FFB04A", "#FF6A4A", q), rim: "#C93B2E", rayCol: "#FF8A5C", glowCol: "#FF5A3C", glowA: 0.55,
+          mouth: t < T.giant ? "wow" : "grin", blink: blinkAt(t) });
+      },
+      ui: (t) => K.headline("RED GIANT", t, T.giant - 0.2, T.then - 0.3, "#FF8A6B") },
+    // 4. Gently puff the layers away; the core shrinks
+    { start: T.then - 0.2, end: T.left - 0.1, cut: true,
+      draw: (t) => {
+        const q = ease(t, T.puff, 2.8);
+        const R = lerp(L(335), L(70), q);
+        const ring = ease(t, T.puff, 3.6);
+        nebula(X(0), Y(0), lerp(L(150), L(330), ring), t, ring);
+        const redA = 1 - K.smoothstep(0.55, 1, q);
+        star(X(0), Y(0), R, t, { fill: K.lerpColor("#FF6A4A", "#FFFFFF", q), rim: K.lerpColor("#C93B2E", "#9DB8E8", q), rays: 1 - q, rayCol: "#FF8A5C",
+          glowCol: K.lerpColor("#FF5A3C", "#BFE3FF", q), glowA: 0.55, mouth: q < 0.6 ? "smile" : "grin", blink: blinkAt(t), alpha: 1 });
+        void redA;
+      },
+      ui: (t) => { K.headline("GENTLE PUFF", t, T.puff - 0.1, T.glowing - 0.1); K.headline("GLOWING GAS", t, T.glowing, T.left - 0.2, C.CYAN); } },
+    // 5. White dwarf next to Earth for size
+    { start: T.left - 0.1, end: T.worry - 0.2,
+      draw: (t) => {
+        const cool = ease(t, T.cools, 2.2);
+        const dx = L(K.P ? 200 : 270);
+        dwarf(X(-dx), Y(0), L(115) * K.pop(t, T.tiny - 0.1, 0.5), t, cool, { mouth: "smile", blink: blinkAt(t, 0.7) });
+        K.body(X(dx), Y(0), L(115) * K.pop(t, T.earth - 0.1, 0.5), { faceOn: true, spin: t * 0.3, faceOpts: { mouth: "smile", blink: blinkAt(t, 1.3) } });
+        // twinkle shows the star is slowly dimming
+        K.sparkle(X(-dx) + L(92), Y(0) - L(110), L(22) * (1 - cool * 0.7), "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("TINY WHITE STAR", t, T.left, T.earth - 0.1);
+        K.headline("EARTH-SIZED", t, T.earth - 0.05, T.worry - 0.3, C.CYAN);
+        const dx = L(K.P ? 200 : 270);
+        K.label("WHITE DWARF", X(-dx), Y(0) + L(210), t, T.tiny + 0.3, T.worry - 0.3, { size: K.P ? 56 : 50 });
+        K.label("EARTH", X(dx), Y(0) + L(210), t, T.earth + 0.3, T.worry - 0.3, { size: K.P ? 56 : 50 });
+      } },
+    // 6. Reassure: billions of years away, a gentle goodbye
+    { start: T.worry - 0.2, end: T.scientists - 0.2,
+      draw: (t) => {
+        const g = K.g;
+        const by = Y(150), x0 = X(-330), x1 = X(330);
+        const a = K.pop(t, T.worry, 0.4);
+        // timeline bar
+        g.save(); g.globalAlpha *= a;
+        g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = L(12); g.setLineDash([L(28), L(22)]);
+        g.beginPath(); g.moveTo(x0, by); g.lineTo(x1, by); g.stroke();
+        g.restore();
+        // traveling dot (time flowing)
+        const q = ease(t, T.billions - 0.2, 1.6);
+        K.disc(lerp(x0, x1, q), by, L(18), C.GOLD);
+        // happy Sun today
+        star(x0 + L(10), by - L(190), L(125) * K.pop(t, T.worry, 0.5), t, { mouth: "grin", blink: blinkAt(t, 0.4) });
+        // faraway nebula + little star
+        const fk = K.pop(t, T.billions + 0.3, 0.5);
+        nebula(x1 - L(10), by - L(190), L(105) * fk, t, 1);
+        dwarf(x1 - L(10), by - L(190), L(26) * fk, t, 0.3, {});
+        K.burst(x1 - L(10), by - L(190), t, T.gentle, L(140), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("BILLIONS OF YEARS", t, T.worry, T.gentle - 0.1);
+        K.headline("GENTLE GOODBYE", t, T.gentle - 0.05, T.scientists - 0.3, C.CYAN);
+        K.label("TODAY", X(-320), Y(150) + L(70), t, T.worry + 0.3, T.scientists - 0.3, { size: K.P ? 52 : 46 });
+        K.label("MUCH LATER", X(320), Y(150) + L(70), t, T.billions + 0.4, T.scientists - 0.3, { size: K.P ? 52 : 46 });
+      } },
+    // 7. Real terms
+    { start: T.scientists - 0.2, end: T.end,
+      draw: (t) => {
+        const k = K.pop(t, T.scientists, 0.6);
+        nebula(X(0), Y(-20), L(250) * k, t, 1);
+        dwarf(X(0), Y(-20), L(52) * k * (1 + 0.2 * K.bump(t, T.dwarf, 0.5)), t, 0.4, { mouth: "grin", blink: blinkAt(t) });
+      },
+      ui: (t) => {
+        K.label("PLANETARY NEBULA", X(0), Y(-20) - L(330), t, T.planetary - 0.1, T.end, { size: K.P ? 72 : 62, color: C.GOLD });
+        K.label("WHITE DWARF", X(0), Y(-20) + L(320), t, T.dwarf - 0.2, T.end, { size: K.P ? 72 : 62 });
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

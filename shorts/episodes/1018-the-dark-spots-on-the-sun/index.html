@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What are the dark spots on the Sun? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    mystery: at("mystery"), dark: at("dark"), freckles: at("freckles"),
+    called: at("called"), sunspots: at("sunspots"),
+    surface: at("surface"), sea: at("sea"), glowing: at("glowing"), bubbling: at("bubbling"), heat1: at("heat"),
+    but: at("but"), magnetic: at("magnetic"), block: at("block"), heat2: at("heat", 2),
+    those: at("those"), cooler: at("cooler"), glow: at("glow"),
+    still: at("still"), hot: at("hot"),
+    only: at("only"), look: at("look"), brighter: at("brighter"), around: at("around"),
+    sunspots2: at("sunspots", 2), eleven: at("eleven"), cycle: at("cycle"),
+    scientists: at("scientists"), special: at("special"), telescopes: at("telescopes"), space: at("space"),
+    we: at("we"), never: at("never"), ourselves: at("ourselves"),
+    cooler2: at("cooler", 2), means: at("means"), darker: at("darker"),
+  };
+  const st = K.createEpisode({
+    id: "1018-the-dark-spots-on-the-sun", title: "What are the dark spots on the Sun?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [T.dark, "pop"], [T.freckles, "pop"], [T.sunspots, "chime", 0.6],
+      [T.surface - 0.15, "whoosh"], [T.bubbling, "pop"], [T.heat1, "pop"],
+      [T.but - 0.1, "whoosh"], [T.magnetic, "riser"], [T.block, "stamp"],
+      [T.those - 0.1, "whoosh"], [T.cooler, "pop"],
+      [T.still - 0.1, "whoosh"], [T.hot, "chime", 0.6],
+      [T.only - 0.1, "riser"], [T.look, "pop"], [T.brighter, "whoosh"],
+      [T.sunspots2 - 0.1, "whoosh"], [T.eleven, "data_tick"],
+      [T.scientists - 0.1, "whoosh"], [T.telescopes, "pop"],
+      [T.we - 0.1, "whoosh"], [T.never, "stamp"],
+      [T.cooler2 - 0.1, "whoosh"], [T.darker, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const SPOT_C = "#C8581E";
+
+  // Sunspot: orange-brown penumbra + darker umbra.
+  function spot(x, y, r, k = 1, o = {}) {
+    if (k <= 0.01) return;
+    const { rx = r, ry = r, shade = 1 } = o;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    K.ellipse(0, 0, rx * 1.0, ry * 1.0, shade > 0.5 ? "#D0662A" : "#F2A04A");
+    K.ellipse(0, 0, rx * 0.62, ry * 0.62, shade > 0.5 ? "#6E2C12" : "#C8581E");
+    g.restore();
+  }
+  // Hero Sun with a face; spots drawn on its disc (list of [dx, dy, r, t0] in units of R).
+  const SPOTS = [[-0.62, -0.5, 0.13], [0.58, -0.55, 0.1], [-0.74, 0.22, 0.09], [0.72, 0.18, 0.12], [0.3, -0.8, 0.07], [-0.3, 0.8, 0.08], [0.5, 0.7, 0.07]];
+  function heroSun(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", blink = 0, look = 0, lookY = 0, sx = 1, sy = 1, spots = [], showFace = true } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(sx, sy);
+    K.sun(0, 0, R, t, k, null);
+    g.save(); g.scale(k, k);
+    for (const [i, kk] of spots) { const s = SPOTS[i]; spot(s[0] * R, s[1] * R, s[2] * R, kk); }
+    if (showFace) K.face(0, R * 0.08, R / 200, { mouth, blink, look, lookY });
+    g.restore();
+    g.restore();
+  }
+  const allSpots = (fn) => SPOTS.map((s, i) => [i, fn(i)]);
+
+  // ── Surface cross-section (scenes 3-5) ──
+  const surfY = () => Y(40);
+  const BUB = Array.from({ length: 16 }, (_, i) => { const r = K.createRng("b" + i); return [r(), r(), 0.4 + r() * 0.6]; });
+  function surface(t, o = {}) {
+    const { dim = 0, bright = 1 } = o;
+    const g = K.g, y0 = surfY(), W = K.W, H = K.H;
+    const wave = (x) => y0 + sin(x / L(90) + t * 1.6) * L(7);
+    g.beginPath(); g.moveTo(-W, H * 2);
+    for (let x = -W; x <= W * 2; x += L(30)) g.lineTo(x, wave(x));
+    g.lineTo(W * 2, H * 2); g.closePath();
+    const grd = g.createLinearGradient(0, y0 - L(20), 0, y0 + L(700));
+    grd.addColorStop(0, "#FFE066"); grd.addColorStop(0.5, "#FFB13C"); grd.addColorStop(1, "#FF8A2A");
+    g.fillStyle = grd; g.fill();
+    g.lineWidth = L(8); g.strokeStyle = "#FFF3A6"; g.stroke();
+    // bubbling gas
+    for (const [px, ph, sz] of BUB) {
+      const q = ((t * 0.35 + ph) % 1);
+      const bx = X((px - 0.5) * (K.P ? 1000 : 1500)) + sin(t * 2 + ph * 9) * L(8);
+      const by = y0 + L(360) - q * L(360);
+      const rr = L(26 + 22 * sz) * (1 - 0.35 * q);
+      K.disc(bx, by, rr, K.withAlpha("#FFF0A0", 0.5));
+      g.beginPath(); g.arc(bx, by, rr, 0, K.TAU); g.lineWidth = L(4); g.strokeStyle = K.withAlpha("#FFFFFF", 0.5); g.stroke();
+    }
+  }
+  // Heat arrows rising from the surface. blockK 0..1 shortens those inside the patch.
+  function heatArrows(t, alpha, blockK, dimK = 0) {
+    if (alpha <= 0.01) return;
+    const y0 = surfY();
+    const n = K.P ? 7 : 11, span = K.P ? 900 : 1500;
+    for (let i = 0; i < n; i++) {
+      const dx = (i / (n - 1) - 0.5) * span;
+      const inside = Math.abs(dx) < (K.P ? 190 : 230);
+      const h = L(210) * (inside ? 1 - 0.85 * blockK : 1) * (inside ? 1 - 0.0 * dimK : 1);
+      const up = (sin(t * 4 + i) * 0.5 + 0.5) * L(14);
+      const a = alpha * (inside ? 1 - 0.55 * dimK : 1);
+      if (h > L(20)) K.arrow(X(dx), y0 - L(20), X(dx), y0 - L(20) - h - up, L(22), "#FF8A2A", a);
+    }
+  }
+  // Patch on the surface (a darker oval sitting on the gas).
+  function patch(t, k, darkK) {
+    const y0 = surfY();
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(X(0), y0 + L(8)); g.scale(k, k);
+    const rx = L(K.P ? 190 : 230), ry = L(34);
+    K.ellipse(0, 0, rx, ry, K.lerpColor("#FFB13C", "#D0662A", darkK));
+    K.ellipse(0, 0, rx * 0.62, ry * 0.62, K.lerpColor("#FFB13C", "#6E2C12", darkK));
+    g.restore();
+  }
+  // Magnetic field arches (purple) rising out of the patch.
+  function fieldLines(t, k) {
+    if (k <= 0.01) return;
+    const y0 = surfY(), g = K.g;
+    for (let j = 0; j < 4; j++) {
+      const w = L((K.P ? 120 : 150) + j * (K.P ? 55 : 70)) * k, h = L(110 + j * 80) * k;
+      for (const s of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(X(0), y0);
+        g.moveTo(X(0) + s * w * 0.0, y0 - L(5));
+        g.bezierCurveTo(X(0) + s * w * 0.1, y0 - h * 1.35, X(0) + s * w * 0.95, y0 - h * 1.35, X(0) + s * w, y0 - L(5));
+        g.lineWidth = L(14); g.strokeStyle = K.withAlpha("#1A1040", 0.9); g.stroke();
+        g.lineWidth = L(8); g.strokeStyle = K.withAlpha(j % 2 ? "#B98CFF" : "#8A5CF0", 0.95); g.stroke();
+      }
+    }
+  }
+  // Tiny character: soft glowing sunspot-gas friend, used on scenes 6-7.
+  function spotty(x, y, R, t, o = {}) {
+    const { mouth = "smile", blink = 0, k = 1, glowK = 1 } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    K.glow(0, 0, R * 1.9, "#FF8A2A", 0.55 * glowK);
+    K.disc(0, 0, R, SPOT_C);
+    K.glow(-R * 0.3, -R * 0.35, R * 0.7, "#FFFFFF", 0.18);
+    g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.lineWidth = max(3, R * 0.05); g.strokeStyle = "#8A3A14"; g.stroke();
+    K.face(0, R * 0.08, R / 190, { mouth, blink, look: 0.4 });
+    g.restore();
+  }
+  // A little space telescope probe with a face.
+  function probe(x, y, s, t, o = {}) {
+    const { k = 1, mouth = "smile", blink = 0, aim = -1 } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s * k, s * k); g.rotate(sin(t * 0.8) * 0.04);
+    // solar panels
+    for (const side of [-1, 1]) {
+      K.roundRect(side * 190 - 80, -50, 160, 100, 12, "#5AA8FF", K.C.INK, 6);
+      g.strokeStyle = "#C9E4FF"; g.lineWidth = 4;
+      for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(side * 190 - 80 + i * 40, -50); g.lineTo(side * 190 - 80 + i * 40, 50); g.stroke(); }
+      K.roundRect(side * 90 - 20, -6, 40, 12, 6, "#B7B2D0");
+    }
+    // telescope barrel on top
+    K.roundRect(-34, -190, 68, 130, 16, "#D8D4EC", K.C.INK, 7);
+    K.roundRect(-44, -205, 88, 34, 12, "#7B4FC9", K.C.INK, 6);
+    K.disc(0, -205, 26, "#9ADBFF");
+    // body
+    K.roundRect(-80, -70, 160, 150, 44, "#F1EEFF", K.C.INK, 8);
+    K.face(0, 14, 0.42, { mouth, blink, look: 0, lookY: -0.6 });
+    g.restore();
+  }
+  // Eye with a slash ("don't look") sign.
+  function noLook(x, y, R, k) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    K.disc(0, 0, R, "#FFFFFF");
+    K.ellipse(0, 0, R * 0.62, R * 0.36, "#F4F1FF");
+    K.disc(0, 0, R * 0.2, "#16123A");
+    g.beginPath(); g.ellipse(0, 0, R * 0.62, R * 0.36, 0, 0, K.TAU); g.lineWidth = R * 0.07; g.strokeStyle = K.C.INK; g.stroke();
+    g.beginPath(); g.arc(0, 0, R * 0.9, 0, K.TAU); g.lineWidth = R * 0.18; g.strokeStyle = K.C.CORAL; g.stroke();
+    g.beginPath(); g.moveTo(-R * 0.64, -R * 0.64); g.lineTo(R * 0.64, R * 0.64); g.lineWidth = R * 0.18; g.strokeStyle = K.C.CORAL; g.stroke();
+    g.restore();
+  }
+
+  const SUNX = () => K.cx, SUNY = () => Y(-10);
+
+  const SCENES = [
+    // 1 · Mystery: the bright Sun has dark freckles
+    {
+      start: 0, end: T.called,
+      draw: (t) => {
+        const R = L(K.P ? 230 : 210);
+        const k = K.pop(t, 0.1, 0.55);
+        const sp = allSpots((i) => K.pop(t, T.dark + 0.05 + (T.freckles - T.dark) * (i / SPOTS.length) * 1.4, 0.35));
+        const m = t < T.dark ? "smile" : t < T.freckles + 0.3 ? "wow" : "smile";
+        heroSun(SUNX(), SUNY(), R, t, { k, mouth: m, blink: blinkAt(t, 0.6), look: t > T.dark ? 0.6 : 0, spots: sp });
+        K.burst(SUNX(), SUNY(), t, T.freckles, R * 1.1, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("A BRIGHT SUN…", t, 0.2, T.dark - 0.05);
+        K.headline("DARK FRECKLES?", t, T.dark - 0.05, T.called, K.C.CYAN);
+      },
+    },
+    // 2 · They're called sunspots
+    {
+      start: T.called, end: T.surface - 0.1, cut: false,
+      draw: (t) => {
+        const R = L(K.P ? 230 : 210);
+        const sp = allSpots(() => 1);
+        const pulse = 1 + 0.08 * K.bump(t, T.sunspots, 0.5);
+        heroSun(SUNX(), SUNY(), R, t, { mouth: t < T.sunspots ? "smile" : "grin", blink: blinkAt(t, 0.9), spots: sp.map(([i]) => [i, i === 3 ? pulse : 1]) });
+        const s = SPOTS[3];
+        K.arrow(SUNX() + R * 1.7, SUNY() + R * 0.9, SUNX() + R * (s[0] + 0.25) , SUNY() + s[1] * R + R * 0.1, L(20), K.C.CYAN, K.smoothstep(T.sunspots - 0.2, T.sunspots + 0.2, t));
+      },
+      ui: (t) => {
+        K.headline("SUNSPOTS!", t, T.called, T.surface - 0.1);
+        const R = L(K.P ? 230 : 210);
+        K.label("SUNSPOT", SUNX() + R * (K.P ? 1.0 : 1.9), SUNY() + R * (K.P ? 1.28 : 1.1), t, T.sunspots - 0.1, T.surface - 0.1, { size: 64 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 3 · The surface: a sea of glowing gas bubbling up heat
+    {
+      start: T.surface - 0.1, end: T.but - 0.05,
+      draw: (t) => {
+        surface(t);
+        const ak = K.smoothstep(T.bubbling, T.bubbling + 0.5, t);
+        heatArrows(t, ak, 0);
+        K.burst(X(0), surfY(), t, T.heat1, L(200), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("SEA OF HOT GAS", t, T.surface, T.but - 0.05, K.C.GOLD);
+        K.label("HEAT", X(K.P ? 330 : 560), Y(K.P ? -70 : -120), t, T.heat1 - 0.1, T.but - 0.05, { size: 70 * K.S, color: K.C.ORANGE });
+      },
+    },
+    // 4 · Strong magnetic fields block some of the heat
+    {
+      start: T.but - 0.05, end: T.those - 0.05, cut: false,
+      draw: (t) => {
+        surface(t);
+        const fk = K.Easing.easeOutBack(K.clamp((t - T.magnetic) / 0.7));
+        const bk = ease(t, T.block - 0.1, 0.6);
+        patch(t, K.smoothstep(T.magnetic, T.magnetic + 0.5, t), 0.2 * bk);
+        fieldLines(t, fk);
+        heatArrows(t, 1, bk);
+        K.burst(X(0), surfY() - L(60), t, T.block, L(150), "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("MAGNETIC FIELDS", t, T.but, T.those - 0.05, "#C8A6FF");
+        K.label("BLOCKED!", X(0), Y(K.P ? -170 : -150), t, T.block + 0.1, T.those - 0.05, { size: 62 * K.S, color: K.C.CORAL });
+      },
+    },
+    // 5 · The patch gets cooler, so it glows less
+    {
+      start: T.those - 0.05, end: T.still - 0.05, cut: false,
+      draw: (t) => {
+        const dk = ease(t, T.cooler - 0.2, 1.2);
+        surface(t);
+        patch(t, 1, 0.2 + 0.8 * dk);
+        fieldLines(t, 1);
+        heatArrows(t, 1, 1, dk);
+        // cool badge
+        const bk = K.pop(t, T.cooler, 0.5);
+        if (bk > 0.01) {
+          const x = X(K.P ? 230 : 420), y = Y(-320);
+          K.glow(x, y, L(120), "#7FD6FF", 0.35 * bk);
+          K.disc(x, y, L(66) * bk, "#9ADBFF");
+          K.sparkle(x + L(30), y - L(30), L(22) * bk, "#FFFFFF");
+          K.sparkle(x - L(34), y + L(20), L(16) * bk, "#FFFFFF");
+        }
+      },
+      ui: (t) => {
+        K.headline("COOLER PATCH", t, T.those, T.glow - 0.1, K.C.CYAN);
+        K.headline("GLOWS LESS", t, T.glow - 0.1, T.still - 0.05, K.C.GOLD);
+        K.label("COOLER", X(K.P ? 230 : 420), Y(-225), t, T.cooler + 0.1, T.still - 0.05, { size: 56 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 6 · Still super hot!
+    {
+      start: T.still - 0.05, end: T.only - 0.05,
+      draw: (t) => {
+        const R = L(K.P ? 200 : 190);
+        const k = K.pop(t, T.still, 0.5);
+        spotty(SUNX(), SUNY(), R, t, { k, mouth: t < T.hot ? "smile" : "grin", blink: blinkAt(t, 0.5) });
+        const wk = K.smoothstep(T.still, T.still + 0.4, t);
+        for (const dx of [-0.9, 0, 0.9]) {
+          const pts = [];
+          for (let j = 0; j <= 14; j++) { const q = j / 14; pts.push([SUNX() + dx * R + sin(q * PI * 3 - t * 5 + dx) * L(14), SUNY() - R * 1.2 - q * L(150)]); }
+          K.flowLine(pts, t, K.C.ORANGE, 0.9 * wk, 9);
+        }
+        K.burst(SUNX(), SUNY(), t, T.hot, R * 1.2, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("STILL SUPER HOT!", t, T.still, T.only - 0.05, K.C.ORANGE);
+      },
+    },
+    // 7 · It only looks dark next to the brighter gas
+    {
+      start: T.only - 0.05, end: T.sunspots2 - 0.1, cut: false,
+      bg: (t) => {
+        K.spaceBackground(t);
+        const q = ease(t, T.look - 0.1, 1.2);
+        const g = K.g;
+        if (q > 0.001) {
+          g.save();
+          g.beginPath(); g.arc(SUNX(), SUNY(), L(2600) * q, 0, K.TAU); g.clip();
+          const grd = g.createLinearGradient(0, 0, 0, K.H);
+          grd.addColorStop(0, "#FFF08A"); grd.addColorStop(1, "#FFD349");
+          g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+          g.restore();
+        }
+      },
+      draw: (t) => {
+        const R = L(K.P ? 200 : 190);
+        const q = ease(t, T.look - 0.1, 1.2);
+        spotty(SUNX(), SUNY(), R, t, { mouth: "smile", blink: blinkAt(t, 1.1), glowK: 1 - q });
+      },
+      ui: (t) => {
+        K.headline("DARK ONLY BY COMPARISON", t, T.look - 0.1, T.sunspots2 - 0.1, K.C.CORAL, K.P ? 66 : 62);
+        const R = L(K.P ? 200 : 190);
+        K.label("BRIGHTER GAS", SUNX(), SUNY() - R * 1.45, t, T.brighter, T.sunspots2 - 0.1, { size: 60 * K.S, color: K.C.GOLD });
+      },
+    },
+    // 8 · Sunspots come and go in an eleven year cycle
+    {
+      start: T.sunspots2 - 0.1, end: T.scientists - 0.1,
+      draw: (t) => {
+        const R = L(K.P ? 210 : 195);
+        const q = K.clamp((t - T.sunspots2) / (T.scientists - T.sunspots2 - 0.2));
+        const v = 0.5 - 0.5 * cos(q * K.TAU); // few → many → few
+        const sp = allSpots((i) => K.smoothstep(i / 7.5, i / 7.5 + 0.12, v));
+        heroSun(SUNX(), SUNY(), R, t, { mouth: "smile", blink: blinkAt(t, 0.3), spots: sp, look: 0 });
+        // cycle ring arrow
+        const g = K.g;
+        g.save();
+        g.translate(SUNX(), SUNY());
+        const ra = R * 1.75;
+        g.beginPath(); g.arc(0, 0, ra, -PI / 2, -PI / 2 + K.TAU * q); g.lineWidth = L(14); g.strokeStyle = K.withAlpha(K.C.CYAN, 0.9); g.stroke();
+        const a = -PI / 2 + K.TAU * q;
+        K.sparkle(cos(a) * ra, sin(a) * ra, L(26), "#FFFFFF");
+        g.restore();
+      },
+      ui: (t) => {
+        K.headline("COME AND GO", t, T.sunspots2, T.eleven - 0.05);
+        K.headline("11-YEAR CYCLE", t, T.eleven - 0.05, T.scientists - 0.1, K.C.CYAN);
+      },
+    },
+    // 9 · Scientists watch with special solar telescopes in space
+    {
+      start: T.scientists - 0.1, end: T.we - 0.1,
+      draw: (t) => {
+        const R = L(K.P ? 150 : 120);
+        const sx = SUNX(), sy = Y(K.P ? -170 : -200);
+        const px = SUNX(), py = Y(K.P ? 200 : 210);
+        const sp = allSpots(() => 1);
+        heroSun(sx, sy, R, t, { mouth: "smile", blink: blinkAt(t, 0.7), spots: sp });
+        const pk = K.pop(t, T.special - 0.2, 0.6);
+        // light from the Sun down to the probe
+        const lk = K.smoothstep(T.telescopes - 0.1, T.telescopes + 0.4, t);
+        for (const dx of [-0.35, 0, 0.35]) {
+          const pts = [];
+          for (let j = 0; j <= 10; j++) { const q = j / 10; pts.push([K.lerp(sx + dx * R, px + dx * L(40), q) + sin(q * PI * 3 - t * 4) * L(6), K.lerp(sy + R * 1.2, py - L(210) * (K.P ? 0.62 : 0.62), q)]); }
+          K.flowLine(pts, t, "#FFE680", 0.8 * lk, 7);
+        }
+        probe(px, py, L(K.P ? 1.15 : 1.0), t, { k: pk, mouth: t < T.telescopes ? "smile" : "grin", blink: blinkAt(t, 1.5) });
+        // twinkling stars to say "in space"
+        for (const [dx, dy] of [[-420, -120], [430, 40], [-380, 260], [400, 280]]) {
+          if (!K.P || Math.abs(dx) < 520) K.sparkle(X(dx * (K.P ? 0.75 : 1.2)), Y(dy * (K.P ? 1 : 0.7)), L(14) * K.pop(t, T.space - 0.4, 0.4), "#FFFFFF");
+        }
+      },
+      ui: (t) => {
+        K.headline("SOLAR TELESCOPES", t, T.special - 0.1, T.we - 0.1, K.C.GOLD);
+        K.label("IN SPACE", X(K.P ? 300 : 520), Y(K.P ? 330 : 260), t, T.space - 0.1, T.we - 0.1, { size: 60 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 10 · We never look at the Sun
+    {
+      start: T.we - 0.1, end: T.cooler2 - 0.1,
+      draw: (t) => {
+        const R = L(K.P ? 190 : 175);
+        heroSun(SUNX(), SUNY() - L(20), R, t, { mouth: "smile", blink: blinkAt(t, 0.2), spots: allSpots(() => 1) });
+        const nk = K.Easing.easeOutBack(K.clamp((t - T.never) / 0.5));
+        noLook(SUNX() + (K.P ? L(250) : L(330)), SUNY() + (K.P ? L(230) : L(160)), L(110), nk);
+        K.burst(SUNX() + (K.P ? L(250) : L(330)), SUNY() + (K.P ? L(230) : L(160)), t, T.never, L(160), "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("NEVER LOOK AT THE SUN!", t, T.we, T.cooler2 - 0.1, K.C.CORAL, K.P ? 66 : 64);
+      },
+    },
+    // 11 · Cooler means darker
+    {
+      start: T.cooler2 - 0.1, end: T.end + 1,
+      draw: (t) => {
+        const R = L(K.P ? 230 : 210);
+        const g = K.glow;
+        heroSun(SUNX(), SUNY(), R, t, { mouth: t < T.darker ? "smile" : "grin", blink: blinkAt(t, 0.8), spots: allSpots(() => 1) });
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * K.TAU + t * 0.4;
+          K.sparkle(SUNX() + cos(a) * R * 1.75, SUNY() + sin(a) * R * 1.65, L(20) * K.pop(t, T.darker + i * 0.04, 0.3), "#FFF6C8");
+        }
+        K.burst(SUNX(), SUNY(), t, T.darker, R * 1.2, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("COOLER = DARKER!", t, T.cooler2, T.end + 1, K.C.GOLD);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+  "id": "1002-whats-the-difference-between-a-comet-and",
+  "question": "What's the difference between a comet and an asteroid?",
+  "gist": "Comets are icy balls of frozen gas, dust and rock that grow glowing tails near the Sun, while asteroids are mostly rocky or metal lumps without tails.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.28
+}

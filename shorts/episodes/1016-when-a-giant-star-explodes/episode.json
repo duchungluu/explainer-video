@@ -1,0 +1,14 @@
+{
+  "id": "1016-when-a-giant-star-explodes",
+  "question": "What happens when a giant star explodes?",
+  "gist": "When a giant star runs out of fuel, its core collapses and the outer layers blast off in a supernova, which can outshine a galaxy for a short time. It leaves behind a neutron star or black hole.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.288
+}

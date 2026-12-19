@@ -1,0 +1,14 @@
+{
+  "id": "1001-a-year-a-year",
+  "question": "What makes a year a year?",
+  "gist": "A year is the time Earth takes to travel once around the Sun, about 365 and a quarter days.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 29.184
+}

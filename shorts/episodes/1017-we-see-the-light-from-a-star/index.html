@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Can we see the light from a star that no longer exists? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    travel: at("timetravel"),   // "time-travel superpower"
+    past: at("past"),           // "they can see the past!"
+    trip: at("starlight"),      // "Starlight has a super long trip"
+    fast: at("light", 1),       // "Light is super fast,"
+    giant: at("giant"),         // "but space is giant!"
+    from: at("from"),           // "From a faraway star, it can take years"
+    years: at("years", 1),
+    thousands: at("thousands"),
+    imagine: at("now"),         // "Now imagine that star fades away"
+    fades: at("fades"),
+    keep: at("would"),          // "You would keep seeing it,"
+    last: at("last"),
+    arrives: at("arrives"),
+    so: at("so"),               // "So you see a star as it used to be!"
+    used: at("used"),
+    most: at("most"),           // "Most stars you spot are still shining."
+    bonus: at("bonus"),
+    lookback: at("lookback"),
+    looking: at("looking", 1),  // "Looking far means looking back!"
+  };
+  const st = K.createEpisode({ id: "1017-we-see-the-light-from-a-star", title: "Can we see the light from a star that no longer exists?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [T.travel, "pop"], [T.past, "chime"],
+      [T.trip, "whoosh"], [at("long"), "pop"],
+      [T.fast, "whoosh"], [at("fast"), "pop"], [T.giant, "marker"],
+      [T.from, "whoosh"], [T.years, "pop"], [T.thousands, "pop"],
+      [T.imagine - 0.4, "riser"], [T.imagine, "whoosh"], [T.fades, "pop"],
+      [T.keep, "whoosh"], [T.last, "pop"], [T.arrives, "chime"],
+      [T.so, "whoosh"], [T.used, "chime"],
+      [T.most, "whoosh"], [at("shining"), "pop"],
+      [T.bonus, "whoosh"], [T.lookback, "pop"], [T.looking, "marker"], [at("back"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  // ── Light stream: packets leave the star, then travel slowly to Earth ──────
+  const EMIT0 = 4.2, EMIT_GAP = 0.8, FADE_T = T.fades + 0.2;
+  const EMITS = [];
+  for (let e = EMIT0; e < FADE_T; e += EMIT_GAP) EMITS.push(e);
+  const TRAVEL = T.arrives - EMITS[EMITS.length - 1]; // the last packet lands on "arrives"
+  const FIRST_LAND = EMITS[0] + TRAVEL;
+  const starPos = () => [K.cx - (K.P ? 330 : 560) * kk(), K.cy - 20 * kk()];
+  const earthPos = () => [K.cx + (K.P ? 330 : 560) * kk(), K.cy - 20 * kk()];
+  const STAR_R = () => 112 * kk();
+  const EARTH_R = () => 92 * kk();
+
+  // Little spiky gold star with a face. fade 0..1 = how bright it is.
+  function starChar(x, y, R, t, o = {}) {
+    const { k = 1, bright = 1, mouth = "grin", blink = 0, look = 0, lookY = 0 } = o;
+    if (k <= 0.01) return;
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    g.globalAlpha *= 0.45 + 0.55 * bright;
+    K.glow(0, 0, R * 2.6, "#FFE9A0", 0.5 * bright + 0.1);
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU - PI / 2 + sin(t * 0.8) * 0.05;
+      const rr = i % 2 ? R * 0.74 : R * 1.34;
+      g.lineTo(cos(a) * rr, sin(a) * rr);
+    }
+    g.closePath();
+    g.lineJoin = "round";
+    g.fillStyle = bright > 0.6 ? "#FFE15A" : "#EADFC4";
+    g.fill();
+    g.lineWidth = R * 0.07;
+    g.strokeStyle = bright > 0.6 ? "#F0A021" : "#B9A98E";
+    g.stroke();
+    K.face(0, R * 0.08, R / 150, { mouth, blink, look, lookY });
+    g.restore();
+  }
+  // Plain far-away star (no face).
+  function twinkle(x, y, r, t, seed = 0, alpha = 1) {
+    const b = 0.65 + 0.35 * sin(t * 3.1 + seed * 2.7);
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, r * 3.4, "#FFE9A0", 0.25 + 0.25 * b);
+    g.fillStyle = withAlpha("#FFF8D6", 0.8 + 0.2 * b);
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU - PI / 2;
+      const rr = i % 2 ? r * 0.34 : r * (1.5 + 0.4 * b);
+      g.lineTo(x + cos(a) * rr, y + sin(a) * rr);
+    }
+    g.closePath();
+    g.fill();
+    K.disc(x, y, r * 0.8, "#FFE48A");
+    g.restore();
+  }
+  // A glowing packet of light.
+  function packet(x, y, r, alpha = 1) {
+    if (alpha <= 0.01) return;
+    K.glow(x, y, r * 3.2, "#FFF1A8", 0.55 * alpha);
+    g.save();
+    g.globalAlpha *= alpha;
+    K.disc(x, y, r, "#FFF8D8");
+    K.disc(x, y, r * 0.62, "#FFD84A");
+    g.restore();
+  }
+  // Draw the stream of packets (visibility window [from, to]).
+  function stream(t, dim = 1) {
+    const [sx, sy] = starPos(), [ex, ey] = earthPos();
+    const x0 = sx + STAR_R() * 1.25, x1 = ex - EARTH_R() * 1.15;
+    EMITS.forEach((e) => {
+      const f = (t - e) / TRAVEL;
+      if (f <= 0 || f >= 1) return;
+      const a = smoothstep(0, 0.06, f) * (1 - smoothstep(0.93, 1, f));
+      packet(lerp(x0, x1, f), lerp(sy, ey, f), 17 * kk(), a * dim);
+    });
+  }
+  function guideLine(alpha) {
+    if (alpha <= 0.01) return;
+    const [sx, sy] = starPos(), [ex, ey] = earthPos();
+    g.save();
+    g.globalAlpha *= alpha * 0.45;
+    g.setLineDash([16 * K.u, 20 * K.u]);
+    g.lineWidth = 6 * K.u;
+    g.strokeStyle = "#BFE9FF";
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(sx + STAR_R() * 1.4, sy);
+    g.lineTo(ex - EARTH_R() * 1.3, ey);
+    g.stroke();
+    g.restore();
+  }
+  function clock(x, y, R, t, spinDir = -1, k = 1) {
+    if (k <= 0.01) return;
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    K.disc(0, 0, R * 1.07, C.INK);
+    K.disc(0, 0, R, "#FFFFFF");
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      K.disc(cos(a) * R * 0.82, sin(a) * R * 0.82, R * 0.05, "#6B6F8F");
+    }
+    g.lineCap = "round";
+    g.strokeStyle = C.INK;
+    g.lineWidth = R * 0.1;
+    const m = spinDir * t * 2.6;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(m - PI / 2) * R * 0.72, sin(m - PI / 2) * R * 0.72); g.stroke();
+    g.lineWidth = R * 0.13;
+    const h = m / 12;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(h - PI / 2) * R * 0.45, sin(h - PI / 2) * R * 0.45); g.stroke();
+    K.disc(0, 0, R * 0.09, C.INK);
+    g.restore();
+  }
+  // Thought bubble (above Earth) holding the star picture we see.
+  function seenBubble(t, t0, bright = 1) {
+    const [ex, ey] = earthPos();
+    const k = K.pop(t, t0, 0.5);
+    if (k <= 0.01) return;
+    const bx = ex - 40 * kk(), by = ey - 250 * kk(), R = 100 * kk() * k;
+    K.disc(ex - 70 * kk(), ey - 130 * kk(), 12 * kk() * k, "#FFFFFF");
+    K.disc(ex - 58 * kk(), ey - 175 * kk(), 18 * kk() * k, "#FFFFFF");
+    K.disc(bx, by, R * 1.06, C.INK);
+    K.disc(bx, by, R, "#2C2468");
+    starChar(bx, by, 58 * kk() * k, t, { bright, mouth: "grin", blink: blinkAt(t, t0 + 1.4) });
+  }
+
+  const SCENES = [
+    // 1. Hook: eyes that see the past. Earth with a backwards clock.
+    { start: 0, end: T.trip, draw: (t) => {
+        const k = K.pop(t, 0.1, 0.55);
+        const wow = t >= T.past;
+        K.body(K.cx, K.cy + 30 * kk(), 150 * kk() * k, { spin: t * 0.25, faceOn: true,
+          faceOpts: { mouth: wow ? "grin" : "wow", blink: blinkAt(t, 1.0, T.past + 0.8), lookY: -0.4 } });
+        clock(K.cx + 215 * kk(), K.cy - 150 * kk(), 75 * kk(), t, -1, K.pop(t, T.travel, 0.5));
+        if (wow) for (let i = 0; i < 3; i++) K.sparkle(K.cx - (150 + i * 40) * kk(), K.cy - (220 - i * 60) * kk() + 7 * sin(t * 4 + i) * K.u, 24 * kk() * K.pop(t, T.past + i * 0.12, 0.3));
+      },
+      ui: (t) => {
+        K.headline("TIME-TRAVEL EYES!", t, 0.3, T.past - 0.1);
+        K.headline("SEE THE PAST!", t, T.past, T.trip - 0.1, C.CYAN);
+      } },
+    // 2. Starlight has a super long trip across space.
+    { start: T.trip, end: T.fast, draw: (t) => {
+        const [sx, sy] = starPos(), [ex, ey] = earthPos();
+        guideLine(smoothstep(T.trip + 0.2, T.trip + 0.9, t));
+        starChar(sx, sy, STAR_R(), t, { k: K.pop(t, T.trip, 0.5), mouth: "grin", blink: blinkAt(t, T.trip + 1.3) });
+        K.body(ex, ey, EARTH_R() * K.pop(t, T.trip + 0.15, 0.5), { spin: t * 0.2, faceOn: true, faceOpts: { mouth: "smile", look: -1, blink: blinkAt(t, T.trip + 2.2) } });
+        stream(t);
+      },
+      ui: (t) => {
+        K.headline("A LONG TRIP", t, T.trip + 0.1, at("across") - 0.1);
+        K.headline("ACROSS SPACE", t, at("across"), T.fast - 0.1, C.CYAN);
+      } },
+    // 3. Light is super fast, but space is giant!
+    { start: T.fast, end: T.from, cut: false, draw: (t) => {
+        const [sx, sy] = starPos(), [ex, ey] = earthPos();
+        guideLine(1);
+        starChar(sx, sy, STAR_R(), t, { mouth: "grin", blink: blinkAt(t, T.fast + 1.4) });
+        const gp = K.pop(t, T.giant, 0.5);
+        K.body(ex, ey, EARTH_R(), { spin: t * 0.2, faceOn: true, faceOpts: { mouth: t >= T.giant ? "wow" : "smile", look: -1, blink: blinkAt(t, T.fast + 2.2) } });
+        stream(t);
+        // speed lines behind the leading packet
+        const fa = smoothstep(at("fast"), at("fast") + 0.3, t) * (1 - smoothstep(T.giant - 0.2, T.giant, t));
+        if (fa > 0.02) {
+          g.save(); g.globalAlpha *= fa; g.strokeStyle = "#FFF1A8"; g.lineWidth = 7 * K.u; g.lineCap = "round";
+          for (let i = 0; i < 3; i++) {
+            const yy = K.cy - 20 * kk() + (i - 1) * 40 * kk(), xx = K.cx - 60 * kk() - ((t * 600 + i * 70) % 180) * kk();
+            g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx - 90 * kk(), yy); g.stroke();
+          }
+          g.restore();
+        }
+        K.arrow(sx + STAR_R() * 1.5, sy + 190 * kk(), ex - EARTH_R() * 1.4, ey + 190 * kk(), 14 * K.u, C.CORAL, gp);
+        K.arrow(ex - EARTH_R() * 1.4, ey + 190 * kk(), sx + STAR_R() * 1.5, sy + 190 * kk(), 14 * K.u, C.CORAL, gp);
+      },
+      ui: (t) => {
+        K.headline("SUPER FAST!", t, T.fast + 0.1, T.giant - 0.1);
+        K.headline("SPACE IS GIANT!", t, T.giant, T.from - 0.1, C.CYAN);
+      } },
+    // 4. From a faraway star it can take years, even thousands of years.
+    { start: T.from, end: T.imagine, cut: false, draw: (t) => {
+        const [sx, sy] = starPos(), [ex, ey] = earthPos();
+        guideLine(1);
+        starChar(sx, sy, STAR_R(), t, { mouth: "smile", blink: blinkAt(t, T.from + 1.2) });
+        K.body(ex, ey, EARTH_R(), { spin: t * 0.2, faceOn: true, faceOpts: { mouth: "smile", look: -1, blink: blinkAt(t, T.from + 2.8) } });
+        stream(t);
+        // calendar pages flipping in the middle (years pass)
+        const cxm = K.cx, cym = K.cy + 190 * kk();
+        const k = K.pop(t, T.years, 0.45);
+        const n = Math.floor((t - T.years) * 2.2);
+        for (let i = 0; i < 3; i++) {
+          const j = (n + i) % 3, o = (i - 1) * 118 * kk();
+          K.roundRect(cxm + o - 45 * kk() * k, cym - 50 * kk() * k, 90 * kk() * k, 100 * kk() * k, 12 * kk(), "#FFFFFF", C.INK, 5 * K.u);
+          K.roundRect(cxm + o - 45 * kk() * k, cym - 50 * kk() * k, 90 * kk() * k, 28 * kk() * k, 12 * kk(), C.CORAL, C.INK, 5 * K.u);
+          for (let d = 0; d <= (j + 1); d++) K.disc(cxm + o - 20 * kk() + d * 20 * kk(), cym + 12 * kk(), 6 * kk() * k, "#6B6F8F");
+        }
+      },
+      ui: (t) => {
+        K.headline("YEARS...", t, T.from + 0.1, T.thousands - 0.1);
+        K.headline("THOUSANDS OF YEARS", t, T.thousands, T.imagine - 0.1, C.GOLD, K.P ? 76 : 70);
+      } },
+    // 5. Imagine that star fades away while its light is still on the way.
+    { start: T.imagine, end: T.keep, cut: false, draw: (t) => {
+        const [sx, sy] = starPos(), [ex, ey] = earthPos();
+        const bright = 1 - smoothstep(T.fades, T.fades + 1.6, t);
+        guideLine(1);
+        starChar(sx, sy, STAR_R(), t, { bright, mouth: "smile", blink: blinkAt(t, T.imagine + 0.6) });
+        K.body(ex, ey, EARTH_R(), { spin: t * 0.2, faceOn: true, faceOpts: { mouth: "wow", look: -1, blink: blinkAt(t, T.imagine + 2) } });
+        stream(t);
+        seenBubble(t, FIRST_LAND);
+      },
+      ui: (t) => {
+        K.headline("IMAGINE...", t, T.imagine + 0.1, T.fades - 0.1);
+        K.headline("THE STAR FADES", t, T.fades, at("while") + 0.9, C.CYAN);
+        K.headline("LIGHT KEEPS GOING", t, at("while") + 0.9, T.keep - 0.1, C.GOLD, K.P ? 76 : 70);
+      } },
+    // 6. You would keep seeing it, until the last of that light arrives.
+    { start: T.keep, end: T.so, cut: false, draw: (t) => {
+        const [sx, sy] = starPos(), [ex, ey] = earthPos();
+        starChar(sx, sy, STAR_R(), t, { bright: 0, mouth: "smile" });
+        guideLine(1 - smoothstep(T.last, T.arrives, t));
+        K.body(ex, ey, EARTH_R() * (1 + 0.04 * K.bump(t, T.arrives, 0.4)), { spin: t * 0.2, faceOn: true,
+          faceOpts: { mouth: "grin", look: -1, blink: blinkAt(t, T.keep + 1.4) } });
+        stream(t);
+        seenBubble(t, FIRST_LAND);
+        K.burst(ex, ey, t, T.arrives, 150 * kk());
+      },
+      ui: (t) => {
+        K.headline("STILL SEEING IT!", t, T.keep + 0.1, T.last - 0.1);
+        K.headline("LAST LIGHT ARRIVES", t, T.last, T.so - 0.1, C.GOLD, K.P ? 76 : 70);
+      } },
+    // 7. So you see a star as it used to be!
+    { start: T.so, end: T.most, cut: false, draw: (t) => {
+        const [sx, sy] = starPos(), [ex, ey] = earthPos();
+        starChar(sx, sy, STAR_R(), t, { bright: 0, mouth: "smile" });
+        K.body(ex, ey, EARTH_R(), { spin: t * 0.2, faceOn: true, faceOpts: { mouth: "grin", look: -1, blink: blinkAt(t, T.so + 1.2) } });
+        seenBubble(t, FIRST_LAND);
+        const p = K.pop(t, T.used, 0.4);
+        K.arrow(ex - 160 * kk(), ey - 270 * kk(), sx + STAR_R() * 1.6, sy - 40 * kk(), 12 * K.u, C.CYAN, p);
+        // labels naming the two pictures
+        K.sparkle(ex - 40 * kk(), ey - 250 * kk() - 135 * kk(), 22 * kk() * p);
+      },
+      ui: (t) => {
+        K.headline("THE STAR AS IT WAS", t, T.so + 0.1, T.most - 0.1, C.GOLD, K.P ? 76 : 70);
+      } },
+    // 8. Most stars you spot are still shining.
+    { start: T.most, end: T.bonus, draw: (t) => {
+        const pts = [[-330, -330], [-60, -400], [260, -330], [-200, -160], [150, -230], [380, -120], [-380, -20], [30, -110]];
+        pts.forEach(([x, y], i) => {
+          const p = K.pop(t, T.most + 0.1 + i * 0.12, 0.4);
+          twinkle(K.cx + x * kk() * (K.P ? 0.95 : 1.5), K.cy + y * kk() * (K.P ? 0.95 : 0.85), (20 + (i % 3) * 6) * kk() * p, t, i);
+        });
+        K.body(K.cx, K.cy + 110 * kk(), 125 * kk(), { spin: t * 0.2, faceOn: true, faceOpts: { mouth: "grin", lookY: -1, blink: blinkAt(t, T.most + 1.3) } });
+      },
+      ui: (t) => {
+        K.headline("MOST STARS", t, T.most + 0.1, at("still", 2) - 0.1);
+        K.headline("STILL SHINING!", t, at("still", 2), T.bonus - 0.1, C.GOLD);
+      } },
+    // 9. Bonus: lookback time. Looking far means looking back!
+    { start: T.bonus, end: T.end + 1, draw: (t) => {
+        const ex = K.cx - 140 * kk(), ey = K.cy + 60 * kk();
+        K.body(ex, ey, 125 * kk() * K.pop(t, T.bonus, 0.5), { spin: t * 0.2, faceOn: true, faceOpts: { mouth: "grin", look: 1, lookY: -0.6, blink: blinkAt(t, T.bonus + 1.4) } });
+        clock(K.cx + 190 * kk(), K.cy - 150 * kk(), 100 * kk(), t, -1, K.pop(t, T.lookback, 0.5));
+        const far = K.pop(t, T.looking, 0.5);
+        twinkle(K.cx + 270 * kk() * (K.P ? 1 : 1.5), K.cy + 140 * kk(), 22 * kk() * far, t, 5);
+        K.arrow(ex + 150 * kk(), ey + 40 * kk(), K.cx + 215 * kk() * (K.P ? 1 : 1.5), K.cy + 140 * kk(), 14 * K.u, C.CYAN, far);
+        if (t >= at("back")) for (let i = 0; i < 3; i++) K.sparkle(K.cx - (320 - i * 60) * kk(), K.cy - (190 - i * 20) * kk() + 7 * sin(t * 4 + i) * K.u, 24 * kk() * K.pop(t, at("back") + i * 0.1, 0.3));
+      },
+      ui: (t) => {
+        K.headline("LOOKBACK TIME", t, T.lookback - 0.1, T.looking - 0.05, C.CYAN);
+        K.headline("FAR MEANS PAST", t, T.looking, T.end + 1, C.GOLD);
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

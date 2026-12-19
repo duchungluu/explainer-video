@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do astronauts go to the toilet in space? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI } = Math;
+  const C = K.C;
+  const st = K.createEpisode({ id: "1003-astronauts-go-to-the-toilet-in-space", title: "How do astronauts go to the toilet in space?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("When"), "whoosh"], [at("toilet"), "pop"], [at("Fans"), "click"], [at("away"), "whoosh"],
+      [at("Pee"), "whoosh"], [at("cleans"), "riser"], [at("drinking"), "chime"], [at("Solid"), "whoosh"], [at("sealed"), "pop"],
+      [at("Later"), "whoosh"], [at("burns"), "sub_drop"], [at("Bonus"), "whoosh"], [at("life"), "chime"]] });
+  const T = { s2: at("When"), s3: at("So"), s4: at("Pee"), s5: at("Solid"), s6: at("Later"), s7: at("Bonus"), end: st.meta.duration };
+
+  // ---- local art -----------------------------------------------------------------------------
+  const k = () => K.u * K.S;
+  function stationBg(t) {
+    const g = K.g, W = K.W, H = K.H, u = K.u;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#C9D4F2"); grd.addColorStop(1, "#8E9AD0");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(60,70,130,0.22)"; g.lineWidth = 5 * u;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(W * i / 6, 0); g.lineTo(W * i / 6, H); g.stroke(); }
+    for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(0, H * i / 5); g.lineTo(W, H * i / 5); g.stroke(); }
+    // round window on the wall
+    const wx = K.P ? W * 0.84 : W * 0.82, wy = K.P ? H * 0.285 : H * 0.3, wr = (K.P ? 150 : 120) * u;
+    K.disc(wx, wy, wr + 16 * u, "#6B76B8");
+    g.save(); g.beginPath(); g.arc(wx, wy, wr, 0, K.TAU); g.clip();
+    g.fillStyle = "#17143F"; g.fillRect(wx - wr, wy - wr, wr * 2, wr * 2);
+    for (let i = 0; i < 14; i++) K.disc(wx - wr + ((i * 37) % 100) / 100 * wr * 2, wy - wr + ((i * 61) % 100) / 100 * wr * 2, 3 * u, "#FFF6C8");
+    K.body(wx + wr * 0.3, wy + wr * 1.0, wr * 0.9, {});
+    g.restore();
+    g.lineWidth = 8 * u; g.strokeStyle = "#4A5496"; g.beginPath(); g.arc(wx, wy, wr, 0, K.TAU); g.stroke();
+  }
+  function astronaut(x, y, R, t, o = {}) {
+    const g = K.g;
+    const { mouth = "smile", blink = 0, rot = 0, look = 0 } = o;
+    g.save(); g.translate(x, y); g.rotate(rot);
+    // arms and legs (little blobs)
+    K.ellipse(-R * 0.95, R * 1.0, R * 0.3, R * 0.2, "#F4F6FF", 0.5);
+    K.ellipse(R * 0.95, R * 1.0, R * 0.3, R * 0.2, "#F4F6FF", -0.5);
+    K.ellipse(-R * 0.35, R * 1.75, R * 0.26, R * 0.34, "#E3E7FA");
+    K.ellipse(R * 0.35, R * 1.75, R * 0.26, R * 0.34, "#E3E7FA");
+    K.roundRect(-R * 0.6, R * 0.7, R * 1.2, R * 0.9, R * 0.3, "#F4F6FF", "#8C93C9", Math.max(3, R * 0.04));
+    K.roundRect(-R * 0.2, R * 0.95, R * 0.4, R * 0.28, R * 0.06, C.CORAL);
+    K.body(0, 0, R, { fill: "#F4F6FF", rim: "#8C93C9" });
+    K.ellipse(0, R * 0.08, R * 0.8, R * 0.62, "#3B4A9E");
+    K.ellipse(-R * 0.35, -R * 0.14, R * 0.2, R * 0.09, "rgba(255,255,255,0.35)", -0.5);
+    K.face(0, R * 0.08, R / 200 * 0.8, { mouth, blink, look });
+    g.restore();
+  }
+  function drop(x, y, r, col, rim, o = {}) {
+    // water drop with a face
+    const g = K.g;
+    g.save(); g.translate(x, y);
+    g.beginPath(); g.moveTo(0, -r * 1.7);
+    g.bezierCurveTo(r * 0.3, -r * 1.0, r * 1.0, -r * 0.5, r * 1.0, r * 0.2);
+    g.arc(0, r * 0.2, r, 0, PI);
+    g.bezierCurveTo(-r * 1.0, -r * 0.5, -r * 0.3, -r * 1.0, 0, -r * 1.7);
+    g.closePath(); g.fillStyle = col; g.fill();
+    g.lineWidth = Math.max(3, r * 0.08); g.strokeStyle = rim; g.stroke();
+    K.disc(-r * 0.4, -r * 0.1, r * 0.2, "rgba(255,255,255,0.55)");
+    if (o.face !== false) K.face(0, r * 0.35, r / 200 * 1.05, { mouth: o.mouth || "smile", blink: o.blink || 0 });
+    g.restore();
+  }
+  function fan(x, y, r, t) {
+    const g = K.g;
+    K.disc(x, y, r, "#5A6399"); K.disc(x, y, r * 0.88, "#2F3670");
+    g.save(); g.translate(x, y); g.rotate(t * 14);
+    for (let i = 0; i < 4; i++) { g.rotate(PI / 2); K.ellipse(r * 0.42, 0, r * 0.4, r * 0.15, C.CYAN, 0.3); }
+    g.restore(); K.disc(x, y, r * 0.16, C.GOLD);
+  }
+  function toiletArt(x, y, s, t, pop) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(pop, pop);
+    // hose + tank behind
+    K.roundRect(-70 * s, 70 * s, 140 * s, 210 * s, 30 * s, "#6C76B8", "#3A4388", 6 * s);
+    // seat ring
+    K.ellipse(0, 40 * s, 230 * s, 80 * s, "#3A4388");
+    K.ellipse(0, 32 * s, 220 * s, 70 * s, "#F4F6FF");
+    K.ellipse(0, 36 * s, 120 * s, 36 * s, "#2F3670");
+    K.ellipse(0, 36 * s, 70 * s, 20 * s, "#17143F");
+    g.restore();
+  }
+  function bag(x, y, s, t) {
+    const g = K.g;
+    g.save(); g.translate(x, y);
+    K.roundRect(-150 * s, -110 * s, 300 * s, 230 * s, 40 * s, "#9FB4E8", "#4A5CA8", 7 * s);
+    K.roundRect(-165 * s, -140 * s, 330 * s, 70 * s, 30 * s, "#C7D3F5", "#4A5CA8", 7 * s);
+    K.roundRect(-30 * s, -150 * s, 60 * s, 90 * s, 14 * s, C.GOLD, "#B8860B", 5 * s);
+    for (const sx of [-1, 1]) { g.strokeStyle = "#4A5CA8"; g.lineWidth = 8 * s; g.beginPath(); g.moveTo(sx * 90 * s, -70 * s); g.lineTo(sx * 90 * s, 110 * s); g.stroke(); }
+    g.restore();
+  }
+  function cargoShip(x, y, s, rot, heat) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot);
+    for (const sd of [-1, 1]) { K.roundRect(sd * 130 * s - 55 * s, -22 * s, 110 * s, 44 * s, 8 * s, "#4F7BE0", "#25408C", 5 * s); }
+    K.roundRect(-85 * s, -120 * s, 170 * s, 240 * s, 50 * s, "#F4F6FF", "#8C93C9", 7 * s);
+    K.roundRect(-85 * s, -30 * s, 170 * s, 60 * s, 8 * s, C.ORANGE);
+    K.disc(0, -66 * s, 30 * s, "#3B4A9E"); K.disc(-9 * s, -76 * s, 9 * s, "rgba(255,255,255,0.5)");
+    if (heat > 0) { K.glow(0, 0, 260 * s, C.ORANGE, 0.8 * heat); K.ellipse(0, -10 * s, 110 * s, 150 * s, K.withAlpha("#FF7A2F", 0.55 * heat)); }
+    g.restore();
+  }
+
+  // ---- scenes --------------------------------------------------------------------------------
+  const SCENES = [
+    // 1 hook: you are the astronaut, floating
+    { start: 0, end: T.s2, bg: stationBg,
+      draw: (t) => {
+        const s = k(), R = 190 * s, bob = sin(t * 1.6) * 22 * s;
+        astronaut(K.cx, K.cy + bob, R * K.pop(t, 0.05, 0.5), t, { mouth: t < 1.8 ? "smile" : "grin", rot: sin(t * 0.9) * 0.12, blink: K.bump(t, 2.4, 0.18) });
+        for (let i = 0; i < 3; i++) K.sparkle(K.cx + (i - 1) * 330 * s, K.cy - 260 * s + sin(t * 2 + i) * 20 * s, 22 * s * (1 + 0.2 * sin(t * 3 + i)), "#FFF6C8");
+      },
+      ui: (t) => { K.headline("YOU'RE AN ASTRONAUT", t, 0.25, T.s2 - 0.1); K.label("SPACE STATION", K.cx, K.topY() + (K.P ? 120 : 90), t, at("station"), T.s2 - 0.1, { size: 52, color: C.CYAN }); } },
+    // 2 no down to fall to
+    { start: T.s2, end: T.s3, bg: stationBg,
+      draw: (t) => {
+        const s = k(), R = 170 * s;
+        astronaut(K.cx, K.cy + sin(t * 1.4) * 26 * s, R, t, { mouth: "worry", rot: sin(t * 0.8) * 0.18, look: sin(t) * 0.6, blink: K.bump(t, T.s2 + 1.7, 0.18) });
+        // a floating ball and a spoon-free pencil drift (stuff floats too)
+        K.disc(K.cx + 240 * s + sin(t * 1.2) * 20 * s, K.cy + 120 * s + cos(t * 1.0) * 30 * s, 44 * s, C.CORAL);
+        const a = K.pop(t, at("down"), 0.4) * (1 - K.smoothstep(at("to", 2) - 0.1, at("to", 2) + 0.3, t));
+        K.arrow(K.cx - 360 * s, K.cy - 150 * s, K.cx - 360 * s, K.cy + 150 * s, 30 * s, C.CYAN, a);
+        K.sparkle(K.cx - 360 * s, K.cy + 200 * s, 40 * s * K.bump(t, at("to", 2) - 0.1, 0.6), "#FFF6C8");
+      },
+      ui: (t) => { K.headline("NO “DOWN” HERE!", t, T.s2 + 0.2, T.s3 - 0.1); } },
+    // 3 suction toilet
+    { start: T.s3, end: T.s4, bg: stationBg,
+      draw: (t) => {
+        const s = k() * 1.2, p = K.pop(t, at("toilet") - 0.2, 0.5);
+        const ty = K.cy + 60 * s;
+        toiletArt(K.cx, ty, s, t, p);
+        const q = K.fadeWindow(t, at("moving"), T.s4, 0.3);
+        // air streams swirling into the seat, down the hose
+        for (const sx of [-1, 1]) K.flowLine([[K.cx + sx * 330 * s, ty - 150 * s], [K.cx + sx * 200 * s, ty - 40 * s], [K.cx + sx * 60 * s, ty + 36 * s]], t, C.CYAN, 0.9 * q, 9);
+        K.flowLine([[K.cx, ty + 36 * s], [K.cx, ty + 280 * s]], t, C.CYAN, 0.9 * q, 9);
+        K.arrow(K.cx - 130 * s, ty - 150 * s, K.cx - 40 * s, ty - 10 * s, 22 * s, C.CYAN, q);
+        K.arrow(K.cx + 130 * s, ty - 150 * s, K.cx + 40 * s, ty - 10 * s, 22 * s, C.CYAN, q);
+        const fp = K.pop(t, at("Fans"), 0.4);
+        if (fp > 0.02) fan(K.cx, ty + 190 * s, 55 * s * fp, t - at("Fans"));
+        for (let i = 0; i < 6; i++) { const f = ((t * 0.5 + i / 6) % 1); K.disc(K.cx + (i % 2 ? 1 : -1) * (60 + 140 * (1 - f)) * s, ty - 80 * s + f * 110 * s, 9 * s * q, "rgba(255,255,255,0.8)"); }
+      },
+      ui: (t) => { K.headline("AIR SUCTION", t, T.s3 + 0.2, T.s4 - 0.1); K.label("FANS", K.cx + (K.P ? 280 : 360) * k(), K.cy + 280 * k(), t, at("Fans"), at("away"), { size: 56, color: C.CYAN }); } },
+    // 4 pee -> recycler -> drinking water
+    { start: T.s4, end: T.s5, bg: stationBg,
+      draw: (t) => {
+        const s = k() * 1.15, L = K.P ? K.cx - 290 * s : K.cx - 480 * s, Rr = K.P ? K.cx + 290 * s : K.cx + 480 * s, y = K.cy + 20 * s;
+        const mp = K.pop(t, at("recycler") - 0.3, 0.5);
+        // machine
+        const mx = K.cx;
+        K.roundRect(mx - 130 * s * mp, y - 150 * s * mp, 260 * s * mp, 300 * s * mp, 40 * s, "#6C76B8", "#3A4388", 7 * s);
+        K.roundRect(mx - 90 * s * mp, y - 100 * s * mp, 180 * s * mp, 110 * s * mp, 24 * s, "#2F3670");
+        if (mp > 0.5) { const f = t - at("cleans"); for (let i = 0; i < 3; i++) K.disc(mx - 40 * s + i * 40 * s, y - 45 * s + sin(t * 4 + i * 2) * 14 * s, 10 * s, t > at("cleans") ? C.CYAN : "#E8D45A"); }
+        K.disc(mx - 70 * s * mp, y + 90 * s * mp, 18 * s * mp, C.GOLD); K.disc(mx, y + 90 * s * mp, 18 * s * mp, C.CORAL); K.disc(mx + 70 * s * mp, y + 90 * s * mp, 18 * s * mp, C.MINT);
+        // yellow drop travels in, then a clean blue drop comes out
+        const inP = K.smoothstep(at("Pee"), at("recycler") - 0.1, t);
+        const outP = K.smoothstep(at("drinking") - 0.4, at("drinking") + 0.5, t);
+        if (outP < 0.01) drop(L + (mx - 160 * s - L) * inP, y - 10 * s, 62 * s * (1 - 0.0 * inP), "#F3E36B", "#B8A32A", { face: false });
+        const cleanA = K.smoothstep(at("cleans") + 0.1, at("cleans") + 0.5, t);
+        if (outP > 0.01) drop(mx + 160 * s + (Rr - mx - 160 * s) * outP, y - 10 * s + 0, 72 * s, "#6FD3FF", "#1A6BAE", { mouth: "grin", blink: K.bump(t, at("really") + 0.4, 0.18) });
+        K.arrow(L + 90 * s, y + 130 * s, mx - 150 * s, y + 130 * s, 18 * s, C.CYAN, K.fadeWindow(t, at("Pee"), at("cleans"), 0.3));
+        K.arrow(mx + 150 * s, y + 130 * s, Rr - 90 * s, y + 130 * s, 18 * s, C.CYAN, K.fadeWindow(t, at("drinking"), at("Yes") + 0.2, 0.3));
+        K.burst(Rr, y - 40 * s, t, at("water") + 0.15, 120 * s, "#CFF6FF");
+      },
+      ui: (t) => { K.headline("RECYCLED!", t, T.s4 + 0.2, T.s5 - 0.1); K.label("CLEAN WATER", K.cx + (K.P ? 290 : 480) * k() * 1.15, K.cy + 210 * k(), t, at("drinking"), T.s5 - 0.1, { size: 52, color: C.CYAN }); K.label("RECYCLER", K.cx, K.cy - 200 * k(), t, at("recycler"), at("water"), { size: 52, color: C.GOLD }); } },
+    // 5 solid waste sealed and stored
+    { start: T.s5, end: T.s6, bg: stationBg,
+      draw: (t) => {
+        const s = k(), p = K.pop(t, at("sealed") - 0.4, 0.5), sh = K.bump(t, at("sealed"), 0.3);
+        bag(K.cx, K.cy + 20 * s - sh * 18 * s, s * p, t);
+        K.burst(K.cx, K.cy, t, at("sealed") + 0.1, 220 * s, "#FFF6C8");
+        const a = K.pop(t, at("stored") - 0.1, 0.4);
+        // a locker on the wall: bag slides in
+        K.roundRect(K.cx - 250 * s * a, K.cy + 260 * s - 60 * s * a, 500 * s * a, 120 * s * a, 20 * s, "#6C76B8", "#3A4388", 6 * s);
+      },
+      ui: (t) => { K.headline("SEALED & STORED", t, T.s5 + 0.2, T.s6 - 0.1); } },
+    // 6 cargo ship burns up
+    { start: T.s6, end: T.s7, bg: K.spaceBackground,
+      draw: (t) => {
+        const s = k() * 1.5, g = K.g, W = K.W, H = K.H;
+        const ex = K.cx, ey = K.P ? H * 0.72 : H * 1.35;
+        K.body(ex, ey, K.P ? 650 * K.u : 760 * K.u, { spin: t * 0.05 });
+        const lift = K.smoothstep(at("rides"), at("cargo"), t);
+        const fall = K.smoothstep(at("spacecraft") + 0.2, at("sky") + 0.5, t);
+        const x = K.cx - 150 * s + 150 * s * fall + lift * 30 * s;
+        const y = K.cy - 230 * s - 30 * s * lift + (K.P ? 560 : 340) * s * fall;
+        const heat = K.smoothstep(at("burns") - 0.2, at("burns") + 0.5, t);
+        const gone = K.smoothstep(at("up", 2) + 0.2, at("sky") + 0.9, t);
+        const rot = 0.5 * fall;
+        if (gone < 0.98) {
+          g.save(); g.globalAlpha *= 1 - gone;
+          if (heat > 0) for (let i = 0; i < 6; i++) { const d = i * 38 * s * heat; K.disc(x - d * 0.5, y - d * 1.0, (110 - i * 14) * s * heat, K.withAlpha(i % 2 ? C.GOLD : "#FF7A2F", 0.5)); }
+          cargoShip(x, y, s * (1 - 0.3 * gone), rot, heat);
+          g.restore();
+        }
+        if (gone > 0.05) for (let i = 0; i < 9; i++) { const a = i * 0.7; K.sparkle(x + cos(a) * 160 * s * gone, y + sin(a) * 160 * s * gone, 26 * s * (1 - gone) * (i % 2 ? 0.7 : 1), "#FFD9A0"); }
+      },
+      ui: (t) => { K.headline("BURNS UP!", t, at("burns") - 0.1, T.s7 - 0.1); K.label("CARGO SPACECRAFT", K.cx, K.topY() + (K.P ? 120 : 90), t, at("cargo"), at("burns") - 0.2, { size: 52, color: C.CYAN }); } },
+    // 7 bonus: life support loop
+    { start: T.s7, end: T.end, bg: stationBg,
+      draw: (t) => {
+        const s = k(), R = 150 * s;
+        const spin = t * 1.2;
+        astronaut(K.cx, K.cy + sin(t * 1.6) * 18 * s, R, t, { mouth: "grin", rot: sin(t) * 0.1, blink: K.bump(t, T.s7 + 3.2, 0.18) });
+        // water loop circle of arrows + drops
+        const rr = 330 * s * (K.P ? 1 : 0.85);
+        const lp = K.pop(t, at("water", 2) - 0.2, 0.5);
+        for (let i = 0; i < 3; i++) {
+          const a = spin + i * TAU3;
+          const px = K.cx + cos(a) * rr, py = K.cy + 40 * s + sin(a) * rr * 0.62;
+          drop(px, py, 38 * s * lp, "#6FD3FF", "#1A6BAE", { face: false });
+        }
+        K.flowLine(Array.from({ length: 25 }, (_, i) => [K.cx + cos(i / 24 * K.TAU) * rr, K.cy + 40 * s + sin(i / 24 * K.TAU) * rr * 0.62]), t, C.CYAN, 0.55 * lp, 7);
+        K.burst(K.cx, K.cy, t, at("life") + 0.1, 280 * s, "#FFF6C8");
+      },
+      ui: (t) => { K.headline("LIFE SUPPORT", t, at("life") - 0.2, T.end); K.label("WATER RECYCLER", K.cx, K.topY() + (K.P ? 120 : 90), t, at("recycler", 2), at("life") - 0.1, { size: 52, color: C.CYAN }); } },
+  ];
+  const TAU3 = K.TAU / 3;
+  K.run(st, SCENES);
+</script></body></html>

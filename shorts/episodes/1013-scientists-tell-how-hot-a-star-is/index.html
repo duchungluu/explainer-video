@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do scientists tell how hot a star is without touching it? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,                 // "Meet Ora, a star far out in space, much too far to touch!"
+    but: at("but"),          // "But scientists can still tell how hot she is."
+    scope: at("telescope"),  // "A telescope catches her light, and her color is the clue."
+    hot: at("bluewhite"),    // "Blue-white stars are the hottest of all. Yellow … Red …"
+    split: at("scientists", 2), // "Scientists also split starlight into a rainbow called a spectrum."
+    dark: at("dark"),        // "Dark lines in it reveal which gases are inside the star, and how hot they are."
+    sci: at("scientists", 3),// "Scientists call this spectroscopy."
+    msg: at("starlight", 2), // "Starlight carries a secret message!"
+  };
+
+  const st = K.createEpisode({ id: "1013-scientists-tell-how-hot-a-star-is", title: "How do scientists tell how hot a star is without touching it?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.25, "pop"], [at("touch"), "click"],
+      [T.but, "whoosh"], [T.scope, "whoosh"], [at("telescope"), "pop"], [at("clue"), "chime"],
+      [T.hot, "whoosh"], [T.hot + 0.2, "pop"], [at("yellow"), "pop"], [at("red"), "pop"],
+      [T.split, "whoosh"], [at("rainbow") - 0.5, "riser"], [at("rainbow"), "chime"], [at("spectrum"), "pop"],
+      [T.dark, "whoosh"], [at("dark") + 0.3, "click"], [at("gases"), "pop"], [at("hot", 2), "pop"],
+      [T.sci, "whoosh"], [at("spectroscopy"), "chime"],
+      [T.msg, "whoosh"], [at("secret"), "pop"], [at("message"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("star-temp-1013");
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const ease = (t, t0, d) => Easing.easeOutCubic(clamp((t - t0) / d));
+  const BANDS = ["#FF4D5E", "#FF9F3C", "#FFE14D", "#5BE06A", "#3FA9FF", "#8B5CF6"];
+  const BLUEW = { fill: "#CFE6FF", rim: "#5C9BFF", glow: "#8CC0FF" };
+  const YEL = { fill: "#FFE066", rim: "#EE9A2B", glow: "#FFD349" };
+  const RED = { fill: "#FF7A66", rim: "#B8403A", glow: "#FF6B5B" };
+  const ORA = YEL;
+
+  // ── Characters & props ─────────────────────────────────────────────────────
+  // A cartoon star: glowing round body with soft rays and a face.
+  function star(x, y, R, pal, t, o = {}) {
+    const { faceOpts = { mouth: "smile" }, alpha = 1, k = 1, rays = 10 } = o;
+    if (R * k < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.scale(k, k);
+    K.glow(0, 0, R * 2.6, pal.glow, 0.5);
+    g.save();
+    g.rotate(t * 0.25);
+    for (let i = 0; i < rays; i++) {
+      g.rotate(TAU / rays);
+      g.fillStyle = withAlpha(pal.glow, 0.9);
+      g.beginPath();
+      g.moveTo(R * 1.04, -R * 0.14);
+      g.lineTo(R * 1.5, 0);
+      g.lineTo(R * 1.04, R * 0.14);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+    K.body(0, 0, R, { fill: pal.fill, rim: pal.rim, faceOn: true, faceOpts });
+    g.restore();
+  }
+
+  // Ora: a distant night-sky star. Five-point rounded star, white-gold glow, no Sun-style rays.
+  function oraStar(x, y, R, t, o = {}) {
+    const { faceOpts = { mouth: "smile" }, k = 1, twinkle = 1 } = o;
+    if (R * k < 1) return;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    const tw = 1 + 0.08 * sin(t * 3.1) * twinkle;
+    K.glow(0, 0, R * 2.8 * tw, "#FFF3C4", 0.55);
+    K.sparkle(0, 0, R * 2.1 * tw, "rgba(255,255,255,0.55)");
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -PI / 2 + i * PI / 5, r = i % 2 ? R * 0.62 : R * 1.25;
+      i ? g.lineTo(cos(a) * r, sin(a) * r) : g.moveTo(cos(a) * r, sin(a) * r);
+    }
+    g.closePath();
+    g.lineJoin = "round"; g.lineWidth = R * 0.3; g.strokeStyle = "#E9C76A"; g.stroke();
+    g.fillStyle = "#FFF6D6"; g.fill();
+    g.lineWidth = R * 0.08; g.strokeStyle = "#E9C76A"; g.stroke();
+    K.face(0, R * 0.12, R / 200 * 0.9, faceOpts);
+    g.restore();
+  }
+  // Small background stars (fixed positions) so Ora reads as one of many in the night sky.
+  function skyField(t, cxp, cyp, spread, n = 9) {
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.4 + 0.5, d = spread * (0.45 + 0.55 * ((i * 0.37) % 1));
+      const tw = 0.6 + 0.4 * sin(t * 2 + i * 1.7);
+      K.sparkle(cxp + cos(a) * d * 1.1, cyp + sin(a) * d * 0.9, (7 + (i % 3) * 3) * kk() * tw, "#FFFDF0");
+    }
+  }
+
+  // Telescope on a tripod, aimed along angle `ang` (radians, 0 = right).
+  function telescope(x, y, s, ang, k = 1) {
+    if (k <= 0.01) return;
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    g.lineCap = "round";
+    g.strokeStyle = C.INK; g.lineWidth = 16 * s;
+    for (const dx of [-70, 0, 70]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(dx * s, 120 * s); g.stroke(); }
+    g.strokeStyle = "#B9855A"; g.lineWidth = 9 * s;
+    for (const dx of [-70, 0, 70]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(dx * s, 120 * s); g.stroke(); }
+    g.save();
+    g.rotate(ang);
+    K.roundRect(-30 * s, -34 * s, 190 * s, 68 * s, 22 * s, "#7B4FC9", C.INK, 7 * s);        // main tube
+    K.roundRect(150 * s, -46 * s, 70 * s, 92 * s, 16 * s, "#56FFE8", C.INK, 7 * s);          // lens end
+    K.roundRect(-72 * s, -20 * s, 52 * s, 40 * s, 12 * s, "#FFD349", C.INK, 7 * s);          // eyepiece
+    K.roundRect(50 * s, -34 * s, 18 * s, 68 * s, 4 * s, "#FFD349");
+    g.restore();
+    K.disc(0, 0, 22 * s, "#FFD349");
+    g.lineWidth = 6 * s; g.strokeStyle = C.INK; g.beginPath(); g.arc(0, 0, 22 * s, 0, TAU); g.stroke();
+    g.restore();
+  }
+
+  // Little packet of light travelling along a path.
+  function photon(x, y, r, col = "#FFF6C8", alpha = 1) {
+    if (r < 0.5 || alpha <= 0.01) return;
+    g.save(); g.globalAlpha *= alpha;
+    K.glow(x, y, r * 2.6, col, 0.5);
+    K.disc(x, y, r * 1.2, C.INK);
+    K.disc(x, y, r, col);
+    K.disc(x - r * 0.3, y - r * 0.3, r * 0.35, "rgba(255,255,255,0.85)");
+    g.restore();
+  }
+  function photonsAlong(x0, y0, x1, y1, t, n, r, col, alpha = 1, speed = 0.45) {
+    for (let i = 0; i < n; i++) {
+      const q = (i / n + t * speed) % 1;
+      photon(lerp(x0, x1, q), lerp(y0, y1, q), r, col, alpha * min(1, q * 6, (1 - q) * 6));
+    }
+  }
+
+  // A twinkly little Earth-side observer: tiny Earth.
+  const earth = (x, y, R, t) => K.body(x, y, R, { spin: t * 0.4, faceOn: true, faceOpts: { mouth: "smile" } });
+
+  // Rainbow strip with dark absorption lines.
+  const LINES = [0.10, 0.17, 0.33, 0.37, 0.55, 0.70, 0.78, 0.91];
+  const LINEW = [0.012, 0.008, 0.016, 0.008, 0.012, 0.008, 0.014, 0.01];
+  function spectrum(x, y, w, h, t, tLines, showLines = 1) {
+    g.save();
+    const x0 = x - w / 2;
+    const grd = g.createLinearGradient(x0, 0, x0 + w, 0);
+    ["#FF4D5E", "#FF9F3C", "#FFE14D", "#5BE06A", "#3FA9FF", "#8B5CF6"].forEach((c, i, a) => grd.addColorStop(i / (a.length - 1), c));
+    g.beginPath(); g.roundRect(x0, y - h / 2, w, h, 18 * K.u); g.fillStyle = grd; g.fill();
+    g.save();
+    g.clip();
+    LINES.forEach((p, i) => {
+      const q = ease(t, tLines + i * 0.18, 0.3) * showLines;
+      g.fillStyle = withAlpha(C.INK, 0.92);
+      g.fillRect(x0 + p * w - LINEW[i] * w / 2, y - h / 2 * q, LINEW[i] * w, h * q);
+    });
+    g.restore();
+    g.lineWidth = 7 * K.u; g.strokeStyle = C.INK;
+    g.beginPath(); g.roundRect(x0, y - h / 2, w, h, 18 * K.u); g.stroke();
+    g.restore();
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 — Meet Ora, far away: too far to reach
+    { start: 0, end: T.but,
+      draw: (t) => {
+        const k = kk();
+        const pop = K.pop(t, 0.1, 0.5);
+        const ox = cx() + 90 * k, oy = K.cy - 110 * k;
+        skyField(t, ox, oy, 330 * k, 12);
+        oraStar(ox, oy, 95 * k, t, { k: pop, faceOpts: { mouth: t > at("far") ? "wow" : "grin", blink: blinkAt(t, 1.6, 4.4) } });
+        // tiny Earth far below-left, with a dotted reach that fades before arriving
+        const ex = cx() - 270 * k, ey = K.cy + 250 * k;
+        earth(ex, ey, 52 * k, t);
+        const q = ease(t, at("touch") - 1.6, 1.4);
+        const fade = 1 - smoothstep(at("touch") - 0.1, at("touch") + 0.9, t);
+        if (q > 0) K.flowLine([[ex + 60 * k, ey - 50 * k], [lerp(ex + 60 * k, ox - 140 * k, q * 0.62), lerp(ey - 50 * k, oy + 120 * k, q * 0.62)]], t, K.C.CYAN, 0.9 * fade);
+      },
+      ui: (t) => K.headline("TOO FAR TO TOUCH", t, at("far") - 0.2, T.but) },
+
+    // 2 — A telescope catches her light
+    { start: T.but, end: T.hot - 0.0,
+      draw: (t) => {
+        const k = kk();
+        const ox = cx() + 210 * k, oy = K.cy - 190 * k;
+        skyField(t, ox, oy, 260 * k, 14);
+        oraStar(ox, oy, 52 * k, t, { faceOpts: { mouth: "grin", blink: blinkAt(t, T.but + 1.2) } });
+        const tx = cx() - 170 * k, ty = K.cy + 130 * k;
+        const a = Math.atan2(oy - ty, ox - tx);
+        telescope(tx, ty, 0.95 * k, a, K.pop(t, T.but + 0.2, 0.5));
+        const lensX = tx + cos(a) * 205 * k, lensY = ty + sin(a) * 205 * k;
+        const qq = ease(t, T.but + 0.6, 0.8);
+        photonsAlong(ox - 40 * k, oy + 35 * k, lensX + 10 * k, lensY - 10 * k, t, 6, 14 * k, "#FFF6C8", qq);
+        // color flash on the clue
+        const clue = K.bump(t, at("clue") - 0.2, 0.7);
+        K.sparkle(ox, oy - 90 * k, 30 * k * clue, "#FFF6C8");
+        K.burst(lensX, lensY, t, at("catches"), 90 * k);
+      },
+      ui: (t) => K.headline("CATCH THE LIGHT", t, T.but + 0.3, T.hot) },
+
+    // 3 — Color shows temperature: blue-white hottest, yellow medium, red cooler
+    { start: T.hot, end: T.split,
+      draw: (t) => {
+        const k = kk();
+        const sp = 300 * k;
+        const R = 100 * k;
+        const defs = [
+          [cx() - sp, BLUEW, T.hot + 0.35, "grin"],
+          [cx(), YEL, at("yellow"), "smile"],
+          [cx() + sp, RED, at("red"), "smile"],
+        ];
+        defs.forEach(([x, pal, t0, mouth], i) => {
+          const p = K.pop(t, t0 - 0.35, 0.5);
+          star(x, K.cy - 20 * k, R, pal, t + i, { k: p, faceOpts: { mouth, blink: blinkAt(t, t0 + 1.2) } });
+        });
+        // heat arrow running hot -> cool along the bottom
+        const q = ease(t, at("red") + 0.4, 0.8);
+        if (q > 0) K.arrow(cx() - sp, K.cy + 235 * k, lerp(cx() - sp, cx() + sp, q), K.cy + 235 * k, 16 * k, C.ORANGE, 0.95);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("COLOR SHOWS HEAT", t, T.hot - 0.1, T.split);
+        const lbl = (txt, x, t0) => K.label(txt, x, K.cy + 165 * k, t, t0, T.split, { size: K.P ? 52 : 46, color: C.WHITE });
+        lbl("HOTTEST", cx() - 300 * k, at("hottest"));
+        lbl("MEDIUM", cx(), at("medium"));
+        lbl("COOLER", cx() + 300 * k, at("cooler"));
+      } },
+
+    // 4 — Split the starlight into a rainbow
+    { start: T.split, end: T.dark,
+      draw: (t) => {
+        const k = kk();
+        const px = cx(), py = K.cy + 10 * k;
+        const sx = cx() - 290 * k, sy = py - 70 * k;
+        oraStar(sx, sy, 48 * k, t, { faceOpts: { mouth: "smile", blink: blinkAt(t, T.split + 1.5) } });
+        // white beam in
+        const q1 = ease(t, T.split + 0.2, 0.6);
+        const bx = lerp(sx + 80 * k, px - 70 * k, q1), by = lerp(sy + 10 * k, py - 15 * k, q1);
+        g.save(); g.lineCap = "round"; g.strokeStyle = "#FFF6C8"; g.lineWidth = 22 * k;
+        g.beginPath(); g.moveTo(sx + 80 * k, sy + 10 * k); g.lineTo(bx, by); g.stroke(); g.restore();
+        // prism (a glass triangle)
+        const pp = K.pop(t, T.split + 0.1, 0.5);
+        g.save(); g.translate(px, py); g.scale(pp, pp);
+        g.beginPath(); g.moveTo(0, -110 * k); g.lineTo(100 * k, 80 * k); g.lineTo(-100 * k, 80 * k); g.closePath();
+        g.fillStyle = "rgba(190,235,255,0.55)"; g.fill();
+        g.lineJoin = "round"; g.lineWidth = 9 * k; g.strokeStyle = C.INK; g.stroke();
+        g.lineWidth = 3 * k; g.strokeStyle = "rgba(255,255,255,0.7)";
+        g.beginPath(); g.moveTo(-18 * k, -40 * k); g.lineTo(-62 * k, 52 * k); g.stroke();
+        g.restore();
+        // rainbow fan out
+        const q2 = ease(t, at("rainbow") - 0.5, 0.9);
+        g.save(); g.lineCap = "round";
+        BANDS.forEach((col, i) => {
+          const ex = px + 310 * k, ey = py - 80 * k + i * 46 * k;
+          const sx2 = px + 60 * k, sy2 = py - 10 * k + (i - 2.5) * 6 * k;
+          g.strokeStyle = col; g.lineWidth = 26 * k;
+          g.beginPath(); g.moveTo(sx2, sy2); g.lineTo(lerp(sx2, ex, q2), lerp(sy2, ey, q2)); g.stroke();
+        });
+        g.restore();
+        K.burst(px + 40 * k, py, t, at("rainbow"), 120 * k, "#FFF6C8");
+      },
+      ui: (t) => K.headline("SPLIT THE LIGHT", t, T.split + 0.1, T.dark) },
+
+    // 5 — Dark lines reveal gases and heat
+    { start: T.dark, end: T.sci,
+      draw: (t) => {
+        const k = kk();
+        const w = min(K.W * 0.9, 900 * k);
+        const y = K.cy - 40 * k;
+        const pp = K.pop(t, T.dark - 0.2, 0.4);
+        g.save(); g.translate(cx(), y); g.scale(pp, pp); g.translate(-cx(), -y);
+        spectrum(cx(), y, w, 190 * k, t, T.dark + 0.1);
+        g.restore();
+        // gas pals pointing up at the lines
+        const x0 = cx() - w / 2;
+        const gas = (p, col, rim, t0) => {
+          const q = K.pop(t, t0, 0.45);
+          K.body(x0 + p * w, y + 190 * k, 44 * k * q, { fill: col, rim, faceOn: true, faceOpts: { mouth: "smile", blink: blinkAt(t, t0 + 1.3) } });
+          if (q > 0.5) K.arrow(x0 + p * w, y + 143 * k, x0 + p * w, y + 108 * k, 12 * k, C.CYAN, K.fadeWindow(t, t0, T.sci, 0.25));
+        };
+        gas(0.17, "#9BEA8F", "#3C9A5A", at("gases") - 0.2);
+        gas(0.55, "#FF9FC4", "#B8407A", at("gases") + 0.5);
+        gas(0.78, "#A9C8FF", "#4A6DD1", at("gases") + 1.1);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("DARK LINES", t, T.dark - 0.1, T.sci);
+        K.label("WHICH GASES", cx(), K.cy + 320 * k, t, at("gases") - 0.1, at("hot", 2) - 0.1, { size: K.P ? 54 : 46, color: C.MINT });
+        K.label("HOW HOT", cx(), K.cy + 320 * k, t, at("hot", 2) - 0.05, T.sci, { size: K.P ? 54 : 46, color: C.ORANGE });
+      } },
+
+    // 6 — Spectroscopy (bonus term)
+    { start: T.sci, end: T.msg, cut: false,
+      draw: (t) => {
+        const k = kk();
+        const pulse = 1 + 0.03 * sin(t * 4);
+        oraStar(cx(), K.cy - 20 * k, 105 * k * pulse, t, { faceOpts: { mouth: "grin", blink: blinkAt(t, T.sci + 1.6) } });
+        const w = min(K.W * 0.8, 640 * k);
+        spectrum(cx(), K.cy + 235 * k, w, 90 * k, t, 0);
+        K.burst(cx(), K.cy - 20 * k, t, at("spectroscopy"), 220 * k);
+      },
+      ui: (t) => K.headline("SPECTROSCOPY", t, T.sci + 0.1, T.msg, C.CYAN) },
+
+    // 7 — Starlight carries a secret message
+    { start: T.msg, end: T.end, cut: false,
+      draw: (t) => {
+        const k = kk();
+        const ox = cx() - 120 * k, oy = K.cy - 100 * k;
+        oraStar(ox - 30 * k, oy, 85 * k, t, { faceOpts: { mouth: "smile", blink: blinkAt(t, T.msg + 1) } });
+        // envelope drifting in with a glowing star seal
+        const p = K.pop(t, at("secret") - 0.3, 0.55);
+        const ex = cx() + 130 * k, ey = K.cy + 130 * k;
+        photonsAlong(ox + 40 * k, oy + 30 * k, ex - 60 * k, ey - 30 * k, t, 5, 11 * k, "#FFF6C8", 0.9);
+        g.save(); g.translate(ex, ey + sin(t * 2.5) * 8 * k); g.scale(p, p); g.rotate(-0.08);
+        K.roundRect(-120 * k, -80 * k, 240 * k, 160 * k, 16 * k, "#FFF6C8", C.INK, 8 * k);
+        g.lineJoin = "round"; g.lineWidth = 8 * k; g.strokeStyle = C.INK;
+        g.beginPath(); g.moveTo(-118 * k, -76 * k); g.lineTo(0, 12 * k); g.lineTo(118 * k, -76 * k); g.stroke();
+        K.sparkle(0, 8 * k, 34 * k, C.CORAL);
+        g.restore();
+        K.sparkle(ex + 110 * k, ey - 110 * k, 28 * k * K.bump(t, at("message") - 0.1, 0.8), "#FFF6C8");
+      },
+      ui: (t) => K.headline("A SECRET MESSAGE", t, T.msg + 0.1, T.end, C.GOLD) },
+  ];
+
+  function cx() { return K.cx; }
+  K.run(st, SCENES);
+</script></body></html>

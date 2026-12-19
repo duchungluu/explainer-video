@@ -1,0 +1,14 @@
+{
+  "id": "1006-the-moon-turn-red-during-a-lunar",
+  "question": "Why does the Moon turn red during a lunar eclipse?",
+  "gist": "During a total lunar eclipse, Earth blocks direct sunlight, but Earth's air bends red light around the planet onto the Moon, like all the world's sunrises and sunsets at once.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 28.32
+}

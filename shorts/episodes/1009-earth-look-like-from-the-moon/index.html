@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What would Earth look like from the Moon? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, lerp, clamp, smoothstep, withAlpha } = K;
+  const { sin, cos, PI } = Math;
+
+  const T = { hook: 0, big: at("It"), four: at("about"), parts: at("blue", 2) - 0.17, apollo: at("Apollo"), still: at("Here's"),
+    orbit: at("always") - 0.45, phases: at("even") - 0.25 };
+  T.end = 0; // set below
+  const st = K.createEpisode({ id: "1009-earth-look-like-from-the-moon", title: "What would Earth look like from the Moon?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("Earth"), "pop"], [T.big, "whoosh"], [at("marble"), "pop"], [T.four, "whoosh"], [at("four"), "pop"],
+      [T.parts, "whoosh"], [at("oceans"), "pop"], [at("clouds"), "pop"], [T.apollo, "whoosh"], [at("eyes") - 0.1, "chime", 0.7],
+      [T.still - 0.7, "riser"], [T.still, "whoosh"], [at("surprise"), "marker"], [T.orbit, "whoosh"], [at("same"), "click"],
+      [at("Earth", 3), "pop"], [T.phases, "whoosh"], [at("full", 2) - 0.1, "chime"]] });
+  T.end = st.meta.duration;
+
+  // ── local art ──────────────────────────────────────────────────────────────
+  const unit = () => K.u * K.S;
+  // Earth marble: kit body + white cloud swirls + optional phase shadow + face.
+  function earth(x, y, R, t, o = {}) {
+    const { spin = t * 0.05, shadow = 0, mouth = "smile", blink = 0, look = 0, lookY = 0, alpha = 1 } = o;
+    if (R <= 1) return;
+    K.body(x, y, R, { spin, alpha });
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
+    g.lineCap = "round";
+    g.strokeStyle = "rgba(255,255,255,0.8)";
+    g.lineWidth = R * 0.075;
+    for (const [a0, rr, a1, off] of [[0.2, 0.62, 1.5, 0.15], [2.6, 0.5, 3.9, -0.2], [4.5, 0.7, 5.6, 0.05], [1.8, 0.3, 2.7, 0.35]]) {
+      const a = a0 + spin * 0.6;
+      g.beginPath(); g.arc(x + R * off, y + R * 0.05, R * rr, a, a + (a1 - a0) * 0.8); g.stroke();
+    }
+    g.fillStyle = "rgba(255,255,255,0.75)";
+    for (const [dx, dy, r] of [[-0.45, -0.5, 0.14], [0.5, 0.35, 0.12], [-0.1, 0.62, 0.1]]) { g.beginPath(); g.ellipse(x + R * dx, y + R * dy, R * r * 1.5, R * r, 0.3, 0, TAU); g.fill(); }
+    if (shadow > 0.5) {
+      g.fillStyle = "rgba(14,10,48,0.82)";
+      g.beginPath(); g.rect(x - R * 2, y - R * 2, R * 4, R * 4); g.arc(x + shadow, y, R * 0.995, 0, TAU, true); g.fill("evenodd");
+    }
+    g.restore();
+    g.save(); g.globalAlpha *= alpha;
+    g.lineWidth = Math.max(3, R * 0.04); g.strokeStyle = C.OCEAN_RIM; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    K.face(x, y + R * 0.1, Math.max(R, 95 * K.u) / 200, { mouth, blink, look, lookY });
+    g.restore();
+  }
+  // Little original astronaut. (x,y) = feet. h = total height. 
+  function astro(x, y, h, t, o = {}) {
+    const { lookY = 0, look = 0, mouth = "smile", reflect = 0, hop = 0 } = o;
+    const g = K.g, s = h / 280;
+    g.save(); g.translate(x, y - hop); g.scale(s, s);
+    g.lineJoin = "round";
+    const out = (fn) => { fn(); g.lineWidth = 7; g.strokeStyle = "#5B5E8A"; g.stroke(); };
+    // backpack, legs, body, arms
+    g.fillStyle = "#B8BCDA"; g.beginPath(); g.roundRect(-72, -178, 40, 100, 14); g.fill(); g.lineWidth = 7; g.strokeStyle = "#5B5E8A"; g.stroke();
+    for (const sx of [-1, 1]) { g.fillStyle = "#F3F4FF"; g.beginPath(); g.roundRect(sx * 24 - 20, -80, 40, 62, 14); g.fill(); g.stroke();
+      g.fillStyle = C.CORAL; g.beginPath(); g.roundRect(sx * 24 - 24, -26, 48, 26, 12); g.fill(); g.stroke(); }
+    g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(-52, -182, 104, 112, 30); g.fill(); g.stroke();
+    K.disc(0, -128, 13, C.GOLD); K.disc(-26, -128, 8, C.CYAN);
+    for (const sx of [-1, 1]) { g.save(); g.translate(sx * 56, -140); g.rotate(sx * (0.35 + 0.1 * sin(t * 3))); g.fillStyle = "#F3F4FF"; g.beginPath(); g.roundRect(-16, -8, 32, 76, 16); g.fill(); g.stroke(); g.restore(); }
+    // helmet
+    g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(0, -222, 70, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#1E2A6B"; g.beginPath(); g.ellipse(0, -220, 52, 44, 0, 0, TAU); g.fill();
+    g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(-20, -238, 14, 7, -0.6, 0, TAU); g.fill();
+    if (reflect > 0.01) { g.save(); g.globalAlpha *= reflect; g.beginPath(); g.ellipse(0, -220, 52, 44, 0, 0, TAU); g.clip();
+      K.disc(18, -228, 24, C.OCEAN); K.disc(12, -234, 8, C.LAND); K.disc(26, -220, 5, "#FFF"); g.restore(); }
+    else {
+      for (const sx of [-1, 1]) { K.disc(sx * 20 + look * 4, -228 + lookY * 7, 11, "#FFFFFF"); K.disc(sx * 20 + look * 5, -228 + lookY * 9, 5.5, C.INK); }
+      g.strokeStyle = "#FFFFFF"; g.lineWidth = 5; g.beginPath();
+      if (mouth === "wow") { g.fillStyle = "#FFFFFF"; g.ellipse(0, -205, 8, 10, 0, 0, TAU); g.fill(); }
+      else { g.arc(0, -210, 16, 0.2 * PI, 0.8 * PI); g.stroke(); }
+    }
+    g.restore();
+  }
+  // lunar ground: gray hills with craters, horizon at fraction f of H
+  function ground(f = 0.64) {
+    const g = K.g, { W, H, u } = K, y0 = H * f;
+    g.fillStyle = "#8F8AAE"; g.beginPath(); g.moveTo(0, H); g.lineTo(0, y0 - 20 * u);
+    for (let i = 0; i <= 20; i++) g.lineTo((i / 20) * W, y0 - 20 * u - 22 * u * sin(i * 0.7 + 1));
+    g.lineTo(W, H); g.fill();
+    const grd = g.createLinearGradient(0, y0, 0, H); grd.addColorStop(0, "#D6D2E8"); grd.addColorStop(1, "#A9A4C6");
+    g.fillStyle = grd; g.beginPath(); g.moveTo(0, H); g.lineTo(0, y0 + 8 * u);
+    for (let i = 0; i <= 20; i++) g.lineTo((i / 20) * W, y0 + 8 * u + 12 * u * sin(i * 1.1));
+    g.lineTo(W, H); g.fill();
+    for (const [a, b, r] of [[0.15, 0.08, 60], [0.8, 0.1, 80], [0.55, 0.2, 50], [0.3, 0.3, 90], [0.9, 0.34, 55]]) {
+      K.ellipse(a * W, y0 + (b * (H - y0)) + 30 * u, r * u, r * u * 0.3, "rgba(80,70,120,0.35)");
+      K.ellipse(a * W, y0 + (b * (H - y0)) + 24 * u, r * u * 0.9, r * u * 0.22, "rgba(235,232,250,0.5)");
+    }
+  }
+  const sky = (t) => K.spaceBackground(t);
+  const slide = (t, t0, d = 0.5) => 1 - K.Easing.easeOutCubic(clamp((t - t0) / d));
+
+  // ── scenes ─────────────────────────────────────────────────────────────────
+  const gy = () => K.H * (K.P ? 0.64 : 0.72);
+  const eR = () => 250 * unit();
+  const SCENES = [
+    { start: 0, end: T.big, bg: sky, draw: (t) => {
+        const u = unit(), g0 = gy();
+        ground(K.P ? 0.64 : 0.72);
+        const ax = K.cx - (K.P ? 190 : 330) * K.u, look = clamp((t - 2.9) / 0.8);
+        astro(ax, g0 + 70 * K.u, 300 * u, t, { lookY: -look, look: 0.4 * look, hop: 14 * u * K.bump(t, 1.8, 0.5) });
+        const k = K.pop(t, at("Earth"), 0.6);
+        const ex = K.cx + (K.P ? 110 : 150) * K.u, ey = K.cy - (K.P ? 60 : 40) * K.u;
+        K.glow(ex, ey, 260 * u * k, C.CYAN, 0.22 * k);
+        earth(ex, ey, 140 * u * k, t, { mouth: "wow", blink: K.bump(t, 5.0, 0.18) * 0 });
+        K.burst(ex, ey, t, at("Earth"), 150 * u, "#FFF6C8");
+      }, ui: (t) => K.headline("ON THE MOON", t, 0.3, T.big - 0.2) },
+    { start: T.big, end: T.four, bg: sky, draw: (t) => {
+        const u = unit(), R = eR() * K.pop(t, T.big + 0.1, 0.6);
+        K.glow(K.cx, K.cy, R * 1.7, C.CYAN, 0.2);
+        earth(K.cx, K.cy, R, t, { mouth: t > at("marble") ? "grin" : "wow", blink: K.bump(t, 6.6, 0.18) });
+        K.burst(K.cx, K.cy, t, at("marble"), R * 1.1);
+      }, ui: (t) => K.headline("BIG BLUE MARBLE", t, T.big + 0.2, T.four - 0.1) },
+    { start: T.four, end: T.parts, cut: false, bg: sky, draw: (t) => {
+        const u = unit(), R = eR(), mr = R / 3.7;
+        const mx = K.cx, my = K.cy + R + 150 * u + (K.P ? 0 : -60 * u);
+        earth(K.cx, K.cy - (K.P ? 0 : 20 * u), R, t, { blink: K.bump(t, 9.0, 0.18) });
+        const k = K.pop(t, at("Moon", 2) - 0.2, 0.5);
+        const mxx = K.P ? mx : K.cx + R + 270 * u, myy = K.P ? my : K.cy - 20 * u;
+        K.moon(mxx, myy, mr * 1.0, k, { mouth: "smile" });
+        // size bracket
+        const a = clamp((t - at("four")) / 0.5);
+        if (a > 0) K.arrow(K.cx - 0, K.cy + R * 0 - 0, K.cx, K.cy, 1, C.GOLD, 0); // (no-op keeps order)
+      }, ui: (t) => {
+        const R = eR(), u = unit();
+        K.headline("4× WIDER", t, T.four + 0.05, T.parts - 0.1);
+        const my = K.P ? K.cy + R + 150 * u : K.cy - 20 * u + mr(R) + 70 * u;
+        K.label("MOON FROM EARTH", K.P ? K.cx : K.cx + R + 270 * u, my + (K.P ? 90 * u : 0), t, at("Moon", 2), T.parts - 0.1, { size: 44 * (K.P ? 1 : 1) });
+      } },
+    { start: T.parts, end: T.apollo, bg: sky, draw: (t) => {
+        const u = unit(), R = eR();
+        earth(K.cx, K.cy, R, t, { mouth: "grin", blink: K.bump(t, 14.4, 0.18) });
+        const wob = (x) => 1 + 0.08 * sin(t * 4);
+        const q1 = clamp((t - at("oceans")) / 0.4), q2 = clamp((t - at("clouds")) / 0.4);
+        K.arrow(K.cx - 170 * u, K.cy + R + 60 * u, K.cx - 120 * u, K.cy + R * 0.55, 18 * u, C.CYAN, q1);
+        K.arrow(K.cx + 170 * u, K.cy - R - 50 * u, K.cx + 130 * u, K.cy - R * 0.55, 18 * u, C.WHITE, q2);
+      }, ui: (t) => {
+        const R = eR(), u = unit();
+        K.headline("BLUE AND WHITE", t, T.parts + 0.1, T.apollo - 0.1);
+        K.label("OCEANS", K.cx - 170 * u, K.cy + R + 110 * u, t, at("oceans"), T.apollo - 0.1, { size: 64, color: C.CYAN });
+        K.label("CLOUDS", K.cx + 170 * u, K.cy - R - 100 * u, t, at("clouds"), T.apollo - 0.1, { size: 64, color: C.WHITE });
+      } },
+    { start: T.apollo, end: T.still, bg: sky, draw: (t) => {
+        const u = unit();
+        astro(K.cx, K.cy + 330 * u, 640 * u, t, { reflect: smoothstep(at("their"), at("their") + 0.6, t), look: 0, lookY: -1, mouth: "wow" });
+        const s = smoothstep(at("own"), at("own") + 0.3, t);
+        K.burst(K.cx + 30 * u, K.cy - 60 * u, t, at("eyes"), 200 * u);
+        for (const [dx, dy, r] of [[-230, -180, 28], [240, -120, 22], [-190, 120, 18]]) K.sparkle(K.cx + dx * u, K.cy + dy * u, r * u * (0.6 + 0.4 * sin(t * 6 + dx)), "#FFF6C8");
+      }, ui: (t) => K.headline("SEEN FOR REAL", t, T.apollo + 0.1, T.still - 0.1) },
+    { start: T.still, end: T.orbit, bg: (t) => { K.spaceBackground(t); K.stars(t * 22, 0.6); }, draw: (t) => {
+        const u = unit(), g0 = gy();
+        ground(K.P ? 0.64 : 0.72);
+        const ax = K.cx - (K.P ? 190 : 330) * K.u;
+        astro(ax, g0 + 70 * K.u, 300 * u, t, { lookY: -1, look: 0.4 });
+        const ex = K.cx + (K.P ? 110 : 150) * K.u, ey = K.cy - (K.P ? 60 : 40) * K.u;
+        K.glow(ex, ey, 260 * u, C.CYAN, 0.2);
+        const hold = K.bump(t, at("moves"), 0.5);
+        earth(ex + 3 * u * sin(t * 1.3), ey + 2 * u * cos(t * 1.1), 140 * u * (1 + 0.04 * hold), t, { mouth: t > at("surprise") ? "grin" : "wow", blink: K.bump(t, 19.9, 0.18) });
+        K.arrow(ex - 230 * u, ey - 150 * u, ex - 160 * u, ey - 100 * u, 0, C.GOLD, 0);
+      }, ui: (t) => K.headline(t < at("Earth", 2) ? "SURPRISE!" : "EARTH STAYS PUT", t, T.still + 0.2, T.orbit - 0.1) },
+    { start: T.orbit, end: T.phases, bg: sky, draw: (t) => {
+        const u = unit(), R = 270 * u, er = 88 * u, mr = 58 * u;
+        const th = 0.7 + (t - T.orbit) * 0.75;
+        const mx = K.cx + cos(th) * R, my = K.cy + sin(th) * R;
+        // orbit track
+        K.g.save(); K.g.setLineDash([16 * u, 18 * u]); K.g.lineDashOffset = -t * 40 * u; K.g.strokeStyle = withAlpha("#FFFFFF", 0.5); K.g.lineWidth = 6 * u;
+        K.g.beginPath(); K.g.arc(K.cx, K.cy, R, 0, TAU); K.g.stroke(); K.g.restore();
+        earth(K.cx, K.cy, er, t, { mouth: "smile", blink: K.bump(t, 22.2, 0.18) });
+        // sight line + moon with marker on the Earth-facing side
+        const k = K.pop(t, T.orbit + 0.2, 0.5);
+        const q = clamp((t - at("same")) / 0.4);
+        K.flowLine([[K.cx + cos(th) * (er + 14 * u), K.cy + sin(th) * (er + 14 * u)], [mx - cos(th) * (mr + 8 * u), my - sin(th) * (mr + 8 * u)]], t, C.GOLD, 0.9 * q, 8);
+        K.moon(mx, my, mr, k, null);
+        const fx = mx - cos(th) * mr * 0.55, fy = my - sin(th) * mr * 0.55;
+        K.disc(fx, fy, 15 * u * q, C.GOLD);
+        K.disc(fx, fy, 15 * u * q * 0.45, C.CORAL);
+        K.burst(mx, my, t, at("same"), mr * 1.4, C.GOLD);
+        // Earth stays put in the middle
+        const p = K.bump(t, at("Earth", 3), 0.6);
+        K.glow(K.cx, K.cy, er * (2.4 + p), C.CYAN, 0.25 * clamp((t - at("from")) / 0.5));
+      }, ui: (t) => {
+        K.headline(t < at("so") ? "ALWAYS SAME FACE" : "SAME SPOT", t, T.orbit + 0.2, T.phases - 0.1);
+      } },
+    { start: T.phases, end: T.end, bg: sky, draw: (t) => {
+        const u = unit(), R = eR();
+        const q = smoothstep(at("phases") - 0.2, at("full", 2) - 0.15, t);
+        const sh = lerp(R * 1.75, 0, q) + (1 - q) * R * 0.15 * sin(t * 2);
+        const full = smoothstep(at("full", 2), at("full", 2) + 0.3, t);
+        K.glow(K.cx, K.cy, R * (1.5 + 0.35 * full), C.CYAN, 0.18 + 0.15 * full);
+        earth(K.cx, K.cy, R, t, { shadow: sh, mouth: full > 0.1 ? "grin" : "smile", blink: K.bump(t, 28.0, 0.18) });
+        K.burst(K.cx, K.cy, t, at("Earth", 4), R * 1.1, "#FFF6C8");
+      }, ui: (t) => {
+        K.headline("EARTH HAS PHASES", t, T.phases + 0.1, at("scientists") - 0.1);
+        K.headline("FULL EARTH", t, at("scientists") + 0.1, T.end, C.CYAN);
+      } },
+  ];
+  function mr(R) { return R / 3.7; }
+  K.run(st, SCENES);
+</script></body></html>

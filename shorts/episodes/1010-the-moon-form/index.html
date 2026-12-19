@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How did the Moon form? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const E = K.Easing;
+
+  const T = {
+    where: at("where"), mystery: at("idea"), long: at("long"), baby: at("baby"), then: at("then"),
+    planet: at("planet"), mars: at("mars"), bumped: at("bumped"), bits: at("bits"), slowly: at("slowly"),
+    clumped: at("clumped"), ball: at("ball"), moon2: at("moon", 2), four: at("four"), sci: at("scientists", 2),
+    theia: at("theia"), part1: at("part"), theia2: at("theia", 2),
+  };
+  const st = K.createEpisode({
+    id: "1010-the-moon-form", title: "How did the Moon form?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.35, "pop"], [T.where, "pop"], [T.mystery, "marker"],
+      [T.long - 0.1, "whoosh"], [T.baby, "pop"],
+      [T.then - 0.05, "whoosh"], [T.planet, "pop"], [T.bumped - 0.7, "riser"], [T.bumped + 0.1, "stamp"],
+      [T.bits, "whoosh"], [T.slowly, "whoosh"], [T.clumped, "pop"], [T.moon2 - 0.05, "chime"],
+      [T.four, "data_tick"], [T.sci - 0.05, "whoosh"], [T.theia, "pop"], [T.part1, "pop"], [T.theia2, "chime"],
+    ],
+  });
+  const T_END = st.meta.duration;
+
+  // ── Local art ──────────────────────────────────────────────────────────────
+  const HOT = "#FF9A4A", HOT_RIM = "#D24B2B";
+  const ROCKV = [1, 0.84, 1.04, 0.9, 1.08, 0.86, 0.98, 0.82];
+  const rng = K.createRng("moon-form-1010");
+
+  // Baby Earth (hot and orange) turning into the blue Earth we know.
+  function earth(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", blink = 0, look = 0, cool = 0, squash = 0 } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(k * (1 + 0.1 * squash), k * (1 - 0.1 * squash));
+    if (cool < 1) K.glow(0, 0, R * 1.6, HOT, 0.4 * (1 - cool));
+    const faceOpts = { mouth, blink, look };
+    if (cool >= 1) K.body(0, 0, R, { faceOn: true, faceOpts, spin: 0.4 });
+    else K.body(0, 0, R, { fill: K.lerpColor(HOT, K.C.OCEAN, cool), rim: K.lerpColor(HOT_RIM, K.C.OCEAN_RIM, cool), faceOn: true, faceOpts });
+    g.restore();
+  }
+  // Theia: a friendly Mars-sized planet (about half Earth's width).
+  function theia(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "grin", blink = 0, alpha = 1, rot = 0 } = o;
+    if (k <= 0.01 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.body(x, y, R * k, { fill: "#E58A66", rim: "#9C4A35", faceOn: true, faceOpts: { mouth, blink, look: -0.6 } });
+    K.disc(x + R * k * 0.45, y - R * k * 0.4, R * k * 0.13, "rgba(120,50,35,0.35)");
+    K.disc(x - R * k * 0.5, y + R * k * 0.55, R * k * 0.09, "rgba(120,50,35,0.35)");
+    g.restore();
+  }
+  function moonSplit(x, y, R, k, o = {}) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    K.moon(x, y, R, k, o.faceOpts || { mouth: "grin" });
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.clip();
+    g.fillStyle = K.withAlpha(K.C.OCEAN, 0.4); g.fillRect(-R, -R, R, 2 * R);
+    g.fillStyle = K.withAlpha("#E58A66", 0.5); g.fillRect(0, -R, R, 2 * R);
+    g.restore();
+    K.face(x, y + R * 0.12 * k, (R * 1.4 * k) / 200, o.faceOpts || { mouth: "grin" });
+  }
+  const dashRing = (x, y, r, a) => {
+    const g = K.g;
+    g.save(); g.setLineDash([L(16), L(18)]); g.lineWidth = L(5); g.strokeStyle = K.withAlpha("#FFFFFF", a);
+    g.beginPath(); g.arc(x, y, r, 0, K.TAU); g.stroke(); g.restore();
+  };
+
+  // Debris
+  const N = 16;
+  const BITS = Array.from({ length: N }, (_, i) => ({ a: (i / N - 0.5) * K.TAU + (rng() - 0.5) * 0.3, r: 0.82 + rng() * 0.4, s: 12 + rng() * 14, rot: rng() * 6 }));
+  const RE = 170, RT = 85, RM = 80, W_ORB = 0.8;
+  const RO_ = () => (K.P ? 400 : 330);
+  const orbA = (t) => W_ORB * (t - T.bits);
+  const exAt = (t) => K.lerp(K.cx - L(170), K.cx, E.easeInOutCubic(K.clamp((t - T.bumped - 0.3) / 1.2)));
+
+  function debris(t, ex, ey) {
+    const p = E.easeOutCubic(K.clamp((t - T.bits) / 1.4));
+    const q = E.easeInOutCubic(K.clamp((t - T.slowly) / (T.moon2 - T.slowly - 0.35)));
+    const vis = 1 - K.clamp((t - T.moon2 + 0.05) / 0.25);
+    if (vis <= 0.01) return;
+    const grow = K.lerp(1, 2.6, q);
+    const bx = ex + cos(orbA(t)) * L(RO_()), by = ey + sin(orbA(t)) * L(RO_());
+    if (q > 0.05) { K.disc(bx, by, L(66) * q * vis, K.C.ROCK); K.disc(bx - L(18) * q, by - L(20) * q, L(26) * q * vis, "rgba(255,255,255,0.18)"); K.disc(bx + L(20) * q, by + L(16) * q, L(16) * q * vis, "rgba(40,28,50,0.25)"); }
+    BITS.forEach((b, i) => {
+      const ang0 = K.lerp(b.a * 0.25, b.a + orbA(t), p);
+      const ang = K.lerp(ang0, orbA(t), q);
+      const rad = K.lerp(L(RE) * 0.9, L(RO_()) * b.r, p);
+      const r = K.lerp(rad, L(RO_()), q);
+      const x = ex + cos(ang) * r + cos(b.rot * 2) * L(40) * q, y = ey + sin(ang) * r + sin(b.rot * 2) * L(40) * q;
+      K.rockPoly(x, y, L(b.s) * grow, ROCKV, b.rot + t * 1.5, i % 3 ? K.C.ROCK : "#C9805F", vis);
+    });
+  }
+  const gentleSparks = (x, y, t, t0, R) => K.burst(x, y, t, t0, R, "#FFF6C8");
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: look at the Moon, where did it come from?
+    {
+      start: 0, end: T.long,
+      draw: (t) => {
+        const k = K.pop(t, 0.15, 0.5);
+        const y = Y(-10) + L(12) * sin(t * 1.5);
+        K.glow(K.cx, y, L(380), "#E9E4FF", 0.22);
+        K.moon(K.cx, y, L(230), k, { mouth: t < T.where ? "smile" : "wow", blink: blinkAt(t, 0.4), look: t > T.where ? 0.5 : 0, lookY: -0.3 });
+        for (const [dx, dy, d, s] of [[-330, -230, 0, 1], [330, -150, 0.15, 1.15], [-290, 260, 0.3, 0.9], [300, 280, 0.45, 0.8]]) {
+          const q = K.pop(t, T.where + d, 0.4) * (1 - K.smoothstep(T.long - 0.4, T.long, t));
+          if (q > 0.01) {
+            const g = K.g;
+            g.save(); g.translate(K.cx + L(dx), y + L(dy) + L(8) * sin(t * 2 + d * 9)); g.scale(q * s, q * s);
+            st.drawText("?", 0, 0, { size: L(120), weight: 900, family: K.FONT, color: K.C.GOLD, align: "center", baseline: "middle", strokeColor: K.C.INK, strokeWidth: 16 });
+            g.restore();
+          }
+        }
+        K.sparkle(K.cx + L(260), y - L(250), L(28) * (0.6 + 0.4 * sin(t * 5)), "#FFF6C8");
+      },
+      ui: (t) => K.headline("WHERE FROM?", t, T.where, T.long - 0.2),
+    },
+    // 2 · Baby Earth, brand new and hot
+    {
+      start: T.long, end: T.then,
+      draw: (t) => {
+        const k = K.pop(t, T.long + 0.1, 0.5);
+        earth(K.cx, Y(-10) + L(8) * sin(t * 1.6), L(RE + 40), t, { k, mouth: t > T.baby + 1.2 ? "grin" : "smile", blink: blinkAt(t, 1) });
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.3 + t * 0.4;
+          K.sparkle(K.cx + cos(a) * L(300), Y(-10) + sin(a) * L(270), L(14 + 5 * (i % 3)), "#FFD9A0");
+        }
+      },
+      ui: (t) => { K.headline("LONG, LONG AGO", t, T.long + 0.1, T.then - 0.2); K.label("BABY EARTH", K.cx, Y(300), t, T.baby, T.then - 0.1, { size: K.P ? 76 : 64, color: "#FFD9A0" }); },
+    },
+    // 3 · A Mars-sized planet zooms in and gives Earth a bump
+    {
+      start: T.then, end: T.bits,
+      draw: (t) => {
+        const ey = K.cy, ex = exAt(t);
+        const hit = K.clamp((t - (T.bumped + 0.1)) / 0.3);
+        const bumpSq = K.bump(t, T.bumped + 0.1, 0.5);
+        earth(ex, ey, L(RE), t, { mouth: t < T.planet + 0.4 ? "smile" : t < T.bumped + 0.1 ? "worry" : "wow", blink: blinkAt(t, 2), look: t < T.bumped + 0.1 ? 0.8 : 0, squash: bumpSq, k: 1 });
+        const travel = E.easeInCubic(K.clamp((t - T.planet) / (T.bumped + 0.1 - T.planet)));
+        const tx = K.lerp(K.cx + L(520), exAt(T.bumped + 0.1) + L(RE + RT * 0.85), travel);
+        const ty = ey - L(60) * (1 - travel);
+        if (t >= T.planet - 0.1) {
+          const pk = K.pop(t, T.planet, 0.4);
+          if (t < T.bumped + 0.1) K.flowLine([[tx + L(150), ty - L(18)], [tx + L(70), ty]], t, "#FFE9B8", 0.5 * travel, 8);
+          theia(tx, ty, L(RT), t, { k: pk * (1 - hit * 0.7), alpha: 1 - hit, mouth: t < T.bumped + 0.1 ? "grin" : "wow", blink: blinkAt(t, 0.7) });
+        }
+        gentleSparks(exAt(T.bumped + 0.1) + L(RE + 10), ey, t, T.bumped + 0.1, L(120));
+      },
+      ui: (t) => K.label("SIZE OF MARS", K.cx, K.topY(), t, T.mars - 0.1, T.bumped - 0.1, { size: K.P ? 84 : 72, color: K.C.GOLD }),
+    },
+    // 4 · Bits splash out and circle around Earth
+    {
+      start: T.bits, end: T.slowly, cut: false,
+      draw: (t) => {
+        const ex = exAt(t);
+        dashRing(ex, K.cy, L(RO_()), 0.25 * K.smoothstep(T.bits + 0.8, T.bits + 1.6, t));
+        earth(ex, K.cy, L(RE), t, { mouth: t < T.bits + 1.5 ? "wow" : "smile", blink: blinkAt(t, 1.5), look: sin(orbA(t)) });
+        debris(t, ex, K.cy);
+      },
+      ui: (t) => K.headline("ROCKS SPLASH OUT", t, T.bits + 0.1, T.slowly - 0.2),
+    },
+    // 5 · The bits clump together into one big ball
+    {
+      start: T.slowly, end: T.moon2, cut: false,
+      draw: (t) => {
+        const ex = K.cx;
+        dashRing(ex, K.cy, L(RO_()), 0.25);
+        earth(ex, K.cy, L(RE), t, { mouth: "smile", blink: blinkAt(t, 1.5), look: cos(orbA(t)) });
+        debris(t, ex, K.cy);
+        const q = E.easeInOutCubic(K.clamp((t - T.slowly) / (T.moon2 - T.slowly - 0.35)));
+        if (q > 0.85) {
+          const a = orbA(t);
+          K.sparkle(ex + cos(a) * L(RO_()) + L(60), K.cy + sin(a) * L(RO_()) - L(60), L(24) * (0.6 + 0.4 * sin(t * 9)), "#FFF6C8");
+        }
+      },
+      ui: (t) => K.headline("CLUMP TOGETHER", t, T.clumped - 0.4, T.moon2 - 0.15),
+    },
+    // 6 · That ball is our Moon! (4.5 billion years ago)
+    {
+      start: T.moon2, end: T.sci,
+      draw: (t) => {
+        const cool = E.easeInOutCubic(K.clamp((t - T.moon2) / 2.2));
+        dashRing(K.cx, K.cy, L(RO_()), 0.25);
+        earth(K.cx, K.cy, L(RE), t, { mouth: "smile", cool, blink: blinkAt(t, 0.5) });
+        const a = orbA(t);
+        const mx = K.cx + cos(a) * L(RO_()), my = K.cy + sin(a) * L(RO_());
+        K.burst(mx, my, t, T.moon2, L(110), "#FFF6C8");
+        K.moon(mx, my, L(RM + 20), K.pop(t, T.moon2, 0.5), { mouth: "grin", blink: blinkAt(t, 2.2) });
+      },
+      ui: (t) => {
+        K.headline("OUR MOON!", t, T.moon2 + 0.1, T.four - 0.1);
+        K.label("4.5 BILLION YEARS AGO", K.cx, K.topY(), t, T.four, T.sci - 0.1, { size: K.P ? 70 : 62, color: K.C.GOLD });
+      },
+    },
+    // 7 · Bonus: the visiting planet is named Theia; the Moon is part Earth, part Theia
+    {
+      start: T.sci, end: T_END + 1,
+      draw: (t) => {
+        const ex = K.cx - L(215), tx = K.cx + L(215), py = Y(-170);
+        const my = Y(150);
+        earth(ex, py, L(120), t, { k: K.pop(t, T.sci + 0.1, 0.5), cool: 1, mouth: "smile", blink: blinkAt(t, 0.3) });
+        theia(tx, py, L(72), t, { k: K.pop(t, T.theia - 0.2, 0.5), mouth: "grin", blink: blinkAt(t, 1.4) });
+        const f = K.clamp((t - T.part1) / 0.6);
+        if (f > 0) {
+          K.flowLine([[ex + L(40), py + L(150)], [K.cx - L(60), my - L(130)]], t, K.C.OCEAN, 0.85 * f, 9);
+          K.flowLine([[tx - L(30), py + L(110)], [K.cx + L(60), my - L(130)]], t, "#FF9E78", 0.85 * f, 9);
+        }
+        moonSplit(K.cx, my + L(30), L(125), K.pop(t, T.part1 + 0.2, 0.5) + 0 * f, { faceOpts: { mouth: t > T.theia2 ? "grin" : "smile", blink: blinkAt(t, 0.9) } });
+        K.burst(K.cx, my + L(30), t, T.theia2, L(150), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.label("EARTH", K.cx - L(215), Y(-170) - L(165), t, T.sci + 0.2, T_END + 1, { size: K.P ? 56 : 48, color: "#9EE0FF" });
+        K.label("THEIA", K.cx + L(215), Y(-170) - L(120), t, T.theia, T_END + 1, { size: K.P ? 56 : 48, color: "#FFB594" });
+        K.headline("EARTH + THEIA", t, T.part1 - 0.3, T_END + 1);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

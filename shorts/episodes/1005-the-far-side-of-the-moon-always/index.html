@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Is the far side of the Moon always dark? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    meet: at("meet"), moony1: at("moony"), trip: at("trip"), earth: at("earth"),
+    has: at("has"), near: at("near"), faces1: at("faces"), far1: at("far"), away: at("away"),
+    heres: at("here's"), surprise: at("surprise"), farB: at("far", 2), sunshine1: at("sunshine"),
+    as: at("as"), travels: at("travels"), sun: at("sun"), every: at("every"),
+    just: at("just"), nearB: at("near", 2),
+    its: at("it's"), hides: at("hides"), dark: at("dark"),
+    each: at("each"), day1: at("day"), night: at("night"),
+    scientists: at("scientists"), lunar: at("lunar"),
+    sunshine2: at("sunshine", 2), everyone: at("everyone"),
+  };
+
+  const st = K.createEpisode({
+    id: "1005-the-far-side-of-the-moon-always", title: "Is the far side of the Moon always dark?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.3, "pop"],
+      [T.has, "whoosh"], [T.near, "pop"], [T.far1, "pop"],
+      [T.heres - 0.5, "riser"], [T.heres, "whoosh"], [T.sunshine1, "chime"],
+      [T.as, "whoosh"], [T.sun, "pop"],
+      [T.just, "whoosh"], [T.nearB + 0.3, "pop"], [T.just + 1.0, "chime"],
+      [T.its, "whoosh"], [T.hides, "pop"], [T.dark, "pop"],
+      [T.each, "whoosh"], [T.day1, "pop"], [T.night, "pop"],
+      [T.scientists, "whoosh"], [T.lunar, "stamp"],
+      [T.sunshine2, "whoosh"], [T.everyone, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const keyed = (KEYS) => (t) => {
+    if (t <= KEYS[0][0]) return KEYS[0][1];
+    for (let i = 1; i < KEYS.length; i++) {
+      const [t0, a0] = KEYS[i - 1], [t1, a1] = KEYS[i];
+      if (t <= t1) return K.lerp(a0, a1, K.clamp((t - t0) / max(0.001, t1 - t0)));
+    }
+    return KEYS[KEYS.length - 1][1];
+  };
+
+  // Top-down view. The Sun is off to the left, so sunlight travels left → right.
+  const ORB = () => L(K.P ? 270 : 300), ER = () => L(K.P ? 105 : 100), MR = () => L(K.P ? 74 : 68);
+  const EX = () => K.cx + L(K.P ? 90 : 90), EY = () => Y(K.P ? 40 : 30);
+  const SUNX = () => EX() - ORB() - L(K.P ? 360 : 380);
+  const moonPos = (a) => [EX() + cos(a) * ORB(), EY() + sin(a) * ORB()];
+  const NEWMOON = PI; // Moony between Earth and Sun (left of Earth)
+  const orbitSlow = keyed([[T.has, NEWMOON + 0.9], [T.heres, NEWMOON + 0.9 + 1.4]]);
+  const orbitFull = keyed([[T.as + 0.3, NEWMOON], [T.just - 0.1, NEWMOON + 2 * PI]]);
+
+  // ── Local characters & props ──────────────────────────────────────────────
+  // Moony: face on the near side (+y in local space points at Earth). A gold star marks the far side.
+  // shade: 0..1 darkness on the half that faces away from the Sun (the Sun is on the left).
+  function moony(x, y, R, o = {}) {
+    const { rot = 0, k = 1, alpha = 1, mouth = "smile", blink = 0, look = 0, lookY = 0.6, shade = 0, mark = 0, front = true } = o;
+    if (k <= 0.01 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.glow(x, y, R * 1.6 * k, "#E9E4FF", 0.22);
+    g.translate(x, y);
+    g.save();
+    g.rotate(rot);
+    K.moon(0, 0, R, k, front ? { mouth, blink, look, lookY } : null);
+    if (mark > 0.01) {
+      // far-side star badge (opposite the face)
+      g.save();
+      g.translate(0, -R * 0.55 * k);
+      K.sparkle(0, 0, R * 0.34 * k * mark, "#FFD349");
+      g.restore();
+    }
+    g.restore();
+    if (shade > 0.01) {
+      g.save();
+      g.beginPath(); g.arc(0, 0, R * k, 0, K.TAU); g.clip();
+      g.fillStyle = `rgba(14,10,70,${0.62 * shade})`;
+      g.fillRect(0, -R * k * 1.1, R * k * 1.2, R * k * 2.2);
+      g.restore();
+    }
+    g.restore();
+  }
+  function earth(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", look = 0, lookY = 0 } = o;
+    if (k <= 0.01) return;
+    K.glow(x, y, R * 1.5 * k, "#7FD6FF", 0.25);
+    K.body(x, y, R * k, { spin: t * 0.5, faceOn: true, faceOpts: { mouth, blink: blinkAt(t, 0.7), look, lookY } });
+    // night half of Earth
+    const g = K.g;
+    g.save(); g.beginPath(); g.arc(x, y, R * k, 0, K.TAU); g.clip();
+    g.fillStyle = "rgba(14,10,70,0.5)"; g.fillRect(x, y - R * k, R * k * 1.1, R * k * 2);
+    g.restore();
+  }
+  function orbitTrack(t, alpha = 0.5) {
+    const pts = Array.from({ length: 73 }, (_, i) => { const a = (i / 72) * K.TAU; return [EX() + cos(a) * ORB(), EY() + sin(a) * ORB()]; });
+    K.flowLine(pts, -t * 0.6, "#BDEBFF", alpha, 6);
+  }
+  // Sunbeams from the left Sun: arrows travelling → across the scene.
+  function beams(t, alpha, ys) {
+    if (alpha <= 0.01) return;
+    for (const dy of ys) {
+      const x0 = SUNX() + L(170), x1 = EX() - L(30) + L(0), y = EY() + dy;
+      const ph = (t * 0.5 + dy * 0.001) % 1;
+      K.flowLine([[x0, y], [x0 + (x1 - x0) * 0.5, y], [x1 - L(60), y]], t, "#FFE9A0", 0.5 * alpha, 7);
+      K.sparkle(x0 + (x1 - x0) * ph, y, L(14), "#FFF6C8");
+    }
+  }
+  function theSun(t, k = 1, mouth = "grin") { K.sun(SUNX(), EY(), L(K.P ? 150 : 140), t, k, { mouth, blink: blinkAt(t, 0.5) }); }
+  // A day/night bar: gold = day, navy = night; a marker slides along it.
+  function dayBar(x, y, w, h, p, alpha, mk) {
+    const g = K.g;
+    g.save(); g.globalAlpha *= alpha;
+    K.roundRect(x - w / 2 - L(6), y - h / 2 - L(6), w + L(12), h + L(12), h * 0.5, K.C.INK);
+    g.save();
+    g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h * 0.45); g.clip();
+    const q = w * 0.5;
+    g.fillStyle = "#FFD349"; g.fillRect(x - w / 2, y - h / 2, q * p, h);
+    g.fillStyle = "#3B3A9B"; g.fillRect(x, y - h / 2, q * K.clamp((p - 1) * 2 + 0.0, 0, 1) * 0 + (w - q) * K.clamp(mk, 0, 1), h);
+    g.restore();
+    g.restore();
+  }
+  const rng = K.createRng("moon-far-1005");
+  const DUST = Array.from({ length: 14 }, () => [rng(), rng(), rng()]);
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: Meet Moony, a little Moon on a very long trip
+    {
+      start: 0, end: T.has,
+      draw: (t) => {
+        const k = K.pop(t, 0.15, 0.5);
+        const y = Y(-10) + L(12) * sin(t * 1.7);
+        K.glow(K.cx, y, L(380), "#B8A8FF", 0.25);
+        moony(K.cx, y, L(190), { k, mouth: t < T.trip ? "grin" : "smile", blink: blinkAt(t, 0.4), lookY: 0.1, look: 0.3 * sin(t) });
+        if (t > T.trip - 0.3) {
+          const e = K.pop(t, T.trip - 0.2, 0.5);
+          earth(K.cx + L(K.P ? 330 : 400), y - L(150), L(62) * e, t, { k: 1, mouth: "smile" });
+          K.arrow(K.cx + L(150), y - L(130), K.cx + L(240), y - L(145), L(12), K.C.CYAN, e);
+        }
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.3 + t * 0.4;
+          K.sparkle(K.cx + cos(a) * L(300), y + sin(a) * L(260), L(16) * K.pop(t, 0.5 + i * 0.1, 0.3), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("MEET MOONY!", t, 0.25, T.has);
+        K.label("A LITTLE MOON", K.cx, Y(K.P ? 330 : 300), t, at("little"), T.has, { size: 66 * K.S, color: K.C.MOON });
+      },
+    },
+    // 2 · Two sides: near side faces us, far side faces away
+    {
+      start: T.has, end: T.heres,
+      draw: (t) => {
+        const a = orbitSlow(t);
+        const k = K.pop(t, T.has, 0.5);
+        orbitTrack(t, 0.5 * k);
+        earth(EX(), EY(), ER(), t, { k: K.pop(t, T.has - 0.1, 0.45), mouth: "smile", look: cos(a) * 0.8, lookY: sin(a) * 0.8 });
+        const [mx, my] = moonPos(a);
+        const link = K.smoothstep(T.near, T.near + 0.4, t) * (1 - K.smoothstep(T.far1 - 0.1, T.far1 + 0.2, t));
+        if (link > 0.01) K.flowLine([[EX() + cos(a) * ER() * 1.15, EY() + sin(a) * ER() * 1.15], [mx - cos(a) * MR() * 1.2, my - sin(a) * MR() * 1.2]], t, K.C.GOLD, 0.9 * link, 9);
+        moony(mx, my, MR(), { rot: a + PI / 2, k, mark: K.pop(t, T.far1, 0.4), mouth: "smile", blink: blinkAt(t, 0.9) });
+        // far-side pointer: an arrow pointing outward, away from Earth
+        const fk = K.smoothstep(T.far1, T.far1 + 0.3, t);
+        if (fk > 0.01) K.arrow(mx + cos(a) * MR() * 1.3, my + sin(a) * MR() * 1.3, mx + cos(a) * MR() * 2.3, my + sin(a) * MR() * 2.3, L(12), K.C.CORAL, fk);
+      },
+      ui: (t) => {
+        K.headline("TWO SIDES", t, T.has + 0.05, T.near);
+        K.headline("NEAR SIDE FACES US", t, T.near, T.far1, K.C.CYAN);
+        K.headline("FAR SIDE FACES AWAY", t, T.far1, T.heres, K.C.CORAL);
+        K.label("EARTH", EX(), EY() + ER() + L(55), t, T.has + 0.3, T.heres, { size: 52 * K.S, color: K.C.SKY });
+      },
+    },
+    // 3 · The surprise: the far side gets sunshine too! (new-moon spot: far side faces the Sun)
+    {
+      start: T.heres, end: T.as,
+      draw: (t) => {
+        const a = NEWMOON;
+        orbitTrack(t, 0.35);
+        const sk = K.pop(t, T.surprise - 0.2, 0.6);
+        beams(t, K.smoothstep(T.farB, T.farB + 0.4, t), [-L(60), 0, L(60)].map((v) => v));
+        theSun(t, sk, t < T.sunshine1 ? "smile" : "grin");
+        earth(EX(), EY(), ER(), t, { mouth: "wow", look: cos(a) * 0.8, lookY: sin(a) * 0.8 });
+        const [mx, my] = moonPos(a);
+        const bump = K.bump(t, T.surprise, 0.5) * L(18);
+        // glowing lit far side
+        K.glow(mx - MR() * 0.8, my, MR() * 1.4, "#FFE9A0", 0.55 * K.smoothstep(T.farB, T.farB + 0.4, t));
+        moony(mx, my - bump, MR() * 1.15, { rot: a + PI / 2, mark: 1, mouth: t < T.farB ? "wow" : "grin", blink: blinkAt(t, 0.2) });
+        K.burst(mx, my, t, T.sunshine1, MR() * 1.8, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("SURPRISE!", t, T.heres, T.farB);
+        K.headline("FAR SIDE GETS SUN!", t, T.farB, T.as, K.C.ORANGE);
+        K.label("FAR SIDE", EX() - ORB(), EY() - L(K.P ? 150 : 140), t, T.farB, T.as, { size: 70 * K.S, color: K.C.GOLD });
+      },
+    },
+    // 4 · As Moony travels, the Sun lights up every part of her (one full trip)
+    {
+      start: T.as, end: T.just,
+      draw: (t) => {
+        const a = orbitFull(t);
+        orbitTrack(t, 0.4);
+        beams(t, 1, [-ORB() * 0.9, -ORB() * 0.45, 0, ORB() * 0.45, ORB() * 0.9].map((v) => v * 0.8));
+        theSun(t, 1, "smile");
+        earth(EX(), EY(), ER(), t, { mouth: "smile", look: cos(a) * 0.8, lookY: sin(a) * 0.8 });
+        const [mx, my] = moonPos(a);
+        moony(mx, my, MR(), { rot: a + PI / 2, mark: 1, shade: 1, mouth: "grin", blink: blinkAt(t, 0.5) });
+        // little "lit half" arrow showing the Sun reaching her
+        K.arrow(mx - MR() * 2.4, my, mx - MR() * 1.3, my, L(12), K.C.GOLD, K.smoothstep(T.sun, T.sun + 0.3, t));
+      },
+      ui: (t) => {
+        K.headline("MOONY TRAVELS", t, T.as, T.sun, K.C.CYAN);
+        K.headline("SUN LIGHTS HER UP", t, T.sun, T.just);
+      },
+    },
+    // 5 · Equal sunshine on both sides
+    {
+      start: T.just, end: T.its,
+      draw: (t) => {
+        const k = K.pop(t, T.just, 0.5);
+        const R = L(K.P ? 150 : 150);
+        const gap = L(K.P ? 190 : 250);
+        const y = Y(K.P ? -10 : 0);
+        const bump = K.bump(t, T.just + 0.9, 0.5) * L(18);
+        // near-side Moony (face) and far-side Moony (star) viewed from the Sun: both fully lit
+        for (const [dx, far] of [[-gap, 0], [gap, 1]]) {
+          const x = K.cx + dx;
+          K.glow(x, y, R * 1.9, "#FFE9A0", 0.5 * k);
+          const g = K.g;
+          g.save(); g.translate(x, y - bump);
+          K.moon(0, 0, R, k, far ? null : { mouth: "grin", blink: blinkAt(t, far * 0.5) });
+          if (far) K.sparkle(0, 0, R * 0.5 * k, "#FFD349");
+          g.restore();
+          for (let i = 0; i < 4; i++) {
+            const a = i * 1.6 + t * 0.6 + far;
+            K.sparkle(x + cos(a) * R * 1.35, y + sin(a) * R * 1.35, L(11) * k, "#FFF6C8");
+          }
+        }
+        // equals sign
+        const e = K.pop(t, T.just + 0.9, 0.4);
+        const g2 = K.g;
+        g2.save(); g2.translate(K.cx, y); g2.scale(e, e);
+        K.roundRect(-L(46), -L(34), L(92), L(24), L(10), K.C.GOLD, K.C.INK, L(5));
+        K.roundRect(-L(46), L(10), L(92), L(24), L(10), K.C.GOLD, K.C.INK, L(5));
+        g2.restore();
+      },
+      ui: (t) => {
+        K.headline("SAME SUNSHINE!", t, T.just, T.its, K.C.GOLD);
+        const y = Y(K.P ? 220 : 190);
+        const gap = L(K.P ? 190 : 250);
+        K.label("NEAR SIDE", K.cx - gap, y, t, T.nearB, T.its, { size: 56 * K.S, color: K.C.CYAN });
+        K.label("FAR SIDE", K.cx + gap, y, t, T.nearB + 0.4, T.its, { size: 56 * K.S, color: K.C.CORAL });
+      },
+    },
+    // 6 · "Far" just means hidden from us, not dark
+    {
+      start: T.its, end: T.each,
+      draw: (t) => {
+        const ex = K.cx - L(K.P ? 230 : 330), mx = K.cx + L(K.P ? 150 : 220), y = Y(K.P ? 0 : 10);
+        const R = L(K.P ? 150 : 150);
+        const hide = K.smoothstep(T.hides - 0.1, T.hides + 0.4, t);
+        // Earth looks at the near side only
+        earth(ex, y, L(K.P ? 90 : 95), t, { mouth: t < T.dark ? "worry" : "smile", look: 0.9, lookY: 0 });
+        // the Moon, far side toward the viewer's right (lit by the Sun at the far right edge)
+        K.glow(mx + R * 0.9, y, R * 1.6, "#FFE9A0", 0.4 * hide);
+        const g = K.g;
+        g.save(); g.translate(mx, y);
+        K.moon(0, 0, R, 1, null);
+        g.restore();
+        // face (near side) sits toward Earth, on the left half
+        K.face(mx - R * 0.35, y + R * 0.15, (R * 0.9) / 200, { mouth: "smile", blink: blinkAt(t, 0.3), look: -0.8 });
+        K.sparkle(mx + R * 0.55, y - R * 0.1, R * 0.34 * hide, "#FFD349");
+        // sight line: Earth sees only the near side
+        K.flowLine([[ex + L(100), y], [mx - R * 1.02, y]], t, K.C.GOLD, 0.8, 8);
+        // curtain over the far side (a hidden-from-us hint): dotted "can't see" arc
+        const dk = K.smoothstep(T.dark - 0.1, T.dark + 0.3, t);
+        for (let i = 0; i < 4; i++) {
+          const a = i * 1.55 + t * 0.5;
+          K.sparkle(mx + R * 0.7 + cos(a) * R * 0.75, y + sin(a) * R * 0.95, L(12) * dk, "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        const y = Y(K.P ? 0 : 10), R = L(150);
+        K.headline("FAR = HIDDEN", t, T.its, T.dark, K.C.CYAN);
+        K.headline("NOT DARK!", t, T.dark, T.each, K.C.GOLD);
+        K.label("HIDDEN", K.cx + L(K.P ? 150 : 220) + R * 0.6, y + R * 1.5, t, T.hides, T.each, { size: 50 * K.S, color: K.C.CORAL });
+      },
+    },
+    // 7 · Two weeks of day, two weeks of night on each side
+    {
+      start: T.each, end: T.scientists,
+      draw: (t) => {
+        const w = L(K.P ? 760 : 900), h = L(60);
+        const y1 = Y(K.P ? -130 : -110), y2 = Y(K.P ? 120 : 110);
+        const k = K.pop(t, T.each, 0.5);
+        const dayP = K.smoothstep(T.day1 - 0.5, T.day1 + 0.8, t);
+        const nightP = K.smoothstep(T.night - 1.0, T.night + 0.5, t);
+        for (const [y, far] of [[y1, 0], [y2, 1]]) {
+          const g = K.g;
+          g.save(); g.globalAlpha *= k;
+          K.roundRect(K.cx - w / 2 - L(6), y - h / 2 - L(6), w + L(12), h + L(12), L(22), K.C.INK);
+          g.beginPath(); g.roundRect(K.cx - w / 2, y - h / 2, w, h, L(18)); g.save(); g.clip();
+          g.fillStyle = "#3B3A9B"; g.fillRect(K.cx - w / 2, y - h / 2, w, h);
+          g.fillStyle = "#FFD349"; g.fillRect(K.cx - w / 2, y - h / 2, w / 2 * dayP, h);
+          g.fillStyle = "#4C4BC4"; g.fillRect(K.cx, y - h / 2, w / 2 * nightP * 0 + 0, h);
+          g.restore();
+          // night half stays navy; draw a thin divider
+          K.roundRect(K.cx - L(3), y - h / 2 - L(10), L(6), h + L(20), L(3), K.C.WHITE);
+          g.restore();
+          // Moony chip at the left end
+          const cxm = K.cx - w / 2 - L(K.P ? 0 : 0);
+          void cxm;
+        }
+        // moving sun/moon marker per bar
+        const prog = K.clamp((t - T.day1 + 0.3) / (T.night + 0.4 - T.day1 + 0.3));
+        for (const [y, far] of [[y1, 0], [y2, 1]]) {
+          const mx = K.cx - w / 2 + w * prog;
+          K.moon(mx, y, L(46) * k, 1, null);
+          if (far) K.sparkle(mx, y, L(24) * k, "#FFD349");
+          else K.face(mx, y + L(6), (L(46) * 1.4) / 200 * k, { mouth: "smile", blink: blinkAt(t, 0.2) });
+        }
+        const sunk = K.pop(t, T.day1, 0.4);
+      },
+      ui: (t) => {
+        const w = L(K.P ? 760 : 900);
+        K.headline("2 WEEKS OF DAY", t, T.each, T.night - 0.8, K.C.GOLD);
+        K.headline("2 WEEKS OF NIGHT", t, T.night - 0.8, T.scientists, K.C.CYAN);
+        const y1 = Y(K.P ? -130 : -110), y2 = Y(K.P ? 120 : 110);
+        K.label("NEAR SIDE", K.cx, y1 + L(70), t, T.each + 0.3, T.scientists, { size: 46 * K.S, color: K.C.MOON });
+        K.label("FAR SIDE", K.cx, y2 + L(70), t, T.each + 0.6, T.scientists, { size: 46 * K.S, color: K.C.MOON });
+        K.label("DAY", K.cx - w / 4, y1 - L(62), t, T.day1, T.scientists, { size: 46 * K.S, color: K.C.GOLD });
+        K.label("DAY", K.cx - w / 4, y2 - L(62), t, T.day1 + 0.1, T.scientists, { size: 46 * K.S, color: K.C.GOLD });
+        K.label("NIGHT", K.cx + w / 4, y1 - L(62), t, T.night - 0.8, T.scientists, { size: 46 * K.S, color: K.C.CYAN });
+        K.label("NIGHT", K.cx + w / 4, y2 - L(62), t, T.night - 0.7, T.scientists, { size: 46 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 8 · Scientists call that a lunar day
+    {
+      start: T.scientists, end: T.sunshine2,
+      draw: (t) => {
+        const R = L(K.P ? 170 : 175);
+        const y = Y(K.P ? -10 : 0);
+        const k = K.pop(t, T.scientists, 0.5);
+        const spin = (t - T.scientists) * 0.9;
+        // ring: gold day half + navy night half, with a pointer sweeping round
+        const g = K.g;
+        const rr = R * 1.55;
+        g.save(); g.translate(K.cx, y); g.globalAlpha *= k;
+        g.lineWidth = L(34); g.lineCap = "butt";
+        g.strokeStyle = "#FFD349"; g.beginPath(); g.arc(0, 0, rr, PI / 2, PI * 1.5); g.stroke();
+        g.strokeStyle = "#3B3A9B"; g.beginPath(); g.arc(0, 0, rr, -PI / 2, PI / 2); g.stroke();
+        g.lineWidth = L(8); g.strokeStyle = K.C.INK;
+        for (const r of [rr - L(17), rr + L(17)]) { g.beginPath(); g.arc(0, 0, r, 0, K.TAU); g.stroke(); }
+        g.restore();
+        const px = K.cx + cos(spin - PI / 2) * rr, py = y + sin(spin - PI / 2) * rr;
+        K.sparkle(px, py, L(30) * k, "#FFFFFF");
+        K.glow(px, py, L(60), "#FFFFFF", 0.4 * k);
+        moony(K.cx, y, R * 0.9, { k, mouth: t < T.lunar ? "smile" : "grin", blink: blinkAt(t, 0.8), lookY: 0.1, rot: 0 });
+        K.burst(K.cx, y, t, T.lunar, R * 1.7, K.C.CYAN);
+        K.sun(K.cx - rr - L(K.P ? 0 : 130), y - (K.P ? rr + L(20) : 0), L(K.P ? 50 : 70), t, k * 0, null);
+      },
+      ui: (t) => {
+        K.headline("A LUNAR DAY", t, T.lunar - 0.2, T.sunshine2, K.C.CYAN);
+        K.headline("DAY + NIGHT", t, T.scientists, T.lunar - 0.2, K.C.GOLD);
+      },
+    },
+    // 9 · Sunshine for everyone!
+    {
+      start: T.sunshine2, end: T.end + 1,
+      draw: (t) => {
+        const k = K.pop(t, T.sunshine2, 0.5);
+        const y = Y(K.P ? 10 : 10) + L(10) * sin(t * 1.8);
+        K.glow(K.cx, y, L(420), "#FFE9A0", 0.35 * k);
+        K.sun(K.cx - L(K.P ? 250 : 400), y - L(K.P ? 220 : 60), L(K.P ? 90 : 110), t, K.pop(t, T.sunshine2 + 0.1, 0.5), { mouth: "grin", blink: blinkAt(t, 0.5) });
+        earth(K.cx + L(K.P ? 250 : 400), y - L(K.P ? 230 : 70), L(K.P ? 70 : 85), t, { k: K.pop(t, T.sunshine2 + 0.2, 0.5), mouth: "grin" });
+        moony(K.cx, y, L(180), { k, mouth: "grin", blink: blinkAt(t, 0.3), lookY: 0.1 });
+        for (const [dx, dy, c] of DUST) K.sparkle(K.cx + (dx - 0.5) * L(900), Y(-330) + dy * L(700), L(8 + 12 * c) * K.pop(t, T.everyone + c * 0.3, 0.3), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("SUNSHINE FOR ALL!", t, T.sunshine2, T.end + 1);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

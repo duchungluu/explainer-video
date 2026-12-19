@@ -1,0 +1,14 @@
+{
+  "id": "1008-the-moon-have-dust-if-theres-no",
+  "question": "Why does the Moon have dust if there's no wind to blow it around?",
+  "gist": "Moon dust is made by countless meteorite impacts smashing rock into tiny sharp grains over billions of years. With no wind or water to wear them smooth, the grains stay jagged.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.84
+}

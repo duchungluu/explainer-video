@@ -1,0 +1,14 @@
+{
+  "id": "1011-happen-to-earths-tides-if-the-moon",
+  "question": "What would happen to Earth's tides if the Moon disappeared?",
+  "gist": "Tides would become much smaller, since the Sun would still cause weaker ones. Earth would also wobble more and, over a very long time, its days might change length and seasons shift.",
+  "age": "10-14",
+  "category": "space",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.648
+}

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does the Moon turn red during a lunar eclipse? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, lerp, smoothstep, lerpColor, withAlpha, TAU } = K;
+  const st = K.createEpisode({ id: "1006-the-moon-turn-red-during-a-lunar", title: "Why does the Moon turn red during a lunar eclipse?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("total"), "whoosh"], [at("Earth", 1), "pop"], [at("blocks"), "stamp"], [at("But"), "pop"], [at("blanket"), "chime", 0.6],
+      [at("Sunlight", 2) - 0.2, "riser"], [at("red", 2), "pop"], [at("lands"), "pop"], [at("Moon", 3), "chime"], [at("It's"), "whoosh"],
+      [at("shining"), "pop"], [at("Scientists"), "whoosh"], [at("blue"), "pop"], [at("so"), "pop"], [at("Red", 5), "whoosh"], [at("painted"), "chime"]] });
+  const T = { b: at("In"), air: at("But"), bend: at("Sunlight", 2), land: at("That", 3), sun: at("It's"), sci: at("Scientists"), end: at("Red", 5), fin: st.meta.duration };
+  const rng = K.createRng("moon-red");
+  const SCAT = Array.from({ length: 14 }, () => [rng(), rng(), rng()]);
+
+  const RED = "#F0602E";
+  const lay = () => { const z = K.u * (K.P ? 1 : 0.92), sp = K.P ? 372 * K.u : 560 * K.u;
+    return { z, sx: K.cx - sp, ex: K.cx, mx: K.cx + sp, y: K.cy, SR: 88 * z, ER: 128 * z, MR: 74 * z }; };
+
+  const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix3 = (a, b) => { const A = hx(C.MOON), B = hx("#6A6690"), D = hx(RED); return "rgb(" + [0, 1, 2].map((i) => Math.round(lerp(lerp(A[i], B[i], a), D[i], b))).join(",") + ")"; };
+  function redMoon(x, y, R, shade, red, face, blink = 0) {
+    const g = K.g, col = mix3(shade * (1 - red), red);
+    K.glow(x, y, R * 2, RED, 0.45 * red);
+    K.disc(x, y, R, col);
+    for (const [dx, dy, r] of [[-0.35, -0.3, 0.22], [0.4, 0.25, 0.16], [-0.1, 0.5, 0.11]]) K.disc(x + dx * R, y + dy * R, r * R, "rgba(30,15,50,0.2)");
+    g.lineWidth = R * 0.06; g.strokeStyle = lerpColor("#8D88AB", "#8E2E28", red);
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    K.face(x, y + R * 0.12, (R * 1.4) / 200, { mouth: face, blink });
+  }
+  function bentPath(L, dir) {
+    const P0 = [L.sx + L.SR * 1.45, L.y + dir * L.ER * 1.2], C1 = [L.ex, L.y + dir * L.ER * 1.5], P2 = [L.mx - L.MR * 1.05, L.y + dir * L.MR * 0.55];
+    return (s) => { const a = (1 - s) * (1 - s), b = 2 * s * (1 - s), c = s * s;
+      return [a * P0[0] + b * C1[0] + c * P2[0], a * P0[1] + b * C1[1] + c * P2[1]]; };
+  }
+  function strokePath(f, s0, s1, color, w, alpha = 1) {
+    if (s1 <= s0 || alpha <= 0.01) return; const g = K.g; g.save(); g.globalAlpha *= alpha; g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.beginPath();
+    for (let i = 0; i <= 24; i++) { const [x, y] = f(lerp(s0, s1, i / 24)); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore();
+  }
+
+  function world(t) {
+    const L = lay(), g = K.g;
+    const pS = K.pop(t, T.b, 0.5), pE = K.pop(t, T.b + 0.25, 0.5), pM = K.pop(t, T.b + 0.5, 0.5);
+    const shade = smoothstep(at("blocks"), at("straight"), t);
+    const red = smoothstep(at("lands") - 0.7, at("lands") + 0.2, t);
+    const sh = smoothstep(at("blocks"), at("blocks") + 0.8, t);
+    if (sh > 0.01) { g.save(); g.globalAlpha = 0.5 * sh; g.fillStyle = "#0C0A26";
+      g.beginPath(); g.roundRect(L.ex, L.y - L.ER * 0.96, (L.mx - L.ex + L.MR * 2.2) * sh, L.ER * 1.92, L.ER * 0.3); g.fill(); g.restore(); }
+    const beams = K.fadeWindow(t, T.b + 0.7, T.air + 1.5, 0.4);
+    if (beams > 0.01) for (let i = -2; i <= 2; i++) K.flowLine([[L.sx + L.SR * 1.5, L.y + i * L.ER * 0.4], [L.ex - L.ER * 1.02, L.y + i * L.ER * 0.4]], t, C.GOLD, 0.85 * beams, 8);
+    K.sun(L.sx, L.y, L.SR, t, pS, { mouth: "smile", blink: K.bump(t, 5.4, 0.18) });
+    const air = K.pop(t, at("blanket") - 0.2, 0.5);
+    if (air > 0.01) { K.glow(L.ex, L.y, L.ER * 1.55 * air, C.SKY, 0.35 * air); g.save(); g.globalAlpha = 0.55 * air; g.lineWidth = L.ER * 0.2 * air; g.strokeStyle = C.SKY;
+      g.beginPath(); g.arc(L.ex, L.y, L.ER * 1.1, 0, TAU); g.stroke(); g.restore(); }
+    const eMouth = t < T.air ? "smile" : t < T.land ? "grin" : "wow";
+    K.body(L.ex, L.y, L.ER * pE, { spin: t * 0.12, faceOn: true, faceOpts: { mouth: eMouth, blink: K.bump(t, 9.0, 0.18) } });
+    const p = smoothstep(T.bend, at("planet") + 0.3, t), lit = 1 - smoothstep(T.sun - 0.4, T.sun, t);
+    if (p > 0.01) for (const d of [-1, 1]) { const f = bentPath(L, d), r = smoothstep(at("red", 2) - 0.3, at("red", 2) + 0.4, t);
+      strokePath(f, 0, p, C.GOLD, 9 * K.u, lit);
+      strokePath(f, 0.3, p, RED, 12 * K.u, lit * r);
+      strokePath(f, 0.3, p, "#FF9A7A", 4 * K.u, lit * r); }
+    const mm = t < at("lands") ? "flat" : t < at("Moon", 3) + 0.2 ? "wow" : "grin";
+    redMoon(L.mx, L.y, L.MR * pM, shade, red, mm, K.bump(t, 6.6, 0.18));
+    K.burst(L.mx, L.y, t, at("Moon", 3), L.MR * 1.4, "#FFD0B8");
+  }
+
+  function hook(t) {
+    const g = K.g, R = 230 * K.u * K.S, pm = K.pop(t, 0.1, 0.5);
+    K.glow(K.cx, K.cy, R * 2.6, "#0C0A26", 0.6);
+    g.save(); g.globalAlpha = 0.45; K.disc(K.cx, K.cy, R * 1.9, "#0C0A26"); g.restore();
+    redMoon(K.cx, K.cy, R * pm, 0.1, lerp(0.6, 1, smoothstep(0.3, 1.2, t)), t < 1.2 ? "smile" : "wow", K.bump(t, 2.1, 0.18));
+    if (t > 2.4) K.sparkle(K.cx + R * 1.1, K.cy - R * 0.9, 40 * K.u * K.bump(t, 2.4, 1), "#FFD0B8");
+  }
+
+  function sunsets(t) {
+    const g = K.g, R = 190 * K.u * K.S, x = K.cx, y = K.cy;
+    const k = K.pop(t, T.sun, 0.5);
+    const ring = smoothstep(at("sunrise"), at("once"), t);
+    g.save(); g.globalAlpha = 0.6 * ring; g.lineWidth = R * 0.22; g.strokeStyle = "#FF8A3C"; g.beginPath(); g.arc(x, y, R * 1.16, 0, TAU); g.stroke(); g.restore();
+    K.glow(x, y, R * 1.8, "#FF7A3C", 0.45 * ring);
+    K.body(x, y, R * k, { spin: t * 0.12, faceOn: true, faceOpts: { mouth: t > at("shining") ? "grin" : "smile", blink: K.bump(t, 19.4, 0.18) } });
+    const marks = [at("sunrise"), at("sunset"), at("world"), at("shining"), at("at"), at("once")];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU + t * 0.1, q = K.pop(t, marks[i % 6] + (i > 5 ? 0.15 : 0), 0.4);
+      if (q < 0.02) continue;
+      const px = x + Math.cos(a) * R * 1.12, py = y + Math.sin(a) * R * 1.12;
+      g.save(); g.translate(px, py); g.rotate(a + Math.PI / 2); g.scale(q, q);
+      g.fillStyle = "#FFB13C"; g.beginPath(); g.arc(0, 0, R * 0.17, Math.PI, 0); g.fill();
+      g.strokeStyle = C.INK; g.lineWidth = 4 * K.u; g.stroke();
+      g.strokeStyle = "#FFB13C"; g.lineWidth = 6 * K.u;
+      for (let j = -2; j <= 2; j++) { const b = -Math.PI / 2 + j * 0.5; g.beginPath(); g.moveTo(Math.cos(b) * R * 0.22, Math.sin(b) * R * 0.22); g.lineTo(Math.cos(b) * R * 0.32, Math.sin(b) * R * 0.32); g.stroke(); }
+      g.restore();
+    }
+  }
+
+  function scatter(t) {
+    const g = K.g, z = K.u * (K.P ? 1 : 0.95), w = K.P ? 900 * K.u : 1300 * K.u, x0 = K.cx - w / 2, x1 = K.cx + w / 2, y = K.cy, h = 300 * z;
+    const q = K.pop(t, T.sci, 0.5);
+    g.save(); g.globalAlpha = 0.35 * q; K.roundRect(K.cx - w * 0.26, y - h, w * 0.52, h * 2, 60 * z, C.SKY); g.restore();
+    g.save(); g.globalAlpha = 0.9 * q; g.lineWidth = 6 * K.u; g.strokeStyle = C.SKY; g.beginPath(); g.roundRect(K.cx - w * 0.26, y - h, w * 0.52, h * 2, 60 * z); g.stroke(); g.restore();
+    const tt = t - T.sci; if (tt < 0) return;
+    for (let i = 0; i < 14; i++) {
+      const [r1, r2, r3] = SCAT[i], d0 = i * 0.32; if (tt < d0) continue;
+      const f = ((tt - d0) / 3.0) % 1, yy = y + (r1 - 0.5) * 120 * z, xa = x0 + 10, bx = K.cx - w * 0.26 + 20, rr = (7 + 5 * r3) * z;
+      if (i % 2 === 0) {
+        const ang = (r2 < 0.5 ? -1 : 1) * (0.9 + 1.4 * r2), dist = f < 0.45 ? 0 : (f - 0.45) / 0.55 * 380 * z;
+        const px = f < 0.45 ? lerp(xa, bx + 40 * z, f / 0.45) : bx + 40 * z + Math.cos(ang) * dist * 0.8 - dist * 0.2, py = yy + (f < 0.45 ? 0 : Math.sin(ang) * dist);
+        K.disc(px, py, rr * 1.2, withAlpha("#3FA7FF", f > 0.85 ? (1 - f) / 0.15 : 1));
+      } else K.disc(lerp(xa, x1 - 10, f), yy, rr * 1.2, "#FF5A3C");
+    }
+  }
+
+  // G (bigger): a beam of mixed light enters a band of air; blue bounces off everywhere, red passes straight through
+  function scatter2(t) {
+    const g = K.g, z = K.u * (K.P ? 1.05 : 0.95), W = K.W, y = K.cy;
+    const sl = K.cx - (K.P ? 250 : 330) * z, sr = K.cx + (K.P ? 250 : 330) * z, h = (K.P ? 330 : 280) * z;
+    const q = K.pop(t, T.sci, 0.5), tt = t - T.sci;
+    // air band
+    g.save(); g.globalAlpha = 0.4 * q; K.roundRect(sl, y - h, sr - sl, h * 2, 50 * z, "#7FD8F2"); g.restore();
+    g.save(); g.globalAlpha = q; g.lineWidth = 7 * K.u; g.strokeStyle = C.SKY; g.beginPath(); g.roundRect(sl, y - h, sr - sl, h * 2, 50 * z); g.stroke(); g.restore();
+    // incoming mixed-light beam (glowing white bar) from the left, outgoing red beam on the right
+    g.save(); g.globalAlpha = 0.5 * q; K.roundRect(0, y - 70 * z, sl, 140 * z, 30 * z, "#FFF6D8"); g.restore();
+    g.save(); g.globalAlpha = 0.35 * q * smoothstep(at("red", 4) - 0.8, at("red", 4), t); K.roundRect(sr, y - 70 * z, W - sr, 140 * z, 30 * z, "#FF5A3C"); g.restore();
+    K.arrow(sl * 0.2, y, sl * 0.2 + 90 * z, y, 18 * z, C.GOLD, q);
+    if (tt < 0.3) return;
+    const N = 12, per = 2.6;
+    for (let i = 0; i < N; i++) {
+      const [r1, r2, r3] = SCAT[i % SCAT.length], d0 = i * (per / N);
+      if (tt < d0) continue;
+      const f = ((tt - d0) % per) / per, yy = y + ((i % 3) - 1) * 70 * z, rr = (27 + 6 * r3) * z;
+      const x1 = lerp(10 * z, sl + 30 * z, smoothstep(0, 0.3, f));
+      if (f < 0.3) { // both colours travel together in the beam
+        K.disc(x1, yy - 20 * z, rr, "#3FA7FF"); K.disc(x1 - 2 * z, yy + 20 * z, rr, "#FF5A3C");
+        continue;
+      }
+      const e = (f - 0.3) / 0.7, ang = (-0.5 + 2.2 * ((i * 0.618) % 1)) * Math.PI * (i % 2 ? 1 : -1) + Math.PI / 2 * (i % 2 ? 0 : 0);
+      const dir = Math.PI * 2 * ((i * 0.382 + 0.1) % 1), D = e * (K.P ? 520 : 420) * z;
+      const bx = sl + 30 * z + Math.cos(dir) * D, by = yy + Math.sin(dir) * D;
+      K.disc(bx, by, rr * (1.1 - 0.3 * e), withAlpha("#3FA7FF", 1 - smoothstep(0.7, 1, e)));
+      const rx = sl + 30 * z + e * (W - sl - 30 * z + 40 * z);
+      K.disc(rx, yy + 20 * z, rr, "#FF5A3C");
+    }
+  }
+
+  function finale(t) {
+    const R = 220 * K.u * K.S, k = K.pop(t, T.end - 0.2, 0.6);
+    redMoon(K.cx, K.cy, R * k, 0, 1, "grin", K.bump(t, T.end + 1.2, 0.18));
+    K.burst(K.cx, K.cy, t, T.end + 0.1, R * 1.3, "#FFD0B8");
+    K.sparkle(K.cx - R * 1.2, K.cy - R * 0.8, 34 * K.u * (0.6 + 0.4 * Math.sin(t * 5)), "#FFD0B8");
+    K.sparkle(K.cx + R * 1.15, K.cy + R * 0.7, 28 * K.u * (0.6 + 0.4 * Math.sin(t * 6 + 1)), "#FFD0B8");
+  }
+
+  const SCENES = [
+    { start: 0, end: T.b, draw: hook, ui: (t) => K.headline("RED MOON!", t, 0.3, T.b) },
+    { start: T.b, end: T.air, draw: world, ui: (t) => {
+        K.headline("EARTH BLOCKS SUN", t, T.b + 0.2, T.air);
+        const L = lay(); K.label("SHADOW", L.mx - L.z * 140, L.y - L.ER * 1.5, t, at("blocks") + 0.2, T.air, { size: K.P ? 56 : 52, color: C.CYAN }); } },
+    { start: T.air, end: T.bend, cut: false, draw: world, ui: (t) => {
+        K.headline("EARTH'S AIR", t, T.air + 0.2, T.bend);
+        const L = lay(); K.label("AIR", L.ex, L.y - L.ER * 1.75, t, at("blanket"), T.bend, { size: 56, color: C.SKY }); } },
+    { start: T.bend, end: T.land, cut: false, draw: world, ui: (t) => K.headline("AIR BENDS RED", t, T.bend + 0.3, T.land) },
+    { start: T.land, end: T.sun, cut: false, draw: world, ui: (t) => K.headline("MOON GLOWS RED", t, T.land + 0.2, T.sun) },
+    { start: T.sun, end: T.sci, draw: sunsets, ui: (t) => K.headline("ALL SUNSETS AT ONCE", t, T.sun + 0.2, T.sci, C.GOLD, K.P ? 80 : 72) },
+    { start: T.sci, end: T.end, draw: scatter2, ui: (t) => {
+        K.headline("BLUE SCATTERS AWAY", t, T.sci + 0.3, T.end, C.GOLD, K.P ? 80 : 72);
+        const y = K.cy + (K.P ? 420 : 330) * K.u;
+        K.label("BLUE BOUNCES", K.cx - (K.P ? 190 : 240) * K.u, y, t, at("blue"), at("so"), { size: 46, color: "#6FC0FF" });
+        K.label("RED PASSES", K.cx + (K.P ? 200 : 300) * K.u, y, t, at("red", 4) - 0.1, T.end, { size: 46, color: "#FF8A70" }); } },
+    { start: T.end, end: T.fin, draw: finale, ui: (t) => K.headline("RED SUNSET MOON", t, T.end - 0.3, T.fin) },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

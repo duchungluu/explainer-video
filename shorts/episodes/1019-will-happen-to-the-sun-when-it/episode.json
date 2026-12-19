@@ -1,0 +1,14 @@
+{
+  "id": "1019-will-happen-to-the-sun-when-it",
+  "question": "What will happen to the Sun when it gets very old?",
+  "gist": "In about 5 billion years the Sun will swell into a red giant, then shed its outer layers and shrink into a small, faint, Earth-sized white dwarf that slowly cools.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.632
+}

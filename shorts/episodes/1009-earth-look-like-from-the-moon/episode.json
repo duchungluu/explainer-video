@@ -1,0 +1,14 @@
+{
+  "id": "1009-earth-look-like-from-the-moon",
+  "question": "What would Earth look like from the Moon?",
+  "gist": "Earth would look like a big blue-and-white marble about four times wider than the Moon looks to us, hanging in the black sky, and it would stay nearly in the same spot.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.552
+}

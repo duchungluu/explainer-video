@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Is there water on the Moon? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, floor } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    water: at("water"), yes: at("yes"), meet: at("Meet"), most: at("Most"), drier: at("drier"), desert: at("desert"),
+    but: at("But"), poles: at("poles"), some: at("some"), deep: at("deep"), never: at("never"),
+    it: at("It"), freezing: at("freezing"), hides: at("hides"), ice: at("ice"),
+    craft: at("Spacecraft"), found: at("found"),
+    there: at("there", 3), tiny: at("tiny"), soil: at("soil"),
+    sci: at("Scientists"), perm: at("permanently"),
+    the: at("the", 4), secret: at("secret"), ice2: at("ice", 2),
+  };
+
+  const st = K.createEpisode({
+    id: "1007-there-water-on-the-moon", title: "Is there water on the Moon?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.4, "pop"], [T.yes, "chime"],
+      [T.meet, "whoosh"], [T.meet + 0.1, "pop"],
+      [T.most, "whoosh"], [T.desert, "pop"],
+      [T.but, "whoosh"], [T.poles, "pop"],
+      [T.some, "whoosh"], [T.never - 0.4, "riser"],
+      [T.it, "whoosh"], [T.ice, "chime"],
+      [T.craft, "whoosh"], [T.found, "chime"],
+      [T.there, "whoosh"], [T.tiny, "pop"],
+      [T.sci, "whoosh"], [T.perm, "pop"],
+      [T.the, "whoosh"], [T.ice2, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+
+  const rng = K.createRng("moon-water-1007");
+  const SNOW = Array.from({ length: 16 }, () => [rng(), rng(), rng()]);
+  const DUST = Array.from({ length: 10 }, () => [rng(), rng(), rng()]);
+
+  // ── Local props ───────────────────────────────────────────────────────────
+  function drop(x, y, r, alpha = 1, col = "#7FD0FF") {
+    if (alpha <= 0.01 || r <= 0.3) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.beginPath();
+    g.moveTo(x, y - r * 2.1);
+    g.bezierCurveTo(x + r * 0.3, y - r * 1.2, x + r, y - r * 0.6, x + r, y);
+    g.arc(x, y, r, 0, PI);
+    g.bezierCurveTo(x - r, y - r * 0.6, x - r * 0.3, y - r * 1.2, x, y - r * 2.1);
+    g.closePath();
+    g.fillStyle = col; g.fill();
+    g.lineWidth = max(2, r * 0.16); g.strokeStyle = "#2A79B8"; g.stroke();
+    K.disc(x - r * 0.35, y - r * 0.25, r * 0.22, "rgba(255,255,255,0.7)");
+    g.restore();
+  }
+  function snowflake(x, y, r, rot, alpha = 1) {
+    if (alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y); g.rotate(rot);
+    g.lineCap = "round";
+    for (const [w, c] of [[r * 0.3, "#3E9BD6"], [r * 0.16, "#E8F9FF"]]) {
+      g.strokeStyle = c; g.lineWidth = w;
+      g.beginPath();
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * PI; g.moveTo(cos(a) * r, sin(a) * r); g.lineTo(-cos(a) * r, -sin(a) * r); }
+      g.stroke();
+    }
+    g.restore();
+  }
+  function iceCube(x, y, R, t, o = {}) {
+    const { mouth = "smile", alpha = 1, sq = 0, rot = 0 } = o;
+    if (R < 2 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y); g.rotate(rot); g.scale(1 + sq, 1 - sq);
+    K.glow(0, 0, R * 1.8, "#BDEBFF", 0.35 * alpha);
+    K.body(0, 0, R, { n: 5, fill: "#D6F4FF", rim: "#3E9BD6", alpha, faceOn: true, faceOpts: { mouth, blink: blinkAt(t, 0.8) } });
+    g.globalAlpha *= alpha;
+    K.sparkle(R * 0.62, -R * 0.6, R * 0.3, "#FFFFFF");
+    g.restore();
+  }
+  function spacecraft(x, y, s, t) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y); g.rotate(0.08 * sin(t * 2));
+    for (const side of [-1, 1]) { // solar panels
+      K.roundRect(side * 62 * s - 52 * s, -16 * s, 104 * s, 32 * s, 6 * s, "#3B63C9", K.C.INK, 5 * s);
+      for (let i = -1; i <= 1; i++) K.roundRect(side * 62 * s + i * 30 * s - 1 * s, -16 * s, 2 * s, 32 * s, 0, "#8FB2FF");
+    }
+    K.roundRect(-34 * s, -34 * s, 68 * s, 68 * s, 16 * s, "#F2F3FA", K.C.INK, 6 * s);
+    K.disc(0, -2 * s, 14 * s, "#56B8F0");
+    K.disc(0, -2 * s, 14 * s, "rgba(0,0,0,0)");
+    K.roundRect(-10 * s, 34 * s, 20 * s, 12 * s, 4 * s, "#B7C2D8", K.C.INK, 4 * s); // lens
+    g.restore();
+  }
+  function cactus(x, y, s, t) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.roundRect(-70, -170, 140, 240, 62, "#3FB463", K.C.INK, 7);
+    K.roundRect(-130, -80, 62, 40, 20, "#3FB463", K.C.INK, 6);
+    K.roundRect(-130, -130, 36, 90, 18, "#3FB463", K.C.INK, 6);
+    K.roundRect(68, -60, 62, 40, 20, "#3FB463", K.C.INK, 6);
+    K.roundRect(94, -120, 36, 90, 18, "#3FB463", K.C.INK, 6);
+    K.roundRect(-70, -170, 140, 240, 62, "#3FB463");
+    K.face(0, -40, 0.42, { mouth: "smile", blink: blinkAt(t, 1) });
+    g.restore();
+  }
+  function luna(x, y, R, t, o = {}) {
+    K.moon(x, y, R, o.k ?? 1, { mouth: o.mouth ?? "smile", blink: blinkAt(t, o.off ?? 0), look: o.look ?? 0, lookY: o.lookY ?? 0 });
+  }
+
+  // ── Crater cross-section ──────────────────────────────────────────────────
+  const Z = 1.6, GS = -40;
+  const GY = 140, FY = 390, RIM = 175, FL = 70, SLOPE = 0.45;
+  const cX = (dx) => X(dx * Z);
+  const cY = (dy) => Y((dy - GY) * Z + GS);
+  const gh = (x) => (x < -RIM ? GY : x < -FL ? GY + (x + RIM) * (FY - GY) / (RIM - FL) : x <= FL ? FY : x <= RIM ? FY - (x - FL) * (FY - GY) / (RIM - FL) : GY);
+  const rimRay = (x) => GY + (x + RIM) * SLOPE;
+  function craterPath() {
+    const g = K.g;
+    g.beginPath();
+    g.moveTo(cX(-RIM), cY(GY)); g.lineTo(cX(-FL), cY(FY)); g.lineTo(cX(FL), cY(FY)); g.lineTo(cX(RIM), cY(GY)); g.closePath();
+  }
+  function craterScene(t, o = {}) {
+    const { sunX = -235, sunK = 1, rays = 1, shadow = 1, mood = "smile" } = o;
+    const g = K.g;
+    const W2 = K.W;
+    const bot = K.H * 1.1;
+    // ground
+    g.fillStyle = "#C9C5DD";
+    g.beginPath();
+    g.moveTo(-W2, bot); g.lineTo(-W2, cY(GY)); g.lineTo(cX(-RIM), cY(GY)); g.lineTo(cX(-FL), cY(FY)); g.lineTo(cX(FL), cY(FY));
+    g.lineTo(cX(RIM), cY(GY)); g.lineTo(W2 * 2, cY(GY)); g.lineTo(W2 * 2, bot); g.closePath(); g.fill();
+    g.lineWidth = L(9); g.strokeStyle = "#8D88AB"; g.lineJoin = "round"; g.stroke();
+    // crater interior + shadow
+    g.save(); craterPath(); g.clip();
+    g.fillStyle = "#9E9ABB"; g.fillRect(cX(-RIM - 5), cY(GY), cX(RIM + 5) - cX(-RIM - 5), cY(FY + 10) - cY(GY));
+    g.fillStyle = K.withAlpha("#15123F", 0.82 * shadow);
+    g.beginPath();
+    g.moveTo(cX(-RIM - 10), cY(rimRay(-RIM - 10))); g.lineTo(cX(RIM + 10), cY(rimRay(RIM + 10)));
+    g.lineTo(cX(RIM + 10), cY(FY + 20)); g.lineTo(cX(-RIM - 10), cY(FY + 20)); g.closePath(); g.fill();
+    g.restore();
+    // little rocks on the ground
+    for (const [dx, r] of [[-420, 22], [-300, 14], [330, 20], [450, 13]]) K.ellipse(cX(dx), cY(GY + 40), L(r * 1.6), L(r), "#A9A5C6");
+    // sunlight rays (stop where they hit the ground)
+    if (rays > 0.01) {
+      g.save();
+      g.lineCap = "round";
+      const sx = sunX + 60;
+      for (const off of [-190, -125, -62, 0, 55]) {
+        let ex = sx, ey = rimRay(sx) + off;
+        // march
+        for (let x = sx; x < 900; x += 6) { const y = rimRay(x) + off; if (y >= gh(x)) { ex = x; ey = gh(x); break; } ex = x; ey = y; }
+        g.strokeStyle = K.withAlpha("#FFE27A", 0.85 * rays); g.lineWidth = L(8);
+        g.setLineDash([L(26), L(16)]); g.lineDashOffset = -t * L(60);
+        g.beginPath(); g.moveTo(cX(sx), cY(rimRay(sx) + off)); g.lineTo(cX(ex), cY(ey)); g.stroke();
+      }
+      g.restore();
+    }
+    if (sunK > 0.01) K.sun(cX(sunX), cY(rimRay(sunX)), L(78), t, sunK, { mouth: "smile", blink: blinkAt(t, 0.5) });
+  }
+  const bgSpace = (t) => K.spaceBackground(t);
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: guess! a drop over Luna's shadow
+    {
+      start: 0, end: T.meet, bg: bgSpace,
+      draw: (t) => {
+        const k = K.pop(t, 0.15, 0.5);
+        luna(X(0), Y(20), L(215) * k, t, { mouth: t < T.yes ? "wow" : "grin", lookY: t < T.yes ? -1 : 0 });
+        const dp = K.pop(t, T.water, 0.45);
+        const bob = sin(t * 3) * L(8);
+        drop(X(190), Y(-150) + bob, L(52) * dp, 1);
+        // "?" over the drop until the answer, then sparkle
+        const g = K.g;
+        if (t < T.yes) {
+          g.save(); g.globalAlpha *= K.smoothstep(T.water, T.water + 0.4, t);
+          g.fillStyle = K.C.GOLD; g.strokeStyle = K.C.INK; g.lineWidth = L(12); g.lineJoin = "round";
+          g.font = `900 ${L(130)}px ${K.FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+          g.strokeText("?", X(190), Y(-290) + bob); g.fillText("?", X(190), Y(-290) + bob);
+          g.restore();
+        } else {
+          for (let i = 0; i < 4; i++) { const a = i * 1.57 + t; K.sparkle(X(190) + cos(a) * L(110), Y(-150) + sin(a) * L(110), L(18) * K.pop(t, T.yes + i * 0.06, 0.3)); }
+          K.burst(X(190), Y(-150), t, T.yes, L(150), "#BDEBFF");
+        }
+      },
+      ui: (t) => { K.headline("WATER ON THE MOON?", t, 0.3, T.yes); K.headline("YES, A LITTLE!", t, T.yes, T.meet, K.C.MINT); },
+    },
+    // 2 · Meet Luna
+    {
+      start: T.meet, end: T.most, bg: bgSpace,
+      draw: (t) => {
+        const w = K.bump(t, T.meet + 0.8, 0.7);
+        luna(X(0), Y(10) + sin(t * 2) * L(8), L(250) * K.pop(t, T.meet, 0.5), t, { mouth: "grin", off: 0.4 });
+        K.burst(X(0), Y(10), t, T.meet + 0.1, L(260));
+        for (let i = 0; i < 3; i++) K.sparkle(X(-250 + i * 250), Y(-250 + (i % 2) * 40), L(16) * K.pop(t, T.meet + 0.4 + i * 0.1, 0.3));
+      },
+      ui: (t) => K.headline("MEET LUNA!", t, T.meet + 0.1, T.most),
+    },
+    // 3 · Super dry: drier than any desert
+    {
+      start: T.most, end: T.but, bg: (t) => { const g = K.g; const gr = g.createLinearGradient(0, 0, 0, K.H); gr.addColorStop(0, "#4B3D9A"); gr.addColorStop(1, "#8E7BD0"); g.fillStyle = gr; g.fillRect(0, 0, K.W, K.H); K.stars(t, 0.5); },
+      draw: (t) => {
+        const g = K.g;
+        const a = K.pop(t, T.most, 0.35), b = K.pop(t, T.most + 0.35, 0.35);
+        // moon-ground card
+        g.save(); g.translate(K.cx, Y(-215)); g.scale(a * 1.6, a * 1.6);
+        K.roundRect(-L(300), -L(120), L(600), L(240), L(36), "#C9C5DD", K.C.INK, L(8));
+        for (const [dx, dy, r] of [[-200, -40, 30], [120, 50, 40], [220, -60, 20], [-60, 70, 22]]) K.ellipse(L(dx), L(dy), L(r * 1.4), L(r), "#A9A5C6");
+        K.moon(-L(30), -L(10), L(78), 1, { mouth: "flat", blink: blinkAt(t, 0.3) });
+        for (let i = 0; i < 5; i++) { const ph = ((t * 0.3 + DUST[i][0]) % 1); K.disc(-L(250) + ph * L(500), L(90) - sin(ph * PI) * L(40) * DUST[i][1], L(7 + 5 * DUST[i][2]), K.withAlpha("#FFFFFF", 0.7)); }
+        g.restore();
+        // desert card
+        g.save(); g.translate(K.cx, Y(215)); g.scale(b * 1.6, b * 1.6);
+        K.roundRect(-L(300), -L(120), L(600), L(240), L(36), "#FFD98A", K.C.INK, L(8));
+        g.save(); g.beginPath(); g.roundRect(-L(296), -L(116), L(592), L(232), L(32)); g.clip();
+        K.ellipse(-L(110), L(110), L(320), L(70), "#F4B860");
+        K.ellipse(L(190), L(120), L(260), L(60), "#F0A94C");
+        g.restore();
+        K.sun(L(220), -L(50), L(52), t, 1, { mouth: "smile", blink: blinkAt(t, 2) });
+        cactus(-L(150), L(40), L(0.62), t);
+        for (const [dx, dy] of [[-30, 60], [60, 90]]) drop(L(dx), L(dy), L(13), b * 0.9);
+        g.restore();
+      },
+      ui: (t) => {
+        K.headline("SUPER DRY", t, T.most + 0.1, T.drier);
+        K.headline("DRIER THAN DESERTS", t, T.drier, T.but, K.C.GOLD, K.P ? 70 : 64);
+        K.label("MOON", X(-370), Y(-385), t, T.most + 0.3, T.but, { size: 56 * K.S });
+        K.label("DRIER!", X(330), Y(-60), t, T.drier, T.but, { size: 64 * K.S, color: K.C.GOLD });
+        K.label("DESERT", X(-350), Y(45), t, T.most + 0.5, T.but, { size: 56 * K.S });
+      },
+    },
+    // 4 · Poles
+    {
+      start: T.but, end: T.some, bg: bgSpace,
+      draw: (t) => {
+        luna(X(0), Y(10), L(230), t, { mouth: "smile", off: 1 });
+        const p = K.pop(t, T.poles, 0.4);
+        for (const s of [-1, 1]) {
+          K.ellipse(X(0), Y(10 + s * 215), L(100) * p, L(30) * p, "#BDEBFF");
+          K.arrow(X(150), Y(10 + s * 330), X(50), Y(10 + s * 235), L(16), K.C.GOLD, p);
+        }
+      },
+      ui: (t) => {
+        K.headline("THE MOON'S POLES", t, T.but + 0.1, T.some);
+        K.label("POLE", X(210), Y(-330 + 10), t, T.poles, T.some, { size: 54 * K.S });
+        K.label("POLE", X(210), Y(350), t, T.poles, T.some, { size: 54 * K.S });
+      },
+    },
+    // 5 · Deep craters: sunlight never reaches the bottom
+    {
+      start: T.some, end: T.it, bg: bgSpace,
+      draw: (t) => {
+        const sk = K.pop(t, T.some + 0.1, 0.5);
+        const grow = K.smoothstep(T.deep - 0.3, T.deep + 0.4, t);
+        craterScene(t, { sunK: sk, rays: K.smoothstep(T.deep, T.sunlight ?? T.deep + 0.6, t) , shadow: K.smoothstep(T.never - 0.4, T.never + 0.3, t) });
+        // arrow pointing at the dark bottom
+        K.arrow(cX(0), cY(260 - 130) , cX(0), cY(FY - 40), L(18), K.C.GOLD, K.smoothstep(T.never, T.never + 0.4, t));
+      },
+      ui: (t) => {
+        K.headline("DEEP CRATERS", t, T.some + 0.1, T.never);
+        K.headline("NO SUNLIGHT!", t, T.never, T.it, "#FFFFFF");
+      },
+    },
+    // 6 · Freezing cold, so water hides as ice
+    {
+      start: T.it, end: T.craft, cut: false, bg: bgSpace,
+      draw: (t) => {
+        craterScene(t, { sunK: 1, rays: 1, shadow: 1 });
+        const g = K.g;
+        // snowflakes drifting down in the cold dark
+        const on = K.smoothstep(T.freezing, T.freezing + 0.4, t);
+        for (const [a, b, c] of SNOW) {
+          const ph = ((t - T.freezing) * 0.35 + b) % 1;
+          const x = cX(-95 + a * 190 + sin(t * 2 + c * 6) * 10), y = cY(GY + 40 + ph * (FY - GY - 90));
+          snowflake(x, y, L(13 + 7 * c), t * 1.5 + c * 5, on * K.smoothstep(0, 0.15, ph) * (1 - K.smoothstep(0.85, 1, ph)));
+        }
+        // ice cube friend hides at the bottom
+        const k = K.pop(t, T.ice - 0.3, 0.5);
+        iceCube(cX(0), cY(FY - 55), L(88) * k, t, { mouth: t < T.ice ? "worry" : "grin", sq: 0.08 * K.bump(t, T.ice, 0.4) });
+        // water drops turn into ice
+        const q = ease(t, T.hides - 0.2, 0.9);
+        if (q < 1 && q > 0) drop(cX(0), cY(FY - 190 + 120 * q), L(22), 1 - q);
+        if (t > T.ice) K.burst(cX(0), cY(FY - 55), t, T.ice, L(110), "#BDEBFF");
+      },
+      ui: (t) => {
+        K.headline("FREEZING COLD", t, T.it + 0.1, T.hides);
+        K.headline("HIDDEN ICE!", t, T.hides, T.craft, "#9FE8FF");
+      },
+    },
+    // 7 · Spacecraft found it
+    {
+      start: T.craft, end: T.there, bg: bgSpace,
+      draw: (t) => {
+        craterScene(t, { sunK: 0.0, rays: 0, shadow: 1 });
+        const q = ease(t, T.craft - 0.1, 1.4);
+        const sx = K.lerp(cX(-330), cX(0), q), sy = Y(-200) + sin(t * 2.2) * L(8);
+        // scan beam
+        const beam = K.smoothstep(T.craft + 0.7, T.found, t);
+        const g = K.g;
+        if (beam > 0.01) {
+          g.save();
+          g.fillStyle = K.withAlpha("#7DF3FF", 0.28 * beam);
+          g.beginPath(); g.moveTo(sx - L(30), sy + L(80)); g.lineTo(sx + L(30), sy + L(80)); g.lineTo(cX(60), cY(FY - 10)); g.lineTo(cX(-60), cY(FY - 10)); g.closePath(); g.fill();
+          g.restore();
+        }
+        spacecraft(sx, sy, L(1.5), t);
+        const k = K.pop(t, T.found - 0.1, 0.45);
+        iceCube(cX(0), cY(FY - 55), L(88) * k, t, { mouth: "wow" });
+        if (t > T.found) {
+          K.burst(cX(0), cY(FY - 55), t, T.found, L(130), "#BDEBFF");
+          for (let i = 0; i < 3; i++) K.sparkle(cX(-100 + i * 100), cY(FY - 150 - (i % 2) * 40), L(18) * K.pop(t, T.found + i * 0.08, 0.3));
+        }
+      },
+      ui: (t) => { K.headline("SPACECRAFT SPOTTED IT", t, T.craft + 0.1, T.there, K.C.GOLD, K.P ? 66 : 70); },
+    },
+    // 8 · Tiny traces in the soil
+    {
+      start: T.there, end: T.sci, bg: bgSpace,
+      draw: (t) => {
+        const g = K.g;
+        const k = K.pop(t, T.there - 0.05, 0.2) * 1.55;
+        // a pile of moon soil
+        g.save(); g.translate(K.cx, Y(20)); g.scale(k, k);
+        K.ellipse(0, L(170), L(330), L(70), "#8D88AB");
+        K.ellipse(0, L(120), L(300), L(120), "#C9C5DD");
+        K.ellipse(0, L(40), L(210), L(110), "#D6D2E8");
+        for (const [dx, dy, r] of [[-120, 60, 14], [90, 30, 11], [-30, 110, 10], [150, 120, 13], [-190, 130, 9], [20, 10, 8]]) K.disc(L(dx), L(dy), L(r), "#A9A5C6");
+        g.restore();
+        // a few tiny drops, with a magnifier
+        const dp = K.pop(t, T.there - 0.1, 0.2) * 1.9;
+        for (const [dx, dy] of [[-110, -10], [140, 20], [10, -90], [-20, 40]]) { drop(X(dx), Y(dy + 20) + sin(t * 3 + dx) * L(4), L(11) * dp, 1); K.sparkle(X(dx) + L(30), Y(dy + 20) - L(30), L(14) * dp * (0.7 + 0.3 * sin(t * 5 + dx)), "#FFFFFF"); }
+        const mg = K.pop(t, T.there - 0.08, 0.2);
+        if (mg > 0.01) {
+          g.save();
+          g.translate(X(140), Y(40)); g.scale(mg * 1.5, mg * 1.5);
+          g.lineWidth = L(14); g.strokeStyle = K.C.INK; g.fillStyle = "rgba(190,235,255,0.25)";
+          g.beginPath(); g.arc(0, 0, L(72), 0, K.TAU); g.fill(); g.stroke();
+          g.strokeStyle = K.C.GOLD; g.lineWidth = L(8); g.stroke();
+          g.strokeStyle = K.C.INK; g.lineWidth = L(22); g.lineCap = "round";
+          g.beginPath(); g.moveTo(L(52), L(52)); g.lineTo(L(120), L(120)); g.stroke();
+          g.restore();
+        }
+        luna(X(-300), Y(-300), L(80) * K.pop(t, T.soil, 0.4), t, { mouth: "smile", off: 0.7 });
+      },
+      ui: (t) => { K.headline("TINY TRACES", t, T.there - 0.05, T.soil + 0.3); K.headline("IN THE SOIL", t, T.soil + 0.3, T.sci); },
+    },
+    // 9 · Permanently shadowed regions
+    {
+      start: T.sci, end: T.the, bg: bgSpace,
+      draw: (t) => {
+        const q = ease(t, T.sci, T.the - T.sci);
+        const sunX = K.lerp(-230, 230, q);
+        // the sun crosses the sky but the crater bottom stays dark
+        craterScene(t, { sunK: 0, rays: 0, shadow: 1 });
+        const sx = cX(sunX), sy = cY(-150 + sin(q * PI) * -120 + 160 - 160);
+        K.sun(X(sunX * 1.6), Y(-170 - sin(q * PI) * 110), L(70), t, 1, { mouth: "smile", blink: blinkAt(t, 0.2) });
+        iceCube(cX(0), cY(FY - 55), L(88), t, { mouth: "smile" });
+        // dark-zone ring
+        const g = K.g;
+        const rp = K.pop(t, T.perm, 0.5);
+        g.save(); g.globalAlpha *= rp; g.strokeStyle = K.C.CORAL; g.lineWidth = L(8); g.setLineDash([L(22), L(14)]); g.lineDashOffset = -t * L(40);
+        g.beginPath(); g.ellipse(cX(0), cY(FY - 40), L(120), L(80), 0, 0, K.TAU); g.stroke(); g.restore();
+      },
+      ui: (t) => {
+        K.headline("DARK CRATERS", t, T.sci + 0.1, T.perm);
+        K.headline("ALWAYS IN SHADOW", t, T.perm, T.the, "#9FE8FF");
+      },
+    },
+    // 10 · Ice in the dark!
+    {
+      start: T.the, end: T.end + 1, bg: bgSpace,
+      draw: (t) => {
+        const k = K.pop(t, T.the, 0.5);
+        const w = K.bump((t - T.ice2) % 1 + T.ice2, T.ice2, 0.8) * (t > T.ice2 ? 1 : 0);
+        luna(X(0), Y(-60) + sin(t * 2) * L(7), L(215) * k, t, { mouth: "grin", off: 0.9 });
+        // glowing ice in a dark hollow below
+        K.ellipse(X(0), Y(310), L(230), L(60), "#15123F");
+        const ik = K.pop(t, T.ice2 - 0.2, 0.5);
+        iceCube(X(0), Y(285), L(70) * ik, t, { mouth: "grin", sq: 0.07 * w });
+        if (t > T.ice2) { K.burst(X(0), Y(285), t, T.ice2, L(150), "#BDEBFF"); for (let i = 0; i < 5; i++) { const a = i * 1.26 + t * 0.8; K.sparkle(X(0) + cos(a) * L(130), Y(285) + sin(a) * L(70), L(14) * K.pop(t, T.ice2 + i * 0.06, 0.3), "#E8F9FF"); } }
+      },
+      ui: (t) => { K.headline("THE MOON'S SECRET", t, T.the + 0.1, T.ice2); K.headline("ICE IN THE DARK!", t, T.ice2, T.end + 1, "#9FE8FF"); },
+    },
+  ];
+  K.run(st, SCENES, { background: bgSpace });
+</script></body></html>

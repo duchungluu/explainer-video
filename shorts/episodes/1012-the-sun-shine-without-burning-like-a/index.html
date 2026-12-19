@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How does the Sun shine without burning like a campfire? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { C, TAU, lerp, clamp, smoothstep, Easing } = K;
+  const st = K.createEpisode({ id: "1012-the-sun-shine-without-burning-like-a", title: "How does the Sun shine without burning like a campfire?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("secret"), "pop"], [at("campfire"), "whoosh"], [at("wood"), "pop"], [at("air"), "pop"], [at("fade"), "click"],
+      [at("makes"), "whoosh"], [at("Deep"), "whoosh"], [at("core"), "pop"], [at("tiny"), "pop"], [at("squeezed"), "riser"], [at("join"), "sub_drop"],
+      [at("helium"), "chime"], [at("nuclear"), "marker"], [at("Every"), "whoosh"], [at("burst"), "pop"], [at("far"), "pop"], [at("no"), "pop"],
+      [at("that", 2), "whoosh"], [at("eight"), "pop"], [at("minutes"), "chime"]] });
+  const T = { s2: at("campfire") - 1.0, s3: at("makes") - 0.1, s4: at("Deep") - 0.05, s5: at("tiny") - 0.2, s6: at("join"), s7: at("Every") - 0.1, s8: at("no") - 0.3, s9: at("that", 2) - 0.1, end: st.meta.duration };
+  T.s2 = 2.6;
+  const sc = () => K.u * K.S;
+  const HCOL = "#7FE0FF", HRIM = "#2A8FC9", HECOL = "#FF9CCB", HERIM = "#C2478F";
+  const CORE = at("core");
+
+  // ── local drawing ──
+  function teardrop(x, y, w, h, color, sway) {
+    const g = K.g;
+    g.beginPath();
+    g.moveTo(x, y - h);
+    g.bezierCurveTo(x + w * 0.2 + sway, y - h * 0.55, x + w, y - h * 0.1, x + w * 0.85, y + h * 0.1);
+    g.bezierCurveTo(x + w * 0.7, y + h * 0.35, x - w * 0.7, y + h * 0.35, x - w * 0.85, y + h * 0.1);
+    g.bezierCurveTo(x - w, y - h * 0.1, x - w * 0.2 + sway, y - h * 0.55, x, y - h);
+    g.closePath();
+    g.fillStyle = color; g.fill();
+  }
+  // a campfire with nobody near it; flame = 0..1
+  function campfire(x, y, k, flame, t) {
+    const g = K.g;
+    if (k <= 0.01) return;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    for (const [dx, a] of [[-95, 0.35], [95, -0.35]]) {
+      g.save(); g.translate(dx * 0.5, 18); g.rotate(a);
+      K.roundRect(-110, -22, 220, 44, 22, "#8A5A3C", "#4F3022", 6);
+      K.ellipse(110 * (a > 0 ? 1 : -1) * 0.92, 0, 14, 17, "#C9966A");
+      g.restore();
+    }
+    for (let i = 0; i < 7; i++) K.disc(-135 + i * 45, 52, 24, i % 2 ? "#B5AFC2" : "#9C97AD");
+    const f = clamp(flame, 0, 1.2), sw = sin(t * 9) * 8;
+    if (f > 0.02) {
+      K.glow(0, -60 * f, 220 * f + 20, C.ORANGE, 0.45);
+      teardrop(0, 20, 95 * f, 190 * f, "#FF6B3D", sw);
+      teardrop(0, 20, 62 * f, 135 * f, C.ORANGE, -sw * 0.7);
+      teardrop(0, 20, 32 * f, 80 * f, "#FFF0A0", sw * 0.5);
+    }
+    g.restore();
+  }
+  function atoms(t) {
+    // 4 hydrogen atoms: drift in the core, get squeezed, then rush together
+    const s = sc();
+    const sq = Easing.easeInOutCubic(clamp((t - at("squeezed")) / 1.5));
+    const rush = Easing.easeInCubic(clamp((t - at("join")) / 0.5));
+    let R = (235 - 145 * sq) * s * (1 - rush);
+    return [0, 1, 2, 3].map((i) => {
+      const a = i * TAU / 4 + PI / 4 + sin(t * 1.3 + i) * 0.12 + (sq < 1 ? t * 0.25 : 0);
+      const wob = (1 - sq) * 18 * s + sq * 5 * s;
+      return { x: K.cx + cos(a) * R + sin(t * 7 + i * 2) * wob, y: K.cy + sin(a) * R + cos(t * 6 + i * 3) * wob, a };
+    });
+  }
+  function sunCut(x, y, R, t, popk = 1) {
+    const g = K.g;
+    K.glow(x, y, R * 1.9, C.ORANGE, 0.45);
+    K.disc(x, y, R * popk, "#FFD349");
+    K.disc(x, y, R * 0.72 * popk, "#FFB13C");
+    K.disc(x, y, R * 0.42 * popk, "#FF8A3A");
+    K.glow(x, y, R * 0.5 * popk, "#FFF6C8", 0.9);
+    g.lineWidth = R * 0.05; g.strokeStyle = "#F08A24"; g.beginPath(); g.arc(x, y, R * popk, 0, TAU); g.stroke();
+  }
+
+  const SCENES = [
+    { start: 0, end: T.s2, draw: (t) => {
+        const s = sc(), k = K.pop(t, 0.1, 0.5), w = at("secret");
+        K.sun(K.cx, K.cy, 230 * s, t, k, { mouth: t > w - 0.2 ? "wow" : "smile", blink: K.bump(t, 2.1, 0.18) });
+        for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + t * 0.6; K.sparkle(K.cx + cos(a) * 400 * s, K.cy + sin(a) * 380 * s, 20 * s * K.bump(t, w + i * 0.12, 0.6), "#FFF6C8"); }
+        K.burst(K.cx, K.cy, t, w, 300 * s);
+      }, ui: (t) => K.headline("SUN'S SECRET", t, 0.3, T.s2 - 0.1) },
+    { start: T.s2, end: T.s3, draw: (t) => {
+        const s = sc(), fy = K.cy + 90 * s, cu = at("campfire");
+        const flame = t < at("fade") ? 1 + 0.06 * sin(t * 8) : lerp(1, 0.18, smoothstep(at("fade"), at("fade") + 0.9, t));
+        campfire(K.cx, fy, 1.15 * s * K.pop(t, T.s2 + 0.1, 0.5), flame, t);
+        // wood + air feed the fire
+        const wa = smoothstep(at("wood"), at("wood") + 0.3, t) * (1 - smoothstep(at("fade"), at("fade") + 0.6, t));
+        const ia = smoothstep(at("air") - 0.1, at("air") + 0.3, t) * (1 - smoothstep(at("fade"), at("fade") + 0.6, t));
+        K.arrow(K.cx - 360 * s, fy - 260 * s, K.cx - 140 * s, fy - 20 * s, 18 * s, "#C9966A", wa);
+        K.flowLine([[K.cx + 380 * s, fy - 220 * s], [K.cx + 250 * s, fy - 140 * s], [K.cx + 130 * s, fy - 80 * s]], t, C.CYAN, ia, 9);
+        K.flowLine([[K.cx + 380 * s, fy - 150 * s], [K.cx + 250 * s, fy - 100 * s], [K.cx + 130 * s, fy - 40 * s]], t, C.CYAN, ia, 9);
+      }, ui: (t) => { const s = sc(), fy = K.cy + 90 * s;
+        K.headline("A CAMPFIRE", t, T.s2 + 0.2, T.s3 - 0.1);
+        K.label("WOOD", K.cx - 330 * s, fy - 330 * s, t, at("wood"), at("fade"), { size: 66 * (K.P ? 1 : 0.85), color: "#FFD9A8" });
+        K.label("AIR", K.cx + 330 * s, fy - 300 * s, t, at("air"), at("fade"), { size: 66 * (K.P ? 1 : 0.85), color: C.CYAN });
+      } },
+    { start: T.s3, end: T.s4, draw: (t) => {
+        const s = sc(), k = K.pop(t, T.s3 + 0.1, 0.5);
+        K.sun(K.cx, K.cy, 230 * s, t, k, { mouth: "grin", blink: K.bump(t, T.s3 + 1.2, 0.18) });
+        K.burst(K.cx, K.cy, t, T.s3 + 0.2, 300 * s);
+      }, ui: (t) => K.headline("ANOTHER WAY", t, T.s3 + 0.2, T.s4 - 0.1) },
+    { start: T.s4, end: T.s5, draw: (t) => {
+        const s = sc(), k = K.pop(t, T.s4 + 0.05, 0.5);
+        sunCut(K.cx, K.cy, 300 * s, t, k);
+        const pulse = 1 + 0.06 * sin(t * 5);
+        K.glow(K.cx, K.cy, 150 * s * pulse * smoothstep(CORE - 0.3, CORE + 0.3, t), "#FFFFFF", 0.8);
+        if (t > CORE) { const a = K.bump(t, CORE, 0.6); K.arrow(K.cx + 330 * s, K.cy - 200 * s, K.cx + 80 * s, K.cy - 20 * s, 16 * s, C.WHITE, smoothstep(CORE, CORE + 0.3, t)); }
+      }, ui: (t) => { const s = sc();
+        K.headline("INSIDE THE SUN", t, T.s4 + 0.15, T.s5 - 0.1);
+        K.label("CORE", K.cx + (K.P ? 270 : 330) * s, K.cy - 260 * s, t, CORE, T.s5 + 1.5, { size: 70 * (K.P ? 1 : 0.85), color: C.WHITE });
+      } },
+    { start: T.s5, end: T.s6, cut: false, draw: (t) => {
+        const s = sc(), sq = clamp((t - at("squeezed")) / 1.5);
+        K.disc(K.cx, K.cy, 300 * s, "#FF8A3A");
+        K.glow(K.cx, K.cy, 360 * s, "#FFF6C8", 0.5);
+        K.g.lineWidth = 16 * s; K.g.strokeStyle = "#F08A24"; K.g.beginPath(); K.g.arc(K.cx, K.cy, 300 * s, 0, TAU); K.g.stroke();
+        const A = atoms(t);
+        A.forEach((p, i) => {
+          const k = K.pop(t, at("tiny") + i * 0.18, 0.4);
+          K.body(p.x, p.y, 46 * s * k, { fill: HCOL, rim: HRIM, faceOn: true, faceOpts: { mouth: sq > 0.4 ? "worry" : "smile", blink: K.bump(t, 13.9 + i * 0.3, 0.18) } });
+        });
+        // squeeze arrows from the edge of the core
+        const aa = smoothstep(at("squeezed"), at("squeezed") + 0.3, t);
+        for (let i = 0; i < 4; i++) {
+          const a = i * TAU / 4 + PI / 4 + 0.0, rr = 355 * s - 25 * s * K.bump(t, 14.4 + i * 0.1, 0.9);
+          K.arrow(K.cx + cos(a) * rr * 1.0, K.cy + sin(a) * rr, K.cx + cos(a) * 275 * s * (1 - 0.35 * sq), K.cy + sin(a) * 275 * s * (1 - 0.35 * sq), 14 * s, C.WHITE, aa * (1 - smoothstep(at("join") - 0.1, at("join"), t)));
+        }
+      }, ui: (t) => { const s = sc();
+        K.headline("SQUEEZE!", t, at("squeezed") - 0.1, T.s6 - 0.1);
+        K.label("HYDROGEN", K.cx, K.cy - 370 * s - (K.P ? 40 : 0), t, at("hydrogen"), at("squeezed"), { size: 64 * (K.P ? 1 : 0.85), color: HCOL });
+      } },
+    { start: T.s6, end: T.s7, cut: false, draw: (t) => {
+        const s = sc(), he = at("helium");
+        K.disc(K.cx, K.cy, 300 * s, "#FF8A3A");
+        K.glow(K.cx, K.cy, 360 * s, "#FFF6C8", 0.5);
+        K.g.lineWidth = 16 * s; K.g.strokeStyle = "#F08A24"; K.g.beginPath(); K.g.arc(K.cx, K.cy, 300 * s, 0, TAU); K.g.stroke();
+        if (t < he - 0.1) atoms(t).forEach((p) => K.body(p.x, p.y, 46 * s, { fill: HCOL, rim: HRIM, faceOn: true, faceOpts: { mouth: "wow" } }));
+        else {
+          K.glow(K.cx, K.cy, 300 * s * K.bump(t, he - 0.1, 0.9), "#FFFFFF", 0.9);
+          K.body(K.cx, K.cy, 92 * s * K.pop(t, he - 0.05, 0.5), { fill: HECOL, rim: HERIM, faceOn: true, faceOpts: { mouth: "grin", blink: K.bump(t, he + 1.5, 0.18) } });
+          K.burst(K.cx, K.cy, t, he - 0.05, 200 * s, "#FFFFFF");
+        }
+      }, ui: (t) => { const s = sc();
+        K.label("HELIUM", K.cx, K.cy + (K.P ? 235 : 215) * s, t, at("helium"), at("nuclear") - 0.1, { size: 64 * (K.P ? 1 : 0.85), color: HECOL });
+        K.headline("NUCLEAR FUSION", t, at("nuclear") - 0.1, T.s7 - 0.1);
+      } },
+    { start: T.s7, end: T.s8, draw: (t) => {
+        const s = sc(), c = at("burst");
+        const hy = K.cy - 70 * s;
+        const sizeK = 1 + 0.5 * K.bump(t, c, 0.8);
+        K.glow(K.cx, hy, 420 * s * sizeK, C.ORANGE, 0.5);
+        for (let i = 0; i < 16; i++) {
+          const a = i * TAU / 16 + t * 0.5, L = (i % 2 ? 250 : 330) * s * (0.85 + 0.15 * sin(t * 6 + i)) * K.pop(t, T.s7 + 0.1, 0.5);
+          K.g.strokeStyle = i % 2 ? C.ORANGE : C.GOLD; K.g.lineWidth = 22 * s;
+          K.g.beginPath(); K.g.moveTo(K.cx + cos(a) * 150 * s, hy + sin(a) * 150 * s); K.g.lineTo(K.cx + cos(a) * (150 * s + L * 0.6), hy + sin(a) * (150 * s + L * 0.6)); K.g.stroke();
+        }
+        K.body(K.cx, hy, 130 * s * K.pop(t, T.s7, 0.4), { fill: HECOL, rim: HERIM, faceOn: true, faceOpts: { mouth: "grin", blink: K.bump(t, T.s7 + 2.3, 0.18) } });
+        K.burst(K.cx, hy, t, c, 260 * s, "#FFF6C8");
+        // tiny campfire for comparison
+        const f = K.pop(t, at("far"), 0.5);
+        campfire(K.cx + (K.P ? -300 : -520) * s, K.cy + (K.P ? 330 : 270) * s, 0.4 * s * f, 1, t);
+        const ax = K.cx + (K.P ? -300 : -520) * s;
+      }, ui: (t) => { const s = sc();
+        K.headline("BIG ENERGY!", t, T.s7 + 0.1, T.s8 - 0.1);
+        K.label("FIRE", K.cx + (K.P ? -300 : -520) * s, K.cy + (K.P ? 470 : 410) * s, t, at("far"), T.s8 - 0.1, { size: 54 * (K.P ? 1 : 0.85), color: "#FFD9A8" });
+        K.label("FUSION", K.cx + (K.P ? 250 : 300) * s, K.cy + (K.P ? 330 : 260) * s, t, at("far"), T.s8 - 0.1, { size: 54 * (K.P ? 1 : 0.85), color: HECOL });
+      } },
+    { start: T.s8, end: T.s9, cut: false, draw: (t) => {
+        const s = sc(), a = at("no"), hy = K.cy - 70 * s;
+        K.glow(K.cx, hy, 400 * s, C.ORANGE, 0.4);
+        K.body(K.cx, hy, 130 * s, { fill: HECOL, rim: HERIM, faceOn: true, faceOpts: { mouth: "smile" } });
+        // an oxygen bubble drifts in, is not needed, and floats away
+        const q = clamp((t - a) / 2.0), bx = K.cx + lerp(-420, -120, Easing.easeOutCubic(clamp(q * 2))) * s - lerp(0, 380, smoothstep(0.6, 1, q)) * s, by = K.cy + 250 * s - lerp(0, 60, q) * s;
+        const bk = K.pop(t, a, 0.4) * (1 - smoothstep(0.75, 1, q));
+        K.disc(bx, by, 62 * s * bk, "rgba(120,220,255,0.35)");
+        K.g.lineWidth = 6 * s; K.g.strokeStyle = "#BDF4FF"; K.g.beginPath(); K.g.arc(bx, by, 62 * s * bk, 0, TAU); K.g.stroke();
+        K.sparkle(bx - 20 * s, by - 24 * s, 12 * s * bk, "#FFFFFF");
+      }, ui: (t) => { const s = sc(), a = at("no");
+        K.headline("NO OXYGEN NEEDED", t, T.s8 + 0.1, T.s9 - 0.1, C.GOLD, K.P ? 80 : 72);
+      } },
+    { start: T.s9, end: T.end, draw: (t) => {
+        const s = sc(), sx = K.P ? K.cx : K.cx - 360 * s, sy = K.P ? K.cy - 270 * s : K.cy, ex = K.P ? K.cx : K.cx + 380 * s, ey = K.P ? K.cy + 250 * s : K.cy;
+        K.sun(sx, sy, (K.P ? 150 : 190) * s, t, 1, { mouth: "grin", blink: K.bump(t, T.s9 + 2, 0.18) });
+        K.body(ex, ey, (K.P ? 95 : 110) * s, { n: 2, spin: t * 0.2, faceOn: true, faceOpts: { mouth: t > at("eight") + 0.3 ? "grin" : "smile" } });
+        // light beams travelling from the Sun to Earth
+        const dx = ex - sx, dy = ey - sy, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+        for (let i = 0; i < 7; i++) {
+          const p = ((t * 0.28 + i / 7) % 1), off = ((i % 3) - 1) * 55 * s;
+          const d0 = (K.P ? 190 : 230) * s, d1 = L - (K.P ? 130 : 150) * s, d = lerp(d0, d1, p);
+          const x = sx + dx / L * d + nx * off, y = sy + dy / L * d + ny * off;
+          K.glow(x, y, 46 * s, "#FFF6C8", 0.6); K.sparkle(x, y, 20 * s, "#FFFBE0");
+        }
+        K.flowLine([[sx + dx / L * 200 * s, sy + dy / L * 200 * s], [ex - dx / L * 140 * s, ey - dy / L * 140 * s]], t, C.GOLD, 0.5, 8);
+      }, ui: (t) => { K.headline("8 MINUTES", t, at("eight") - 0.2, T.end - 0.1); } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

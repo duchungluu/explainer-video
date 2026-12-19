@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How is a star born? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    cloud: at("cloud"),        // "Every star ... began as a cloud!"
+    space: at("space"),        // "In space, giant clouds of gas and dust float around"
+    gas: at("gas", 1),
+    dust: at("dust", 1),
+    cold: at("cold"),          // "cold and dark."
+    grav: at("gravity"),       // "Gravity pulls the gas and dust together"
+    collapse: at("collapse"),
+    pile: at("piles"),         // "Gas piles up in the middle."
+    squeeze: at("squeezed"),   // "The middle gets squeezed tighter and tighter"
+    hot: at("super"),          // "and super hot."
+    when: at("when"),          // "When it's hot enough,"
+    fusion: at("fusion"),      // "nuclear fusion switches on"
+    shine: at("shine"),        // "the star begins to shine!"
+    bonus: at("bonus"),        // "Bonus: these clouds are called nebulae"
+    nebulae: at("nebulae"),
+    proto: at("protostar"),
+    born: at("born"),
+  };
+  const st = K.createEpisode({ id: "1014-a-star-born", title: "How is a star born?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("star", 1), "pop"], [T.cloud, "pop"],
+      [T.space, "whoosh"], [T.gas, "pop"], [T.dust, "pop"], [T.cold, "marker"],
+      [T.grav - 0.5, "riser"], [T.grav, "whoosh"], [T.collapse, "sub_drop"],
+      [T.pile, "whoosh"], [T.squeeze, "pop"], [T.hot, "pop"],
+      [T.when - 0.6, "riser"], [T.when, "whoosh"], [T.fusion, "stamp"], [T.shine, "chime"],
+      [T.bonus, "whoosh"], [T.nebulae, "pop"], [T.proto, "pop"],
+      [at("star", 4), "whoosh"], [T.born, "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const ly = (off) => min(K.cy + off * kk(), K.P ? K.H * 0.63 : K.H * 0.72); // labels stay above the caption band
+
+  // ── Deterministic scatter of gas puffs + dust grains (load time only) ──────
+  const rng = K.createRng("star-born-1014");
+  const PUFFS = Array.from({ length: 16 }, (_, i) => ({ a: (i / 16) * TAU + rng() * 0.4, r: 0.55 + rng() * 0.5, s: 0.3 + rng() * 0.28, c: i % 3, ph: rng() * TAU }));
+  const DUST = Array.from({ length: 46 }, () => ({ a: rng() * TAU, r: 0.35 + rng() * 0.9, s: 0.018 + rng() * 0.026, ph: rng() * TAU }));
+  const GAS_COL = ["#E58BD3", "#8E7BEA", "#5FC8F0"];
+  const TW = Array.from({ length: 14 }, () => [rng(), rng(), rng()]); // twinkle stars for the hook
+
+  // Where the cloud is in its life: spread (size of the fuzzy cloud), R (the face-ball), heat (0 cold … 1 hot)
+  function life(t) {
+    const c1 = smoothstep(T.grav, T.pile, t);          // gravity pulls it together
+    const c2 = smoothstep(T.pile, T.when, t);          // squeezed tighter
+    const spread = lerp(1, 0.5, c1) * lerp(1, 0.34, c2);
+    const R = lerp(205, 120, c1) * lerp(1, 0.82, c2);
+    const heat = smoothstep(T.squeeze, T.when - 0.2, t);
+    return { spread, R, heat };
+  }
+  // lerpColor returns "rgb(...)" which it cannot re-parse, so mix in hex space for chained blends
+  const mix = (a, b, k) => {
+    const p = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+    const A = p(a), B = p(b), kk2 = clamp(k, 0, 1);
+    return "#" + A.map((v, i) => Math.round(lerp(v, B[i], kk2)).toString(16).padStart(2, "0")).join("");
+  };
+  const centre = () => [K.cx, K.cy];
+
+  // Soft fuzzy cloud: gas puffs (glow gradients) + dust grains. spread scales the whole thing.
+  function nebula(x, y, spread, t, o = {}) {
+    const { alpha = 1, heat = 0, cold = 0, swirl = 0 } = o;
+    const Rc = 330 * kk() * spread;
+    PUFFS.forEach((p) => {
+      const a = p.a + swirl + 0.12 * sin(t * 0.6 + p.ph);
+      const r = Rc * p.r * (1 + 0.04 * sin(t * 1.3 + p.ph));
+      let col = GAS_COL[p.c];
+      col = mix(mix(col, "#FF9A3C", heat * 0.8), "#4C86E8", cold * 0.45);
+      K.glow(x + cos(a) * r, y + sin(a) * r * 0.82, Rc * p.s * 1.3, col, 0.7 * alpha);
+    });
+    DUST.forEach((d) => {
+      const a = d.a + swirl * 1.3 + 0.2 * sin(t * 0.8 + d.ph);
+      const r = Rc * d.r;
+      K.disc(x + cos(a) * r, y + sin(a) * r * 0.82, max(5 * K.u, Rc * d.s * 0.6), withAlpha("#C9A58A", 0.85 * alpha));
+    });
+  }
+  // The cute cloud-ball hero (fuzzy ball with a face)
+  function hero(x, y, R, heat, o = {}) {
+    const fill = lerpColor("#B58CF0", "#FF8A3C", heat);
+    const rim = lerpColor("#6B3FB5", "#C2501E", heat);
+    K.body(x, y, R, { fill, rim, n: 2, lump: 0.05, seed: 3, faceOn: true, faceOpts: o.face || {}, alpha: o.alpha ?? 1 });
+  }
+  function twinkle(x, y, r, t, seed, a = 1) {
+    const b = 0.6 + 0.4 * sin(t * 3 + seed * 2.3);
+    K.glow(x, y, r * 3, "#FFE9A0", 0.35 * a * b);
+    K.sparkle(x, y, r * (0.7 + 0.5 * b) * a, "#FFF6C8");
+  }
+
+  const SCENES = [
+    // 1. Hook: a shining star shrinks away... it began as a cloud!
+    { start: 0, end: T.space, draw: (t) => {
+        TW.forEach(([a, b, c], i) => twinkle(K.W * (0.1 + 0.8 * a), K.H * (0.08 + 0.5 * b), (10 + 12 * c) * K.u, t, i, K.pop(t, 0.1 + i * 0.06, 0.4)));
+        const [x, y] = centre();
+        const toCloud = smoothstep(at("as") - 0.1, T.cloud + 0.3, t);
+        const sk = (1 - toCloud) * K.pop(t, 0.05, 0.5);
+        K.sun(x, y, 190 * kk(), t, sk, { mouth: "grin", blink: blinkAt(t, 0.9) });
+        if (toCloud > 0.01) {
+          nebula(x, y, 0.55 * toCloud, t, { alpha: toCloud });
+          hero(x, y, 130 * kk() * K.pop(t, at("as"), 0.5), 0, { face: { mouth: "wow", blink: blinkAt(t, T.cloud + 0.6) } });
+        }
+        K.burst(x, y, t, T.cloud, 250 * kk(), "#E9C8FF");
+      },
+      ui: (t) => {
+        K.headline("EVERY STAR...", t, 0.25, T.cloud - 0.05);
+        K.headline("...WAS A CLOUD!", t, T.cloud, T.space - 0.1, C.CYAN);
+      } },
+    // 2. Giant clouds of gas and dust, cold and dark.
+    { start: T.space, end: T.grav, draw: (t) => {
+        const [x, y] = centre();
+        const cold = smoothstep(T.cold, T.cold + 0.6, t);
+        const k = K.pop(t, T.space, 0.6);
+        nebula(x, y, k, t, { cold, swirl: t * 0.05 });
+        hero(x, y, 205 * kk() * k, 0, { face: { mouth: cold > 0.5 ? "worry" : "smile", blink: blinkAt(t, T.space + 1.3, T.cold + 0.8), look: sin(t) * 0.6 } });
+      },
+      ui: (t) => {
+        K.headline("GIANT CLOUD", t, T.space + 0.15, T.cold - 0.1);
+        K.headline("COLD & DARK", t, T.cold, T.grav - 0.1, "#9CD8FF");
+        const s = K.P ? 0.9 : 1.15;
+        K.label("GAS", K.cx - 400 * kk() * s, ly(-200), t, T.gas, T.grav - 0.1, { size: K.P ? 64 : 58, color: "#FFB6EE" });
+        K.label("DUST", K.cx + 400 * kk() * s, ly(150), t, T.dust, T.grav - 0.1, { size: K.P ? 64 : 58, color: "#F3D3B8" });
+      } },
+    // 3. Gravity pulls it together - the cloud collapses.
+    { start: T.grav, end: T.pile, cut: false, draw: (t) => {
+        const [x, y] = centre();
+        const L = life(t);
+        nebula(x, y, L.spread, t, { cold: 0.6 * (1 - smoothstep(T.grav, T.pile, t)), swirl: (t - T.grav) * 0.35 });
+        // gravity arrows pointing inward (NOT scary: friendly cyan)
+        const ap = K.pop(t, T.grav + 0.15, 0.4) * (1 - smoothstep(T.collapse + 0.6, T.pile, t));
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * TAU + 0.5;
+          const r0 = 410 * kk() * (1 - 0.18 * sin((t - T.grav) * 3 + i)), r1 = 290 * kk();
+          K.arrow(x + cos(a) * r0, y + sin(a) * r0 * 0.82, x + cos(a) * r1, y + sin(a) * r1 * 0.82, 15 * K.u, C.CYAN, ap);
+        }
+        hero(x, y, L.R * kk(), 0, { face: { mouth: t > T.collapse ? "wow" : "grin", blink: blinkAt(t, T.grav + 1.5) } });
+      },
+      ui: (t) => {
+        K.headline("GRAVITY PULLS", t, T.grav + 0.1, T.collapse - 0.05, C.CYAN);
+        K.headline("IT COLLAPSES", t, T.collapse, T.pile - 0.05);
+      } },
+    // 4. Gas piles up in the middle, squeezed tighter and tighter, super hot.
+    { start: T.pile, end: T.when, cut: false, draw: (t) => {
+        const [x, y] = centre();
+        const L = life(t);
+        nebula(x, y, L.spread, t, { heat: L.heat * 0.7, swirl: (t - T.grav) * 0.35 });
+        // squeeze arrows around the middle
+        const ap = K.pop(t, T.squeeze, 0.4) * (1 - smoothstep(T.when - 0.6, T.when - 0.1, t));
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * TAU + PI / 4;
+          const wob = 1 - 0.15 * sin((t - T.squeeze) * 6 + i);
+          K.arrow(x + cos(a) * 300 * kk() * wob, y + sin(a) * 300 * kk() * wob, x + cos(a) * (L.R * kk() + 50 * kk()), y + sin(a) * (L.R * kk() + 50 * kk()), 15 * K.u, C.CORAL, ap);
+        }
+        // heat shimmer lines when it gets super hot
+        const h = smoothstep(T.hot, T.hot + 0.5, t);
+        if (h > 0.01) {
+          g.save();
+          g.globalAlpha *= h * 0.9; g.strokeStyle = "#FFB13C"; g.lineWidth = 9 * K.u; g.lineCap = "round";
+          for (const a0 of [-0.7, 0, 0.7]) {
+            g.beginPath();
+            for (let i = 0; i <= 12; i++) {
+              const k = i / 12, rr = L.R * kk() * (1.25 + 0.6 * k), w = sin(k * 9 - t * 7 + a0 * 4) * L.R * kk() * 0.07;
+              const ang = -PI / 2 + a0;
+              g.lineTo(x + cos(ang) * rr - sin(ang) * w, y + sin(ang) * rr + cos(ang) * w);
+            }
+            g.stroke();
+          }
+          g.restore();
+        }
+        K.glow(x, y, L.R * kk() * 2.2, "#FF9A3C", 0.45 * L.heat);
+        hero(x, y, L.R * kk(), L.heat, { face: { mouth: t > T.hot ? "worry" : "wow", blink: blinkAt(t, T.pile + 1.3) } });
+      },
+      ui: (t) => {
+        K.headline("PILING UP", t, T.pile + 0.05, T.squeeze - 0.05);
+        K.headline("SQUEEZED!", t, T.squeeze, T.hot - 0.05, C.CORAL);
+        K.headline("SUPER HOT!", t, T.hot, T.when - 0.1, C.ORANGE);
+      } },
+    // 5. Fusion switches on and the star begins to shine.
+    { start: T.when, end: T.bonus, cut: false, draw: (t) => {
+        const [x, y] = centre();
+        const L = life(T.when);
+        const R = L.R * kk();
+        const fz = smoothstep(T.fusion, T.fusion + 0.5, t);
+        const sh = smoothstep(T.shine - 0.1, T.shine + 0.5, t);
+        // leftover gas thins out as the star lights up
+        nebula(x, y, L.spread * (1 + 0.25 * sh), t, { heat: 0.7, alpha: 1 - 0.6 * sh, swirl: (t - T.grav) * 0.35 });
+        K.glow(x, y, R * (2.2 + 1.8 * sh), "#FFD349", 0.45 + 0.35 * sh);
+        // tiny atoms squish together in the middle (fusion): little dots meet and flash
+        if (fz > 0.01 && sh < 0.95) {
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * TAU + t * 1.5, q = (sin((t - T.fusion) * 5 + i * 1.7) * 0.5 + 0.5);
+            const r = R * (0.15 + 0.55 * q);
+            K.disc(x + cos(a) * r, y + sin(a) * r, 9 * kk() * (1 - 0.4 * q), "#FFF6C8");
+            if (q < 0.15) K.sparkle(x, y, 30 * kk() * (1 - q / 0.15), "#FFFFFF");
+          }
+        }
+        if (sh < 0.5) hero(x, y, R * (1 + 0.04 * sin(t * 18) * fz), 1, { face: { mouth: fz > 0.2 ? "wow" : "worry", blink: 0 }, alpha: 1 - sh * 2 });
+        K.burst(x, y, t, T.shine, 330 * kk());
+        K.sun(x, y, R * 1.02, t, sh * (1 + 0.05 * K.bump(t, T.shine + 0.2, 0.5)), { mouth: "grin", blink: blinkAt(t, T.shine + 1.3) });
+      },
+      ui: (t) => {
+        K.headline("ENOUGH HEAT!", t, T.when + 0.1, T.fusion - 0.05, C.ORANGE);
+        K.headline("FUSION ON!", t, T.fusion, T.shine - 0.05, C.CYAN);
+        K.headline("IT SHINES!", t, T.shine, T.bonus - 0.1, C.GOLD);
+      } },
+    // 6. Bonus: nebulae and protostars.
+    { start: T.bonus, end: at("star", 4), draw: (t) => {
+        const [x, y] = centre();
+        const k = K.pop(t, T.bonus, 0.6);
+        nebula(x, y, 1.0 * k, t, { swirl: t * 0.05 });
+        const pp = K.pop(t, T.proto - 0.3, 0.5);
+        const R = lerp(38, 66, smoothstep(T.proto, at("star", 4), t)) * kk() * pp;
+        K.glow(x, y, R * 3, "#FF9A3C", 0.5 * pp);
+        K.body(x, y, R, { fill: "#FFA24A", rim: "#C2501E", faceOn: true, faceOpts: { mouth: "smile", blink: blinkAt(t, T.proto + 0.9) } });
+        K.sparkle(x + 110 * kk() * pp, y - 90 * kk() * pp + 6 * K.u * sin(t * 4), 16 * kk() * pp, "#FFE9A0");
+      },
+      ui: (t) => {
+        K.headline("BONUS WORDS!", t, T.bonus + 0.05, T.nebulae - 0.05);
+        K.headline("NEBULA", t, T.nebulae, T.proto - 0.05, "#FFB6EE");
+        K.headline("PROTOSTAR", t, T.proto, at("star", 4) - 0.05, C.ORANGE);
+        K.label("= BABY STAR", K.cx, ly(255), t, T.proto + 0.5, at("star", 4) - 0.05, { size: K.P ? 60 : 54, color: C.WHITE });
+      } },
+    // 7. Takeaway.
+    { start: at("star", 4), end: T.end + 1, draw: (t) => {
+        const [x, y] = centre();
+        const k = K.pop(t, at("star", 4), 0.6);
+        K.burst(x, y, t, T.born, 320 * kk());
+        K.sun(x, y, 190 * kk(), t, k * (1 + 0.05 * K.bump(t, T.born, 0.5)), { mouth: "grin", blink: blinkAt(t, at("star", 4) + 1.1) });
+        TW.slice(0, 8).forEach(([a, b, c], i) => twinkle(K.W * (0.1 + 0.8 * a), K.H * (0.1 + 0.45 * b), (10 + 10 * c) * K.u, t, i + 5, k));
+      },
+      ui: (t) => K.headline("A STAR IS BORN!", t, at("star", 4) + 0.1, T.end + 1, C.GOLD) },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

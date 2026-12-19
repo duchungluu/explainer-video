@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What happens when a giant star explodes? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    hand: at("hand"), made: at("made"), stars: at("stars"), exploded: at("exploded"), ago: at("ago"),
+    here: at("Here's"), giant: at("giant"), burning: at("squeezing"), fuel1: at("atoms"), core1: at("core", 1),
+    when: at("When"), runs: at("runs"), core2: at("core", 2), collapses: at("collapses"),
+    outer: at("outer"), blast: at("blast"), supernova: at("supernova"), bright: at("bright"), outshine: at("outshine"),
+    galaxy: at("galaxy"), whats: at("What's"), tiny: at("tiny"), neutron: at("neutron"), black: at("black"),
+    our: at("Our"), small: at("small"), never: at("never"), scatters: at("scatters"), iron: at("iron"), calcium: at("calcium"),
+    starstuff: at("star", 3), becomes: at("becomes"),
+  };
+
+  const st = K.createEpisode({
+    id: "1016-when-a-giant-star-explodes", title: "What happens when a giant star explodes?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [T.made, "pop"], [T.stars, "pop"], [T.exploded, "stamp"], [T.ago, "chime", 0.5],
+      [T.here - 0.1, "whoosh"], [T.giant, "pop"], [T.fuel1, "pop"], [T.core1, "click"],
+      [T.when - 0.1, "whoosh"], [T.runs, "pop"], [T.collapses - 0.3, "riser"], [T.collapses, "sub_drop"],
+      [T.outer - 0.1, "whoosh"], [T.blast, "stamp"], [T.supernova, "chime"], [T.outshine, "pop"], [T.galaxy, "pop"],
+      [T.whats - 0.1, "whoosh"], [T.neutron, "pop"], [T.black, "pop"],
+      [T.our - 0.1, "whoosh"], [T.our + 0.1, "pop"], [T.never, "chime", 0.7],
+      [T.scatters - 0.15, "whoosh"], [T.iron, "pop"], [T.calcium, "pop"], [T.starstuff, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const eo = (t, t0, d) => K.Easing.easeOutCubic(K.clamp((t - t0) / d));
+  const rng = K.createRng("giant-star-1016");
+
+  const SKIN = "#F6C59A", SKIN_RIM = "#C98A5E";
+  const STAR_FILL = "#9CD8FF", STAR_RIM = "#3F86D6";
+  const FRAGS = Array.from({ length: 22 }, () => [rng() * K.TAU, 0.6 + rng() * 0.7, rng(), 0.5 + rng()]);
+  const DUST = Array.from({ length: 40 }, () => [rng() * K.TAU, 0.35 + rng() * 0.65, rng(), rng() < 0.5 ? 0 : (rng() < 0.5 ? 1 : 2)]);
+  const DUST_COL = ["#C9D2E0", "#FFF0D8", "#FFD349"];
+  const FADE = (t) => 1;
+
+  // ── Local props ───────────────────────────────────────────────────────────
+  // A cartoon open hand, palm toward the viewer, centered on (x,y).
+  function hand(x, y, s, k) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y + (1 - k) * L(300));
+    g.scale(s * k, s * k);
+    K.roundRect(-70, 90, 140, 200, 40, "#7B4FC9", K.C.INK, 6);
+    const fingers = [[-92, -110, 62, -0.16], [-34, -150, 62, -0.05], [30, -150, 62, 0.05], [88, -112, 58, 0.16]];
+    for (const [fx, fy, w, rot] of fingers) {
+      g.save(); g.translate(fx, 0); g.rotate(rot);
+      K.roundRect(-w / 2, fy, w, -fy + 20, w / 2, SKIN, SKIN_RIM, 6);
+      g.restore();
+    }
+    g.save(); g.translate(-112, 60); g.rotate(-0.9);
+    K.roundRect(-30, -100, 60, 130, 30, SKIN, SKIN_RIM, 6);
+    g.restore();
+    K.roundRect(-110, -30, 220, 160, 60, SKIN, SKIN_RIM, 6);
+    g.restore();
+  }
+  // Little yellow star character (a nearby sun-like star) with a face.
+  function littleStar(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", blink = 0, fill = "#FFF3B0", rim = "#F0A93A", look = 0 } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    K.glow(x, y, R * 2.2 * k, "#FFE680", 0.5);
+    g.save(); g.translate(x, y); g.scale(k, k);
+    for (let i = 0; i < 8; i++) {
+      g.save(); g.rotate((i / 8) * K.TAU + t * 0.3);
+      K.roundRect(-R * 0.1, -R * 1.45, R * 0.2, R * 0.55, R * 0.1, rim);
+      g.restore();
+    }
+    K.body(0, 0, R, { fill, rim, faceOn: true, faceOpts: { mouth, blink, look } });
+    g.restore();
+  }
+  // The giant star: a big blue-white ball; optional glowing core inside as a cutaway window.
+  function giantStar(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", blink = 0, look = 0, sx = 1, sy = 1, alpha = 1, core = 0, coreR = 0.28, coreCol = "#FFB13C", faceOn = true } = o;
+    if (k <= 0.01 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(sx * k, sy * k); g.globalAlpha *= alpha;
+    K.glow(0, 0, R * 2.3, "#7FD6FF", 0.4);
+    K.body(0, 0, R, { fill: STAR_FILL, rim: STAR_RIM, faceOn, faceOpts: { mouth, blink, look } });
+    if (core > 0.01) {
+      // glowing core shown as a bubble below the face
+      const cr = R * coreR * core;
+      K.glow(0, R * 0.62, cr * 2.6, coreCol, 0.55);
+      K.disc(0, R * 0.62, cr, coreCol);
+      K.glow(-cr * 0.3, R * 0.62 - cr * 0.3, cr * 0.8, "#FFFFFF", 0.5);
+      g.beginPath(); g.arc(0, R * 0.62, cr, 0, K.TAU); g.lineWidth = max(3, cr * 0.1); g.strokeStyle = "#E0701C"; g.stroke();
+    }
+    g.restore();
+  }
+  function ring(x, y, r, w, color, alpha) {
+    if (alpha <= 0.01 || r <= 1) return;
+    const g = K.g;
+    g.save(); g.globalAlpha *= alpha; g.lineWidth = w; g.strokeStyle = color;
+    g.beginPath(); g.arc(x, y, r, 0, K.TAU); g.stroke(); g.restore();
+  }
+  function spiralGalaxy(x, y, R, t, alpha = 1) {
+    if (alpha <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(1, 0.62); g.rotate(-0.35); g.globalAlpha *= alpha;
+    K.glow(0, 0, R * 1.3, "#B58CFF", 0.5);
+    for (let arm = 0; arm < 2; arm++) {
+      for (let i = 1; i <= 46; i++) {
+        const q = i / 46, a = arm * PI + q * 4.2 + t * 0.12;
+        const r = q * R;
+        K.disc(cos(a) * r, sin(a) * r, R * (0.07 - 0.04 * q) + 3, K.withAlpha(i % 3 ? "#E8D8FF" : "#FFB3DD", 0.85));
+      }
+    }
+    K.glow(0, 0, R * 0.45, "#FFF6C8", 0.8);
+    g.restore();
+  }
+  function check(x, y, s, k) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s * k, s * k);
+    g.lineWidth = 34; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = K.C.INK;
+    g.beginPath(); g.moveTo(-50, 0); g.lineTo(-15, 38); g.lineTo(55, -42); g.stroke();
+    g.lineWidth = 20; g.strokeStyle = "#5CE08A";
+    g.beginPath(); g.moveTo(-50, 0); g.lineTo(-15, 38); g.lineTo(55, -42); g.stroke();
+    g.restore();
+  }
+
+  const CX = () => K.cx, CY = () => Y(-10);
+  const R_BIG = () => L(K.P ? 250 : 215);
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: your hand; parts of it were made in stars that exploded
+    {
+      start: 0, end: T.here - 0.1,
+      draw: (t) => {
+        const hk = K.pop(t, 0.05, 0.5);
+        const hy = Y(K.P ? 150 : 110), hs = L(K.P ? 1.15 : 1.0);
+        hand(X(0), hy, hs, hk);
+        // glints inside the hand: star stuff
+        const gk = K.smoothstep(T.made, T.made + 0.5, t);
+        for (let i = 0; i < 6; i++) {
+          const gx = X((i - 2.5) * 34 * (K.P ? 1.15 : 1)), gy = hy + L((i % 2 ? -40 : 20) * (K.P ? 1.15 : 1));
+          K.sparkle(gx, gy, L(16) * gk * (0.7 + 0.3 * sin(t * 4 + i)), "#FFF6C8");
+        }
+        // a star far away, then it bursts
+        const sx = X(K.P ? 160 : 330), sy = Y(K.P ? -250 : -210);
+        const sk = K.pop(t, T.stars - 0.1, 0.5) * (1 - K.smoothstep(T.exploded, T.exploded + 0.15, t));
+        littleStar(sx, sy, L(70), t, { k: sk, mouth: t < T.exploded - 0.4 ? "smile" : "wow", blink: blinkAt(t, 0.4) });
+        K.burst(sx, sy, t, T.exploded, L(110), "#FFF6C8");
+        const q = (t - T.exploded) / 1.0;
+        ring(sx, sy, L(40) + L(230) * eo(t, T.exploded, 0.8), L(12), "#FFF6C8", (q > 0 && q < 1) ? 1 - q : 0);
+        // stardust drifting from the burst down into the hand
+        const dk = K.clamp((t - T.exploded - 0.15) / 1.3);
+        if (dk > 0 && t < T.here - 0.1) {
+          for (let i = 0; i < 9; i++) {
+            const p = K.clamp(dk * 1.3 - i * 0.07);
+            if (p <= 0 || p >= 1) continue;
+            const px = K.lerp(sx, X((i - 4) * 18), K.Easing.easeInOutCubic(p));
+            const py = K.lerp(sy, hy - L(60), K.Easing.easeInOutCubic(p)) + sin(p * 9 + i) * L(14);
+            K.sparkle(px, py, L(14) * (1 - 0.3 * p), i % 2 ? "#FFF6C8" : "#FFD349");
+          }
+        }
+      },
+      ui: (t) => {
+        K.headline("YOUR HAND!", t, T.hand - 0.5, T.stars - 0.1);
+        K.headline("STARS EXPLODED!", t, T.stars, T.here - 0.1, K.C.GOLD, K.P ? 84 : 76);
+      },
+    },
+    // 2 · A giant star shines by burning fuel in its core
+    {
+      start: T.here - 0.1, end: T.when - 0.1,
+      draw: (t) => {
+        const k = K.pop(t, T.giant - 0.15, 0.6);
+        const ck = K.pop(t, T.fuel1 - 0.2, 0.5);
+        const R = R_BIG();
+        for (let i = 0; i < 10; i++) { // shining light
+          const a = (i / 10) * K.TAU + t * 0.25;
+          const sk = K.smoothstep(T.burning, T.burning + 0.5, t);
+          K.flowLine([[CX() + cos(a) * R * 1.25, CY() + sin(a) * R * 1.25], [CX() + cos(a) * R * 1.55, CY() + sin(a) * R * 1.55]], t * 2, "#E6F6FF", 0.9 * sk, 9);
+        }
+        giantStar(CX(), CY(), R, t, { k, mouth: t < T.burning ? "smile" : "grin", blink: blinkAt(t, 0.6), core: ck * (0.92 + 0.08 * sin(t * 6)) });
+      },
+      ui: (t) => {
+        K.headline("GIANT STAR", t, T.giant - 0.1, T.burning - 0.2, K.C.CYAN);
+        K.headline("SQUEEZING ATOMS!", t, T.burning - 0.2, T.when - 0.1, K.C.ORANGE);
+        K.label("CORE", X(K.P ? 260 : 360), CY() + R_BIG() * 0.62, t, T.core1 - 0.5, T.when - 0.1, { size: 62 * K.S, color: K.C.GOLD });
+      },
+    },
+    // 3 · The fuel runs out and the core suddenly collapses
+    {
+      start: T.when - 0.1, end: T.outer - 0.1,
+      draw: (t) => {
+        const R = R_BIG();
+        const fuel = 1 - K.smoothstep(T.runs - 0.2, T.runs + 0.9, t);
+        const col = K.smoothstep(T.collapses - 0.2, T.collapses + 0.25, t);
+        const sq = 0.1 * ease(t, T.collapses - 0.2, 0.4) + 0.025 * sin(t * 18) * col;
+        const ak = K.smoothstep(T.collapses - 0.1, T.collapses + 0.2, t);
+        // squeeze arrows
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * K.TAU + PI / 8, pul = 0.06 * (0.5 + 0.5 * sin(t * 8));
+          K.arrow(CX() + cos(a) * R * (1.9 - pul), CY() + sin(a) * R * (1.9 - pul), CX() + cos(a) * R * 1.28, CY() + sin(a) * R * 1.28, L(18), K.C.CYAN, ak * (1 - K.smoothstep(T.outer - 0.5, T.outer - 0.1, t)));
+        }
+        giantStar(CX(), CY(), R, t, {
+          sx: 1 - sq, sy: 1 - sq, mouth: t < T.runs + 0.3 ? "smile" : t < T.collapses - 0.3 ? "worry" : "wow",
+          blink: blinkAt(t, 0.2) * (1 - col), core: max(0.18, fuel * (1 - 0.7 * col)) * 1.0, coreCol: fuel > 0.5 ? "#FFB13C" : "#C25A2A", look: 0,
+        });
+        // fuel gauge
+        const gx = X(K.P ? 0 : 430), gy = K.P ? Y(330) : Y(-40), gw = L(260), gh = L(40);
+        const gk = K.pop(t, T.fuel1 + 0.0 + 0.1 > T.when ? T.when : T.when, 0.4);
+        if (gk > 0.01) {
+          const g = K.g; g.save(); g.translate(gx, gy); g.scale(gk, gk);
+          K.roundRect(-gw / 2, -gh / 2, gw, gh, gh / 2, "#2A2358", K.C.INK, L(5));
+          const w = max(0.001, gw * 0.94 * fuel);
+          if (fuel > 0.02) K.roundRect(-gw * 0.47, -gh * 0.38, w, gh * 0.76, gh * 0.38, fuel > 0.35 ? "#FFB13C" : "#FF5770");
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("FUEL RUNS OUT", t, T.when, T.collapses - 0.4, K.C.ORANGE);
+        K.headline("CORE COLLAPSES!", t, T.collapses - 0.4, T.outer - 0.1, K.C.CORAL, K.P ? 84 : 76);
+        K.label("FUEL", X(K.P ? 0 : 430), (K.P ? Y(330) : Y(-40)) + L(58), t, T.when + 0.2, T.collapses - 0.2, { size: 50 * K.S, color: K.C.WHITE });
+      },
+    },
+    // 4 · Outer layers blast away: supernova, outshining a whole galaxy
+    {
+      start: T.outer - 0.1, end: T.whats - 0.1,
+      draw: (t) => {
+        const R = R_BIG();
+        const b = (t - T.blast);
+        const shell = t < T.blast ? 1 : 0;
+        // before the blast: star with collapsed core, bulging
+        if (shell) giantStar(CX(), CY(), R * (1 + 0.04 * K.bump(t, T.outer, 0.5)), t, { mouth: "wow", core: 0.25, coreCol: "#C25A2A", sx: 0.93, sy: 0.93 + 0.2 * K.smoothstep(T.outer, T.blast, t) * 0.3 });
+        // move the blast toward the side when the galaxy arrives
+        const mv = ease(t, T.outshine - 0.1, 0.7);
+        const bx = K.lerp(CX(), X(K.P ? 120 : 280), mv), by = K.lerp(CY(), Y(K.P ? -80 : -60), mv);
+        const gal = K.smoothstep(T.outshine, T.outshine + 0.5, t);
+        // galaxy
+        spiralGalaxy(X(K.P ? -60 : -250), Y(K.P ? 60 : 30), L(K.P ? 270 : 260) * (0.6 + 0.4 * gal), t, gal);
+        if (b > 0) {
+          const e = eo(t, T.blast, 1.2);
+          const gr = K.lerp(L(360), L(K.P ? 190 : 175), mv);
+          // fragments
+          const fq = K.clamp(b / 2.2);
+          for (const [a, d, p, sz] of FRAGS) {
+            const rr = R * (0.3 + d * 2.6 * eo(t, T.blast, 1.8)) * (1 - 0.6 * mv);
+            if (fq < 1) K.disc(bx + cos(a) * rr, by + sin(a) * rr, L(24) * sz * (1 - fq * 0.7), K.withAlpha(p > 0.5 ? STAR_FILL : "#FFB13C", 1 - fq));
+          }
+          ring(bx, by, R * 0.4 + L(520) * e, L(16), "#FFF6C8", (1 - K.clamp(b / 1.6)) * (1 - mv));
+          // the blaze
+          const pk = K.smoothstep(T.blast - 0.05, T.supernova + 0.2, t);
+          K.glow(bx, by, gr * 1.6 * pk, "#FFE680", 0.75);
+          K.glow(bx, by, gr * 0.9 * pk, "#FFFFFF", 0.95);
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * K.TAU + t * 0.4, ln = gr * (0.7 + 0.25 * sin(t * 5 + i * 2)) * pk;
+            K.sparkle(bx + cos(a) * ln, by + sin(a) * ln, L(18) * pk, "#FFFFFF");
+          }
+          K.disc(bx, by, L(34) * pk, "#FFFFFF");
+        }
+        K.burst(CX(), CY(), t, T.blast, R, "#FFF6C8");
+        K.burst(CX(), CY(), t, T.supernova, R * 1.3, "#FFFFFF");
+        const w = K.smoothstep(T.blast - 0.05, T.blast + 0.05, t) * (1 - K.smoothstep(T.blast + 0.05, T.blast + 0.45, t));
+        if (w > 0.01) { K.g.fillStyle = K.withAlpha("#FFFFFF", 0.7 * w); K.g.fillRect(0, 0, K.W, K.H); }
+      },
+      ui: (t) => {
+        K.headline("SUPERNOVA!", t, T.blast, T.outshine - 0.1, K.C.GOLD);
+        K.headline("OUTSHINES A GALAXY", t, T.outshine - 0.1, T.whats - 0.1, K.C.CYAN, K.P ? 76 : 72);
+        K.label("GALAXY", X(K.P ? -60 : -250), Y(K.P ? 250 : 210), t, T.galaxy, T.whats - 0.1, { size: 56 * K.S, color: "#E8D8FF" });
+        K.label("SUPERNOVA", X(K.P ? 150 : 280), Y(K.P ? 20 : -170), t, T.outshine + 0.3, T.whats - 0.1, { size: 46 * K.S, color: K.C.GOLD });
+      },
+    },
+    // 5 · What's left: a tiny neutron star, or a black hole
+    {
+      start: T.whats - 0.1, end: T.our - 0.1,
+      draw: (t) => {
+        const nx = X(K.P ? -190 : -330), bx = X(K.P ? 200 : 330), y = Y(K.P ? -20 : -10);
+        const nk = K.pop(t, T.tiny - 0.1, 0.5), bk = K.pop(t, T.black - 0.1, 0.55);
+        // neutron star: small, bright, super dense
+        if (nk > 0.01) {
+          const R = L(70) * nk;
+          K.glow(nx, y, R * 3.2, "#9CE8FF", 0.55);
+          K.body(nx, y, R, { fill: "#D8F4FF", rim: "#5BB6E8", faceOn: true, faceOpts: { mouth: t < T.black ? "grin" : "smile", blink: blinkAt(t, 0.5) } });
+          for (let i = 0; i < 6; i++) { const a = (i / 6) * K.TAU + t * 1.2; K.sparkle(nx + cos(a) * R * 1.7, y + sin(a) * R * 1.7, L(13) * nk, "#E8FAFF"); }
+        }
+        // black hole: dark disc with a glowing swirl ring
+        if (bk > 0.01) {
+          const R = L(105) * bk;
+          K.glow(bx, y, R * 2.4, "#8A4FFF", 0.35);
+          const g = K.g;
+          g.save(); g.translate(bx, y); g.rotate(-0.25);
+          for (let i = 0; i < 3; i++) {
+            g.lineWidth = R * (0.16 - i * 0.03); g.strokeStyle = ["#FFB13C", "#FF7AB6", "#B58CFF"][i];
+            g.beginPath(); g.ellipse(0, 0, R * (1.55 + i * 0.18), R * (0.45 + i * 0.08), 0, 0, K.TAU); g.stroke();
+          }
+          g.restore();
+          K.body(bx, y, R, { fill: "#0D0A24", rim: "#4B3A8F", faceOn: true, faceOpts: { mouth: "smile", blink: blinkAt(t, 1.1) } });
+        }
+      },
+      ui: (t) => {
+        K.headline("WHAT'S LEFT?", t, T.whats, T.tiny - 0.1);
+        K.label("NEUTRON STAR", X(K.P ? -190 : -330), Y(K.P ? 150 : 140), t, T.neutron, T.our - 0.1, { size: 46 * K.S, color: K.C.CYAN });
+        K.label("BLACK HOLE", X(K.P ? 200 : 330), Y(K.P ? 180 : 150), t, T.black, T.our - 0.1, { size: 46 * K.S, color: "#E8D8FF" });
+        K.headline("TINY & HEAVY", t, T.tiny - 0.1, T.neutron - 0.1, K.C.GOLD);
+      },
+    },
+    // 6 · Our Sun is too small to explode like this
+    {
+      start: T.our - 0.1, end: T.scatters - 0.15,
+      draw: (t) => {
+        const bx = X(K.P ? -190 : -330), sx = X(K.P ? 250 : 330), y = Y(K.P ? 10 : 0);
+        const kb = K.pop(t, T.our - 0.1, 0.5);
+        giantStar(bx, y, L(K.P ? 200 : 205), t, { k: kb, mouth: "wow", blink: blinkAt(t, 0.4), core: 0.6 * K.smoothstep(T.our, T.our + 0.5, t) });
+        const ks = K.pop(t, T.our + 0.1, 0.5);
+        const sm = t < T.small ? "smile" : t < T.never ? "smile" : "grin";
+        K.sun(sx, y, L(K.P ? 76 : 88), t, ks, { mouth: sm, blink: blinkAt(t, 1.2), cheeks: true });
+        const ck = K.pop(t, T.never - 0.05, 0.5);
+        check(sx, y - L(K.P ? 190 : 190), L(1.1), ck);
+        K.burst(sx, y, t, T.never, L(K.P ? 150 : 150), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("TOO SMALL!", t, T.our, T.never - 0.1, K.C.GOLD);
+        K.headline("SUN IS SAFE!", t, T.never - 0.1, T.scatters - 0.15, K.C.MINT);
+        K.label("BIG STAR", X(K.P ? -190 : -330), Y(K.P ? 250 : 230), t, T.small - 0.4, T.scatters - 0.15, { size: 50 * K.S, color: K.C.CYAN });
+        K.label("OUR SUN", X(K.P ? 250 : 330), Y(K.P ? 210 : 190), t, T.small - 0.4, T.scatters - 0.15, { size: 50 * K.S, color: K.C.GOLD });
+      },
+    },
+    // 7 · The blast scatters iron and calcium... star stuff becomes you
+    {
+      start: T.scatters - 0.15, end: T.end + 1,
+      draw: (t) => {
+        const ox = CX(), oy = CY();
+        const sp = eo(t, T.scatters - 0.1, 2.0);
+        const gt = ease(t, T.starstuff - 0.2, 1.1); // gather toward the kid
+        const ky = Y(K.P ? 40 : 30);
+        const kidK = K.pop(t, T.starstuff + 0.35, 0.6);
+        // faint expanding ring
+        ring(ox, oy, L(80) + L(500) * sp, L(10), "#FFF6C8", 0.7 * (1 - K.clamp((t - T.scatters) / 2.2)) * (1 - gt));
+        for (const [a, d, p, kind] of DUST) {
+          const rr = L((K.P ? 330 : 380) * d) * (0.1 + 0.9 * sp);
+          const sx = ox + cos(a + sp * 0.4) * rr, sy = oy + sin(a + sp * 0.4) * rr * 0.9 + sin(t * 2 + p * 9) * L(6);
+          const tx = X(0) + cos(a * 3) * L(60) * (1 - gt), ty = ky + sin(a * 5) * L(100) * (1 - gt);
+          const px = K.lerp(sx, tx, gt), py = K.lerp(sy, ty, gt);
+          const sz = L(11 + 9 * p) * (1 - 0.8 * gt) * K.smoothstep(T.scatters, T.scatters + 0.3, t + p * 0.4);
+          if (kind === 2) K.sparkle(px, py, sz * 1.5, DUST_COL[2]);
+          else K.disc(px, py, sz, DUST_COL[kind]);
+        }
+        // the kid (made of star stuff)
+        if (kidK > 0.01) {
+          const g = K.g; g.save(); g.translate(X(0), ky); g.scale(kidK, kidK);
+          K.glow(0, 0, L(300), "#FFE680", 0.35 * (0.8 + 0.2 * sin(t * 4)));
+          K.roundRect(-L(95), L(80), L(190), L(190), L(60), "#7B4FC9", K.C.INK, L(6));
+          K.body(0, 0, L(125), { fill: SKIN, rim: SKIN_RIM, faceOn: true, faceOpts: { mouth: "grin", blink: blinkAt(t, 0.3) } });
+          g.restore();
+          for (let i = 0; i < 8; i++) { const a = (i / 8) * K.TAU + t * 0.6; K.sparkle(X(0) + cos(a) * L(230) * kidK, ky + sin(a) * L(210) * kidK, L(16) * kidK, "#FFF6C8"); }
+        }
+        K.burst(ox, oy, t, T.scatters, L(120), "#FFF6C8");
+        K.burst(X(0), ky, t, T.starstuff + 0.9, L(220), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("STARDUST!", t, T.scatters, T.starstuff - 0.1, K.C.GOLD);
+        K.label("IRON", X(K.P ? -230 : -330), CY() - L(K.P ? 190 : 150), t, T.iron - 0.1, T.starstuff - 0.2, { size: 60 * K.S, color: "#C9D2E0" });
+        K.label("CALCIUM", X(K.P ? 200 : 330), CY() + L(K.P ? 210 : 170), t, T.calcium - 0.1, T.starstuff - 0.2, { size: 60 * K.S, color: "#FFF0D8" });
+        K.headline("STAR STUFF = YOU!", t, T.starstuff, T.end + 1, K.C.GOLD, K.P ? 80 : 76);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,15 @@
+{
+  "id": "1003-astronauts-go-to-the-toilet-in-space",
+  "question": "How do astronauts go to the toilet in space?",
+  "gist": "Astronaut toilets use suction air flow instead of gravity to pull waste away; urine is recycled into drinking water and solid waste is stored and later burned up in a disposable spacecraft.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "safety": "Keep to astronaut toilets only; nothing kids should copy.",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.56
+}

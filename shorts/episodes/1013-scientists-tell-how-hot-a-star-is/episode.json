@@ -1,0 +1,14 @@
+{
+  "id": "1013-scientists-tell-how-hot-a-star-is",
+  "question": "How do scientists tell how hot a star is without touching it?",
+  "gist": "Stars give off light, and its color shows temperature: blue-white stars are hotter and red ones cooler. Splitting starlight into a spectrum also reveals the gases in the star and their heat.",
+  "age": "10-14",
+  "category": "space",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.768
+}
