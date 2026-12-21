@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Where do comets come from? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, abs, sqrt, atan2 } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,                      // "Comets keep a secret: they were born in the deep freeze!"
+    meet: at("meet"),             // "Meet Cometa, a ball of ice and dust."
+    most: at("most") - 0.1,       // "Most comets come from the cold outer Solar System."
+    kuiper: at("some") - 0.1,     // "Some live in the Kuiper Belt, beyond Neptune."
+    oort: at("others") - 0.1,     // "Others come from the Oort Cloud ..."
+    think: at("scientists") - 0.15, // "... that scientists think surrounds the Sun."
+    nudge: at("sometimes") - 0.2, // "Sometimes gravity nudges one toward the Sun."
+    gas: at("ice", 2) - 0.25,        // "The ice warms and turns to gas, making a glowing tail."
+    points: at("always") - 0.3,   // "The tail always points away from the Sun!"
+    never: at("nobody") - 0.2,    // "Nobody has seen the Oort Cloud directly."
+    found: at("scientists", 2) - 0.15, // "Scientists found it from comet orbits."
+  };
+
+  const st = K.createEpisode({ id: "1028-comets-come-from", title: "Where do comets come from?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("secret"), "pop"], [at("freeze"), "chime"],
+      [T.meet, "whoosh"], [at("ice"), "pop"], [at("dust"), "pop"],
+      [T.most, "whoosh"], [at("cold"), "pop"], [at("system"), "marker"],
+      [T.kuiper, "whoosh"], [at("kuiper"), "radar_ping"], [at("neptune"), "pop"],
+      [T.oort, "whoosh"], [at("oort"), "radar_ping"], [at("huge") - 0.4, "riser"], [at("faraway"), "pop"],
+      [T.think, "marker"], [at("surrounds"), "pop"],
+      [T.nudge, "whoosh"], [at("gravity"), "pop"], [at("nudges"), "marker"],
+      [T.gas, "whoosh"], [at("gas"), "pop"], [at("glowing"), "chime"],
+      [T.points, "whoosh"], [at("away"), "marker"], [at("sun", 3), "chime"],
+      [T.never, "whoosh"], [at("directly"), "pop"],
+      [T.found, "whoosh"], [at("orbits") - 0.2, "riser"], [at("orbits"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const rng = K.createRng("comets-1028");
+
+  const ICE = "#E6F1FF", ICE_RIM = "#6A8FC4", GAS = "#7FD6FF", DUST = "#FFE2A8";
+  const BELT = Array.from({ length: 110 }, () => ({ a: rng() * TAU, d: rng(), r: 3 + rng() * 4, c: rng() }));
+  const SHELL = Array.from({ length: 170 }, () => ({ a: rng() * TAU, d: rng(), r: 3 + rng() * 5, c: rng() }));
+  const FLAKES = Array.from({ length: 22 }, () => ({ x: rng(), y: rng(), s: 0.5 + rng(), ph: rng() * TAU }));
+  const ICYC = ["#CFE6FF", "#E4D6FF", "#D3F4E8", "#FFFFFF"];
+  const SPECKS = Array.from({ length: 9 }, () => ({ a: rng() * TAU, d: 0.15 + rng() * 0.65, r: 0.05 + rng() * 0.05 }));
+
+  // ── Characters & props ─────────────────────────────────────────────────────
+  // Cometa, the hero: a lumpy ball of ice and dust with a face.
+  function cometa(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, faceOn = true, alpha = 1, rot = 0, look = 0 } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    K.body(x, y, R, { lump: 0.06, seed: 2.3, rot, fill: ICE, rim: ICE_RIM });
+    for (const s of SPECKS) K.disc(x + cos(s.a + rot) * R * s.d, y + sin(s.a + rot) * R * s.d, R * s.r, "rgba(70,60,110,0.42)");
+    if (faceOn && R > 14 * K.u) K.face(x, y + R * 0.08, R / 200 * 1.02, { mouth, blink, look });
+    g.restore();
+  }
+
+  // Comet tail: always points along `ang` (straight away from the Sun). Gas = straight blue, dust = curved warm.
+  function tail(x, y, ang, len, w, alpha = 1) {
+    if (len < 4 || alpha <= 0.01) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang);
+    const draw = (L, W, bend, col, a) => {
+      const grd = g.createLinearGradient(0, 0, L, 0);
+      grd.addColorStop(0, withAlpha(col, 0.85 * a));
+      grd.addColorStop(1, withAlpha(col, 0));
+      g.fillStyle = grd;
+      g.beginPath();
+      g.moveTo(0, -W);
+      g.quadraticCurveTo(L * 0.5, -W * 1.15 + bend * 0.4, L, bend);
+      g.quadraticCurveTo(L * 0.5, W * 1.15 + bend * 0.4, 0, W);
+      g.closePath();
+      g.fill();
+    };
+    draw(len, w * 0.5, 0, GAS, alpha);
+    draw(len * 0.78, w, len * 0.16, DUST, alpha * 0.8);
+    g.restore();
+  }
+  const coma = (x, y, R, a = 0.5) => K.glow(x, y, R * 2.3, "#BFE6FF", a);
+
+  function snow(t, a = 1) {
+    for (const f of FLAKES) {
+      const x = K.W * f.x, y = K.H * (0.04 + 0.62 * f.y) + 14 * K.u * sin(t * 0.8 + f.ph);
+      K.sparkle(x, y, 13 * K.u * f.s * (0.7 + 0.3 * sin(t * 2 + f.ph)), withAlpha("#CFEFFF", 0.85 * a));
+    }
+  }
+
+  // The little Solar System map. z = zoom (1 = Sun+planets+belt fill the frame, small = zoomed out).
+  const PLANETS = [[62, "#BFB6AC", 7, 0.5], [92, "#F4CC82", 9, 2.1], [122, "#4F9BEA", 9, 4.0], [152, "#E2643E", 8, 5.3], [190, "#E9BE8E", 15, 1.2], [226, "#4F7FF2", 12, 3.4]];
+  const NEPT = 5;
+  const COMETA_ANG = -0.6;
+  function zoomAt(t) { return lerp(1, 0.3, Easing.easeInOutCubic(clamp((t - T.oort) / 1.8))); }
+  function map(t) {
+    const k = kk(), z = zoomAt(t), cx = K.cx, cy = K.cy;
+    // orbits
+    g.save();
+    g.lineWidth = 3 * K.u; g.strokeStyle = "rgba(255,255,255,0.16)";
+    for (const [r] of PLANETS) { g.beginPath(); g.arc(cx, cy, r * k * z, 0, TAU); g.stroke(); }
+    g.restore();
+    // cold blue outskirts glow
+    const cold = smoothstep(T.most, T.most + 1, t);
+    g.save();
+    g.lineWidth = 120 * k * z; g.strokeStyle = withAlpha("#6FA8FF", 0.13 * cold);
+    g.beginPath(); g.arc(cx, cy, 312 * k * z, 0, TAU); g.stroke();
+    g.restore();
+    // Kuiper Belt
+    const bk = smoothstep(T.kuiper, T.kuiper + 0.9, t);
+    for (const b of BELT) {
+      const r = (285 + 60 * b.d) * k * z, a = b.a + t * 0.02;
+      K.disc(cx + cos(a) * r, cy + sin(a) * r, b.r * K.u * (0.4 + 0.6 * bk), withAlpha(ICYC[(b.c * 4) | 0], 0.9 * bk));
+    }
+    // planets
+    PLANETS.forEach(([r, col, pr, a0], i) => {
+      const a = a0 + t * 0.05 / (1 + i * 0.5);
+      const px = cx + cos(a) * r * k * z, py = cy + sin(a) * r * k * z;
+      K.disc(px, py, max(3, pr * K.u * (0.6 + 0.4 * z)), col);
+      if (i === NEPT) {
+        const hl = K.bump(t, T.kuiper + 1.4, 0.9);
+        if (hl > 0) { g.save(); g.lineWidth = 5 * K.u; g.strokeStyle = withAlpha("#FFFFFF", hl); g.beginPath(); g.arc(px, py, 26 * K.u * (0.6 + 0.4 * z), 0, TAU); g.stroke(); g.restore(); }
+      }
+    });
+    K.sun(cx, cy, 30 * k * (0.55 + 0.45 * z), t, 1, { mouth: "smile" });
+    // Oort Cloud shell (never seen directly: soft, dashed, "inferred" look)
+    const ok = smoothstep(T.oort + 0.8, T.oort + 2.6, t);
+    if (ok > 0) {
+      const R0 = 392 * k;
+      g.save();
+      g.lineWidth = 56 * k; g.strokeStyle = withAlpha("#B9A4FF", 0.1 * ok);
+      g.beginPath(); g.arc(cx, cy, R0, 0, TAU); g.stroke();
+      g.setLineDash([16 * K.u, 18 * K.u]); g.lineDashOffset = -t * 20 * K.u;
+      g.lineWidth = 4 * K.u; g.strokeStyle = withAlpha("#E0D4FF", 0.55 * ok);
+      g.beginPath(); g.arc(cx, cy, R0 - 30 * k, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(cx, cy, R0 + 30 * k, 0, TAU); g.stroke();
+      g.restore();
+      for (const s of SHELL) {
+        const r = R0 + (s.d - 0.5) * 52 * k, a = s.a + t * 0.015;
+        const tw = 0.7 + 0.3 * sin(t * 2 + s.a * 5);
+        K.disc(cx + cos(a) * r, cy + sin(a) * r, s.r * K.u * ok * tw, withAlpha(ICYC[(s.c * 4) | 0], 0.95 * ok));
+      }
+    }
+  }
+  const cometaMap = (t) => { // Cometa sits in the Kuiper Belt on the map
+    const k = kk(), z = zoomAt(t);
+    return [K.cx + cos(COMETA_ANG) * 312 * k * z, K.cy + sin(COMETA_ANG) * 312 * k * z];
+  };
+
+  // Sun-and-comet chase (scene 5/6)
+  const sunPos = () => [K.cx - 150 * kk(), K.cy];
+  function path(p) {
+    const k = kk(), cx = K.cx, cy = K.cy;
+    const A = [cx + 380 * k, cy + 330 * k], Cc = [cx - 330 * k, cy + 20 * k], B = [cx + 380 * k, cy - 330 * k];
+    const q = 1 - p;
+    return [q * q * A[0] + 2 * q * p * Cc[0] + p * p * B[0], q * q * A[1] + 2 * q * p * Cc[1] + p * p * B[1]];
+  }
+  const pAt = (t) => 0.8 * clamp((t - (T.nudge + 0.6)) / (T.never - 0.1 - (T.nudge + 0.6)));
+  function chase(t) {
+    const k = kk(), [sx, sy] = sunPos();
+    // sunny glow
+    K.glow(sx, sy, 330 * k, "#FF9F4A", 0.22);
+    // dashed path
+    const pts = []; for (let i = 0; i <= 40; i++) pts.push(path(i / 40));
+    K.flowLine(pts, t, "#FFFFFF", 0.35 * smoothstep(T.nudge, T.nudge + 0.6, t), 6);
+    // hint of the icy home (belt) at the start of the path
+    const A = path(0);
+    for (let i = 0; i < 12; i++) { const a = -0.9 + i * 0.5, r = 150 * k * (0.9 + 0.2 * ((i * 7) % 5) / 5); K.disc(A[0] + cos(a) * r * 0.9 + 70 * k, A[1] + sin(a) * r, 5 * K.u, withAlpha("#CFE6FF", 0.55)); }
+    // the sun
+    K.sun(sx, sy, 62 * k, t, 1, { mouth: "grin" });
+    // Cometa
+    const p = pAt(t), [x, y] = path(p);
+    const dx = x - sx, dy = y - sy, dist = sqrt(dx * dx + dy * dy), ang = atan2(dy, dx);
+    const R = 56 * k;
+    const heat = smoothstep(T.gas - 0.1, T.gas + 1.2, t);
+    const len = (40 + 330 * smoothstep(480 * k, 150 * k, dist)) * k * heat;
+    // gas puffs lifting off
+    const gp = K.bump(t, T.gas, 1.4);
+    if (gp > 0.01) for (let i = 0; i < 7; i++) { const a = i * 0.9; K.sparkle(x + cos(a) * R * 1.1, y + sin(a) * R * 1.1 - ((t * 60 + i * 20) % 80) * K.u * 0.8, 14 * K.u * gp, withAlpha("#E8F7FF", 0.9)); }
+    tail(x, y, ang, len, R * 0.9, heat);
+    coma(x, y, R, 0.25 + 0.4 * heat);
+    const m = t < T.nudge + 0.6 ? "wow" : t < T.gas ? "wow" : t < T.points ? "grin" : "smile";
+    cometa(x, y, R, { mouth: m, blink: blinkAt(t, T.nudge + 3.1, T.never - 1.2), look: -0.6 });
+    // nudge arrow (gravity tug) at the start
+    const na = smoothstep(T.nudge, T.nudge + 0.4, t) * (1 - smoothstep(T.nudge + 1.8, T.nudge + 2.3, t));
+    if (na > 0.01) { const b = K.bump(t, T.nudge, 0.5); K.arrow(x + 150 * k, y + 120 * k, x + 20 * k, y + 55 * k + 8 * K.u * b, 22 * k, C.GOLD, na); }
+    // sunlight pushing outward (tail direction reason)
+    const pa = smoothstep(T.points, T.points + 0.5, t) * (1 - smoothstep(T.never - 0.4, T.never, t));
+    if (pa > 0.01) for (let i = 0; i < 5; i++) {
+      const a = -0.9 + i * 0.45, r0 = 100 * k, r1 = r0 + (44 + 26 * sin(t * 4 + i)) * k;
+      K.arrow(sx + cos(a) * r0, sy + sin(a) * r0, sx + cos(a) * r1, sy + sin(a) * r1, 11 * k, "#FFD36B", pa * 0.9);
+    }
+    // away arrow beside the tail
+    if (pa > 0.01) {
+      const nx = -sin(ang), ny = cos(ang), s = ny < 0 ? -1 : 1; // offset beside the tail, not on it
+      const ax = x + cos(ang) * R * 2.2 + nx * s * 120 * k, ay = y + sin(ang) * R * 2.2 + ny * s * 120 * k;
+      K.arrow(ax, ay, ax + cos(ang) * 140 * k, ay + sin(ang) * 140 * k, 16 * k, C.CYAN, pa);
+    }
+  }
+
+  // Epilogue: comet orbits reach out to the Oort Cloud (scene 7)
+  const ORB = Array.from({ length: 7 }, (_, i) => ({ th: -2.7 + i * 0.85 + (rng() - 0.5) * 0.25, e: 0.93 + rng() * 0.04 }));
+  function orbits(t) {
+    const k = kk(), cx = K.cx, cy = K.cy, R0 = 392 * k;
+    const ok = 1;
+    g.save();
+    g.lineWidth = 56 * k; g.strokeStyle = withAlpha("#B9A4FF", 0.1);
+    g.beginPath(); g.arc(cx, cy, R0, 0, TAU); g.stroke();
+    g.setLineDash([16 * K.u, 18 * K.u]); g.lineDashOffset = -t * 20 * K.u;
+    g.lineWidth = 4 * K.u; g.strokeStyle = withAlpha("#E0D4FF", 0.5);
+    g.beginPath(); g.arc(cx, cy, R0 - 30 * k, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(cx, cy, R0 + 30 * k, 0, TAU); g.stroke();
+    g.restore();
+    for (const s of SHELL) {
+      const r = R0 + (s.d - 0.5) * 52 * k, a = s.a + t * 0.015;
+      K.disc(cx + cos(a) * r, cy + sin(a) * r, s.r * K.u * (0.7 + 0.3 * sin(t * 2 + s.a * 5)), withAlpha(ICYC[(s.c * 4) | 0], 0.9));
+    }
+    const draw = smoothstep(T.found, T.found + 2.2, t);
+    ORB.forEach((o, i) => {
+      const a = R0 / (1 + o.e), b = a * sqrt(1 - o.e * o.e);
+      const orbPt = (E) => {
+        const lx = a * (cos(E) - o.e), ly = b * sin(E);
+        return [cx + lx * cos(o.th) - ly * sin(o.th), cy + lx * sin(o.th) + ly * cos(o.th)];
+      };
+      const n = 90, lim = Math.floor(n * draw * (1 - 0.0));
+      g.save();
+      g.strokeStyle = withAlpha("#FFE08A", 0.8); g.lineWidth = 4 * K.u;
+      g.beginPath();
+      for (let j = 0; j <= lim; j++) { const [px, py] = orbPt((j / n) * TAU); j ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.stroke();
+      g.restore();
+      // a dot at the far end of the orbit, where the comet came from
+      if (draw > 0.45) { const [fx, fy] = orbPt(PI); K.sparkle(fx, fy, 20 * K.u * smoothstep(0.45, 0.8, draw), "#FFF6C8"); }
+    });
+    K.sun(cx, cy, 26 * k, t, 1, { mouth: "smile" });
+    // Cometa rides the first orbit
+    const o = ORB[2], a = R0 / (1 + o.e), b = a * sqrt(1 - o.e * o.e);
+    const M = (t - T.never) * 0.5 + 3.0;
+    let E = M; for (let i = 0; i < 6; i++) E = M + o.e * sin(E);
+    const lx = a * (cos(E) - o.e), ly = b * sin(E);
+    const x = cx + lx * cos(o.th) - ly * sin(o.th), y = cy + lx * sin(o.th) + ly * cos(o.th);
+    const d = sqrt((x - cx) ** 2 + (y - cy) ** 2);
+    const R = 40 * k;
+    tail(x, y, atan2(y - cy, x - cx), 190 * k * smoothstep(300 * k, 60 * k, d), R * 0.8);
+    cometa(x, y, R, { mouth: "grin", blink: blinkAt(t, T.found + 1.0, T.found + 3.4) });
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    { start: 0, end: T.meet,
+      draw: (t) => {
+        const k = kk();
+        K.glow(K.cx, K.cy, 420 * k, "#6FA8FF", 0.3);
+        snow(t);
+        const b = K.pop(t, 0.15, 0.6), sh = t > 2.7 && t < 3.5 ? sin(t * 40) * 3 * K.u : 0;
+        cometa(K.cx + sh, K.cy + 10 * Math.sin(t * 1.3) * K.u, 200 * k * b, { mouth: t < 2.5 ? "wow" : "grin", blink: blinkAt(t, 1.7, 3.2), rot: t * 0.05 });
+      },
+      ui: (t) => K.headline("BORN IN THE FREEZE", t, 0.3, T.meet) },
+    { start: T.meet, end: T.most,
+      draw: (t) => {
+        const k = kk();
+        const b = K.pop(t, T.meet, 0.5);
+        K.glow(K.cx, K.cy, 380 * k, "#6FA8FF", 0.22);
+        cometa(K.cx, K.cy, 200 * k * b, { mouth: "smile", blink: blinkAt(t, T.meet + 1.6), rot: t * 0.04 });
+        const ia = at("ice") - 0.1, da = at("dust") - 0.1;
+        K.arrow(K.cx - 330 * k, K.cy - 170 * k, K.cx - 120 * k, K.cy - 70 * k, 18 * k, C.CYAN, K.pop(t, ia, 0.3));
+        K.arrow(K.cx + 330 * k, K.cy + 150 * k, K.cx + 130 * k, K.cy + 70 * k, 18 * k, C.GOLD, K.pop(t, da, 0.3));
+      },
+      ui: (t) => { const k = kk();
+        K.headline("ICE + DUST", t, T.meet + 0.2, T.most);
+        K.label("ICE", K.cx - 330 * k, K.cy - 240 * k, t, at("ice") - 0.1, T.most, { size: 76, color: C.CYAN });
+        K.label("DUST", K.cx + 330 * k, K.cy + 235 * k, t, at("dust") - 0.1, T.most, { size: 76, color: C.GOLD }); } },
+    { start: T.most, end: T.kuiper,
+      draw: (t) => { map(t); const [x, y] = cometaMap(t); const R = 54 * kk();
+        coma(x, y, R, 0.25); cometa(x, y, R * K.pop(t, T.most + 0.7, 0.4), { mouth: "smile", blink: blinkAt(t, T.most + 2.2) });
+        K.arrow(x + 150 * kk(), y - 110 * kk(), x + 70 * kk(), y - 50 * kk(), 14 * kk(), C.GOLD, K.pop(t, at("cold"), 0.3)); },
+      ui: (t) => K.headline("THE COLD OUTSKIRTS", t, T.most + 0.15, T.kuiper) },
+    { start: T.kuiper, end: T.oort, cut: false,
+      draw: (t) => { map(t); const [x, y] = cometaMap(t); coma(x, y, 54 * kk(), 0.25);
+        cometa(x, y, 54 * kk(), { mouth: "grin", blink: blinkAt(t, T.kuiper + 2.0) }); },
+      ui: (t) => { const k = kk(); K.headline("KUIPER BELT", t, T.kuiper + 0.1, T.oort);
+        const a = PLANETS[NEPT][3] + t * 0.05 / (1 + NEPT * 0.5);
+        K.label("NEPTUNE", K.cx + cos(a) * 226 * k + 120 * k, K.cy + sin(a) * 226 * k - 70 * K.u, t, at("neptune") - 0.1, T.oort, { size: 56, color: "#9DB6FF" }); } },
+    { start: T.oort, end: T.nudge, cut: false,
+      draw: (t) => { map(t); const [x, y] = cometaMap(t); coma(x, y, 54 * kk() * zoomAt(t) ** 0.3, 0.2);
+        cometa(x, y, 54 * kk() * (0.55 + 0.45 * zoomAt(t)), { mouth: "wow", blink: blinkAt(t, T.oort + 3.4) }); },
+      ui: (t) => { K.headline("THE OORT CLOUD", t, T.oort + 0.1, T.think);
+        K.headline("SCIENTISTS THINK", t, T.think + 0.1, T.nudge, "#E0D4FF"); } },
+    { start: T.nudge, end: T.points, cut: true,
+      draw: (t) => chase(t),
+      ui: (t) => { K.headline("A GRAVITY NUDGE", t, T.nudge + 0.1, T.gas);
+        K.headline("ICE TURNS TO GAS", t, T.gas + 0.1, T.points, C.CYAN); } },
+    { start: T.points, end: T.never, cut: false,
+      draw: (t) => chase(t),
+      ui: (t) => K.headline("TAIL POINTS AWAY", t, T.points + 0.2, T.never) },
+    { start: T.never, end: T.end,
+      draw: (t) => orbits(t),
+      ui: (t) => { K.headline("NEVER SEEN DIRECTLY", t, T.never + 0.1, T.found);
+        K.headline("FOUND BY ORBITS", t, T.found + 0.1, T.end, C.GOLD); } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

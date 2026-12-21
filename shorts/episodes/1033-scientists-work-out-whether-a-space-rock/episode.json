@@ -1,0 +1,14 @@
+{
+  "id": "1033-scientists-work-out-whether-a-space-rock",
+  "question": "How do scientists work out whether a space rock might pass close to Earth?",
+  "gist": "Astronomers watch an asteroid's position many times, calculate its orbit, and predict where it will be years ahead. They keep checking and refining it to see if any could come near Earth.",
+  "age": "10-14",
+  "category": "space",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.824
+}

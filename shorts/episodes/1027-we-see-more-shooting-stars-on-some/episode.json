@@ -1,0 +1,14 @@
+{
+  "id": "1027-we-see-more-shooting-stars-on-some",
+  "question": "Why do we see more shooting stars on some nights than on others?",
+  "gist": "Meteor showers happen when Earth passes through trails of dust left by comets. On those nights we plow into lots of grains at once, so we see far more shooting stars than usual.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.12
+}

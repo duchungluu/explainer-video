@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How can an astronaut talk to someone on Earth if sound can't travel through empty space? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    invis: at("invisible"), sound: at("sound"), air: at("air"), almost: at("almost"),
+    so: at("so"), radio: at("radio", 1), turns: at("turns"), waves: at("waves", 1) ,
+    radioW: at("radio", 3), kind: at("kind"),
+    zip: at("zip"), speed: at("speed"), no: at("no"),
+    an: at("an", 2), antenna: at("antenna"), catches: at("catches"), voice2: at("voice", 3),
+    bonus: at("bonus"), moon: at("moon"), second: at("second"), cross: at("radio", 5),
+  };
+  const st = K.createEpisode({
+    id: "1041-an-astronaut-talk-to-someone-on-earth",
+    title: "How can an astronaut talk to someone on Earth if sound can't travel through empty space?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.4, "pop"], [T.invis, "chime"],
+      [T.sound, "whoosh"], [T.air, "pop"], [T.almost, "sub_drop"],
+      [T.so, "whoosh"], [T.radio + 0.1, "pop"], [T.radioW, "chime"],
+      [T.zip - 0.3, "whoosh"], [T.speed, "riser"],
+      [T.an, "whoosh"], [T.catches, "pop"], [T.voice2, "chime"],
+      [T.bonus, "whoosh"], [T.moon, "pop"], [T.cross, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const M = 1.3;
+  const X = (dx) => K.cx + dx * K.u * K.S * M;
+  const Y = (dy) => K.cy + dy * K.u * K.S * M * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S * M;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const RW = "#56FFE8";
+
+  // ── Local props ───────────────────────────────────────────────────────────
+  // Astronaut hero: white suit, round helmet with a light visor that shows the face.
+  function astro(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, rot = 0, sq = 0, arm = 0 } = o;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(1 + sq, 1 - sq);
+    K.roundRect(-R * 0.95, R * 0.35, R * 0.5, R * 1.0, R * 0.2, "#B9C6E8", K.C.INK, R * 0.04);   // backpack
+    K.roundRect(-R * 0.55, R * 0.7, R * 1.1, R * 1.05, R * 0.4, "#F3F6FF", K.C.INK, R * 0.05);    // torso
+    K.roundRect(-R * 0.3, R * 0.95, R * 0.6, R * 0.35, R * 0.1, "#FF5770");                        // chest panel
+    K.ellipse(-R * 0.62, R * 1.05, R * 0.22, R * 0.34, "#F3F6FF");                                 // arm
+    K.ellipse(-R * 0.62, R * 1.05, R * 0.22, R * 0.34, "rgba(0,0,0,0)");
+    g.save();
+    g.translate(R * 0.62, R * 1.0);
+    g.rotate(-arm);
+    K.roundRect(-R * 0.2, -R * 0.2, R * 0.4, R * 0.75, R * 0.2, "#F3F6FF", K.C.INK, R * 0.04);
+    K.disc(0, R * 0.58, R * 0.2, "#FFD349");
+    g.restore();
+    K.body(0, 0, R, { fill: "#F3F6FF", rim: K.C.INK });
+    K.ellipse(0, R * 0.05, R * 0.78, R * 0.66, "#9FDBFF");
+    K.ellipse(0, R * 0.05, R * 0.78, R * 0.66, "rgba(0,0,0,0)");
+    K.face(0, R * 0.04, R * 0.0036, { mouth, blink, look });
+    K.ellipse(-R * 0.35, -R * 0.35, R * 0.16, R * 0.08, "rgba(255,255,255,0.8)", -0.6);
+    K.disc(R * 0.0, -R * 1.18, R * 0.06, "#FF5770");
+    g.restore();
+  }
+  // Outward arcs from (x,y). dir 0 = to the right, PI = to the left.
+  function rings(x, y, t, t0, { n = 4, speed = 130, maxR = 260, color = "#FFFFFF", dir = 0, lw = 9, spread = 0.75, period = 0.35 } = {}) {
+    const g = K.g;
+    for (let i = 0; i < n; i++) {
+      const age = t - t0 - i * period;
+      if (age <= 0) continue;
+      const r = L(40 + age * speed);
+      const a = K.clamp(1 - r / L(maxR));
+      if (a <= 0.02) continue;
+      g.save();
+      g.globalAlpha *= a;
+      g.lineCap = "round";
+      g.strokeStyle = K.C.INK; g.lineWidth = L(lw + 6);
+      g.beginPath(); g.arc(x, y, r, dir - spread, dir + spread); g.stroke();
+      g.strokeStyle = color; g.lineWidth = L(lw);
+      g.beginPath(); g.arc(x, y, r, dir - spread, dir + spread); g.stroke();
+      g.restore();
+    }
+  }
+  // Wave pulses travelling from (x0,y0) to (x1,y1), loop forever.
+  function pulses(x0, y0, x1, y1, t, t0, color = RW, n = 4, rate = 0.45) {
+    const g = K.g;
+    const dir = Math.atan2(y1 - y0, x1 - x0);
+    for (let i = 0; i < n; i++) {
+      const p = ((t - t0) * rate + i / n) % 1;
+      const x = K.lerp(x0, x1, p), y = K.lerp(y0, y1, p);
+      const a = K.smoothstep(0, 0.12, p) * (1 - K.smoothstep(0.85, 1, p));
+      if (a <= 0.02 || t < t0) continue;
+      g.save();
+      g.globalAlpha *= a;
+      g.lineCap = "round";
+      g.strokeStyle = K.C.INK; g.lineWidth = L(20);
+      g.beginPath(); g.arc(x - cos(dir) * L(30), y - sin(dir) * L(30), L(50), dir - 0.8, dir + 0.8); g.stroke();
+      g.strokeStyle = color; g.lineWidth = L(11);
+      g.beginPath(); g.arc(x - cos(dir) * L(30), y - sin(dir) * L(30), L(50), dir - 0.8, dir + 0.8); g.stroke();
+      g.restore();
+    }
+  }
+  function radioBox(x, y, s, alpha = 1) {
+    if (alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.scale(s, s);
+    g.strokeStyle = K.C.INK; g.lineWidth = 16; g.lineCap = "round";
+    g.beginPath(); g.moveTo(40, -70); g.lineTo(70, -190); g.stroke();
+    g.strokeStyle = "#B9C6E8"; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(40, -70); g.lineTo(70, -190); g.stroke();
+    K.disc(70, -194, 14, K.C.CORAL);
+    K.roundRect(-80, -80, 160, 150, 26, "#FFB13C", K.C.INK, 8);
+    K.roundRect(-58, -58, 116, 50, 12, "#2B2F6E", K.C.INK, 5);
+    for (let i = 0; i < 3; i++) K.disc(-36 + i * 36, 32, 11, K.C.INK);
+    g.restore();
+  }
+  function dish(x, y, s, rot = 0) {   // little antenna dish on a pole, base at (x,y)
+    const g = K.g;
+    g.save();
+    g.translate(x, y); g.rotate(rot); g.scale(s, s);
+    g.strokeStyle = K.C.INK; g.lineWidth = 22; g.lineCap = "round";
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -90); g.stroke();
+    g.strokeStyle = "#E7EEF7"; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -90); g.stroke();
+    g.fillStyle = "#E7EEF7"; g.strokeStyle = K.C.INK; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(-70, -150); g.quadraticCurveTo(0, -60, 70, -150); g.quadraticCurveTo(0, -120, -70, -150); g.closePath();
+    g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0, -112); g.lineTo(0, -185); g.stroke();
+    K.disc(0, -190, 12, K.C.GOLD);
+    g.restore();
+  }
+  // A wobbly "voice" squiggle.
+  function squiggle(x, y, w, t, color = "#FFFFFF", alpha = 1, amp = 22) {
+    if (alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha; g.lineCap = "round"; g.lineJoin = "round";
+    for (const [lw, c] of [[L(18), K.C.INK], [L(10), color]]) {
+      g.strokeStyle = c; g.lineWidth = lw;
+      g.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const k = i / 24;
+        const px = x + (k - 0.5) * w;
+        const env = sin(PI * k);
+        g.lineTo(px, y + sin(k * 14 - t * 9) * L(amp) * env);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+  function earth(x, y, R, t, o = {}) {
+    K.glow(x, y, R * 1.7, "#7FD0FF", 0.25);
+    K.body(x, y, R, { n: 2, spin: t * 0.12, faceOn: true, faceOpts: { mouth: o.mouth || "smile", blink: blinkAt(t, 1), look: o.look ?? -0.6 } });
+  }
+  const bgStars = (t) => K.spaceBackground(t);
+
+  const AX = -215, AY = 10, AR = 105;     // astronaut spot (unit space)
+  const EX = 235, EY = 40, ER = 135;      // Earth spot
+
+  const SCENES = [
+    // 1 · Hook
+    {
+      start: 0, end: T.sound,
+      draw: (t) => {
+        const hop = sin(t * 2) * L(8);
+        astro(X(AX), Y(AY) + hop, L(AR) * K.pop(t, 0.1, 0.5), { mouth: t < T.invis ? "wow" : "grin", blink: blinkAt(t), look: 0.7, arm: 0.2 * sin(t * 4) });
+        earth(X(EX), Y(EY), L(ER) * K.pop(t, 0.25, 0.5), t, { mouth: t < T.invis ? "smile" : "grin" });
+        const on = K.smoothstep(T.invis, T.invis + 0.4, t);
+        if (on > 0.01) {
+          pulses(X(AX + 130), Y(AY - 20), X(EX - 150), Y(EY - 10), t, T.invis, RW, 4, 0.5);
+          for (let i = 0; i < 5; i++) K.sparkle(X(-60 + i * 55), Y(-40 + sin(i * 2 + t * 3) * 40), L(14) * on, "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("VOICE TO EARTH?", t, 0.3, T.invis);
+        K.headline("INVISIBLE LIGHT!", t, T.invis, T.sound, RW);
+      },
+    },
+    // 2 · Sound needs air
+    {
+      start: T.sound, end: T.so,
+      draw: (t) => {
+        const ax = X(-130), ay = Y(0);
+        const vacuum = K.smoothstep(T.almost - 0.2, T.almost + 0.5, t);
+        // air dots around the astronaut, until space is mentioned
+        const airOn = K.smoothstep(T.air - 0.1, T.air + 0.3, t) * (1 - vacuum);
+        for (let i = 0; i < 34; i++) {
+          const a = i * 2.399, d = 150 + (i * 53 % 330);
+          const px = ax + cos(a) * L(d) * 1.25 + sin(t * 1.5 + i) * L(6), py = ay + sin(a) * L(d) * 0.95 + cos(t * 1.7 + i) * L(6);
+          K.disc(px, py, L(8) * airOn, "rgba(190,235,255,0.9)");
+        }
+        astro(ax, ay, L(AR) * 1.15, { mouth: t < T.almost ? "wow" : "worry", blink: blinkAt(t), look: 0.5 });
+        const maxR = K.lerp(300, 55, vacuum);
+        rings(ax + L(130), ay + L(5), t, T.sound + 0.2, { n: 6, speed: 150, maxR, color: "#FFFFFF", period: 0.5 });
+        // vacuum veil: hides the air dots as they disappear
+        if (vacuum > 0.01) {
+          const g = K.g;
+          g.save(); g.globalAlpha = vacuum * 0.0; g.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("SOUND NEEDS AIR", t, T.sound + 0.1, T.almost - 0.1);
+        K.headline("SPACE: NO AIR", t, T.almost - 0.1, T.so, K.C.CYAN);
+      },
+    },
+    // 3 · Voice becomes radio waves
+    {
+      start: T.so, end: T.zip,
+      draw: (t) => {
+        const ax = X(-165), ay = Y(30);
+        const rk = K.pop(t, T.radio, 0.45);
+        astro(ax, ay, L(AR) * 1.1, { mouth: t < T.turns ? "smile" : "wow", blink: blinkAt(t, 0.5), look: 0.6, arm: 0.5 * rk });
+        const rx = X(100), ry = Y(55);
+        radioBox(rx, ry, L(1.0) * rk, 1);
+        // voice squiggle flows into the radio, then radio waves leave it
+        const v = K.smoothstep(T.turns - 0.1, T.turns + 0.3, t) * (1 - K.smoothstep(T.radioW - 0.1, T.radioW + 0.2, t));
+        squiggle(X(-20), Y(110), L(170), t, "#FFFFFF", v, 18);
+        const w = K.smoothstep(T.radioW - 0.1, T.radioW + 0.3, t);
+        if (w > 0.01) rings(rx + L(30), ry - L(60), t, T.radioW, { n: 5, speed: 120, maxR: 250, color: RW, dir: -0.35, spread: 0.55, period: 0.4 });
+      },
+      ui: (t) => {
+        K.headline("VOICE TO RADIO", t, T.so + 0.1, T.radioW);
+        K.headline("RADIO WAVES!", t, T.radioW, T.kind + 1.0, RW);
+        K.label("INVISIBLE LIGHT", X(0), Y(250), t, T.kind + 0.9, T.zip, { size: (K.P ? 64 : 60) * K.S });
+      },
+    },
+    // 4 · Waves zip through empty space
+    {
+      start: T.zip - 0.2, end: T.an,
+      draw: (t) => {
+        astro(X(-260), Y(20), L(80), { mouth: "grin", blink: blinkAt(t), look: 0.8, arm: 0.3 });
+        earth(X(260), Y(50), L(105), t, { mouth: "grin" });
+        pulses(X(-170), Y(0), X(150), Y(30), t, T.zip, RW, 4, 0.55);
+        const sp = K.smoothstep(T.speed - 0.1, T.speed + 0.4, t);
+        if (sp > 0.01) for (let i = 0; i < 5; i++) {
+          const yy = Y(-80 + i * 42);
+          const x0 = X(-120) + ((t * 600 * K.u + i * 97) % 340) * K.u;
+          K.g.save(); K.g.globalAlpha = 0.55 * sp; K.g.strokeStyle = "#FFFFFF"; K.g.lineWidth = L(7); K.g.lineCap = "round";
+          K.g.beginPath(); K.g.moveTo(x0, yy); K.g.lineTo(x0 + L(60), yy); K.g.stroke(); K.g.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("EMPTY SPACE", t, T.zip, T.speed);
+        K.headline("SPEED OF LIGHT", t, T.speed, T.no, K.C.GOLD);
+        K.headline("NO AIR NEEDED", t, T.no, T.an, K.C.CYAN);
+      },
+    },
+    // 5 · Antenna on Earth turns it back into a voice
+    {
+      start: T.an, end: T.bonus,
+      draw: (t) => {
+        const ex = X(40), ey = Y(110), R = L(175);
+        const k = K.pop(t, T.an, 0.5);
+        dish(ex + R * 0.2, ey - R * 0.97, L(1.15) * k, 0.3);
+        earth(ex, ey, R * k, t, { mouth: t > T.voice2 ? "grin" : "smile", look: -0.2 });
+        // incoming waves from the upper left
+        const inc = 1 - K.smoothstep(T.voice2 - 0.1, T.voice2 + 0.2, t);
+        pulses(X(-290), Y(-250), ex + R * 0.1, ey - R * 1.05, t, T.an, RW, 3, 0.5);
+        // voice comes back as a speech bubble
+        const b = K.pop(t, T.voice2 - 0.2, 0.45);
+        if (b > 0.01) {
+          const bx = X(235), by = Y(-170);
+          K.g.save(); K.g.translate(bx, by); K.g.scale(b, b);
+          K.roundRect(-L(110), -L(70), L(220), L(140), L(60), "#FFFFFF", K.C.INK, L(8));
+          K.g.fillStyle = "#FFFFFF"; K.g.strokeStyle = K.C.INK; K.g.lineWidth = L(8);
+          K.g.beginPath(); K.g.moveTo(-L(50), L(60)); K.g.lineTo(-L(90), L(120)); K.g.lineTo(-L(10), L(66)); K.g.closePath(); K.g.fill(); K.g.stroke();
+          K.roundRect(-L(52), L(52), L(60), L(20), L(6), "#FFFFFF");
+          squiggle(0, 0, L(150), t, "#FF5770", 1, 22);
+          K.g.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("ANTENNA CATCHES", t, T.antenna - 0.1, T.voice2 - 0.3);
+        K.headline("BACK TO VOICE!", t, T.voice2 - 0.3, T.bonus, K.C.GOLD);
+      },
+    },
+    // 6 · Bonus: Moon call + takeaway
+    {
+      start: T.bonus, end: T.end,
+      draw: (t) => {
+        const mx = X(-230), my = Y(30);
+        const ex = X(225), ey = Y(40);
+        K.moon(mx, my, L(85) * K.pop(t, T.bonus + 0.1, 0.5), 1, { mouth: "smile", blink: blinkAt(t, 0.3) });
+        earth(ex, ey, L(135), t, { mouth: "grin" });
+        pulses(mx + L(110), my, ex - L(150), ey, t, T.moon, RW, 3, 0.8);
+        const fin = K.smoothstep(T.cross, T.cross + 0.4, t);
+        if (fin > 0.01) for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * K.TAU + t * 0.8;
+          K.sparkle(X(0) + cos(a) * L(60), Y(40) + sin(a) * L(44), L(16) * fin, "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("BONUS: MOON CALL", t, T.bonus + 0.1, T.second + 0.9);
+        K.label("JUST OVER 1 SECOND", X(0), Y(250), t, T.second - 0.3, T.cross, { size: (K.P ? 60 : 56) * K.S });
+        K.headline("CROSS SPACE!", t, T.cross, T.end + 5, K.C.GOLD);
+      },
+    },
+  ];
+  K.run(st, SCENES, { background: K.spaceBackground });
+</script></body></html>

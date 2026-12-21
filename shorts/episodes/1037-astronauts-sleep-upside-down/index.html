@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Can astronauts sleep upside down? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, lerp, clamp, smoothstep, Easing, withAlpha, disc, ellipse, roundRect, sparkle, glow } = K;
+  const { sin, cos, PI } = Math;
+  const ease = (a, b, t, t0, t1) => lerp(a, b, Easing.easeInOutCubic(clamp((t - t0) / (t1 - t0))));
+  const q = () => K.u * K.S;
+
+  const st = K.createEpisode({ id: "1037-astronauts-sleep-upside-down", title: "Can astronauts sleep upside down?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("Nova", 1) + 0.05, "pop"], [at("Here's"), "whoosh"], [at("up", 2), "pop"], [at("down", 1), "pop"],
+      [at("Everything"), "pop"], [at("So", 1), "whoosh"], [at("upside"), "pop"], [at("sideways"), "pop"], [at("right"), "pop"],
+      [at("But"), "whoosh"], [at("bump"), "stamp"], [at("So", 2), "whoosh"], [at("fixed"), "click"], [at("Zip"), "click"], [at("Zip") + 0.15, "data_tick"],
+      [at("Now"), "whoosh"], [at("jellyfish"), "pop"], [at("Bonus") - 0.5, "riser"], [at("Bonus"), "whoosh"], [at("microgravity"), "chime"], [at("Sweet"), "pop"]] });
+
+  const T = { b1: at("Here's"), b2: at("So", 1), b3: at("But"), b4: at("So", 2), b5: at("Now"), b6: at("Bonus"), end: st.meta.duration };
+
+  // ── characters drawn locally ──
+  function limb(x0, y0, x1, y1, w, col) {
+    K.g.save(); K.g.lineCap = "round";
+    K.g.strokeStyle = C.INK; K.g.lineWidth = w + 12; K.g.beginPath(); K.g.moveTo(x0, y0); K.g.lineTo(x1, y1); K.g.stroke();
+    K.g.strokeStyle = col; K.g.lineWidth = w; K.g.stroke(); K.g.restore();
+  }
+  // Nova: (x, y) is the torso centre (the pivot); head sits 145*sc above it when upright.
+  function nova(x, y, sc, rot = 0, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, armL = 0.25, armR = 0.25, spread = 0.2, sx = 1, sy = 1, bodyOn = true, alpha = 1 } = o;
+    const g = K.g;
+    g.save(); g.globalAlpha *= alpha;
+    g.translate(x, y); g.rotate(rot); g.scale(sc * sx, sc * sy); g.translate(0, -145);
+    const SUIT = "#F4F7FF";
+    if (bodyOn) {
+      for (const s of [-1, 1]) { // legs + boots
+        const a = s * spread;
+        limb(s * 34, 190, s * 34 + sin(a) * 100, 190 + cos(a) * 100, 48, SUIT);
+        disc(s * 34 + sin(a) * 104, 190 + cos(a) * 104, 30, C.PURPLE);
+      }
+      for (const [s, a] of [[-1, armL], [1, armR]]) { // arms
+        const x0 = s * 66, y0 = 96, x1 = x0 + s * sin(a) * 105, y1 = y0 + cos(a) * 105;
+        limb(x0, y0, x1, y1, 42, SUIT);
+        disc(x1, y1, 25, C.ORANGE); g.lineWidth = 5; g.strokeStyle = C.INK; g.beginPath(); g.arc(x1, y1, 25, 0, 2 * PI); g.stroke();
+      }
+      roundRect(-74, 66, 148, 156, 52, SUIT, C.INK, 6); // torso
+      disc(0, 140, 24, C.CYAN); g.lineWidth = 5; g.strokeStyle = C.INK; g.beginPath(); g.arc(0, 140, 24, 0, 2 * PI); g.stroke();
+      sparkle(0, 140, 15, C.GOLD);
+      ellipse(0, 72, 62, 20, C.ORANGE); // collar
+    }
+    // head
+    disc(0, 0, 102, "#FFD3B0");
+    g.save(); g.beginPath(); g.arc(0, 0, 100, 0, 2 * PI); g.clip();
+    ellipse(0, -118, 125, 92, C.PURPLE);
+    g.strokeStyle = C.LEMON; g.lineWidth = 16; g.beginPath(); g.ellipse(0, -118, 125, 92, 0, 0.12 * PI, 0.88 * PI); g.stroke();
+    g.restore();
+    g.lineWidth = 7; g.strokeStyle = C.INK; g.beginPath(); g.arc(0, 0, 101, 0, 2 * PI); g.stroke();
+    disc(86, -92, 19, C.WHITE); g.lineWidth = 5; g.beginPath(); g.arc(86, -92, 19, 0, 2 * PI); g.stroke(); // cap pompom
+    K.face(0, 20, 0.5, { mouth, blink, look });
+    g.restore();
+  }
+  function pillow(x, y, s, rot, col = "#FFB8D2") {
+    const g = K.g; g.save(); g.translate(x, y); g.rotate(rot);
+    roundRect(-70 * s, -48 * s, 140 * s, 96 * s, 34 * s, col, C.INK, 5);
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 5; g.beginPath(); g.moveTo(-40 * s, -22 * s); g.lineTo(10 * s, -22 * s); g.stroke(); g.restore();
+  }
+  function teddy(x, y, s, rot) {
+    const g = K.g; g.save(); g.translate(x, y); g.rotate(rot);
+    for (const e of [-1, 1]) { disc(e * 50 * s, -58 * s, 26 * s, "#B9774A"); disc(e * 50 * s, -58 * s, 13 * s, "#F2B58A"); disc(e * 56 * s, 70 * s, 28 * s, "#B9774A"); disc(e * 80 * s, 14 * s, 24 * s, "#B9774A"); }
+    disc(0, 14 * s, 66 * s, "#C98757"); disc(0, 22 * s, 34 * s, "#F2B58A");
+    disc(0, -22 * s, 54 * s, "#C98757"); disc(0, -8 * s, 22 * s, "#F2B58A");
+    for (const e of [-1, 1]) disc(e * 20 * s, -34 * s, 6 * s, C.INK);
+    disc(0, -14 * s, 7 * s, C.INK);
+    g.restore();
+  }
+  function jelly(x, y, s, t) {
+    const g = K.g; g.save(); g.translate(x, y); g.scale(s * (1 + 0.05 * sin(t * 3)), s * (1 - 0.05 * sin(t * 3)));
+    g.lineCap = "round"; g.strokeStyle = "#FF8FC2"; g.lineWidth = 9;
+    for (let i = -2; i <= 2; i++) { g.beginPath(); for (let k = 0; k <= 10; k++) { const yy = 10 + k * 11; g.lineTo(i * 20 + sin(t * 3 + k * 0.7 + i) * 7, yy); } g.stroke(); }
+    g.beginPath(); g.ellipse(0, 0, 66, 54, 0, PI, 2 * PI); g.lineTo(66, 8); g.lineTo(-66, 8); g.closePath();
+    g.fillStyle = "#FFB3DA"; g.fill(); g.lineWidth = 6; g.strokeStyle = C.INK; g.stroke();
+    K.face(0, -10, 0.22, { mouth: "smile", blink: 1 });
+    g.restore();
+  }
+  function zzz(x, y, s, t, t0) {
+    for (let i = 0; i < 3; i++) {
+      const k = ((t - t0 - i * 0.9) % 2.7) / 2.7; if (t < t0 + i * 0.9 || k < 0) continue;
+      const a = Math.sin(PI * k), px = x + k * 70 * s + sin(k * 6) * 10 * s, py = y - k * 190 * s, z = (0.5 + 0.5 * i) * 26 * s;
+      const g = K.g; g.save(); g.globalAlpha *= a; g.lineJoin = "round"; g.lineCap = "round";
+      g.beginPath(); g.moveTo(px - z, py - z); g.lineTo(px + z, py - z); g.lineTo(px - z, py + z); g.lineTo(px + z, py + z);
+      g.strokeStyle = C.INK; g.lineWidth = z * 0.7 + 10; g.stroke(); g.strokeStyle = C.WHITE; g.lineWidth = z * 0.7; g.stroke(); g.restore();
+    }
+  }
+  const drift = (t, a, b) => ({ x: sin(t * 0.9 + a) * 16 * q(), y: sin(t * 1.3 + b) * 12 * q() });
+
+  // ── backgrounds ──
+  function stationBg(t) {
+    const { g, W, H, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, "#41507F"); grd.addColorStop(1, "#2B3463");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(255,255,255,.09)"; g.lineWidth = 6 * u;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(W * i / 6, 0); g.lineTo(W * i / 6, H); g.stroke(); }
+    for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(0, H * i / 5); g.lineTo(W, H * i / 5); g.stroke(); }
+    const px = K.P ? W * 0.83 : W * 0.82, py = K.P ? H * 0.57 : H * 0.42, r = (K.P ? 95 : 120) * u;
+    disc(px, py, r + 16 * u, "#8E9ACB"); disc(px, py, r, "#0E0B2B");
+    g.save(); g.beginPath(); g.arc(px, py, r, 0, 2 * PI); g.clip();
+    for (const [a, b, c] of [[-0.5, -0.4, 9], [0.3, -0.6, 7], [0.55, 0.1, 8], [-0.2, 0.2, 6], [-0.6, 0.45, 7]]) sparkle(px + a * r, py + b * r + 4 * sin(t * 3 + a * 9), c * u * (0.7 + 0.3 * sin(t * 3 + a * 9)), "#FFF6C8");
+    disc(px - r * 0.2, py + r * 1.35, r * 0.95, C.OCEAN); disc(px - r * 0.05, py + r * 1.25, r * 0.5, withAlpha(C.LAND, 0.85));
+    g.restore();
+    g.strokeStyle = "#5C6AA3"; g.lineWidth = 8 * u; g.beginPath(); g.arc(px, py, r + 16 * u, 0, 2 * PI); g.stroke();
+  }
+
+  // ── scenes ──
+  const SC = () => 1.35 * q();
+  const SCENES = [
+    // 1. Meet Nova
+    { start: 0, end: T.b1,
+      draw: (t) => {
+        const b = drift(t, 0, 1), s = SC(), k = K.pop(t, 0.15, 0.6);
+        glow(K.cx, K.cy, 380 * q(), C.PINK, 0.18);
+        nova(K.cx + b.x, K.cy + 60 * q() + b.y, s * k, ease(-0.35, 0.18, t, 0, T.b1) + sin(t * 1.2) * 0.04, { mouth: t > 2.2 ? "grin" : "smile", blink: K.bump(t, 3.0, 0.18), armL: 0.9 + 0.2 * sin(t * 2), armR: 0.9 + 0.2 * sin(t * 2 + 1), look: 0.4 });
+        K.sparkle(K.cx - 330 * q(), K.cy - 200 * q(), 26 * q() * (0.6 + 0.4 * sin(t * 4)));
+        K.sparkle(K.cx + 340 * q(), K.cy + 150 * q(), 22 * q() * (0.6 + 0.4 * sin(t * 3)));
+      },
+      ui: (t) => K.headline("MEET NOVA", t, 0.35, T.b1 - 0.1) },
+    // 2. No up or down
+    { start: T.b1, end: T.b2,
+      draw: (t) => {
+        const s = SC(), a = at("up", 2), d = at("down", 1), fl = at("Everything");
+        const b = drift(t, 1, 2);
+        nova(K.cx + b.x, K.cy + 60 * q() + b.y, s, ease(0, 0.6, t, T.b1, T.b2) + sin(t) * 0.1, { mouth: t > fl ? "grin" : "wow", blink: K.bump(t, 7.0, 0.18), armL: 0.7 + 0.4 * sin(t * 2), armR: 1.1 + 0.4 * sin(t * 2.3), look: t > fl ? 0 : -0.4 });
+        const ka = K.pop(t, a, 0.4), kd = K.pop(t, d, 0.4), L = 120 * q();
+        if (ka > 0.02) K.arrow(K.cx - 340 * q(), K.cy + 20 * q(), K.cx - 340 * q(), K.cy + 20 * q() - L * ka, 18 * q(), C.CYAN);
+        if (kd > 0.02) K.arrow(K.cx + 340 * q(), K.cy - 20 * q(), K.cx + 340 * q(), K.cy - 20 * q() + L * kd, 18 * q(), C.CORAL);
+        if (t > fl) {
+          const p = K.pop(t, fl, 0.5), p2 = drift(t, 3, 4), p3 = drift(t, 5, 6);
+          pillow(K.cx - 300 * q() + p2.x, K.cy + 330 * q() + p2.y, 0.9 * q() * p, -0.4 + sin(t) * 0.3);
+          teddy(K.cx + 290 * q() + p3.x, K.cy + 330 * q() + p3.y, 0.8 * q() * p, 0.5 + sin(t * 1.1) * 0.3);
+        }
+      },
+      ui: (t) => K.headline("NO UP OR DOWN", t, 0.2 + T.b1, T.b2 - 0.15) },
+    // 3. upside down / sideways / right side up
+    { start: T.b2, end: T.b3,
+      draw: (t) => {
+        const s = SC(), up = at("upside"), sw = at("sideways"), rt = at("right"), same = at("It");
+        let rot = 0;
+        if (t < sw) rot = ease(0, PI, t, up - 0.1, up + 0.7); else if (t < rt) rot = ease(PI, PI * 1.5, t, sw - 0.1, sw + 0.6); else rot = ease(PI * 1.5, PI * 2, t, rt - 0.1, rt + 0.6);
+        const b = drift(t, 2, 3);
+        nova(K.cx + b.x, K.cy + 40 * q() + b.y, s, rot, { mouth: t > same ? "grin" : "smile", blink: K.bump(t, 14.4, 0.18), armL: 0.8 + 0.3 * sin(t * 2.2), armR: 0.8 + 0.3 * sin(t * 2.6) });
+        if (t > same) { K.burst(K.cx, K.cy + 40 * q(), t, same, 330 * q(), C.GOLD); }
+      },
+      ui: (t) => {
+        const up = at("upside"), sw = at("sideways"), rt = at("right"), same = at("It");
+        K.label("UPSIDE DOWN", K.cx, K.topY(), t, T.b2 + 0.1, sw - 0.05, { size: K.P ? 92 : 80, color: C.GOLD });
+        K.label("SIDEWAYS", K.cx, K.topY(), t, sw, rt - 0.05, { size: K.P ? 92 : 80, color: C.GOLD });
+        K.label("RIGHT SIDE UP", K.cx, K.topY(), t, rt, same - 0.05, { size: K.P ? 92 : 80, color: C.GOLD });
+        K.label("ALL FEEL THE SAME", K.cx, K.topY(), t, same, T.b3 - 0.05, { size: K.P ? 84 : 76, color: C.CYAN });
+      } },
+    // 4. floating around bumps into things
+    { start: T.b3, end: T.b4,
+      draw: (t) => {
+        const q_ = q(), s = SC(), hit = at("bump");
+        const edge = K.cx + 330 * q_;
+        roundRect(edge, K.cy - 330 * q_, 700 * q_, 560 * q_, 40 * q_, "#6C79B3", "#3A4580", 8);
+        for (let i = 0; i < 4; i++) disc(edge + 40 * q_, K.cy - 260 * q_ + i * 140 * q_, 14 * q_, "#4A5792");
+        const hx = K.cx + 150 * q_;
+        let x, sq = 0;
+        if (t < hit) x = ease(K.cx - 300 * q_, hx, t, T.b3, hit); else { x = ease(hx, K.cx - 120 * q_, t, hit, T.b4); sq = K.bump(t, hit, 0.35); }
+        const b = drift(t, 4, 5);
+        nova(x, K.cy + 40 * q_ + b.y, s, (t < hit ? ease(-0.3, 0.3, t, T.b3, hit) : ease(0.3, -0.5, t, hit, T.b4)), { sx: 1 - 0.14 * sq, sy: 1 + 0.08 * sq, mouth: t < hit ? "smile" : "wow", blink: t < hit ? K.bump(t, 15.6, 0.18) : 0, armL: 0.6 + 0.8 * sq + 0.15 * sin(t * 3), armR: 0.6 + 0.8 * sq + 0.15 * sin(t * 3 + 1) });
+        K.burst(hx + 100 * q_, K.cy - 20 * q_, t, hit, 140 * q_, C.GOLD);
+        if (t > hit) { const bb = K.bump(t, hit, 0.5); K.g.save(); K.g.globalAlpha = bb; K.g.restore(); }
+      },
+      ui: (t) => K.headline("FLOATING ALL NIGHT?", t, T.b3 + 0.15, T.b4 - 0.15, C.GOLD, K.P ? 78 : 72) },
+    // 5. zips into a sleeping bag on the wall
+    { start: T.b4, end: T.b5, bg: stationBg,
+      draw: (t) => bagScene(t) ,
+      ui: (t) => { K.headline("SLEEPING BAG", t, T.b4 + 0.25, at("Zip") - 0.1); K.label("ZIP!", K.cx, K.topY(), t, at("Zip"), T.b5 - 0.1, { size: K.P ? 120 : 100, color: C.CYAN }); } },
+    // 6. snoozing, arms floating up like a jellyfish
+    { start: T.b5, end: T.b6, bg: stationBg, cut: false,
+      draw: (t) => bagScene(t),
+      ui: (t) => K.headline("SAFE AND COZY", t, T.b5 + 0.2, T.b6 - 0.2) },
+    // 7. bonus: microgravity
+    { start: T.b6, end: T.end, bg: stationBg,
+      draw: (t) => {
+        bagScene(t);
+        const q_ = q(), ph = at("Sweet");
+        for (const [i, [dx, dy]] of [[-1, [-400, 120]], [1, [400, 250]]]) {
+          const p = drift(t, i * 4, i * 7);
+          if (i < 0) pillow(K.cx + dx * q_ + p.x, K.cy + dy * q_ + p.y, 0.8 * q_, -0.4 + sin(t) * 0.3);
+          else teddy(K.cx + dx * q_ + p.x, K.cy + dy * q_ + p.y, 0.7 * q_, 0.5 + sin(t * 1.1) * 0.3);
+        }
+        if (t > ph) {
+          K.moon(K.P ? K.W * 0.2 : K.W * 0.15, K.P ? K.H * 0.5 : K.H * 0.3, 90 * q_ * K.pop(t, ph, 0.5), 1, { mouth: "smile", blink: 1 });
+          for (let i = 0; i < 3; i++) sparkle(K.cx + (i - 1) * 230 * q_, K.cy - 330 * q_ + (i % 2) * 40 * q_, 24 * q_ * (0.6 + 0.4 * sin(t * 4 + i)), C.GOLD);
+        }
+      },
+      ui: (t) => K.headline("MICROGRAVITY", t, T.b6 + 0.15, at("Sweet") - 0.1, C.GOLD) },
+  ];
+
+  // The shared wall shot used by beats 5-7: sleeping bag + Nova.
+  function bagScene(t) {
+    const g = K.g, q_ = q(), s = SC(), cx = K.cx, cy = K.cy;
+    const zip = at("Zip"), tIn = at("bag"), fixedT = at("fixed"), armsT = at("arms"), nowT = T.b5;
+    const headY = cy - 150 * q_, bagTop = cy - 40 * q_, bagBot = cy + 330 * q_, bw = 165 * q_;
+    const z = Easing.easeInOutCubic(clamp((t - zip) / 0.7));
+    // straps to the wall
+    const sp = K.pop(t, fixedT, 0.4);
+    for (const yy of [bagTop + 50 * q_, bagBot - 60 * q_]) {
+      if (sp > 0.02) { roundRect(cx - bw - 60 * q_ * sp, yy - 14 * q_, 2 * (bw + 60 * q_ * sp), 28 * q_, 12 * q_, "#7B4FC9", C.INK, 5);
+        for (const sd of [-1, 1]) { disc(cx + sd * (bw + 60 * q_ * sp), yy, 17 * q_, C.GOLD); disc(cx + sd * (bw + 60 * q_ * sp), yy, 6 * q_, C.INK); } }
+    }
+    // bag back
+    roundRect(cx - bw, bagTop, bw * 2, bagBot - bagTop, 70 * q_, "#D9772A", C.INK, 6);
+    // Nova (drifts in from the left, then settles)
+    const pIn = Easing.easeOutCubic(clamp((t - T.b4) / (tIn + 0.6 - T.b4)));
+    const b = drift(t, 6, 7);
+    const nx = lerp(cx - 330 * q_, cx, pIn), ny = headY + 145 * s + lerp(40 * q_, 0, pIn) + b.y * (1 - z * 0.8);
+    const asleep = t > T.b5 + 0.4;
+    const arms = t > armsT ? ease(0.35, 2.7, t, armsT, armsT + 1.6) + sin(t * 2.2) * 0.14 : 0.35;
+    const armsR = t > armsT ? ease(0.35, 2.5, t, armsT, armsT + 1.6) + sin(t * 2.2 + 1.4) * 0.14 : 0.35;
+    const rot = lerp(ease(-0.5, 0, t, T.b4, tIn + 0.5), 0, 1);
+    nova(nx, ny, s, rot * (1 - z), { mouth: asleep ? "smile" : t > zip ? "grin" : "smile", blink: asleep ? 1 : K.bump(t, 19.2, 0.18), armL: arms, armR: armsR, spread: 0.12 + 0.05 * sin(t * 2), look: 0.3 });
+    // front cover rises as the zip closes
+    const coverY = lerp(bagBot, cy - 20 * q_, z);
+    if (z > 0.001) {
+      g.save(); g.beginPath(); g.roundRect(cx - bw, bagTop, bw * 2, bagBot - bagTop, 70 * q_); g.clip();
+      g.fillStyle = "#FF9A3C"; g.fillRect(cx - bw, coverY, bw * 2, bagBot - coverY + 4);
+      g.strokeStyle = withAlpha("#B35A12", 0.6); g.lineWidth = 6 * q_;
+      for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(cx - bw, coverY + (bagBot - coverY) * i / 4); g.lineTo(cx + bw, coverY + (bagBot - coverY) * i / 4); g.stroke(); }
+      g.restore();
+      g.strokeStyle = C.INK; g.lineWidth = 6; g.beginPath(); g.roundRect(cx - bw, bagTop, bw * 2, bagBot - bagTop, 70 * q_); g.stroke();
+      // zipper line + pull tab
+      g.strokeStyle = "#FFE9A8"; g.lineWidth = 8 * q_; g.setLineDash([10 * q_, 8 * q_]);
+      g.beginPath(); g.moveTo(cx, bagBot - 10 * q_); g.lineTo(cx, coverY); g.stroke(); g.setLineDash([]);
+      roundRect(cx - 16 * q_, coverY - 38 * q_, 32 * q_, 52 * q_, 12 * q_, C.GOLD, C.INK, 5);
+      // arms drawn again on top of the cover so they rest/float outside the bag
+      if (z > 0.6) {
+        for (const [sd, a] of [[-1, arms], [1, armsR]]) {
+          const x0 = cx + sd * 66 * s / 1.0 * 0.74, y0 = ny - 145 * s + 96 * s;
+          const x1 = x0 + sd * sin(a) * 105 * s, y1 = y0 + cos(a) * 105 * s;
+          g.save(); g.lineCap = "round"; g.strokeStyle = C.INK; g.lineWidth = 42 * s + 12; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+          g.strokeStyle = "#F4F7FF"; g.lineWidth = 42 * s; g.stroke(); g.restore();
+          disc(x1, y1, 25 * s, C.ORANGE);
+        }
+        // redraw the head so it sits on top of the arms
+        nova(nx, ny, s, 0, { mouth: "smile", blink: 1, bodyOn: false });
+      }
+    }
+    if (asleep) zzz(cx + 150 * q_, headY - 120 * q_, q_, t, T.b5 + 0.6);
+    if (t > armsT + 1.2 && t < at("Bonus")) { const p = K.pop(t, at("like"), 0.5); jelly(cx + (K.P ? 290 : 380) * q_, cy - 230 * q_ + sin(t * 1.4) * 14 * q_, 0.9 * q_ * p, t); }
+  }
+
+  K.run(st, SCENES);
+</script></body></html>

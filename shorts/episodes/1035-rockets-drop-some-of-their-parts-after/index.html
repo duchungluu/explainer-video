@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do rockets drop some of their parts after launch? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    ran: at("ran"), meet: at("meet"), empty: at("empty"), carrying: at("carrying"), clunk: at("clunk"),
+    now: at("now"), less: at("less"), falls: at("falls"), each: at("each"), stage: at("stage"),
+    stages: at("stages"), light: at("light"), lighter: at("lighter"), zooms: at("zooms"), heavy: at("heavy"),
+    wastes: at("wastes"), speed: at("speed", 2), fuel2: at("fuel", 2),
+  };
+  const st = K.createEpisode({
+    id: "1035-rockets-drop-some-of-their-parts-after", title: "Why do rockets drop some of their parts after launch?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.4, "pop"], [T.ran, "sub_drop"],
+      [T.meet, "whoosh"], [T.meet + 0.15, "pop"],
+      [T.empty - 0.3, "whoosh"], [T.heavy, "pop"],
+      [T.carrying, "whoosh"], [T.wastes, "pop"],
+      [T.clunk - 0.2, "riser"], [T.clunk, "stamp"],
+      [T.now, "whoosh"], [T.lighter, "chime"],
+      [T.less, "whoosh"], [T.speed, "pop"],
+      [T.falls - 0.1, "whoosh"], [T.zooms, "pop"],
+      [T.each, "whoosh"], [T.stage, "pop"], [T.stages, "pop"],
+      [T.light - 0.05, "whoosh"], [T.light + 0.9, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.1 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blink = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const rng = K.createRng("rocky-1035");
+  const LINES = Array.from({ length: 22 }, () => [rng(), rng(), rng()]);
+  const BITS = Array.from({ length: 9 }, () => [rng(), rng(), rng()]);
+
+  // ── Local props ───────────────────────────────────────────────────────────
+  function flame(x, y, s, len, t) {
+    if (len <= 0.02) return;
+    const g = K.g, f = 1 + 0.12 * sin(t * 40) , w = 78 * s;
+    for (const [col, k] of [["#FF5770", 1], ["#FFB13C", 0.72], ["#FFF6C8", 0.42]]) {
+      g.beginPath();
+      g.moveTo(x - w * k, y);
+      g.quadraticCurveTo(x - w * k * 0.9, y + 130 * s * len * k * f, x, y + 230 * s * len * k * f);
+      g.quadraticCurveTo(x + w * k * 0.9, y + 130 * s * len * k * f, x + w * k, y);
+      g.closePath();
+      g.fillStyle = col;
+      g.fill();
+    }
+  }
+  function booster(x, y, s, alpha = 1) {
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.scale(s, s);
+    // fins
+    for (const sd of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(sd * 100, 300); g.lineTo(sd * 175, 390); g.lineTo(sd * 175, 450); g.lineTo(sd * 100, 420);
+      g.closePath();
+      g.fillStyle = K.C.CORAL; g.fill(); g.lineWidth = 8; g.strokeStyle = "#8B2A44"; g.stroke();
+    }
+    // nozzle
+    g.beginPath();
+    g.moveTo(-60, 440); g.lineTo(-85, 490); g.lineTo(85, 490); g.lineTo(60, 440); g.closePath();
+    g.fillStyle = "#8C8FA8"; g.fill(); g.lineWidth = 8; g.strokeStyle = "#4A4C66"; g.stroke();
+    // tank
+    K.roundRect(-105, 100, 210, 345, 26, "#F4F7FF", "#6F8FBF", 9);
+    g.fillStyle = K.C.ORANGE; g.fillRect(-105, 190, 210, 36);
+    g.fillStyle = K.C.ORANGE; g.fillRect(-105, 340, 210, 36);
+    g.strokeStyle = "#6F8FBF"; g.lineWidth = 9; g.strokeRect(-105, 100, 210, 345);
+    K.disc(-60, 150, 14, "rgba(255,255,255,0.8)");
+    g.restore();
+  }
+  // Rocky: capsule with a face. o.mouth, o.blink, o.look
+  function rocky(x, y, s, o = {}) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    for (const sd of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(sd * 100, 20); g.lineTo(sd * 170, 120); g.lineTo(sd * 100, 112); g.closePath();
+      g.fillStyle = K.C.CORAL; g.fill(); g.lineWidth = 8; g.strokeStyle = "#8B2A44"; g.stroke();
+    }
+    const path = () => {
+      g.beginPath();
+      g.moveTo(0, -215);
+      g.bezierCurveTo(70, -170, 105, -80, 105, 20);
+      g.lineTo(105, 90); g.quadraticCurveTo(105, 112, 83, 112);
+      g.lineTo(-83, 112); g.quadraticCurveTo(-105, 112, -105, 90);
+      g.lineTo(-105, 20);
+      g.bezierCurveTo(-105, -80, -70, -170, 0, -215);
+      g.closePath();
+    };
+    path(); g.fillStyle = "#F4F7FF"; g.fill();
+    g.save(); path(); g.clip();
+    g.fillStyle = K.C.CORAL; g.fillRect(-120, -230, 240, 110);
+    g.restore();
+    path(); g.lineWidth = 9; g.strokeStyle = "#6F8FBF"; g.stroke();
+    K.face(0, -30, 0.62, { mouth: o.mouth || "smile", blink: o.blink || 0, look: o.look || 0, lookY: o.lookY || 0 });
+    g.restore();
+  }
+  // Streaks that rush past = speed.
+  function speedLines(t, k, dir = 1) {
+    if (k <= 0.02) return;
+    const g = K.g;
+    g.save();
+    g.lineCap = "round";
+    for (const [a, b, c] of LINES) {
+      const x = a * K.W;
+      if (Math.abs(x - K.cx) < L(150)) continue;
+      const len = L(70 + 160 * c) * k;
+      const y = (((b + t * (0.9 + c)) % 1.3) - 0.15) * K.H * (dir > 0 ? 1 : 1);
+      g.strokeStyle = `rgba(255,255,255,${0.5 * k})`;
+      g.lineWidth = L(6 + 5 * c);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - len); g.stroke();
+    }
+    g.restore();
+  }
+  function sweat(x, y, t, k = 1) {
+    const g = K.g;
+    for (let i = 0; i < 2; i++) {
+      const p = ((t * 1.4 + i * 0.5) % 1);
+      const dx = (i ? 1 : -1) * L(120), yy = y + p * L(40);
+      g.save(); g.globalAlpha *= k * (1 - p);
+      g.beginPath();
+      g.moveTo(x + dx, yy - L(24)); g.quadraticCurveTo(x + dx + L(14), yy, x + dx, yy + L(8)); g.quadraticCurveTo(x + dx - L(14), yy, x + dx, yy - L(24));
+      g.fillStyle = "#7FD0FF"; g.fill();
+      g.restore();
+    }
+  }
+
+  // ── Whole-rocket state over time ──────────────────────────────────────────
+  const detach = (t) => max(0, t - T.clunk - 0.35);
+  const RY = (t) => -110 + 8 * sin(t * 2.2);                       // Rocky's centre (unit y)
+  function fullRocket(t, mouth, opts = {}) {
+    const ry = RY(t) + (opts.dy || 0), rx = opts.dx || 0, s = opts.s || 1;
+    const d = detach(t);
+    const bx = X(rx), by = Y(ry + 330 * 0) ;
+    // Booster lit until it runs out of fuel
+    const lit = t < T.ran ? 1 : t < T.ran + 0.9 ? max(0, 1 - (t - T.ran) / 0.9) * (0.6 + 0.4 * sin(t * 30)) : 0;
+    if (d <= 0) {
+      flame(bx, by + L(490 * s), L(1) * s, lit, t);
+      booster(bx, by, L(1) * s);
+    } else {
+      const fall = 230 * d * d, rot = 0.9 * d * d * (rx >= 0 ? 1 : -1);
+      const g = K.g;
+      g.save();
+      g.translate(bx, by + L(fall) + L(60 * d));
+      g.rotate(rot);
+      g.translate(0, L(275 * s));
+      g.translate(0, -L(275 * s));
+      booster(0, 0, L(1) * s);
+      g.restore();
+    }
+    const own = opts.flame ?? (t > T.now - 0.4 ? ease(t, T.now - 0.4, 0.8) : 0);
+    if (own > 0) flame(bx, by + L(112 * s), L(0.9) * s, own * (opts.flameK ?? 1), t);
+    rocky(bx, by, L(1) * s, { mouth, blink: blink(t, 0.6) });
+  }
+  function ringBurst(x, y, t, t0, R) {
+    const k = (t - t0) / 0.55;
+    if (k < 0 || k > 1) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= 1 - k;
+    g.strokeStyle = "#FFF6C8"; g.lineWidth = L(14) * (1 - k);
+    g.beginPath(); g.arc(x, y, R * (0.3 + k), 0, PI * 2); g.stroke();
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * PI * 2 + 0.3;
+      K.sparkle(x + cos(a) * R * (0.5 + k), y + sin(a) * R * (0.5 + k), L(16) * (1 - k * 0.5));
+    }
+    g.restore();
+  }
+
+  const sky = (t) => K.skyBackground(t, { ground: 2 });
+  const space = K.spaceBackground;
+  const RIDE = (t) => {
+    // sky rocket cruising: speed lines (clouds drift in bg)
+  };
+
+  const SCENES = [
+    // 0 hook: rocket flying, tank runs dry
+    { start: 0, end: T.meet, bg: sky,
+      draw: (t) => {
+        const m = t < T.ran - 0.2 ? "grin" : "wow";
+        speedLines(t, t < T.ran ? 0.9 : max(0, 0.9 - (t - T.ran) * 0.9));
+        fullRocket(t, m);
+        if (t > T.ran + 0.1) sweat(X(0), Y(RY(t) - 60), t, K.smoothstep(T.ran + 0.1, T.ran + 0.6, t));
+      },
+      ui: (t) => K.headline("OUT OF FUEL!", t, T.ran - 0.1, T.meet - 0.1, K.C.GOLD) },
+    // 1 meet Rocky
+    { start: T.meet, end: T.empty - 0.2, bg: sky, cut: false,
+      draw: (t) => {
+        const w = K.bump(t, T.meet, 1.2);
+        fullRocket(t, "smile", { dy: -4 * w });
+      },
+      ui: (t) => K.label("ROCKY", X(0), Y(RY(t) - 290), t, T.meet + 0.1, T.empty - 0.5, { size: K.P ? 110 : 90, color: K.C.GOLD }) },
+    // 2 empty but heavy
+    { start: T.empty - 0.2, end: T.carrying - 0.1, bg: sky,
+      draw: (t) => {
+        fullRocket(t, t > T.heavy - 0.1 ? "worry" : "flat");
+        const a = K.pop(t, T.heavy - 0.1, 0.4);
+        const wob = 1 + 0.05 * sin(t * 6);
+        K.arrow(X(230), Y(260), X(230), Y(260) + L(150) * a * wob, L(26), K.C.CORAL, K.clamp(a));
+        sweat(X(0), Y(RY(t) - 60), t);
+      },
+      ui: (t) => {
+        K.headline("EMPTY, BUT HEAVY", t, T.empty - 0.1, T.carrying - 0.2, K.C.GOLD);
+        K.label("EMPTY", X(0), Y(RY(t) + 270), t, T.empty + 0.1, T.carrying - 0.3, { size: K.P ? 78 : 64, color: K.C.CYAN });
+      } },
+    // 3 carrying extra weight wastes energy
+    { start: T.carrying - 0.1, end: T.clunk - 0.4, bg: sky, cut: false,
+      draw: (t) => {
+        fullRocket(t, "worry");
+        // energy sparks leak away while carrying the load
+        const g = K.g;
+        for (const [a, b, c] of BITS) {
+          const p = ((t * 0.5 + a) % 1);
+          const px = X(-300 + a * 100 - p * 120), py = Y(RY(t) + 120 + b * 200 - p * 260);
+          g.save(); g.globalAlpha *= (1 - p) * K.smoothstep(T.wastes - 0.3, T.wastes + 0.4, t);
+          K.sparkle(px, py, L(18 + 14 * c), "#FFD349");
+          g.restore();
+        }
+        K.arrow(X(230), Y(260), X(230), Y(260) + L(150), L(26), K.C.CORAL);
+        sweat(X(0), Y(RY(t) - 60), t);
+      },
+      ui: (t) => K.headline("EXTRA WEIGHT", t, T.carrying - 0.05, T.clunk - 0.45, K.C.GOLD) },
+    // 4 clunk: tank lets go
+    { start: T.clunk - 0.4, end: T.now - 0.05, bg: sky,
+      draw: (t) => {
+        const d = detach(t);
+        fullRocket(t, d > 0 ? "grin" : "wow", { dy: -10 * K.bump(t, T.clunk, 0.6) });
+        ringBurst(X(0), Y(RY(t) + 112), t, T.clunk, L(190));
+      },
+      ui: (t) => K.headline("CLUNK!", t, T.clunk - 0.1, T.now - 0.1, K.C.CORAL) },
+    // 5 lighter, faster
+    { start: T.now - 0.05, end: T.less - 0.1, bg: space,
+      draw: (t) => {
+        speedLines(t, ease(t, T.now, 1.5));
+        fullRocket(t, "grin", { flameK: 1 });
+        K.arrow(X(250), Y(240), X(250), Y(60), L(26), K.C.CYAN, K.pop(t, T.lighter + 0.2, 0.4));
+      },
+      ui: (t) => K.headline("LIGHTER = FASTER", t, T.lighter - 0.2, T.less - 0.15, K.C.GOLD) },
+    // 6 before / after comparison
+    { start: T.less - 0.1, end: T.falls - 0.2, bg: space,
+      draw: (t) => {
+        const p = K.pop(t, T.less + 0.1, 0.5);
+        const sc = K.P ? 0.62 : 0.55;
+        const lx = K.P ? -230 : -300, rx = K.P ? 230 : 300;
+        // heavy rocket: with tank, short arrow, slow
+        booster(X(lx), Y(-40 + 10 * sin(t * 2)), L(sc) * p);
+        flame(X(lx), Y(-40 + 10 * sin(t * 2)) + L(490 * sc), L(sc), 0, t);
+        rocky(X(lx), Y(-40 + 10 * sin(t * 2)), L(sc) * p, { mouth: "worry", blink: blink(t) });
+        K.arrow(X(lx), Y(-200), X(lx), Y(-200) - L(45), L(18), K.C.CORAL, K.clamp(p));
+        // light rocket: no tank, long arrow, fast
+        const y2 = Y(-40 + 6 * sin(t * 3 + 1));
+        flame(X(rx), y2 + L(112 * sc), L(sc * 0.9), 1, t);
+        rocky(X(rx), y2, L(sc) * p, { mouth: "grin", blink: blink(t, 1) });
+        K.arrow(X(rx), Y(-200), X(rx), Y(-200) - L(150), L(18), K.C.CYAN, K.clamp(p));
+      },
+      ui: (t) => {
+        K.headline("LESS WEIGHT, MORE SPEED", t, T.less, T.falls - 0.25, K.C.GOLD, K.P ? 62 : 70);
+        const lx = K.P ? -230 : -300, rx = K.P ? 230 : 300;
+        K.label("SLOWER", X(lx), Y(370), t, T.less + 0.5, T.falls - 0.3, { size: K.P ? 64 : 54, color: K.C.CORAL });
+        K.label("FASTER", X(rx), Y(370), t, T.speed - 0.1, T.falls - 0.3, { size: K.P ? 64 : 54, color: K.C.CYAN });
+      } },
+    // 7 tank falls away, Rocky zooms on
+    { start: T.falls - 0.2, end: T.each - 0.1, bg: space,
+      draw: (t) => {
+        const z = ease(t, T.falls, 1.2);
+        speedLines(t, 0.5 + 0.5 * z);
+        // old tank drifting down and away behind Rocky
+        const d = t - (T.falls - 0.2);
+        booster(X(-170 - 30 * d), Y(150 + 140 * d * d), L(0.42), K.clamp(1 - d / 2.2));
+        fullRocket(t, t > T.zooms - 0.1 ? "grin" : "smile", { dy: -60 * z, flameK: 1.1 });
+      },
+      ui: (t) => K.headline("ZOOM!", t, T.zooms - 0.15, T.each - 0.15, K.C.CYAN) },
+    // 8 stages
+    { start: T.each - 0.1, end: T.light - 0.1, bg: space,
+      draw: (t) => {
+        const gap = L(26) * ease(t, T.each + 0.4, 0.8);
+        const s = K.P ? 0.74 : 0.8;
+        const bx = X(0), by = Y(-120);
+        booster(bx, by + gap * 2 + L(8) * sin(t * 2.5), L(s) * K.pop(t, T.each, 0.5));
+        rocky(bx, by, L(s), { mouth: "grin", blink: blink(t, 0.3) });
+        K.arrow(X(-260), Y(60), X(-260), Y(60) + L(1), L(1), "#fff", 0);
+      },
+      ui: (t) => {
+        K.headline("ROCKETS HAVE STAGES", t, T.each + 0.1, T.light - 0.2, K.C.GOLD, K.P ? 78 : 70);
+        const s = K.P ? 0.74 : 0.8;
+        K.label("STAGE 2", X(K.P ? 225 : 300), Y(-120 - 20), t, T.stage, T.light - 0.2, { size: K.P ? 66 : 56, color: K.C.CYAN });
+        K.label("STAGE 1", X(K.P ? 225 : 300), Y(-120 + 300 * s), t, T.stages, T.light - 0.2, { size: K.P ? 66 : 56, color: K.C.ORANGE });
+      } },
+    // 9 takeaway
+    { start: T.light - 0.1, end: T.end, bg: space,
+      draw: (t) => {
+        speedLines(t, 0.9);
+        const b = K.bump(t, T.light, 0.5);
+        const g = K.g;
+        flame(X(0), Y(-110 + 112), L(0.9), 1.1, t);
+        rocky(X(0), Y(-110 - 10 * b), L(1.0), { mouth: "grin", blink: blink(t, 0.2) });
+        K.sparkle(X(190), Y(-300), L(26)); K.sparkle(X(-210), Y(-60), L(20));
+      },
+      ui: (t) => K.headline("LIGHT AND FAST!", t, T.light - 0.05, T.end, K.C.GOLD) },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

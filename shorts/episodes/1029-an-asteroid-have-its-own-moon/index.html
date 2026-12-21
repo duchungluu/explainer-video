@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Could an asteroid have its own moon? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    meet: 0, moon: at("moon"), dim: at("Dimorphos"), yes: at("yes"),
+    gravity: at("gravity"), tugs: at("tugs"), loop: at("loop"),
+    astro: at("astronomers"), many: at("many"), pairs: at("pairs"),
+    first: at("first"), galileo: at("galileo"), ida: at("ida"),
+    in2: at("in", 2), dart: at("dart"), bumped: at("bumped"), test: at("test"),
+    thirty: at("thirtytwo"), shorter: at("shorter"),
+    sci: at("scientists"), binary: at("binary"), even: at("even"),
+  };
+  T.hit = T.bumped + 0.55;
+  const st = K.createEpisode({
+    id: "1029-an-asteroid-have-its-own-moon", title: "Could an asteroid have its own moon?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.4, "pop"], [T.dim, "pop"],
+      [T.yes, "whoosh"], [T.yes + 0.8, "chime"],
+      [T.gravity, "whoosh"], [T.tugs, "pop"],
+      [T.astro, "whoosh"], [T.many, "pop"], [T.many + 0.5, "pop"], [T.pairs, "pop"],
+      [T.first, "whoosh"], [T.galileo + 1.0, "shutter"], [T.ida, "pop"],
+      [T.in2, "whoosh"], [T.dart, "riser"], [T.hit, "stamp"], [T.thirty, "chime"],
+      [T.sci, "whoosh"], [T.binary, "pop"], [T.even, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const rng = K.createRng("asteroid-moon-1029");
+  const FIELD = Array.from({ length: 6 }, () => [rng(), rng(), rng()]);
+
+  // ── Local props ───────────────────────────────────────────────────────────
+  function rock(x, y, R, t, o = {}) {
+    const { mouth = "smile", seed = 3, face = true, off = 0, alpha = 1, look = 0 } = o;
+    K.body(x, y, R, { rock: 1, lump: 0.1, seed, faceOn: face, alpha, faceOpts: { mouth, blink: blinkAt(t, off), look } });
+  }
+  // Orbit ring in a tilted look.
+  function ring(cx0, cy0, rx, ry, alpha = 0.7, color = "#FFFFFF", w = 5) {
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.strokeStyle = color;
+    g.lineWidth = w * K.u;
+    g.setLineDash([L(16), L(14)]);
+    g.beginPath();
+    g.ellipse(cx0, cy0, rx, ry, 0, 0, K.TAU);
+    g.stroke();
+    g.restore();
+  }
+  // A big rock with a small moon on a tilted loop. Draws moon behind/in front correctly.
+  function pair(cx0, cy0, R, r, rx, ry, ang, t, o = {}) {
+    const { k = 1, mouthBig = "smile", mouthSmall = "grin", ringA = 0.6, seed = 3, faceBig = true, faceSmall = true, moonScale = 1 } = o;
+    if (k <= 0.01) return [cx0, cy0];
+    ring(cx0, cy0, rx * k, ry * k, ringA);
+    const mx = cx0 + cos(ang) * rx * k, my = cy0 + sin(ang) * ry * k;
+    const front = sin(ang) > 0;
+    const sc = 1 + 0.12 * sin(ang);
+    if (!front) rock(mx, my, r * k * sc * moonScale, t, { mouth: mouthSmall, seed: 7, face: faceSmall, off: 1.1 });
+    rock(cx0, cy0, R * k, t, { mouth: mouthBig, seed, face: faceBig });
+    if (front) rock(mx, my, r * k * sc * moonScale, t, { mouth: mouthSmall, seed: 7, face: faceSmall, off: 1.1 });
+    return [mx, my];
+  }
+  // Probe with solar panels (Galileo / DART share a look).
+  function probe(x, y, s, rot, o = {}) {
+    const { dish = false, flame = 0 } = o;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    if (flame > 0.01) {
+      K.ellipse(-62 * s, 0, 46 * s * flame, 14 * s, "#FFB13C");
+      K.ellipse(-52 * s, 0, 26 * s * flame, 8 * s, "#FFF6C8");
+    }
+    for (const sd of [-1, 1]) {
+      K.roundRect(-18 * s, sd * 30 * s + (sd < 0 ? -78 * s : 0), 36 * s, 78 * s, 6 * s, "#3E7BD8", K.C.INK, 5 * s);
+      K.roundRect(-4 * s, sd * 30 * s + (sd < 0 ? -78 * s : 0), 8 * s, 78 * s, 3 * s, "#9CC3FF");
+    }
+    K.roundRect(-40 * s, -26 * s, 80 * s, 52 * s, 12 * s, "#E8EEF8", K.C.INK, 6 * s);
+    K.roundRect(-40 * s, -8 * s, 80 * s, 16 * s, 4 * s, "#FFD349");
+    if (dish) {
+      g.fillStyle = "#C9D3E8";
+      g.strokeStyle = K.C.INK;
+      g.lineWidth = 5 * s;
+      g.beginPath();
+      g.moveTo(40 * s, -4 * s); g.lineTo(78 * s, -34 * s); g.lineTo(78 * s, 34 * s); g.lineTo(40 * s, 4 * s);
+      g.closePath(); g.fill(); g.stroke();
+    }
+    K.disc(-6 * s, 0, 9 * s, K.C.INK);
+    g.restore();
+  }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const ANG = (t) => 0.5 + t * 1.15;
+  const CY = () => Y(10);
+  const SCENES = [
+    // 1 · Meet Didymos and its tiny moon
+    {
+      start: 0, end: T.yes,
+      draw: (t) => {
+        const k = K.pop(t, 0.1, 0.6);
+        const a = ANG(t);
+        const wave = K.bump(t, T.moon, 0.6);
+        pair(X(0), CY(), L(175), L(66), L(330), L(120), a, t, { k, mouthBig: "grin", mouthSmall: t > T.dim ? "grin" : "smile" });
+        K.burst(X(0), CY(), t, 0.3, L(230));
+        if (wave > 0.01) K.sparkle(X(0) + cos(a) * L(330), CY() + sin(a) * L(120) - L(95), L(30) * wave, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("MEET DIDYMOS!", t, 0.3, T.moon);
+        K.headline("AND DIMORPHOS!", t, T.moon + 0.1, T.yes);
+        K.label("Didymos", K.cx, Y(-190), t, 0.9, T.moon, { size: K.P ? 62 : 54 });
+        K.label("Dimorphos (moon)", K.cx, Y(-190), t, T.dim + 0.1, T.yes, { size: K.P ? 56 : 50, color: K.C.CYAN });
+      },
+    },
+    // 2 · Yes, an asteroid can have a moon
+    {
+      start: T.yes, end: T.gravity,
+      draw: (t) => {
+        const a = ANG(t);
+        const [mx, my] = pair(X(0), CY(), L(175), L(66), L(330), L(120), a, t, { mouthBig: "grin", mouthSmall: "grin" });
+        K.glow(X(0), CY(), L(420), K.C.GOLD, 0.14 * K.bump(t, T.yes + 0.5, 1.2));
+        K.burst(mx, my, t, T.yes + 0.8, L(110), K.C.GOLD);
+      },
+      ui: (t) => {
+        K.headline("YES! A MOON!", t, T.yes + 0.1, T.gravity);
+        K.label("asteroid + moon", K.cx, Y(-190), t, T.yes + 1.2, T.gravity, { size: K.P ? 60 : 52, color: K.C.CYAN });
+      },
+    },
+    // 3 · Gravity pulls the small rock into a loop
+    {
+      start: T.gravity, end: T.astro, cut: false,
+      draw: (t) => {
+        const a = ANG(t);
+        const bx = X(0), by = CY();
+        const mx = bx + cos(a) * L(330), my = by + sin(a) * L(120);
+        const pullOn = K.fadeWindow(t, T.gravity + 0.3, T.tugs + 1.6, 0.4);
+        const pairAlpha = t > T.loop - 0.2 ? 1 : 0.4;
+        pair(bx, by, L(175), L(66), L(330), L(120), a, t, { mouthBig: "grin", mouthSmall: "smile", ringA: t > T.loop - 0.3 ? 0.95 : 0.4 });
+        if (pullOn > 0.01) {
+          // gravity arrows from the moon toward the big rock + pulsing rings of pull
+          const dx = bx - mx, dy = by - my, d = Math.hypot(dx, dy) || 1;
+          const clear = K.smoothstep(L(260), L(310), d);
+          const sx = mx + dx / d * L(75), sy = my + dy / d * L(45);
+          const ex = mx + dx / d * L(150), ey = my + dy / d * L(90);
+          K.arrow(sx, sy, ex, ey, L(26), K.C.CYAN, pullOn * clear);
+          for (let i = 0; i < 3; i++) {
+            const ph = ((t * 0.9) + i / 3) % 1;
+            const g = K.g;
+            g.save();
+            g.globalAlpha *= pullOn * (1 - ph) * 0.7;
+            g.strokeStyle = K.C.CYAN;
+            g.lineWidth = L(5);
+            g.beginPath();
+            g.arc(bx, by, L(190 + ph * 120), 0, K.TAU);
+            g.stroke();
+            g.restore();
+          }
+        }
+        if (t > T.loop - 0.2) K.sparkle(mx, my - L(80), L(26) * K.bump(t, T.loop, 0.8), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("GRAVITY!", t, T.gravity + 0.1, T.tugs + 1.2);
+        K.headline("A LOOP!", t, T.loop - 0.1, T.astro);
+        K.label("pull", X(-150), Y(-30), t, T.tugs, T.tugs + 1.8, { size: K.P ? 56 : 48, color: K.C.CYAN });
+      },
+    },
+    // 4 · Many pairs found
+    {
+      start: T.astro, end: T.first,
+      draw: (t) => {
+        const specs = [
+          [-250, -170, 90, 34, 140, 55, 0.0, 4], [250, -130, 80, 30, 130, 50, 1.7, 5],
+          [-230, 190, 78, 28, 125, 48, 3.1, 6], [250, 210, 92, 34, 140, 52, 4.4, 9],
+          [0, 20, 110, 42, 190, 70, 0.9, 3],
+        ];
+        specs.forEach(([dx, dy, R, r, rx, ry, ph, sd], i) => {
+          const k = K.pop(t, T.astro + 0.15 + i * 0.32, 0.5);
+          const a = ph + t * (1.0 + 0.17 * i);
+          pair(X(dx), Y(dy), L(R), L(r), L(rx), L(ry), a, t,
+            { k, mouthBig: "smile", mouthSmall: "grin", seed: sd, faceBig: R >= 90 || i === 4, faceSmall: false, ringA: 0.5 });
+          K.burst(X(dx), Y(dy), t, T.astro + 0.15 + i * 0.32, L(R + 40), "#FFF6C8");
+        });
+      },
+      ui: (t) => K.headline("MANY PAIRS!", t, T.many - 0.1, T.first),
+    },
+    // 5 · Galileo spots the first one, at Ida
+    {
+      start: T.first, end: T.in2,
+      draw: (t) => {
+        const g = K.g;
+        const bx = X(60), by = Y(30);
+        // Ida: a long potato-shaped rock
+        g.save();
+        g.translate(bx, by);
+        g.scale(1.5, 0.82);
+        K.body(0, 0, L(165), { rock: 1, lump: 0.13, seed: 5 });
+        g.restore();
+        K.face(bx, by + L(10), L(165) * 0.85 / 200 * 1.0, { mouth: t < T.ida ? "smile" : "grin", blink: blinkAt(t, 0.7) });
+        // Dactyl, the tiny moon
+        const a = 2.2 + t * 1.3;
+        const mx = bx + cos(a) * L(300), my = by + sin(a) * L(120) - L(10);
+        ring(bx, by, L(300), L(120), 0.45);
+        K.body(mx, my, L(42), { rock: 1, lump: 0.1, seed: 8, faceOn: false });
+        K.sparkle(mx + L(50), my - L(50), L(18) * K.bump(t, T.first + 0.6, 0.8), "#FFF6C8");
+        // Galileo glides in from the left, and snaps a photo
+        const q = ease(t, T.first, 2.6);
+        const px = K.lerp(X(-520), X(-230), q), py = K.lerp(Y(-170), Y(-90), q) + sin(t * 2) * L(6);
+        probe(px, py, L(1.1), 0.25, { dish: true });
+        const flash = K.bump(t, T.galileo + 1.0, 0.5);
+        if (flash > 0.01) K.glow(px + L(70), py + L(20), L(170), "#FFFFFF", 0.8 * flash);
+      },
+      ui: (t) => {
+        K.headline("THE FIRST MOON!", t, T.first + 0.1, T.galileo + 1.2);
+        K.headline("1993", t, T.galileo + 1.2, T.in2, K.C.CYAN);
+        K.label("Galileo", X(-300), Y(-260), t, T.galileo, T.in2, { size: K.P ? 54 : 46, color: K.C.GOLD });
+        K.label("Ida", X(60), Y(190), t, T.ida, T.in2, { size: K.P ? 56 : 48 });
+        K.label("Dactyl", X(60), Y(250), t, T.ida + 0.6, T.in2, { size: K.P ? 50 : 44, color: K.C.CYAN });
+      },
+    },
+    // 6 · DART bumps Dimorphos
+    {
+      start: T.in2, end: T.sci,
+      draw: (t) => {
+        const bx = X(-20), by = CY();
+        const shrink = ease(t, T.thirty - 0.2, 1.6);
+        const rx = L(K.lerp(330, 270, shrink)), ry = L(K.lerp(120, 98, shrink));
+        // Moon angle speeds up slightly once the loop is shorter.
+        const A0 = 0.35 - 1.15 * T.hit;
+        const a = A0 + t * 1.15 + shrink * 0.6 * (t - T.thirty);
+        const hitA = T.hit;
+        const mx = bx + cos(a) * rx, my = by + sin(a) * ry;
+        const hurt = K.bump(t, hitA, 0.5);
+        const mouthSmall = t < T.dart + 0.2 ? "smile" : t < hitA ? "wow" : t < hitA + 0.6 ? "wow" : "grin";
+        // old loop ghost
+        if (t > T.hit) ring(bx, by, L(330), L(120), 0.28 * (1 - 0.5 * shrink), "#FFD349", 4);
+        pair(bx, by, L(160), L(62), rx, ry, a, t, { mouthBig: t < hitA ? "smile" : "grin", mouthSmall, ringA: 0.75 });
+        // DART arrives from the right, aimed at the moon's position at impact time
+        if (t < hitA + 0.05) {
+          const q = K.Easing.easeInCubic(K.clamp((t - T.dart) / (hitA - T.dart)));
+          const ha = 0.35;
+          const tx = bx + cos(ha) * L(330), ty = by + sin(ha) * L(120);
+          const sx = X(400), sy = Y(-300);
+          const px = K.lerp(sx, tx + L(40), q), py = K.lerp(sy, ty - L(20), q);
+          const ang = Math.atan2(ty - sy, tx - sx) + PI;
+          if (t > T.dart - 0.1) probe(px, py, L(1.0) * (1 - 0.35 * q), ang, { flame: 1 });
+        }
+        if (t > hitA - 0.05) {
+          const ha = 0.35;
+          K.burst(bx + cos(ha) * L(330), by + sin(ha) * L(120), t, hitA, L(110), "#FFFFFF");
+          K.burst(mx, my, t, hitA + 0.1, L(90), K.C.GOLD);
+        }
+        if (hurt > 0.01) K.glow(mx, my, L(150), "#FFFFFF", 0.5 * hurt);
+      },
+      ui: (t) => {
+        K.headline("NASA'S DART!", t, T.dart - 0.2, T.hit);
+        K.headline("BUMP!", t, T.hit + 0.1, T.hit + 1.3, K.C.CORAL);
+        K.headline("A PRACTICE TEST", t, at("safe"), T.thirty - 0.1, K.C.CYAN);
+        K.headline("32 MINUTES SHORTER", t, T.thirty, T.sci, K.C.GOLD, K.P ? 76 : 68);
+      },
+    },
+    // 7 · Binary asteroids, takeaway
+    {
+      start: T.sci, end: T.end,
+      draw: (t) => {
+        const a = 1 + t * 1.15;
+        const k = K.pop(t, T.sci + 0.1, 0.6);
+        const [mx, my] = pair(X(0), CY(), L(170), L(64), L(330), L(120), a, t, { k, mouthBig: "grin", mouthSmall: "grin" });
+        const f = K.bump(t, T.even, 1.0);
+        K.glow(X(0), CY(), L(480), K.C.GOLD, 0.16 * K.smoothstep(T.even, T.even + 0.5, t));
+        K.burst(mx, my, t, T.even + 0.2, L(110), K.C.GOLD);
+        if (f > 0.01) K.sparkle(X(0) + L(180), CY() - L(170), L(34) * f, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("BINARY ASTEROIDS", t, T.binary - 0.2, T.even, K.C.GOLD, K.P ? 80 : 72);
+        K.headline("SPACE ROCKS + MOONS!", t, T.even, T.end, K.C.CYAN, K.P ? 70 : 66);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

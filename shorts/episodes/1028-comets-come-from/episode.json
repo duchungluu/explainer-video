@@ -1,0 +1,14 @@
+{
+  "id": "1028-comets-come-from",
+  "question": "Where do comets come from?",
+  "gist": "Most comets come from the cold outer Solar System: the Kuiper Belt beyond Neptune and the far-off Oort Cloud. Gravity sometimes nudges an icy body toward the Sun, where it grows a tail.",
+  "age": "10-14",
+  "category": "space",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.48
+}

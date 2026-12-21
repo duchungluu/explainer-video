@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why don't asteroids in the asteroid belt bump into one another all the time? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    often: at("often"), space: at("space"), empty: at("empty"), meet: at("meet"), neighbors: at("rocky's"),
+    most: at("most"), cars: at("cars"), highway: at("highway"), so: at("so", 2), safely: at("safely"),
+    add: at("add"), three: at("three"), moon: at("moon"), crashes: at("crashes"), happen: at("happen"),
+    long: at("long"), mostly: at("mostly", 2), peaceful: at("peaceful"),
+  };
+
+  const st = K.createEpisode({
+    id: "1031-asteroids-in-the-asteroid-belt-bump-into", title: "Why don't asteroids in the asteroid belt bump into one another all the time?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.3, "pop"], [T.often, "marker"], [T.often + 1.0, "pop"],
+      [T.space, "whoosh"], [T.empty, "chime"],
+      [T.meet, "whoosh"], [T.meet + 0.4, "pop"], [T.neighbors, "pop"],
+      [T.most, "whoosh"], [T.cars, "click"], [T.highway, "pop"],
+      [T.so, "whoosh"], [T.safely, "chime"],
+      [T.add, "whoosh"], [T.three - 0.4, "riser"], [T.three, "pop"], [T.moon, "chime"],
+      [T.crashes, "whoosh"], [T.happen, "stamp"], [T.long, "click"],
+      [T.mostly, "whoosh"], [T.peaceful, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const lerp = K.lerp;
+
+  // ── Local props ───────────────────────────────────────────────────────────
+  const rng = K.createRng("belt-1031");
+  const NR = 70;
+  const RING = Array.from({ length: NR }, (_, i) => ({
+    a: (i / NR) * K.TAU + (rng() - 0.5) * 0.06, r: 0.9 + rng() * 0.2, s: 0.7 + rng() * 0.8,
+    rot: rng() * 6, v: Array.from({ length: 7 }, () => 0.75 + rng() * 0.3),
+    c: ["#9A8172", "#B09A8A", "#8A7466", "#A58E7E"][i % 4],
+  }));
+  const ROCKY_A = 2.2;
+
+  // The belt seen from above: Sun in the middle, tiny rocks circling the same way (counter-clockwise on screen).
+  function belt(t, o = {}) {
+    const { k = 1, R = L(330), w = 0.12, rockyGlow = 0, rockyFace = false, size = 1 } = o;
+    if (k <= 0.01) return;
+    K.sun(X(0), Y(0), L(46) * k, t, 1, { mouth: "smile", blink: blinkAt(t, 0.9) });
+    RING.forEach((p, i) => {
+      const a = p.a - w * t;
+      const rr = R * p.r * k;
+      const x = X(0) + cos(a) * rr, y = Y(0) + sin(a) * rr;
+      const pk = K.pop(t, 0.05 + (i % 10) * 0.03, 0.4);
+      K.rockPoly(x, y, L(7) * p.s * size * pk * k, p.v, p.rot + t * 0.4, p.c);
+    });
+    const ra = ROCKY_A - w * t, rr = R * k;
+    const rx = X(0) + cos(ra) * rr, ry = Y(0) + sin(ra) * rr;
+    if (rockyGlow > 0.01) {
+      K.glow(rx, ry, L(70) * rockyGlow, K.C.GOLD, 0.55 * rockyGlow);
+      K.rockPoly(rx, ry, L(15) * rockyGlow, RING[3].v, t, "#B8A090");
+    }
+    return { rx, ry, ra };
+  }
+
+  function rocky(x, y, R, t, mouth = "smile", o = {}) {
+    K.glow(x, y, R * 1.5, "#FFE9A8", 0.18);
+    K.body(x, y, R, { rock: 1, lump: 0.12, seed: 3, n: 5, rot: o.rot || 0, faceOn: true,
+      faceOpts: { mouth, blink: blinkAt(t, 0.5), look: o.look || 0 } });
+  }
+  const plain = (x, y, r, i, rot = 0) => K.rockPoly(x, y, r, RING[i % NR].v, rot, RING[i % NR].c);
+
+  function rocket(x, y, h, s, t) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y); g.rotate(h); g.scale(s, s);
+    // flame
+    const fl = 1 + 0.2 * sin(t * 30);
+    g.fillStyle = K.C.ORANGE; g.beginPath(); g.moveTo(-52, -12); g.lineTo(-52 - 46 * fl, 0); g.lineTo(-52, 12); g.closePath(); g.fill();
+    g.fillStyle = K.C.GOLD; g.beginPath(); g.moveTo(-52, -6); g.lineTo(-52 - 26 * fl, 0); g.lineTo(-52, 6); g.closePath(); g.fill();
+    // fins
+    g.fillStyle = K.C.CORAL; g.strokeStyle = K.C.INK; g.lineWidth = 5;
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(-40, sd * 20); g.lineTo(-62, sd * 46); g.lineTo(-14, sd * 22); g.closePath(); g.fill(); g.stroke(); }
+    // body
+    g.fillStyle = "#F4F7FF"; g.beginPath(); g.ellipse(0, 0, 62, 26, 0, 0, K.TAU); g.fill(); g.stroke();
+    g.fillStyle = K.C.CORAL; g.beginPath(); g.moveTo(34, -20); g.quadraticCurveTo(80, -4, 80, 0); g.quadraticCurveTo(80, 4, 34, 20); g.closePath(); g.fill(); g.stroke();
+    // window with face
+    g.fillStyle = "#7FDFFF"; g.beginPath(); g.arc(4, 0, 15, 0, K.TAU); g.fill(); g.stroke();
+    g.restore();
+  }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: quick guess, how far apart? About a million km
+    {
+      start: 0, end: T.space,
+      draw: (t) => {
+        const pull = ease(t, T.often - 0.2, 0.9);
+        const k = K.pop(t, 0.15, 0.5);
+        const sep = lerp(0, 300, pull);
+        const R = lerp(150, 95, pull) * k;
+        rocky(X(-sep * 0.9), Y(-10), L(R), t, t < T.often ? "wow" : "smile", { look: 0.5 * pull });
+        if (pull > 0.01) {
+          const kk = K.pop(t, T.often + 0.1, 0.5);
+          plain(X(sep * 0.9), Y(-10), L(70) * kk, 11, t * 0.3);
+          const y = Y(130), x0 = X(-sep * 0.9), x1 = X(sep * 0.9);
+          K.arrow(K.cx, y, x1 - L(30), y, L(14) * K.S, K.C.CYAN, kk);
+          K.arrow(K.cx, y, x0 + L(30), y, L(14) * K.S, K.C.CYAN, kk);
+          if (t > T.often + 1.0) K.burst(K.cx, y, t, T.often + 1.0, L(160), "#BDF8FF");
+        }
+      },
+      ui: (t) => {
+        K.headline("HOW FAR APART?", t, 0.3, T.often);
+        K.headline("SO FAR!", t, T.often, T.space, K.C.CYAN);
+        K.label("ABOUT A MILLION KM", K.cx, Y(215), t, T.often + 0.9, T.space, { size: 62 * K.S, color: K.C.GOLD });
+      },
+    },
+    // 2 · Space is enormous: the belt is mostly empty
+    {
+      start: T.space, end: T.meet,
+      draw: (t) => {
+        const k = K.pop(t, T.space, 0.6);
+        belt(t, { k, size: 1 });
+        if (t > T.empty) K.burst(X(0), Y(0), t, T.empty, L(260), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("MOSTLY EMPTY", t, T.space + 0.1, T.meet, K.C.CYAN);
+        K.label("ASTEROID BELT", K.cx, Y(L(1) ? (K.P ? 400 : 345) : 0), t, T.space + 1.2, T.meet, { size: 54 * K.S, color: "#E8D6C8" });
+        K.label("SUN", X(0), Y(78), t, T.space + 1.6, T.meet, { size: 46 * K.S, color: K.C.ORANGE });
+      },
+    },
+    // 3 · Meet Rocky: his neighbors are far away
+    {
+      start: T.meet, end: T.most,
+      draw: (t) => {
+        const k = K.pop(t, T.meet + 0.1, 0.5);
+        const sq = 0.05 * K.bump(t, T.meet + 0.4, 0.35);
+        const g = K.g; g.save(); g.translate(K.cx, Y(-20)); g.scale(1 + sq, 1 - sq); g.translate(-K.cx, -Y(-20));
+        rocky(K.cx, Y(-20), L(150) * k, t, t < T.neighbors ? "grin" : "smile", { look: t > T.neighbors ? -0.6 : 0, rot: t * 0.05 });
+        g.restore();
+        const kk = K.pop(t, T.neighbors, 0.5);
+        const far = [[-1, -1, 31], [1, -0.9, 32], [-1, 1, 33], [1, 1.1, 34]];
+        far.forEach(([sx, sy, ri], i) => {
+          const px = X(sx * (K.P ? 330 : 520)), py = Y(sy * (K.P ? 330 : 250));
+          const dr = sin(t * 0.7 + i) * L(6);
+          plain(px + dr, py, L(34) * kk, ri, t * 0.2 + i);
+          K.flowLine([[K.cx + sx * L(190), Y(-20) + sy * L(120)], [px - sx * L(50), py - sy * L(34)]], t, "#BDF8FF", 0.5 * kk, 5);
+        });
+      },
+      ui: (t) => {
+        K.headline("MEET ROCKY", t, T.meet + 0.1, T.neighbors - 0.1);
+        K.headline("NEIGHBORS: FAR!", t, T.neighbors, T.most, K.C.CYAN);
+        K.label("ROCKY", K.cx, Y(205), t, T.meet + 0.7, T.neighbors, { size: 62 * K.S, color: K.C.GOLD });
+      },
+    },
+    // 4 · Same direction, like cars on a wide highway
+    {
+      start: T.most, end: T.so,
+      draw: (t) => {
+        const k = K.pop(t, T.most, 0.5);
+        const info = belt(t, { k, rockyGlow: K.pop(t, T.most + 0.3, 0.5), size: 1.15 });
+        // direction arrows hugging the ring (counter-clockwise on screen)
+        const a1 = K.pop(t, T.cars - 0.2, 0.5);
+        for (let j = 0; j < 4; j++) {
+          const a = -0.5 - j * (K.TAU / 4) - 0.12 * t;
+          const rr = L(330) * 1.17;
+          const x = X(0) + cos(a) * rr, y = Y(0) + sin(a) * rr;
+          // tangent for decreasing angle
+          const tx = sin(a), ty = -cos(a);
+          K.arrow(x - tx * L(46), y - ty * L(46), x + tx * L(46), y + ty * L(46), L(11), K.C.CYAN, 0.9 * a1);
+        }
+      },
+      ui: (t) => {
+        K.headline("SAME DIRECTION", t, T.most + 0.1, T.cars, K.C.CYAN);
+        K.headline("LIKE A HIGHWAY", t, T.cars, T.so, K.C.GOLD);
+        K.label("SUN", X(0), Y(78), t, T.most + 0.5, T.so, { size: 46 * K.S, color: K.C.ORANGE });
+      },
+    },
+    // 5 · Spacecraft can cross safely
+    {
+      start: T.so, end: T.add,
+      draw: (t) => {
+        const kb = K.pop(t, T.so, 0.4);
+        belt(t, { k: kb, size: 1 });
+        const p = ease(t, T.so + 0.3, (T.safely - T.so) + 0.5);
+        const x0 = X(-(K.P ? 470 : 520)), x1 = X(K.P ? 470 : 520), yy = Y(-150);
+        const rx = lerp(x0, x1, p);
+        const path = [[x0, yy], [x1, yy]];
+        K.flowLine(path, t, "#BDF8FF", 0.5, 5);
+        rocket(rx, yy + sin(t * 3) * L(4), 0, L(0.95), t);
+        if (t > T.safely) { K.burst(x1 - L(40), yy, t, T.safely, L(130), "#FFF6C8"); }
+      },
+      ui: (t) => {
+        K.headline("SAFE TRIP!", t, T.so + 0.1, T.add, K.C.CYAN);
+        K.label("SPACECRAFT", X(0), Y(K.P ? -330 : -300), t, T.so + 0.8, T.safely, { size: 50 * K.S, color: "#BDEBFF" });
+      },
+    },
+    // 6 · All asteroids together: about three percent of our Moon
+    {
+      start: T.add, end: T.crashes,
+      draw: (t) => {
+        const km = K.pop(t, T.add + 0.4, 0.5);
+        const mx = X(K.P ? -150 : -240), px = X(K.P ? 215 : 290), yy = Y(-20);
+        K.glow(mx, yy, L(300) * km, "#FFF3B0", 0.22);
+        K.moon(mx, yy, L(150) * km, 1, { mouth: t < T.three ? "smile" : "wow", blink: blinkAt(t, 0.4) });
+        // pile of every asteroid added together
+        const pk = K.pop(t, T.add + 1.2, 0.5);
+        const pile = [[0, 0, 0], [-34, 8, 1], [34, 10, 2], [-14, -26, 3], [18, -24, 4], [-48, 30, 5], [0, 34, 6], [50, 32, 7]];
+        pile.forEach(([dx, dy, i]) => plain(px + L(dx) * 1.0, yy + L(dy) + L(40), L(22) * pk, i + 20, i));
+        if (t > T.three) K.burst(px, yy + L(20), t, T.three, L(150), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("ADD THEM ALL", t, T.add + 0.1, T.three - 0.1);
+        K.headline("ONLY 3%!", t, T.three - 0.1, T.crashes, K.C.CYAN);
+        K.label("OUR MOON", X(K.P ? -150 : -240), Y(190), t, T.add + 0.8, T.crashes, { size: 52 * K.S, color: "#E6E3F4" });
+        K.label("ALL ASTEROIDS", X(K.P ? 215 : 290), Y(190), t, T.add + 1.6, T.crashes, { size: 46 * K.S, color: "#E8D6C8" });
+      },
+    },
+    // 7 · Crashes still happen, but rarely
+    {
+      start: T.crashes, end: T.mostly,
+      draw: (t) => {
+        const p = ease(t, T.crashes + 0.1, T.happen - T.crashes + 0.1);
+        const after = K.clamp((t - T.happen - 0.1) / 1.2);
+        const gap = lerp(300, 62, p) + 140 * K.Easing.easeOutCubic(after);
+        const sq = 0.18 * K.bump(t, T.happen, 0.4);
+        const yy = Y(-10);
+        const g = K.g;
+        for (const sd of [-1, 1]) {
+          const x = K.cx + sd * L(gap);
+          g.save(); g.translate(x, yy); g.scale(1 - sq * sd * 0 - sq, 1 + sq * 0.6); g.translate(-x, -yy);
+          K.body(x, yy, L(80), { rock: 1, lump: 0.15, seed: sd + 5, n: 5, rot: sd + t * 0.3 * (after > 0 ? 1 : 0.2), faceOn: true,
+            faceOpts: { mouth: t < T.happen ? "worry" : (after < 0.5 ? "wow" : "smile"), blink: blinkAt(t, sd) } });
+          g.restore();
+        }
+        K.burst(K.cx, yy, t, T.happen, L(200), "#FFF6C8");
+        if (t > T.happen) for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * K.TAU + 0.4, d = L(40 + 90 * K.Easing.easeOutCubic(K.clamp((t - T.happen) / 0.8)));
+          K.sparkle(K.cx + cos(a) * d, yy + sin(a) * d, L(14) * (1 - after), "#FFF6C8");
+        }
+      },
+      ui: (t) => {
+        K.headline("RARE BUMPS", t, T.crashes + 0.1, T.mostly);
+        K.label("VERY LONG WHILE", K.cx, Y(205), t, T.long - 0.2, T.mostly, { size: 54 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 8 · Mostly empty, mostly peaceful
+    {
+      start: T.mostly, end: T.end + 1,
+      draw: (t) => {
+        belt(t, { rockyGlow: 1, size: 1.1 });
+        const sq = 0.06 * K.bump(t, T.peaceful, 0.35);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * K.TAU + t * 0.5;
+          K.sparkle(X(0) + cos(a) * L(120), Y(0) + sin(a) * L(120), L(13) * K.pop(t, T.peaceful + i * 0.05, 0.3), "#FFF6C8");
+        }
+        void sq;
+      },
+      ui: (t) => {
+        K.headline("MOSTLY EMPTY", t, T.mostly, T.peaceful - 0.05);
+        K.headline("PEACEFUL!", t, T.peaceful - 0.05, T.end + 1, K.C.CYAN);
+      },
+    },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

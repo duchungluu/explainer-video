@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does Uranus spin on its side? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, lerp, clamp, smoothstep, Easing, TAU } = K;
+  const { sin, cos, PI, exp, hypot } = Math;
+  const DEG = PI / 180;
+
+  const st = K.createEpisode({ id: "1021-uranus-spin-on-its-side", title: "Why does Uranus spin on its side?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("Uranus", 2), "pop"], [at("Most"), "pop"],
+      [at("But"), "whoosh"], [at("tipped"), "pop"], [at("rolling"), "click"],
+      [at("Scientists"), "whoosh"], [at("Something") - 0.6, "riser"], [at("into") + 0.12, "stamp"], [at("knocked"), "sub_drop"],
+      [at("Now"), "whoosh"], [at("ninetyeight"), "chime"],
+      [at("That"), "whoosh"], [at("fortytwo"), "pop"], [at("then"), "whoosh"], [at("fortytwo", 2), "pop"],
+      [at("Scientists", 2), "whoosh"], [at("still"), "chime"]] });
+
+  const T = { s2: at("Uranus", 2), s3: at("But"), s4: at("Scientists"), s4b: at("Something"), s5: at("Now"), s6: at("That"), s7: at("Scientists", 2), end: st.meta.duration };
+  const HIT = at("into") + 0.12;
+
+  const URA = "#9FEAF2", URA_RIM = "#3FA9C4";
+  const dirOf = (a) => [sin(a), -cos(a)]; // axis angle from "straight up", clockwise
+
+  // Uranus: pale blue ball with thin rings (perpendicular to its spin axis) and a face that always stays upright.
+  function uranus(x, y, R, ang, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, sq = 0, sunAway = null, cap = false, spot = null, alpha = 1 } = o;
+    K.g.save();
+    K.g.translate(x, y); K.g.scale(1 + sq, 1 - sq); K.g.translate(-x, -y);
+    K.g.globalAlpha *= alpha;
+    const ring = (from, to, rr, w, col) => {
+      K.g.beginPath(); K.g.ellipse(x, y, R * rr, R * rr * 0.26, ang, from, to);
+      K.g.strokeStyle = col; K.g.lineWidth = w; K.g.stroke();
+    };
+    ring(PI, TAU, 1.62, 6 * K.u, "#7FD4E0"); ring(PI, TAU, 1.8, 4 * K.u, "#9FE3EC");
+    K.body(x, y, R, { fill: URA, rim: URA_RIM });
+    if (spot != null) { // a darker patch that rolls round the rim
+      K.g.save(); K.g.beginPath(); K.g.arc(x, y, R, 0, TAU); K.g.clip();
+      K.disc(x + cos(spot) * R * 0.78, y + sin(spot) * R * 0.78, R * 0.2, "rgba(40,120,150,0.5)");
+      K.disc(x + cos(spot + 2.1) * R * 0.8, y + sin(spot + 2.1) * R * 0.8, R * 0.13, "rgba(40,120,150,0.4)");
+      K.disc(x + cos(spot + 4.2) * R * 0.78, y + sin(spot + 4.2) * R * 0.78, R * 0.16, "rgba(255,255,255,0.35)");
+      K.g.restore();
+    }
+    if (cap) { const [dx, dy] = dirOf(ang); K.disc(x + dx * R * 0.9, y + dy * R * 0.9, R * 0.17, C.GOLD); K.disc(x + dx * R * 0.9 - R * 0.04, y + dy * R * 0.9 - R * 0.05, R * 0.06, "#FFF6C8"); }
+    if (sunAway != null) { // night side
+      K.g.save(); K.g.beginPath(); K.g.arc(x, y, R, 0, TAU); K.g.clip();
+      K.g.translate(x, y); K.g.rotate(sunAway);
+      const gr = K.g.createLinearGradient(-R * 0.1, 0, R * 0.5, 0);
+      gr.addColorStop(0, "rgba(12,8,50,0)"); gr.addColorStop(1, "rgba(12,8,50,0.62)");
+      K.g.fillStyle = gr; K.g.fillRect(-R * 0.1, -R * 1.1, R * 2.3, R * 2.2);
+      K.g.restore();
+    }
+    K.g.lineWidth = Math.max(3, R * 0.04); K.g.strokeStyle = URA_RIM; K.g.beginPath(); K.g.arc(x, y, R, 0, TAU); K.g.stroke();
+    ring(0, PI, 1.62, 6 * K.u, "#7FD4E0"); ring(0, PI, 1.8, 4 * K.u, "#9FE3EC");
+    K.face(x, y + R * 0.1, Math.max(R, 95 * K.u) / 200, { mouth, blink, look });
+    K.g.restore();
+  }
+  // Curved "it spins this way" arrow around the pole end of an axis.
+  function spinArc(x, y, R, ang, t, color = C.CYAN, alpha = 1) {
+    const [dx, dy] = dirOf(ang), px = x + dx * R * 1.22, py = y + dy * R * 1.22;
+    const rx = R * 0.5, ry = R * 0.19, th = t * 3, len = 4.3, e = th + len;
+    K.g.save(); K.g.globalAlpha *= alpha; K.g.translate(px, py); K.g.rotate(ang); K.g.lineCap = "round";
+    for (const [w, col] of [[11 * K.u, C.INK], [6 * K.u, color]]) {
+      K.g.beginPath(); K.g.ellipse(0, 0, rx, ry, 0, th, e); K.g.strokeStyle = col; K.g.lineWidth = w; K.g.stroke();
+    }
+    const hx = rx * cos(e), hy = ry * sin(e), tx = -rx * sin(e), ty = ry * cos(e), tl = hypot(tx, ty), s = 16 * K.u;
+    const nx = tx / tl, ny = ty / tl;
+    K.g.beginPath(); K.g.moveTo(hx + nx * s * 1.4, hy + ny * s * 1.4); K.g.lineTo(hx - ny * s, hy + nx * s); K.g.lineTo(hx + ny * s, hy - nx * s); K.g.closePath();
+    K.g.fillStyle = color; K.g.strokeStyle = C.INK; K.g.lineWidth = 5 * K.u; K.g.lineJoin = "round"; K.g.stroke(); K.g.fill();
+    K.g.restore();
+  }
+  function axisLine(x, y, R, ang, alpha = 1, len = 1.75) {
+    const [dx, dy] = dirOf(ang);
+    K.g.save(); K.g.globalAlpha *= alpha; K.g.setLineDash([16 * K.u, 12 * K.u]); K.g.lineCap = "round";
+    K.g.strokeStyle = C.GOLD; K.g.lineWidth = 6 * K.u; K.g.beginPath();
+    K.g.moveTo(x - dx * R * len, y - dy * R * len); K.g.lineTo(x + dx * R * len, y + dy * R * len); K.g.stroke(); K.g.restore();
+  }
+  const blinkAt = (t) => K.bump(t, 2.7, 0.18) + K.bump(t, 11.3, 0.18) + K.bump(t, 21.4, 0.18) + K.bump(t, 29.6, 0.18);
+  const R0 = () => 160 * K.u * K.S;
+  const A98 = 98 * DEG;
+  const bottomY = () => K.cy + R0() + 120 * K.u;
+
+  const SCENES = [
+    // 1 hook: meet Uranus
+    { start: 0, end: T.s2,
+      draw: (t) => {
+        const R = R0() * (0.92 + 0.08 * K.pop(t, 0.1, 0.6));
+        const sx = K.cx - 330 * K.u * K.S, sy = K.cy + 330 * K.u * K.S;
+        K.flowLine([[sx + 60 * K.u, sy + 95 * K.u], [K.cx - 40 * K.u, K.cy + 250 * K.u * K.S], [K.cx + 330 * K.u * K.S, K.cy + 180 * K.u * K.S]], t, "#BFD7FF", 0.6, 6);
+        K.sun(sx, sy, 60 * K.u, t, 1, { mouth: "smile" });
+        uranus(K.cx, K.cy + 10 * sin(t * 1.6) * K.u, R, A98, { mouth: t > at("Sun") - 0.3 ? "grin" : "smile", blink: blinkAt(t) });
+      },
+      ui: (t) => K.headline("MEET URANUS", t, 0.3, T.s2 - 0.1) },
+    // 2 spins on its side; most planets upright
+    { start: T.s2, end: T.s3,
+      draw: (t) => {
+        const q = smoothstep(at("Most") - 0.1, at("Most") + 0.7, t);
+        const R = lerp(R0(), 125 * K.u * K.S, q);
+        const x = lerp(K.cx, K.cx + 215 * K.u * K.S, q), y = K.cy;
+        axisLine(x, y, R, A98, 0.9);
+        uranus(x, y, R, A98, { mouth: "grin", blink: blinkAt(t) });
+        spinArc(x, y, R, A98, t);
+        const k = K.pop(t, at("Most") + 0.25, 0.5);
+        if (k > 0.01) {
+          const px = K.cx - 250 * K.u * K.S, pr = 100 * K.u * K.S * k;
+          axisLine(px, y, pr, 0, 0.9);
+          K.body(px, y, pr, { fill: "#FFB36B", rim: "#C2692B", faceOn: true, faceOpts: { mouth: "smile", blink: blinkAt(t + 1) } });
+          spinArc(px, y, pr, 0, t);
+        }
+      },
+      ui: (t) => {
+        K.headline("ON ITS SIDE!", t, T.s2 + 0.3, at("Most") - 0.2);
+        K.headline("MOST ARE UPRIGHT", t, at("Most") + 0.1, T.s3 - 0.1);
+        const y = K.cy + 125 * K.u * K.S + 150 * K.u;
+        K.label("UPRIGHT", K.cx - 250 * K.u * K.S, y, t, at("upright"), T.s3 - 0.1, { size: 54, color: "#FFE9B5" });
+        K.label("SIDEWAYS", K.cx + 215 * K.u * K.S, y, t, at("upright") + 0.4, T.s3 - 0.1, { size: 54, color: "#BFF6FF" });
+      } },
+    // 3 tipped over, rolling like a ball
+    { start: T.s3, end: T.s4,
+      draw: (t) => {
+        const R = R0() * 0.95, tilt = A98 * Easing.easeInOutCubic(clamp((t - at("tipped") + 0.1) / 0.8));
+        const p = Easing.easeInOutCubic(clamp((t - at("rolling")) / (at("ball") - at("rolling") + 0.4)));
+        const x = K.cx + lerp(-250, 250, p) * K.u * K.S, y = K.cy;
+        const rollBlend = clamp((t - at("rolling")) / 0.4);
+        K.flowLine([[K.cx - 420 * K.u * K.S, y + R + 24 * K.u], [K.cx + 420 * K.u * K.S, y + R + 24 * K.u]], t, "#BFD7FF", 0.7 * smoothstep(at("rolling") - 0.3, at("rolling") + 0.2, t), 7);
+        const squish = 0.05 * K.bump(t, at("tipped"), 0.4);
+        uranus(x, y, R, tilt, { mouth: t < at("rolling") ? "wow" : "grin", blink: blinkAt(t), sq: squish, spot: rollBlend > 0 ? (x - K.cx) / R * 1 : null });
+        if (t < at("rolling")) spinArc(x, y, R, tilt, t, C.GOLD, 0.0);
+      },
+      ui: (t) => {
+        K.headline("TIPPED OVER", t, T.s3 + 0.2, at("rolling") - 0.15);
+        K.headline("ROLLS LIKE A BALL", t, at("rolling") + 0.0, T.s4 - 0.1);
+        K.label("ITS PATH", K.cx, K.cy + R0() * 0.95 + 110 * K.u, t, at("path"), T.s4 - 0.1, { size: 54, color: "#BFD7FF" });
+      } },
+    // 4a the giant crash (young Uranus, upright)
+    { start: T.s4, end: T.s4b, draw: (t) => crash(t),
+      ui: (t) => {
+        K.headline("A GIANT CRASH", t, T.s4 + 0.2, T.s4b - 0.1);
+        K.label("LONG AGO", K.cx, bottomY(), t, at("long", 2), T.s4b - 0.1, { size: 56, color: "#FFE9B5" });
+      } },
+    // 4b ... something about Earth-sized smashes into it and knocks it over
+    { start: T.s4b, end: T.s5, cut: false, draw: (t) => crash(t),
+      ui: (t) => {
+        K.headline("SOMETHING BIG", t, T.s4b + 0.1, at("knocked") - 0.1);
+        K.headline("KNOCKED OVER!", t, at("knocked"), T.s5 - 0.1);
+        K.label("MAYBE EARTH-SIZED", K.cx, bottomY(), t, at("big") - 0.2, HIT - 0.15, { size: 52, color: "#FFE9B5" });
+      } },
+    // 5 98 degrees
+    { start: T.s5, end: T.s6,
+      draw: (t) => {
+        const R = R0() * 0.9, x = K.cx, y = K.cy;
+        const q = Easing.easeOutCubic(clamp((t - at("ninetyeight") + 0.2) / 0.9));
+        const a = A98 * q;
+        K.flowLine([[x, y + R * 2.1], [x, y - R * 2.1]], t * 0.4, "#FFFFFF", 0.55, 5);
+        axisLine(x, y, R, A98, 0.95, 1.9);
+        uranus(x, y, R, A98, { mouth: "grin", blink: blinkAt(t) });
+        K.g.save(); K.g.lineCap = "round"; K.g.strokeStyle = C.INK; K.g.lineWidth = 16 * K.u;
+        K.g.beginPath(); K.g.arc(x, y, R * 1.55, -PI / 2, -PI / 2 + a); K.g.stroke();
+        K.g.strokeStyle = C.CORAL; K.g.lineWidth = 9 * K.u; K.g.beginPath(); K.g.arc(x, y, R * 1.55, -PI / 2, -PI / 2 + a); K.g.stroke(); K.g.restore();
+        K.burst(x, y, t, at("ninetyeight"), R * 1.55, "#FFD1DA");
+      },
+      ui: (t) => {
+        K.headline("LEANS OVER", t, T.s5 + 0.2, T.s6 - 0.1);
+        const R = R0() * 0.9, a = -PI / 2 + A98 * 0.5, rr = R * 1.55 + 85 * K.u;
+        K.label("98°", K.cx + cos(a) * rr, K.cy + sin(a) * rr, t, at("ninetyeight"), T.s6 - 0.1, { size: 84, color: C.CORAL });
+      } },
+    // 6 poles: 42 years of sun, 42 years of dark
+    { start: T.s6, end: T.s7, draw: (t) => poles(t),
+      ui: (t) => {
+        K.headline("42 YEARS OF SUN", t, T.s6 + 0.3, at("then") - 0.05, C.GOLD);
+        K.headline("42 YEARS OF DARK", t, at("then") + 0.15, T.s7 - 0.1, "#BFD7FF");
+        const p = polePos(t);
+        K.label("POLE", p.x + p.dx * p.R * 0.9 + 0, p.y - p.R * 1.35, t, at("pole"), T.s7 - 0.1, { size: 54, color: "#FFE9B5" });
+      } },
+    // 7 still studying
+    { start: T.s7, end: T.end,
+      draw: (t) => {
+        const R = R0() * 0.9, x = K.cx, y = K.cy + 6 * sin(t * 2) * K.u;
+        uranus(x, y, R, A98, { mouth: t < at("exactly") ? "smile" : "wow", blink: blinkAt(t), look: sin(t * 1.5), });
+        const mx = x + R * 1.05 + 20 * sin(t * 1.2) * K.u, my = y - R * 0.8 + 14 * cos(t * 1.4) * K.u, mr = R * 0.42;
+        K.g.save(); K.g.lineCap = "round";
+        K.g.strokeStyle = C.INK; K.g.lineWidth = 26 * K.u; K.g.beginPath(); K.g.moveTo(mx + mr * 0.7, my + mr * 0.7); K.g.lineTo(mx + mr * 1.5, my + mr * 1.5); K.g.stroke();
+        K.g.strokeStyle = C.ORANGE; K.g.lineWidth = 14 * K.u; K.g.stroke();
+        K.disc(mx, my, mr, "rgba(190,240,255,0.25)");
+        K.g.strokeStyle = C.INK; K.g.lineWidth = 22 * K.u; K.g.beginPath(); K.g.arc(mx, my, mr, 0, TAU); K.g.stroke();
+        K.g.strokeStyle = C.GOLD; K.g.lineWidth = 12 * K.u; K.g.stroke(); K.g.restore();
+        K.sparkle(x - R * 1.5, y - R * 0.5 + 8 * sin(t * 3) * K.u, 26 * K.u); K.sparkle(x - R * 1.2, y + R * 1.1, 20 * K.u * (0.7 + 0.3 * sin(t * 4)));
+      },
+      ui: (t) => {
+        K.headline("STILL STUDYING!", t, T.s7 + 0.3, T.end);
+        const R = R0() * 0.9;
+        [[-1.55, 0.45, 0], [-1.35, -0.2, 0.35], [1.7, 0.9, 0.7]].forEach(([ox, oy, d], i) =>
+          K.label("?", K.cx + ox * R + 12 * sin(t * 2 + i) * K.u, K.cy + oy * R + 10 * cos(t * 2.3 + i) * K.u, t, at("still") + d, T.end, { size: 90, color: i % 2 ? C.CYAN : C.GOLD }));
+      } },
+  ];
+
+  // Shared 4a/4b shot: young Uranus stands upright; a small rocky world hits and tips it over.
+  function crash(t) {
+    const R = R0() * 0.95, since = t - HIT;
+    const ux = K.cx + 70 * K.u * K.S, uy = K.cy + 20 * K.u * K.S;
+    const recoil = t > HIT ? 34 * K.u * exp(-since * 3.2) * cos(since * 9) : 0;
+    const sq = t > HIT ? 0.1 * exp(-since * 5) * cos(since * 14) : 0;
+    const x = ux + recoil, y = uy;
+    const tilt = A98 * Easing.easeOutBack(clamp((t - (at("knocked") - 0.25)) / 1.0), 1.2);
+    const worry = t < HIT - 0.4;
+    const mouth = t < T.s4 + 0.4 ? "smile" : t < HIT ? "worry" : "wow";
+    if (t < at("knocked")) axisLine(x, y, R, tilt, 0.7);
+    uranus(x, y, R, tilt, { mouth: t > HIT + 1.7 ? "worry" : mouth, blink: t < HIT ? K.bump(t, 14.2, 0.18) : 0, look: worry ? -0.8 : 0, sq });
+    // incoming rock
+    const ir = 58 * K.u * K.S;
+    const hx = ux - R * 0.707 - ir * 0.6, hy = uy - R * 0.707 - ir * 0.6;
+    const sx = hx - 360 * K.u * K.S, sy = hy - 260 * K.u * K.S;
+    const p = Math.pow(clamp((t - 13.2) / (HIT - 13.2)), 2);
+    if (t > 13.2 && t < HIT) {
+      const ix = lerp(sx, hx, p), iy = lerp(sy, hy, p);
+      K.flowLine([[ix - (hx - sx) * 0.18, iy - (hy - sy) * 0.18], [ix, iy]], t * 2, "#FFD9A8", 0.8, 8);
+      K.glow(ix, iy, ir * 2.2, C.ORANGE, 0.35 * K.pop(t, 13.2, 0.5));
+      K.rockPoly(ix, iy, ir * K.pop(t, 13.2, 0.5), [1, 0.85, 1.05, 0.9, 1.1, 0.8, 1], t * 2.2, "#B49587");
+    }
+    K.burst(hx + ir * 0.6, hy + ir * 0.6, t, HIT, R * 0.7, "#FFE2A8");
+    if (since > 0 && since < 0.5) K.glow(hx + ir * 0.6, hy + ir * 0.6, R * 1.1 * (1 - since * 1.6), "#FFFFFF", 0.5 * (1 - since * 2));
+  }
+
+  // Shared pole shot: the Sun in the middle, Uranus tilt fixed in space, half an orbit apart.
+  function polePos(t) {
+    const q = Easing.easeInOutCubic(clamp((t - at("then") + 0.15) / 1.5));
+    const rx = 285 * K.u * K.S, ry = 70 * K.u * K.S, th = q * PI, R = 128 * K.u * K.S;
+    const x = K.cx + rx * cos(th), y = K.cy + 20 * K.u + ry * sin(th);
+    const [dx, dy] = dirOf(-A98);
+    return { x, y, R, dx, dy, q };
+  }
+  function poles(t) {
+    const sx = K.cx, sy = K.cy + 20 * K.u, sr = 70 * K.u * K.S;
+    const rx = 285 * K.u * K.S, ry = 70 * K.u * K.S;
+    K.g.save(); K.g.setLineDash([14 * K.u, 14 * K.u]); K.g.strokeStyle = "rgba(190,215,255,0.5)"; K.g.lineWidth = 5 * K.u;
+    K.g.beginPath(); K.g.ellipse(sx, sy, rx, ry, 0, 0, TAU); K.g.stroke(); K.g.restore();
+    K.sun(sx, sy, sr, t, 1, { mouth: "smile" });
+    const p = polePos(t), ang = -A98;
+    const toSun = Math.atan2(sy - p.y, sx - p.x);
+    const sunny = p.q < 0.5; // north pole (gold cap) faces the Sun first, then away
+    axisLine(p.x, p.y, p.R, ang, 0.8, 1.55);
+    uranus(p.x, p.y, p.R, ang, { mouth: sunny ? "grin" : "smile", blink: blinkAt(t), cap: true, sunAway: toSun + PI });
+    if (p.q < 0.02) for (let i = 0; i < 3; i++) K.flowLine([[sx + sr * 1.3 * (1 + 0.1 * i), sy - 40 * K.u + i * 40 * K.u], [p.x - p.R * 1.2, p.y - 40 * K.u + i * 28 * K.u]], t, C.GOLD, 0.55, 6);
+    if (p.q > 0.98) { K.stars(t, 0.0); }
+  }
+
+  K.run(st, SCENES);
+</script></body></html>

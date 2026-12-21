@@ -1,0 +1,14 @@
+{
+  "id": "1030-an-asteroid-be-shaped-like-a-potato",
+  "question": "Can an asteroid be shaped like a potato?",
+  "gist": "Yes. Asteroids are too small for their gravity to pull them into a ball, so they stay lumpy and irregular, and some look like potatoes, peanuts, or even two lumps stuck together.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30
+}

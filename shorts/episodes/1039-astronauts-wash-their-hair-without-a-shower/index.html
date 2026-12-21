@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do astronauts wash their hair without a shower? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, floor } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    water1: at("water"), towel: at("towel"), meet: at("Meet"), astro: at("astronaut"),
+    inn: at("On"), space: at("station"), floats: at("floats"), clings: at("clings"), skin: at("skin"),
+    so: at("So"), rinse: at("rinsefree"), splash: at("splash"),
+    she: at("She"), rubs: at("rubs"), towels: at("towels"), off: at("off"), no: at("No"),
+    extra: at("extra"), collected: at("collected"), recycled: at("recycled"),
+    sci: at("Surface"), surface: at("pulls"), tension: at("round"),
+    clean: at("Clean"), free: at("free"),
+  };
+  const st = K.createEpisode({
+    id: "1039-astronauts-wash-their-hair-without-a-shower", title: "How do astronauts wash their hair without a shower?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.4, "pop"], [T.water1, "pop"], [T.towel, "pop"],
+      [T.meet, "whoosh"], [T.meet + 0.2, "pop"],
+      [T.inn, "whoosh"], [T.floats, "pop"], [T.clings, "pop"],
+      [T.so, "whoosh"], [T.rinse, "pop"], [T.splash, "pop"],
+      [T.she, "whoosh"], [T.rubs, "pop"], [T.towels, "whoosh"], [T.no, "chime"],
+      [T.extra, "whoosh"], [T.collected, "pop"], [T.recycled, "chime"],
+      [T.sci - 0.5, "riser"], [T.sci, "whoosh"], [T.surface, "pop"],
+      [T.clean, "whoosh"], [T.clean + 0.3, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+
+  const rng = K.createRng("hair-1039");
+  const BLOBS = Array.from({ length: 9 }, () => [rng(), rng(), rng(), rng()]);
+  const HAIRV = Array.from({ length: 17 }, (_, i) => [(i / 16 - 0.5) * PI * 1.75 - PI / 2, 0.8 + 0.35 * rng(), rng() * K.TAU]);
+  const FOAM = Array.from({ length: 16 }, (_, i) => [HAIRV[i][0] + (rng() - 0.5) * 0.2, 0.7 + 0.45 * rng(), rng()]);
+  const QS = Array.from({ length: 4 }, (_, i) => [-1 + i * 0.7, rng()]);
+
+  const SKIN = "#F2B58A", HAIR = "#3A2658", SUIT = "#FFFFFF", SUIT_RIM = "#7C8BB5", TOWEL = "#FF8FB1";
+
+  function blob(x, y, r, t, alpha = 1, sq = 0) {
+    if (r <= 1 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const a = (i / 28) * K.TAU;
+      const w = 1 + 0.05 * sin(a * 3 + t * 3) + 0.03 * sin(a * 5 - t * 2.3);
+      const px = x + cos(a) * r * w * (1 + sq), py = y + sin(a) * r * w * (1 - sq);
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.closePath();
+    g.fillStyle = "#8FDCFF"; g.fill();
+    g.lineWidth = max(3, r * 0.08); g.strokeStyle = "#2A79B8"; g.stroke();
+    K.disc(x - r * 0.35, y - r * 0.35, r * 0.2, "rgba(255,255,255,0.75)");
+    K.disc(x - r * 0.1, y - r * 0.5, r * 0.08, "rgba(255,255,255,0.75)");
+    g.restore();
+  }
+  function drop(x, y, r, alpha = 1) {
+    if (alpha <= 0.01 || r <= 1) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.beginPath();
+    g.moveTo(x, y - r * 2.1);
+    g.bezierCurveTo(x + r * 0.3, y - r * 1.2, x + r, y - r * 0.6, x + r, y);
+    g.arc(x, y, r, 0, PI);
+    g.bezierCurveTo(x - r, y - r * 0.6, x - r * 0.3, y - r * 1.2, x, y - r * 2.1);
+    g.closePath();
+    g.fillStyle = "#7FD0FF"; g.fill();
+    g.lineWidth = max(2, r * 0.16); g.strokeStyle = "#2A79B8"; g.stroke();
+    K.disc(x - r * 0.35, y - r * 0.25, r * 0.22, "rgba(255,255,255,0.7)");
+    g.restore();
+  }
+  function towel(x, y, w, h, rot, alpha = 1) {
+    if (w < 12) return;
+    if (alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y); g.rotate(rot);
+    K.roundRect(-w / 2, -h / 2, w, h, h * 0.25, TOWEL, K.C.INK, max(4, h * 0.06));
+    for (const k of [-0.28, 0.28]) K.roundRect(-w / 2 + w * 0.06, k * h - h * 0.06, w * 0.88, h * 0.12, h * 0.05, "#FFFFFF");
+    g.restore();
+  }
+  function bottle(x, y, s, rot, alpha = 1) {
+    if (alpha <= 0.01 || s <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y); g.rotate(rot); g.scale(s, s);
+    K.roundRect(-34, -40, 68, 110, 22, "#B28CFF", K.C.INK, 6);
+    K.roundRect(-22, -62, 44, 30, 10, "#FFFFFF", K.C.INK, 6);
+    K.roundRect(-8, -78, 38, 20, 8, "#FFFFFF", K.C.INK, 6);
+    K.roundRect(-22, -2, 44, 46, 10, "#FFFFFF");
+    drop(0, 26, 10);
+    g.restore();
+  }
+  // Foamy lather puff
+  function foamPuff(x, y, r, alpha = 1) { K.disc(x, y, r * 1.1, K.withAlpha("#9FB4D8", 0.55 * alpha)); K.disc(x, y, r, K.withAlpha("#FFFFFF", alpha)); }
+
+  // Suki: round head, big floating hair, suit, little arms.
+  function suki(x, y, R, t, o = {}) {
+    const { mouth = "smile", blink = blinkAt(t), look = 0, lookY = 0, hair = 1, foam = 0, shine = 0, handL = null, handR = null, rot = 0, alpha = 1 } = o;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y); g.rotate(rot); g.translate(-x, -y);
+    // hair (behind): every strand floats outwards
+    const hr = R * 0.4;
+    const pts = HAIRV.map(([a, d, ph]) => [x + cos(a + 0.05 * sin(t * 1.5 + ph)) * R * d * (0.55 + 0.45 * hair) * 1.15, y + sin(a + 0.05 * sin(t * 1.5 + ph)) * R * d * (0.55 + 0.45 * hair) * 1.1]);
+    K.disc(x, y - R * 0.1, R * 1.12, K.C.INK);
+    for (const [px, py] of pts) K.disc(px, py, hr + R * 0.05, K.C.INK);
+    K.disc(x, y - R * 0.1, R * 1.07, HAIR);
+    for (const [px, py] of pts) K.disc(px, py, hr, HAIR);
+    // suit
+    const bx = x - R * 0.78, by = y + R * 0.8;
+    const hand = (side, h, rx, ry) => h || [x + side * R * 1.25 + rx, y + R * 1.7 + ry];
+    const hl = hand(-1, handL, 0, 0), hr2 = hand(1, handR, 0, 0);
+    K.roundRect(bx, by, R * 1.56, R * 1.5, R * 0.5, SUIT, SUIT_RIM, max(4, R * 0.04));
+    K.roundRect(bx + R * 0.2, by + R * 0.55, R * 1.16, R * 0.18, R * 0.09, "#56B6F2");
+    K.disc(x, by + R * 1.0, R * 0.14, "#FF5770");
+    for (const [side, h] of [[-1, hl], [1, hr2]]) {
+      g.lineCap = "round";
+      g.strokeStyle = K.C.INK; g.lineWidth = R * 0.42;
+      g.beginPath(); g.moveTo(x + side * R * 0.72, by + R * 0.3); g.lineTo(h[0], h[1]); g.stroke();
+      g.strokeStyle = SUIT; g.lineWidth = R * 0.32;
+      g.beginPath(); g.moveTo(x + side * R * 0.72, by + R * 0.3); g.lineTo(h[0], h[1]); g.stroke();
+      K.disc(h[0], h[1], R * 0.22, K.C.INK);
+      K.disc(h[0], h[1], R * 0.17, SKIN);
+    }
+    // foam on the hair
+    if (foam > 0.01) for (let i = 0; i < FOAM.length; i++) {
+      const [a, d, c] = FOAM[i];
+      if (i / FOAM.length > foam) break;
+      foamPuff(x + cos(a) * R * d * 1.12, y + sin(a) * R * d * 1.12 - R * 0.05, R * (0.3 + 0.12 * c));
+    }
+    // head
+    K.body(x, y, R, { n: 2, fill: SKIN, rim: "#C07A52", faceOn: true, faceOpts: { mouth, blink, look, lookY } });
+    // fringe
+    K.ellipse(x, y - R * 0.9, R * 0.8, R * 0.25, HAIR);
+    if (shine > 0.01) {
+      for (const [a, d, ph] of HAIRV.filter((_, i) => i % 3 === 0)) {
+        const k = K.fadeWindow(shine, 0, 1, 0.1) * (0.6 + 0.4 * sin(t * 6 + ph));
+        K.sparkle(x + cos(a) * R * d * 1.35, y + sin(a) * R * d * 1.3, R * 0.16 * k, "#FFF6C8");
+      }
+    }
+    g.restore();
+  }
+
+  // ── Backgrounds: space-station cabin with a porthole ──────────────────────
+  function cabin(t, earth = 1) {
+    const g = K.g;
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, "#DDE9F8"); grd.addColorStop(1, "#B7CBE6");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    // wall panels
+    g.strokeStyle = "rgba(90,110,160,0.22)"; g.lineWidth = L(6);
+    for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(K.cx + i * L(300), 0); g.lineTo(K.cx + i * L(300), K.H); g.stroke(); }
+    g.beginPath(); g.moveTo(0, Y(330)); g.lineTo(K.W, Y(330)); g.stroke();
+    // porthole
+    const px = X(K.P ? 270 : 440), py = Y(-300), pr = L(120);
+    K.disc(px, py, pr * 1.18, "#8EA2C8"); K.disc(px, py, pr * 1.08, K.C.INK);
+    g.save(); g.beginPath(); g.arc(px, py, pr, 0, K.TAU); g.clip();
+    g.fillStyle = "#0B0B2E"; g.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+    for (let i = 0; i < 12; i++) K.disc(px - pr + ((i * 47) % 100) / 100 * pr * 2, py - pr + ((i * 31) % 100) / 100 * pr * 2, L(2.5), "#FFFFFF");
+    if (earth) { K.disc(px - pr * 0.3, py + pr * 0.7, pr * 0.95, "#2FA8E8"); K.ellipse(px - pr * 0.35, py + pr * 0.42, pr * 0.3, pr * 0.14, "#5CD67A"); K.ellipse(px + pr * 0.15, py + pr * 0.62, pr * 0.2, pr * 0.1, "#5CD67A"); }
+    g.restore();
+    g.strokeStyle = "#8EA2C8"; g.lineWidth = L(10); g.beginPath(); g.arc(px, py, pr, 0, K.TAU); g.stroke();
+  }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 hook
+    { start: 0, end: T.meet, bg: (t) => cabin(t),
+      draw: (t) => {
+        const k = K.pop(t, 0.1, 0.5);
+        const bob = sin(t * 1.6) * L(14);
+        suki(X(0), Y(-30) + bob, L(150) * k, t, { mouth: t < T.water1 ? "wow" : "grin", hair: 1, rot: 0.06 * sin(t * 1.2) });
+        for (const [dx, ph] of QS) {
+          const q = K.pop(t, 0.6 + ph * 0.8, 0.4) * (1 - K.smoothstep(T.water1 - 0.3, T.water1, t));
+          if (q > 0.01) { K.g.save(); K.g.translate(X(dx * 220 * 0.9), Y(-170 - ph * 60) + sin(t * 2 + ph * 6) * L(10)); K.g.scale(q, q);
+            st.drawText("?", 0, 0, { size: 110 * K.S, weight: 900, family: K.FONT, color: K.C.GOLD, align: "center", baseline: "middle", strokeColor: K.C.INK, strokeWidth: 20 * K.S, role: "label" }); K.g.restore(); }
+        }
+        const dp = K.pop(t, T.water1, 0.4);
+        drop(X(-300), Y(130) + sin(t * 2.5) * L(8), L(48) * dp);
+        towel(X(310), Y(150) + sin(t * 2.2 + 1) * L(8), L(250) * K.pop(t, T.towel, 0.4), L(150), 0.25);
+        K.burst(X(-300), Y(130), t, T.water1, L(110));
+        K.burst(X(310), Y(150), t, T.towel, L(120));
+      },
+      ui: (t) => { K.headline("HAIR IN SPACE?", t, 0.3, T.water1 - 0.1); K.headline("WATER + TOWEL!", t, T.water1, T.meet); } },
+    // 2 meet Suki
+    { start: T.meet, end: T.inn, bg: (t) => cabin(t),
+      draw: (t) => {
+        const k = K.pop(t, T.meet, 0.5);
+        const w = K.bump(t, T.meet + 0.2, 0.8);
+        suki(X(0), Y(-20) + sin(t * 1.6) * L(14), L(165) * k, t, { mouth: "grin", handR: [X(190), Y(-170) - w * L(10) + sin(t * 9) * L(12) * w] });
+        K.burst(X(0), Y(-20), t, T.meet, L(240));
+      },
+      ui: (t) => { K.headline("MEET SUKI!", t, T.meet + 0.1, T.astro); K.headline("AN ASTRONAUT", t, T.astro, T.inn); } },
+    // 3 water floats and clings
+    { start: T.inn, end: T.so, bg: (t) => cabin(t, 0),
+      draw: (t) => {
+        const cl = ease(t, T.clings, 0.9);
+        suki(X(0), Y(0) + sin(t * 1.4) * L(10), L(140), t, { mouth: t < T.clings ? "wow" : "worry", look: 0, lookY: -0.5 });
+        // floating blobs drift around the room
+        for (let i = 0; i < BLOBS.length; i++) {
+          if (i === 0) continue;
+          const [a, b, c, d] = BLOBS[i];
+          const appear = K.pop(t, T.inn + 0.2 + i * 0.12, 0.4);
+          const fl = K.smoothstep(T.floats - 0.3, T.floats + 0.8, t);
+          const bx = X((a - 0.5) * 880) + sin(t * 0.8 + d * 9) * L(24);
+          const by0 = Y(-260 + b * 120), by1 = Y(-380 + c * 640);
+          const by = K.lerp(by0, by1, fl) + cos(t * 0.9 + a * 9) * L(18);
+          if (Math.abs(bx - K.cx) < L(210) && by > Y(-200) && by < Y(260)) continue; // keep Suki clear
+          blob(bx, by, L(20 + 22 * d) * appear, t);
+        }
+        // the one that clings: flies to cheek and flattens
+        const bx = K.lerp(X(330), X(108), cl), by = K.lerp(Y(-170), Y(70), cl);
+        blob(bx, by, L(52) * K.pop(t, T.inn + 0.1, 0.4) * (1 - 0.1 * cl), t, 1, 0.22 * cl);
+      },
+      ui: (t) => { K.headline("WATER FLOATS", t, T.inn + 0.1, T.clings - 0.1); K.headline("IT CLINGS!", t, T.clings, T.so); } },
+    // 4 rinse-free shampoo
+    { start: T.so, end: T.she, bg: (t) => cabin(t),
+      draw: (t) => {
+        const k = ease(t, T.rinse, 0.7);
+        const sx = K.lerp(X(330), X(210), k), sy = K.lerp(Y(160), Y(-210), k);
+        suki(X(-30), Y(0) + sin(t * 1.5) * L(10), L(150), t, { mouth: "grin", foam: K.smoothstep(T.splash, T.splash + 1.6, t) * 0.4, handR: [sx - L(10), sy + L(60)], look: 0.4 });
+        bottle(sx, sy, K.S * K.u * 1.1 * K.pop(t, T.rinse - 0.3, 0.4), 0.9 * k - 0.2);
+        const sp = K.clamp((t - T.splash) / 0.9);
+        if (sp > 0 && sp < 1) { drop(K.lerp(sx - L(60), X(60), sp), K.lerp(sy + L(40), Y(-170), sp), L(16), 1 - sp * 0.3); }
+        K.burst(X(60), Y(-170), t, T.splash + 0.8, L(110), "#9FD4FF");
+      },
+      ui: (t) => { K.headline("RINSE-FREE SHAMPOO", t, T.so + 0.1, T.she); K.label("JUST A SPLASH", X(-220), Y(300), t, T.splash, T.she, { size: 64 * K.S }); } },
+    // 5 rub, towel off, no rinsing
+    { start: T.she, end: T.extra, bg: (t) => cabin(t),
+      draw: (t) => {
+        const foam = K.smoothstep(T.rubs - 0.2, T.rubs + 1.2, t) * (1 - K.smoothstep(T.towels, T.towels + 1.1, t));
+        const rub = t > T.rubs && t < T.towels ? sin(t * 12) : 0;
+        const tw = t >= T.towels && t < T.no + 0.2;
+        const clean = K.smoothstep(T.off, T.no + 0.6, t);
+        const hy = Y(-190);
+        const hl = [X(-165), hy + L(20) + rub * L(14)], hr = [X(165), hy + L(20) - rub * L(14)];
+        suki(X(0), Y(0) + sin(t * 1.5) * L(10), L(150), t, { mouth: t < T.towels ? "grin" : (t < T.no ? "smile" : "grin"), foam, shine: clean, handL: tw ? null : hl, handR: tw ? null : hr });
+        const tq = K.clamp((t - T.towels) / 1.4);
+        if (tw) towel(X(0) + sin(tq * 10) * L(170), Y(-210) + L(10), L(260), L(130), 0.12 * sin(tq * 10));
+        K.burst(X(0), Y(-190), t, T.no, L(260), "#FFF6C8");
+      },
+      ui: (t) => { K.headline("RUB IT IN", t, T.she + 0.1, T.towels - 0.1); K.headline("TOWEL IT OFF", t, T.towels - 0.1, T.no); K.headline("NO RINSING!", t, T.no, T.extra, K.C.MINT); } },
+    // 6 collected and recycled
+    { start: T.extra, end: T.sci, bg: (t) => cabin(t, 0),
+      draw: (t) => {
+        const g = K.g;
+        const k = K.pop(t, T.extra, 0.5);
+        const tx = X(120), ty = Y(40);
+        // tank
+        const w = L(230) * k, h = L(300) * k;
+        K.roundRect(tx - w / 2, ty - h / 2, w, h, L(40), "#EAF3FF", K.C.INK, L(10));
+        const lvl = K.smoothstep(T.collected, T.recycled + 1, t) * 0.5 + 0.2;
+        g.save(); g.beginPath(); g.rect(tx - w / 2 + L(10), ty + h / 2 - L(10) - (h - L(20)) * lvl, w - L(20), (h - L(20)) * lvl); g.clip();
+        K.roundRect(tx - w / 2 + L(10), ty - h / 2 + L(10), w - L(20), h - L(20), L(32), "#7FD0FF"); g.restore();
+        K.roundRect(tx - w * 0.3, ty - h / 2 - L(30) * k, w * 0.6, L(36) * k, L(12), "#B7C2D8", K.C.INK, L(7));
+        K.face(tx, ty - L(20), 0.55 * K.S * k, { mouth: t > T.recycled ? "grin" : "smile", blink: blinkAt(t, 1) });
+        // towel squeezing drops in
+        towel(X(-200), Y(-100) + sin(t * 3) * L(6), L(220) * k, L(120), -0.4);
+        for (let i = 0; i < 3; i++) { const p = ((t - T.collected) * 0.8 + i / 3 + 3) % 1; if (t > T.extra) drop(K.lerp(X(-150), tx - L(20), p), K.lerp(Y(-70), ty - h / 2 - L(30), p) - sin(PI * p) * L(70), L(14), K.pop(t, T.extra + 0.3, 0.3)); }
+        K.arrow(X(-90), Y(-60), tx - L(70), Y(-60), L(16), K.C.GOLD, K.smoothstep(T.collected, T.collected + 0.4, t));
+        // recycle loop
+        const rr = K.smoothstep(T.recycled, T.recycled + 0.5, t);
+        if (rr > 0.01) {
+          const c = [tx, ty + h / 2 + L(90)], R = L(60);
+          const ring = Array.from({ length: 41 }, (_, i) => [c[0] + cos(i / 40 * K.TAU * 0.8 + 0.4) * R * 2.2, c[1] + sin(i / 40 * K.TAU * 0.8 + 0.4) * R * 0.6]);
+          K.flowLine(ring, -t * 2, "#BDEBFF", rr, 10);
+          drop(c[0] + cos(-t * 2.2) * R * 2.2, c[1] + sin(-t * 2.2) * R * 0.6, L(14), rr);
+        }
+        suki(X(-230), Y(180), L(78) * k, t, { mouth: "grin", handR: [X(-160), Y(80)] });
+      },
+      ui: (t) => { K.headline("WATER IS SAVED", t, T.extra + 0.1, T.recycled); K.headline("RECYCLED!", t, T.recycled, T.sci, K.C.CYAN);
+        K.label("COLLECTED", X(120), Y(-215), t, T.collected, T.recycled, { size: 56 * K.S }); } },
+    // 7 surface tension
+    { start: T.sci, end: T.clean, bg: (t) => cabin(t, 0),
+      draw: (t) => {
+        const g = K.g;
+        const k = K.pop(t, T.sci, 0.5);
+        const R = L(210) * k, cx0 = X(0), cy0 = Y(0);
+        blob(cx0, cy0, R, t);
+        K.face(cx0, cy0 + R * 0.05, 0.75 * K.S * k, { mouth: t > T.tension ? "grin" : "smile", blink: blinkAt(t, 2) });
+        // pulling inward arrows (water sticks to itself)
+        const ar = K.smoothstep(T.surface - 0.2, T.surface + 0.4, t);
+        for (let i = 0; i < 8; i++) {
+          const a = i / 8 * K.TAU + PI / 8;
+          const pulse = 0.5 + 0.5 * sin(t * 4);
+          const r0 = R * (1.75 - 0.1 * pulse), r1 = R * 1.22;
+          K.arrow(cx0 + cos(a) * r0, cy0 + sin(a) * r0, cx0 + cos(a) * r1, cy0 + sin(a) * r1, L(14), K.C.GOLD, ar);
+        }
+        if (t > T.tension) K.burst(cx0, cy0, t, T.tension, R * 1.4, "#FFF6C8");
+      },
+      ui: (t) => { K.headline("SURFACE TENSION", t, T.sci + 0.1, T.surface, K.C.CYAN, K.P ? 80 : 72); K.headline("PULLS INTO BLOBS", t, T.surface, T.clean, K.C.GOLD, K.P ? 80 : 72); } },
+    // 8 clean hair
+    { start: T.clean, end: T.end + 1, bg: (t) => cabin(t),
+      draw: (t) => {
+        const k = K.pop(t, T.clean, 0.5);
+        const fl = ease(t, T.clean, 1.5);
+        suki(X(0), K.lerp(Y(10), Y(-30), fl) + sin(t * 1.6) * L(16), L(165) * k, t, { mouth: "grin", shine: 1, rot: 0.1 * sin(t * 1.2), hair: 1.1 });
+        K.burst(X(0), Y(-20), t, T.clean + 0.1, L(300), "#FFF6C8");
+        K.burst(X(0), Y(-20), t, T.free, L(260), "#FFFFFF");
+      },
+      ui: (t) => K.headline("CLEAN & FLOATY!", t, T.clean + 0.1, T.end + 1) },
+  ];
+  K.run(st, SCENES, { background: (t) => cabin(t) });
+</script></body></html>

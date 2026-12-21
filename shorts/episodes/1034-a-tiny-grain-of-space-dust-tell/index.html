@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What could a tiny grain of space dust tell us about how Earth formed? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    mystery: at("mystery"), speck: at("speck"), older: at("older"), mountain: at("mountain"),
+    long: at("Long"), sun: at("Sun"), circled: at("circled"), disk: at("disk"),
+    grains: at("Grains"), stuck: at("stuck"), pebbles: at("pebbles"), rocks: at("rocks"), planets: at("planets"),
+    comets: at("Comets"), leftovers: at("leftovers"), never: at("never"),
+    their: at("Their"), minerals: at("minerals"), chem: at("chemistry"),
+    so: at("So"), recipe: at("recipe"),
+    oldest: at("oldest"), calcium: at("calciumaluminum"), over: at("over"), billion: at("billion"),
+    tiny: at("Tiny"), giant: at("giant"),
+  };
+  const st = K.createEpisode({
+    id: "1034-a-tiny-grain-of-space-dust-tell", title: "What could a tiny grain of space dust tell us about how Earth formed?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [T.speck, "pop"], [T.mountain, "pop"],
+      [T.long, "whoosh"], [T.sun + 0.1, "pop"], [T.disk, "pop"],
+      [T.grains - 0.05, "whoosh"], [T.stuck, "pop"], [T.pebbles, "pop"], [T.rocks, "pop"], [T.planets, "chime"],
+      [T.comets - 0.05, "whoosh"], [T.leftovers, "pop"],
+      [T.their - 0.05, "whoosh"], [T.minerals, "pop"], [T.chem, "pop"],
+      [T.so - 0.05, "whoosh"], [T.recipe, "pop"],
+      [T.oldest - 0.4, "riser"], [T.oldest - 0.05, "whoosh"], [T.calcium, "pop"], [T.billion, "chime"],
+      [T.tiny - 0.05, "whoosh"], [T.giant, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blink = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const pop = (t, t0, d = 0.4) => K.clamp(K.pop(t, t0, d), 0, 1.4);
+
+  const rng = K.createRng("space-dust-1034");
+  const DISKP = Array.from({ length: 46 }, () => [rng(), rng(), rng()]);
+  const MIN_COLS = ["#FF8FB1", "#6FD6FF", "#FFD349", "#A5E86B", "#C79BFF"];
+  const CRYS = Array.from({ length: 9 }, (_, i) => [rng() * K.TAU, 0.58 + rng() * 0.3, 0.12 + rng() * 0.1, rng() * K.TAU, i % 5]);
+
+  // ── Local art ──
+  // Dusty: a speck with a face.
+  function dusty(x, y, R, t, o = {}) {
+    const { mouth = "smile", look = 0, rot = 0, alpha = 1 } = o;
+    R = max(R, 70 * K.u);
+    K.glow(x, y, R * 1.9, "#FFF6C8", 0.28 * alpha);
+    K.body(x, y, R, { rock: 1, lump: 0.1, seed: 5, rot, fill: "#B9A394", rim: "#5B4846", alpha, faceOn: true,
+      faceOpts: { mouth, look, blink: blink(t, 0.7) } });
+  }
+  function mountain(x, y, w, h, alpha = 1) {
+    const g = K.g;
+    g.save(); g.globalAlpha *= alpha;
+    g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x - w * 0.08, y - h); g.lineTo(x + w * 0.1, y - h * 0.82); g.lineTo(x + w * 0.2, y - h * 0.95); g.lineTo(x + w / 2, y); g.closePath();
+    g.fillStyle = "#8D7FB8"; g.fill(); g.lineWidth = max(3, w * 0.02); g.strokeStyle = K.C.INK; g.stroke();
+    g.beginPath(); g.moveTo(x - w * 0.08, y - h); g.lineTo(x - w * 0.2, y - h * 0.72); g.lineTo(x - w * 0.1, y - h * 0.78); g.lineTo(x - w * 0.02, y - h * 0.68); g.lineTo(x + w * 0.1, y - h * 0.82); g.closePath();
+    g.fillStyle = "#FFFFFF"; g.fill();
+    g.restore();
+  }
+  function crystal(x, y, r, rot, col, alpha = 1) {
+    const g = K.g;
+    if (alpha <= 0.01) return;
+    g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.rotate(rot);
+    g.beginPath(); g.moveTo(0, -r * 1.2); g.lineTo(r * 0.8, -r * 0.2); g.lineTo(r * 0.55, r); g.lineTo(-r * 0.55, r); g.lineTo(-r * 0.8, -r * 0.2); g.closePath();
+    g.fillStyle = col; g.fill(); g.lineWidth = max(2, r * 0.12); g.strokeStyle = K.C.INK; g.stroke();
+    K.disc(-r * 0.25, -r * 0.3, r * 0.2, "rgba(255,255,255,0.7)");
+    g.restore();
+  }
+  function cometShape(x, y, r, ang, t) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(ang);
+    const tail = g.createLinearGradient(0, 0, r * 6, 0);
+    tail.addColorStop(0, "rgba(160,235,255,0.9)"); tail.addColorStop(1, "rgba(160,235,255,0)");
+    g.fillStyle = tail;
+    g.beginPath(); g.moveTo(0, -r * 0.95); g.lineTo(r * 6, -r * 0.1 + sin(t * 3) * r * 0.1); g.lineTo(r * 6, r * 0.1); g.lineTo(0, r * 0.95); g.closePath(); g.fill();
+    g.restore();
+    K.body(x, y, r, { fill: "#E7F6FF", rim: "#5FA3C9", faceOn: true, faceOpts: { mouth: "smile", blink: blink(t, 0.4) } });
+  }
+  function magnifier(x, y, R, k) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    g.lineCap = "round";
+    g.strokeStyle = K.C.INK; g.lineWidth = R * 0.34; g.beginPath(); g.moveTo(R * 0.7, R * 0.7); g.lineTo(R * 1.6, R * 1.6); g.stroke();
+    g.strokeStyle = "#C79BFF"; g.lineWidth = R * 0.2; g.stroke();
+    g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.strokeStyle = K.C.INK; g.lineWidth = R * 0.2; g.stroke();
+    g.strokeStyle = "#FFD349"; g.lineWidth = R * 0.1; g.stroke();
+    g.restore();
+  }
+  function earthy(x, y, R, t, mouth = "smile") {
+    K.body(x, y, R, { n: 2, spin: t * 0.4, faceOn: true, faceOpts: { mouth, blink: blink(t, 1.1) } });
+  }
+
+  const T1 = T.long, T2 = T.grains, T3 = T.comets, T4 = T.their, T5 = T.oldest, T6 = T.tiny;
+  const SCENES = [
+    // 1 hook: speck vs mountain
+    { start: 0, end: T1,
+      draw: (t) => {
+        const k = pop(t, T.speck - 0.3, 0.5);
+        mountain(X(0), Y(250), L(780), L(520), pop(t, T.mountain - 0.2, 0.5));
+        const bob = sin(t * 2) * L(10);
+        K.sparkle(X(-170), Y(-130) + bob, L(26), "#FFF6C8");
+        K.sparkle(X(170), Y(-60) + bob, L(18), "#FFF6C8");
+        dusty(X(0), Y(-60) + bob, L(95) * k, t, { mouth: t > T.older ? "wow" : "smile" });
+        if (t > T.older) {
+          const q = pop(t, T.older, 0.4);
+          K.label("?", X(250), Y(-110), t, T.older, T1, { size: L(210) * q });
+        }
+      },
+      ui: (t) => { K.headline("TINY SPECK", t, 0.3, T.speck + 2.2); K.headline("OLDER THAN THIS?", t, T.older + 0.2, T1 - 0.1, K.C.GOLD, K.P ? 70 : 64); },
+    },
+    // 2 young solar system disk
+    { start: T1, end: T2,
+      draw: (t) => {
+        const g = K.g;
+        const k = pop(t, T.sun, 0.5);
+        const dk = ease(t, T.circled, 0.9);
+        g.save(); g.globalAlpha = dk;
+        const gr = g.createRadialGradient(X(0), Y(20), L(40), X(0), Y(20), L(430));
+        gr.addColorStop(0, "rgba(255,200,120,0.75)"); gr.addColorStop(1, "rgba(160,130,255,0)");
+        g.fillStyle = gr; K.ellipse(X(0), Y(20), L(430), L(190), gr);
+        g.restore();
+        for (const [a, d, s] of DISKP) {
+          const ang = a * K.TAU + t * (0.9 - d * 0.5);
+          const rr = 120 + d * 300;
+          const px = X(cos(ang) * rr), py = Y(20 + sin(ang) * rr * 0.42);
+          const back = sin(ang) < 0 && Math.abs(cos(ang) * rr) < 70;
+          if (!back) K.disc(px, py, L(5 + s * 7), "rgba(255,236,205," + (0.9 * dk) + ")");
+        }
+        K.sun(X(0), Y(20), L(80), t, k, { mouth: "grin", blink: blink(t) });
+        for (const [a, d, s] of DISKP.slice(0, 14)) {
+          const ang = a * K.TAU + t * (0.9 - d * 0.5);
+          const rr = 120 + d * 300;
+          if (sin(ang) > 0 && Math.abs(cos(ang) * rr) < 90) K.disc(X(cos(ang) * rr), Y(20 + sin(ang) * rr * 0.42), L(5 + s * 7), "rgba(255,236,205," + dk + ")");
+        }
+        // dusty riding in the disk
+        const ad = t * 0.5 + 2;
+        dusty(X(cos(ad) * 330), Y(20 + sin(ad) * 140), L(60), t, { mouth: "grin" });
+      },
+      ui: (t) => { K.headline("YOUNG SUN", t, T.sun - 0.1, T2 - 0.1);
+        K.label("gas + dust disk", X(0), Y(285), t, T.disk, T2 - 0.1, { size: K.P ? 58 : 52, color: "#FFE3B0" }); },
+    },
+    // 3 grains stick and grow
+    { start: T2, end: T3,
+      draw: (t) => {
+        const g = K.g;
+        // stage radii of the growing clump
+        const s1 = ease(t, T.stuck - 0.3, 0.8), s2 = ease(t, T.pebbles, 0.5), s3 = ease(t, T.rocks, 0.5), s4 = ease(t, T.planets, 0.6);
+        const R = L(45) + L(60) * s1 + L(60) * s2 + L(90) * s3 + L(0) * s4;
+        const cyc = ease(t, T.grains, 1.2);
+        // grains flying in
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * K.TAU + 0.4, d = 1 - K.clamp((t - T.grains - 0.2 - i * 0.04) / 1.2);
+          if (d > 0) K.disc(X(cos(a) * (60 + 360 * d)), Y(-20 + sin(a) * (60 + 360 * d) * 0.7), L(10), "#FFE9C8");
+        }
+        const planet = s4;
+        const mouth = t < T.stuck ? "smile" : t < T.planets ? "grin" : "wow";
+        if (planet > 0.5) {
+          const pk = pop(t, T.planets, 0.6);
+          earthy(X(0), Y(-20), L(230) * pk, t, "wow");
+          K.burst(X(0), Y(-20), t, T.planets, L(260), "#FFF6C8");
+        } else {
+          dusty(X(0), Y(-20), R * (0.3 + 0.7 * cyc), t, { mouth, rot: t * 0.3 });
+        }
+      },
+      ui: (t) => { K.headline("BUMP, STICK, GROW", t, T.grains, T3 - 0.1);
+        const lab = (txt, t0, t1) => K.label(txt, K.cx, K.P ? K.H * 0.6 : K.cy + L(300), t, t0, t1, { size: K.P ? 70 : 56, color: "#FFE3B0" });
+        lab("pebble", T.pebbles, T.rocks); lab("rock", T.rocks, T.planets); lab("planet!", T.planets, T3 - 0.1); },
+    },
+    // 4 leftovers: comets and asteroids
+    { start: T3, end: T4,
+      draw: (t) => {
+        earthy(X(0), Y(-30), L(150), t, "smile");
+        const q = ease(t, T3, 1.0);
+        const cx1 = X(-300 + 40 * sin(t)) , cy1 = Y(-170);
+        cometShape(cx1 - (1 - q) * L(250), cy1, L(70) * pop(t, T3 + 0.1, 0.5), -0.25 + PI, t);
+        const rx = X(270), ry = Y(130 + 10 * sin(t * 1.3));
+        K.body(rx + (1 - q) * L(250), ry, L(95) * pop(t, T.leftovers - 0.5, 0.5), { rock: 1, lump: 0.12, seed: 7, rot: t * 0.3, faceOn: true, faceOpts: { mouth: "smile", blink: blink(t, 0.2) } });
+        for (let i = 0; i < 6; i++) {
+          const a = i * 1.1 + t * 0.2;
+          K.disc(X(cos(a) * 360), Y(-30 + sin(a) * 300), L(6), "rgba(255,236,205,0.8)");
+        }
+      },
+      ui: (t) => { K.headline("LEFTOVERS", t, T3, T4 - 0.1);
+        K.label("comet", X(-230), Y(-290), t, T3 + 0.4, T4 - 0.1, { size: K.P ? 56 : 48, color: "#BFF1FF" });
+        K.label("asteroid", X(250), Y(260), t, T.leftovers - 0.2, T4 - 0.1, { size: K.P ? 56 : 48, color: "#FFE3B0" }); },
+    },
+    // 5 inside the grain
+    { start: T4, end: T5,
+      draw: (t) => {
+        const q = pop(t, T4, 0.5);
+        const R = L(250) * q;
+        K.glow(X(0), Y(-10), R * 1.5, "#FFF6C8", 0.25);
+        K.body(X(0), Y(-10), R, { rock: 1, lump: 0.1, seed: 5, fill: "#B9A394", rim: "#5B4846", faceOn: true, faceOpts: { mouth: t > T.chem ? "grin" : "wow", blink: blink(t, 0.5) } });
+        const g = K.g;
+        for (const [a, d, r, rot, ci] of CRYS) {
+          const k2 = pop(t, T.minerals + ci * 0.12 - 0.1, 0.4);
+          crystal(X(0) + cos(a) * R * d, Y(-10) + sin(a) * R * d, R * r * 0.7 * k2 * (1 + 0.04 * sin(t * 3 + a)), rot, MIN_COLS[ci]);
+        }
+        magnifier(X(0) + R * 0.1, Y(-10) - R * 0.05, R * 1.12, 0);
+        if (t > T.chem) {
+          for (let i = 0; i < 5; i++) {
+            const a = i * 1.3 + t * 1.5;
+            K.sparkle(X(0) + cos(a) * R * 1.12, Y(-10) + sin(a) * R * 1.12, L(20), "#FFF6C8");
+          }
+        }
+        K.disc(X(0), Y(-10), 0, "#000");
+      },
+      ui: (t) => { K.headline("INSIDE A GRAIN", t, T4, T5 - 0.1);
+        K.label("minerals", X(-260), Y(-330), t, T.minerals, T5 - 0.1, { size: K.P ? 60 : 50, color: "#FFB1CF" });
+        K.label("chemistry", X(250), Y(300), t, T.chem - 0.3, T5 - 0.1, { size: K.P ? 60 : 50, color: "#A5F0FF" }); },
+    },
+    // 6 oldest grains, over 4.5 billion years
+    { start: T5, end: T6,
+      draw: (t) => {
+        const q = pop(t, T5, 0.5);
+        const g = K.g;
+        K.glow(X(0), Y(-20), L(330), "#FFD349", 0.22 * q);
+        const star = pop(t, T.calcium, 0.5);
+        dusty(X(0), Y(-20), L(150) * q, t, { mouth: t > T.billion ? "wow" : "grin" });
+        // little crystals on the grain
+        for (let i = 0; i < 3; i++) crystal(X(-60 + i * 60), Y(-120 + (i % 2) * 40), L(24) * star, i, MIN_COLS[i], 1);
+        // years strip: ring ticks sweeping
+        const k = ease(t, T.over, 2);
+        const w = L(700);
+        K.roundRect(X(0) - w / 2, Y(235), w, L(34), L(17), "rgba(255,255,255,0.18)", K.C.INK, 4);
+        K.roundRect(X(0) - w / 2, Y(235), w * k, L(34), L(17), K.C.GOLD, K.C.INK, 4);
+        K.burst(X(0), Y(-20), t, T.billion, L(200));
+      },
+      ui: (t) => { K.headline("OLDEST DUST", t, T5, T6 - 0.1);
+        K.label("calcium-aluminum inclusions", X(0), Y(-300), t, T.calcium, T6 - 0.1, { size: K.P ? 46 : 44, color: "#FFE3B0" });
+        K.label("4.5+ BILLION YEARS", X(0), Y(325), t, T.over, T6 - 0.1, { size: K.P ? 56 : 48, color: K.C.GOLD }); },
+    },
+    // 7 takeaway
+    { start: T6, end: T.end + 2,
+      draw: (t) => {
+        const q = pop(t, T6, 0.5);
+        const gk = ease(t, T.giant - 0.3, 1.0);
+        K.glow(X(0), Y(-30), L(420), "#7B4FC9", 0.3 * gk);
+        earthy(X(0), Y(-30), L(250) * gk, t, "grin");
+        dusty(X(0) + L(-310) * gk, Y(-30) + L(-250) * gk, L(70) * q, t, { mouth: "grin" });
+        K.burst(X(0), Y(-30), t, T.giant, L(300), "#FFF6C8");
+      },
+      ui: (t) => { K.headline("TINY GRAIN, GIANT STORY", t, T6 + 0.2, T.end + 2, K.C.GOLD, K.P ? 76 : 70); },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

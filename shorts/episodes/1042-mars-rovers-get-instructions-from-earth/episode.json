@@ -1,0 +1,14 @@
+{
+  "id": "1042-mars-rovers-get-instructions-from-earth",
+  "question": "How do Mars rovers get instructions from Earth?",
+  "gist": "Engineers send radio commands through giant antennas. The signal takes minutes to reach Mars, so the rover follows a list of instructions and handles small decisions itself.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.56
+}

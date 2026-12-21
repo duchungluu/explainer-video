@@ -1,0 +1,14 @@
+{
+  "id": "1035-rockets-drop-some-of-their-parts-after",
+  "question": "Why do rockets drop some of their parts after launch?",
+  "gist": "Rockets drop empty fuel tanks and spent engines because carrying that dead weight wastes energy; a lighter rocket speeds up more easily with the fuel it has left.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.496
+}

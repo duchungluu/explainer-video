@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Can an asteroid be shaped like a potato? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    potatoes: at("potatoes"), space: at("space"), lumpy: at("lumpy"), dents: at("dents"),
+    big: at("big"), round: at("round"), gravity: at("gravity"), middle: at("middle"),
+    but: at("but"), small: at("small"), weak: at("weak"),
+    cant: at("can't"), ball: at("ball"), stays: at("stays"),
+    peanuts: at("peanuts"), two: at("two"), stuck: at("stuck"),
+    sci: at("scientists"), rubble: at("rubble"), held: at("held"),
+    lumpy3: at("lumpy", 3),
+  };
+  const st = K.createEpisode({
+    id: "1030-an-asteroid-be-shaped-like-a-potato", title: "Can an asteroid be shaped like a potato?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.4, "pop"], [T.potatoes, "chime"],
+      [T.space, "whoosh"], [T.lumpy, "pop"], [T.dents, "pop"],
+      [T.big, "whoosh"], [T.gravity, "pop"], [T.middle - 0.4, "riser"],
+      [T.but, "whoosh"], [T.small, "pop"], [T.weak, "pop"],
+      [T.cant, "whoosh"], [T.stays, "chime"],
+      [T.peanuts, "whoosh"], [T.peanuts + 0.1, "pop"], [T.two, "pop"],
+      [T.sci, "whoosh"], [T.rubble, "pop"], [T.held, "pop"], [T.lumpy3, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+
+  const rng = K.createRng("potato-asteroid-1030");
+  const PEBBLES = Array.from({ length: 46 }, () => [rng() * K.TAU, Math.sqrt(rng()), 0.12 + rng() * 0.1, rng() * K.TAU, rng()]);
+  const PEB_COLS = ["#B7A08F", "#9A8172", "#C9B5A3", "#85705F"];
+  const SPUDS = Array.from({ length: 7 }, () => [rng() * K.TAU, 0.25 + rng() * 0.55, rng() * K.TAU]);
+  const PITS = Array.from({ length: 5 }, () => [rng() * K.TAU, 0.2 + rng() * 0.5]);
+
+  // ── Local props ───────────────────────────────────────────────────────────
+  const POTATO = { fill: "#D2A96A", rim: "#7E5A2E" };
+  // Hero: Spud, a potato-shaped asteroid.
+  function spud(x, y, R, t, o = {}) {
+    const { mouth = "smile", rot = 0, alpha = 1, look = 0, sx = 1.3, sy = 0.92, blink = blinkAt(t, 0.5) } = o;
+    if (R <= 1 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(sx, sy);
+    K.body(0, 0, R, { n: 2, lump: 0.1, seed: 2.2, fill: POTATO.fill, rim: POTATO.rim, alpha });
+    for (const [a, d, r] of SPUDS) {
+      const px = cos(a) * R * d * 0.9, py = sin(a) * R * d * 0.75;
+      if (py > -R * 0.15 && py < R * 0.45) continue; // keep the face clear
+      g.globalAlpha = alpha;
+      K.ellipse(px, py, R * 0.07, R * 0.045, "rgba(110,74,34,0.55)", r);
+    }
+    g.restore();
+    g.save();
+    g.globalAlpha = alpha;
+    g.translate(x, y);
+    g.rotate(rot * 0.3);
+    K.face(0, R * 0.04, max(R * 1.0, 95 * K.u) / 200 * 0.95, { mouth, blink, look });
+    g.restore();
+  }
+  // Peanut: two overlapping lobes (tan) with a face.
+  function peanut(x, y, R, t, o = {}) {
+    const { rot = 0, alpha = 1, mouth = "grin", blink = blinkAt(t, 1.1) } = o;
+    if (R <= 1 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.rotate(rot);
+    const lobes = [[-R * 0.62, 0, R * 0.62], [R * 0.62, 0, R * 0.52]];
+    g.lineWidth = max(3, R * 0.09);
+    g.strokeStyle = "#7E5A2E";
+    for (const [lx, ly, lr] of lobes) { g.beginPath(); g.arc(lx, ly, lr, 0, K.TAU); g.stroke(); }
+    g.fillStyle = "#E2BD83";
+    for (const [lx, ly, lr] of lobes) { g.beginPath(); g.arc(lx, ly, lr, 0, K.TAU); g.fill(); }
+    K.disc(-R * 0.75, -R * 0.35, R * 0.1, "rgba(110,74,34,0.4)");
+    K.disc(R * 0.85, R * 0.3, R * 0.08, "rgba(110,74,34,0.4)");
+    K.disc(R * 0.62, -R * 0.3, R * 0.07, "rgba(110,74,34,0.4)");
+    g.restore();
+    K.face(x, y + R * 0.02, max(R * 1.4, 95 * K.u) / 200 * 0.6, { mouth, blink });
+  }
+  // Two grey lumps stuck together (a "contact" shape).
+  function twoLumps(x, y, R, t, o = {}) {
+    const { alpha = 1, rot = 0 } = o;
+    if (R <= 1 || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    K.body(R * 0.7, R * 0.12, R * 0.52, { rock: 1, lump: 0.09, seed: 5, alpha });
+    K.body(-R * 0.45, -R * 0.05, R * 0.78, { rock: 1, lump: 0.08, seed: 1.7, alpha });
+    g.restore();
+    g.save();
+    g.globalAlpha = alpha;
+    K.face(x - R * 0.4 * cos(rot), y - R * 0.05, max(R, 95 * K.u) / 200 * 0.8, { mouth: "smile", blink: blinkAt(t, 2) });
+    g.restore();
+  }
+  // Round planet with a face.
+  function planet(x, y, R, t, o = {}) {
+    const { mouth = "smile", alpha = 1 } = o;
+    K.body(x, y, R, { rock: 0, spin: t * 0.3, faceOn: true, faceOpts: { mouth, blink: blinkAt(t, 0.2) }, alpha });
+  }
+  // Little drifting rock friends.
+  function friend(x, y, r, rot, verts, col = "#9A8172", alpha = 1) {
+    K.rockPoly(x, y, r, verts, rot, col, alpha);
+  }
+  const V1 = [1, 0.7, 1.1, 0.8, 1.2, 0.75, 0.95, 1.1];
+  const V2 = [1.1, 0.9, 0.6, 1, 1.15, 0.85, 0.7, 1];
+  const V3 = [0.9, 1.2, 0.8, 1.1, 0.7, 1, 1.15, 0.8, 0.95];
+
+  // Gravity arrows pointing at (px,py) from a ring at radius d0 → d1.
+  function pull(px, py, d0, d1, n, w, t, alpha, color = K.C.CYAN, phase = 0.4) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * K.TAU + 0.3;
+      const wob = 1 + 0.08 * sin(t * 3 + i);
+      K.arrow(px + cos(a) * d0 * wob, py + sin(a) * d0 * wob, px + cos(a) * d1, py + sin(a) * d1, w, color, alpha);
+    }
+  }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: Spud the potato asteroid tumbles in
+    {
+      start: 0, end: T.space,
+      draw: (t) => {
+        const p = K.pop(t, 0.1, 0.6);
+        const sq = 0.05 * K.bump(t, T.potatoes, 0.6);
+        spud(X(0), Y(-30 + 14 * sin(t * 1.6)), L(210) * p, t, { mouth: t < T.potatoes - 0.2 ? "wow" : "grin", rot: 0.12 * sin(t * 0.9) + 0.25 * (1 - p), sx: 1.3 + sq, sy: 0.92 - sq });
+        K.burst(X(0), Y(-30), t, T.potatoes, L(300), "#FFE9A8");
+        K.sparkle(X(-300), Y(-170), L(22) * p, "#FFF6C8");
+        K.sparkle(X(310), Y(120), L(16) * p, "#FFF6C8");
+      },
+      ui: (t) => { K.headline("A POTATO?!", t, 0.3, T.space - 0.1); K.label("SPUD, AN ASTEROID", K.cx, Y(250), t, T.potatoes - 0.3, T.space, { size: K.P ? 64 : 56, color: K.C.LEMON }); },
+    },
+    // 2 · Space rocks are lumpy
+    {
+      start: T.space, end: T.big,
+      draw: (t) => {
+        const drift = (s) => sin(t * 0.7 + s) * L(12);
+        const items = [
+          [-300, -150, 70, V1, 0.0, "#B7A08F"], [300, -170, 62, V2, 1.5, "#9A8172"],
+          [-310, 190, 58, V3, 0.7, "#85705F"], [320, 170, 74, V1, 2.2, "#C9B5A3"],
+        ];
+        items.forEach(([dx, dy, r, v, s, col], i) => {
+          const k = K.pop(t, T.space + 0.1 + i * 0.12, 0.45);
+          friend(X(dx), Y(dy) + drift(s), L(r) * k, t * 0.25 + s, v, col);
+        });
+        spud(X(0), Y(10 + 10 * sin(t * 1.4)), L(170) * K.pop(t, T.space, 0.4), t, { mouth: "grin", rot: 0.1 * sin(t * 0.8) });
+        const b = K.pop(t, T.lumpy, 0.4), d = K.pop(t, T.dents, 0.4);
+        K.arrow(X(-170), Y(-190), X(-95), Y(-95), L(14), K.C.GOLD, b);
+        K.arrow(X(200), Y(-200), X(120), Y(-80), L(14), K.C.CORAL, d);
+      },
+      ui: (t) => {
+        K.headline("LUMPY SPACE ROCKS", t, T.space + 0.1, T.big - 0.1);
+        K.label("BUMPS", X(-210), Y(-235), t, T.lumpy + 0.1, T.big, { size: K.P ? 58 : 50, color: K.C.GOLD });
+        K.label("DENTS", X(240), Y(-245), t, T.dents + 0.1, T.big, { size: K.P ? 58 : 50, color: K.C.CORAL });
+      },
+    },
+    // 3 · Big planets: strong gravity pulls everything to the middle → round
+    {
+      start: T.big, end: T.but,
+      draw: (t) => {
+        const k = K.pop(t, T.big, 0.5);
+        const on = K.smoothstep(T.gravity, T.gravity + 0.5, t);
+        const squash = K.smoothstep(T.middle - 1.2, T.middle, t);
+        K.glow(X(0), Y(20), L(420), K.C.CYAN, 0.12 * on);
+        pull(X(0), Y(20), L(360), L(250), 8, L(15), t, on * 0.95);
+        planet(X(0), Y(20), L(210) * k, t, { mouth: t < T.round ? "smile" : "grin" });
+        // a bumpy outline that gets pulled round (ghost)
+        if (on > 0.05 && squash < 0.99) {
+          K.g.save();
+          K.g.globalAlpha = 0.55 * (1 - squash);
+          K.g.strokeStyle = "#FFF6C8"; K.g.lineWidth = L(6); K.g.setLineDash([L(14), L(12)]);
+          K.shapePath(X(0), Y(20), L(232), 2, 0.07, 3);
+          K.g.stroke();
+          K.g.restore();
+        }
+      },
+      ui: (t) => { K.headline("BIG = ROUND", t, T.big + 0.1, T.gravity - 0.1); K.headline("GRAVITY PULLS IN", t, T.gravity, T.but); K.label("PLANET", X(0), Y(300), t, T.big + 0.4, T.gravity, { size: K.P ? 56 : 48, color: K.C.MINT }); },
+    },
+    // 4 · An asteroid is small → weak gravity (tiny arrows)
+    {
+      start: T.but, end: T.cant,
+      draw: (t) => {
+        const k = K.pop(t, T.but, 0.5);
+        const small = K.pop(t, T.small, 0.4);
+        const bigx = K.lerp(-170, -190, 0);
+        planet(X(bigx), Y(-60), L(190) * k, t, { mouth: "smile" });
+        spud(X(200), Y(40), L(80) * k, t, { mouth: t < T.weak ? "smile" : "worry", rot: 0.15 * sin(t * 1.2), blink: blinkAt(t, 1) });
+        // strong arrows on the planet (faded), weak little ones on Spud
+        pull(X(bigx), Y(-60), L(300), L(220), 6, L(11), t, 0.45 * k);
+        const wk = K.smoothstep(T.weak - 0.4, T.weak, t);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * K.TAU + 0.6;
+          const d0 = L(185) * 1.0, d1 = L(150);
+          K.arrow(X(200) + cos(a) * d0, Y(40) + sin(a) * d0 * 0.75, X(200) + cos(a) * d1, Y(40) + sin(a) * d1 * 0.75, L(6), "#9FEAFF", wk * 0.9);
+        }
+        K.arrow(X(40), Y(210), X(190), Y(110), L(14), K.C.GOLD, small);
+      },
+      ui: (t) => {
+        K.headline("SMALL ROCK", t, T.but + 0.1, T.weak - 0.2);
+        K.headline("WEAK GRAVITY", t, T.weak - 0.2, T.cant);
+        K.label("TINY PULL", X(200), Y(250), t, T.weak, T.cant, { size: K.P ? 54 : 46, color: K.C.CYAN });
+      },
+    },
+    // 5 · So it can't squeeze into a ball and stays lumpy
+    {
+      start: T.cant, end: T.peanuts, cut: false,
+      draw: (t) => {
+        const k = ease(t, T.cant, 0.8);
+        const x = K.lerp(200, 0, k), y = K.lerp(40, -20, k), R = K.lerp(80, 190, k);
+        // faint ghost ball to show "not a ball"
+        const gh = K.smoothstep(T.ball - 0.3, T.ball + 0.3, t) * (1 - K.smoothstep(T.stays, T.stays + 0.4, t));
+        if (gh > 0.01) {
+          K.g.save(); K.g.globalAlpha = 0.6 * gh; K.g.strokeStyle = K.C.CYAN; K.g.lineWidth = L(6); K.g.setLineDash([L(16), L(12)]);
+          K.g.beginPath(); K.g.arc(X(x), Y(y), L(R) * 1.12, 0, K.TAU); K.g.stroke(); K.g.restore();
+        }
+        const stay = K.bump(t, T.stays, 0.5);
+        spud(X(x), Y(y), L(R), t, { mouth: t < T.stays ? "worry" : "grin", sx: 1.3 + 0.06 * stay, sy: 0.92 - 0.05 * stay });
+        pull(X(x), Y(y), L(R) * 2.0, L(R) * 1.65, 6, L(5), t, 0.55 * K.smoothstep(T.cant, T.cant + 0.5, t), "#9FEAFF");
+        K.burst(X(x), Y(y), t, T.stays, L(320), "#FFE9A8");
+      },
+      ui: (t) => { K.headline("NOT A BALL", t, T.cant + 0.1, T.stays - 0.1); K.headline("STAYS LUMPY", t, T.stays, T.peanuts); },
+    },
+    // 6 · Peanut and two lumps stuck together
+    {
+      start: T.peanuts, end: T.sci,
+      draw: (t) => {
+        const a = K.pop(t, T.peanuts, 0.5), b = K.pop(t, T.two, 0.5);
+        if (K.P) {
+          peanut(X(0), Y(-140), L(165) * a, t, { rot: -0.15 + 0.05 * sin(t) });
+          twoLumps(X(0), Y(160), L(190) * b, t, { rot: 0.1 + 0.04 * sin(t * 0.9) });
+        } else {
+          peanut(X(-250), Y(0), L(130) * a, t, { rot: -0.15 + 0.05 * sin(t) });
+          twoLumps(X(250), Y(10), L(155) * b, t, { rot: 0.1 + 0.04 * sin(t * 0.9) });
+        }
+      },
+      ui: (t) => {
+        K.headline("OTHER SHAPES", t, T.peanuts + 0.1, T.sci - 0.1);
+        const p1 = K.P ? [K.cx, Y(-320)] : [X(-250), Y(-170)], p2 = K.P ? [K.cx, Y(345)] : [X(250), Y(-170)];
+        K.label("PEANUT", p1[0], p1[1], t, T.peanuts + 0.2, T.sci, { size: K.P ? 58 : 50, color: K.C.ORANGE });
+        K.label("TWO LUMPS", p2[0], p2[1], t, T.two + 0.1, T.sci, { size: K.P ? 58 : 50, color: K.C.MINT });
+      },
+    },
+    // 7 · Rubble pile: loose rocks held by gravity
+    {
+      start: T.sci, end: T.end,
+      draw: (t) => {
+        const k = K.pop(t, T.sci, 0.5);
+        const R = L(215) * k;
+        const x = X(0), y = Y(0);
+        const loose = K.smoothstep(T.rubble, T.rubble + 0.5, t);
+        // outline of the lumpy pile, pebbles inside
+        K.g.save();
+        K.shapePath(x, y, R, 2, 0.1, 4.1);
+        K.g.fillStyle = "#6E5C54"; K.g.fill();
+        K.g.restore();
+        PEBBLES.forEach(([a, d, r, rot, c], i) => {
+          const wob = loose * 0.05 * sin(t * 2.2 + i);
+          const px = x + cos(a) * R * 0.78 * d * (1 + wob), py = y + sin(a) * R * 0.78 * d * (1 + wob);
+          friend(px, py, R * r * 0.9, rot + loose * 0.2 * sin(t + i), i % 2 ? V1 : V3, PEB_COLS[i % 4]);
+        });
+        K.shapePath(x, y, R, 2, 0.1, 4.1);
+        K.g.lineWidth = max(3, R * 0.04); K.g.strokeStyle = "#5B4846"; K.g.stroke();
+        K.face(x, y + R * 0.05, max(R, 95 * K.u) / 200, { mouth: t < T.lumpy3 ? "smile" : "grin", blink: blinkAt(t, 0.9) });
+        const hold = K.smoothstep(T.held, T.held + 0.5, t);
+        pull(x, y, R * 1.55, R * 1.18, 8, L(11), t, hold * 0.95);
+      },
+      ui: (t) => {
+        K.headline("RUBBLE PILE", t, T.sci + 0.1, T.held - 0.1);
+        K.headline("HELD BY GRAVITY", t, T.held, T.lumpy3 - 0.1);
+        K.headline("LUMPY IS NORMAL", t, T.lumpy3, T.end);
+        K.label("LOOSE ROCKS", X(0), Y(325), t, T.rubble + 0.3, T.held, { size: K.P ? 56 : 48, color: K.C.LEMON });
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

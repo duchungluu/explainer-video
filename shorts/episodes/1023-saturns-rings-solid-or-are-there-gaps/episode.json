@@ -1,0 +1,14 @@
+{
+  "id": "1023-saturns-rings-solid-or-are-there-gaps",
+  "question": "Are Saturn's rings solid, or are there gaps you could fly through?",
+  "gist": "Saturn's rings are billions of separate chunks of ice, from dust-sized to house-sized, orbiting together. Seen from afar they look solid, but the rings are mostly empty space and have gaps in them.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.96
+}

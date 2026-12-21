@@ -1,0 +1,14 @@
+{
+  "id": "1039-astronauts-wash-their-hair-without-a-shower",
+  "question": "How do astronauts wash their hair without a shower?",
+  "gist": "Astronauts use rinse-free shampoo and a little water, then towel it off, because water floats and clings to skin. The water is collected and recycled.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.888
+}

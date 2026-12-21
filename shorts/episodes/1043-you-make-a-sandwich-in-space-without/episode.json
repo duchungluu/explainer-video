@@ -1,0 +1,14 @@
+{
+  "id": "1043-you-make-a-sandwich-in-space-without",
+  "question": "How would you make a sandwich in space without the crumbs floating away?",
+  "gist": "Astronauts use tortillas instead of bread, since they make few crumbs, and sticky spreads. Loose crumbs would float into eyes and equipment.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 29.04
+}

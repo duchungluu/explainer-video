@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do we see more shooting stars on some nights than on others? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, lerp, clamp, smoothstep, Easing, withAlpha } = K;
+  const { sin, cos, sqrt, PI, atan2, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1027-we-see-more-shooting-stars-on-some",
+    title: "Why do we see more shooting stars on some nights than on others?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("zoom"), "pop"], [at("Comets"), "whoosh"], [at("tiny"), "pop"],
+      [at("Most"), "whoosh"], [at("But"), "whoosh"], [at("lots"), "riser"], [at("Each"), "whoosh"],
+      [at("glows"), "pop"], [at("That"), "whoosh"], [at("star"), "chime"], [at("Earth", 3), "whoosh"],
+      [at("trail", 2), "pop"], [at("dates"), "pop"], [at("Scientists"), "whoosh"], [at("shower"), "chime"]] });
+  const T = { b1: at("Comets"), b2: at("Most"), b3: at("But"), b4: at("Each"), b5: at("That"),
+    b6: at("Earth", 3), b7: at("Scientists"), end: st.meta.duration };
+
+  const rng = K.createRng("shooting-stars-1027");
+  const GR = Array.from({ length: 90 }, () => [rng(), rng(), rng(), rng()]);
+  const GCOL = [C.ROCK, "#C9B6A6", C.ORANGE, C.MOON];
+  const V = () => K.u * K.S;
+  const blinkAt = (t) => K.bump(t, 2.9, 0.18) + K.bump(t, 11.6, 0.18) + K.bump(t, 19.2, 0.18) + K.bump(t, 26.4, 0.18);
+
+  // a glowing streak: tail fades to transparent, bright head
+  function streak(x, y, ang, len, w, alpha = 1, col = "#FFF6C8") {
+    if (alpha <= 0.01) return;
+    const g = K.g, tx = x - cos(ang) * len, ty = y - sin(ang) * len;
+    const gr = g.createLinearGradient(tx, ty, x, y);
+    gr.addColorStop(0, withAlpha(col, 0)); gr.addColorStop(1, withAlpha(col, 0.95 * alpha));
+    g.save(); g.lineCap = "round"; g.strokeStyle = gr; g.lineWidth = w;
+    g.beginPath(); g.moveTo(tx, ty); g.lineTo(x, y); g.stroke(); g.restore();
+    K.glow(x, y, w * 3.2, col, 0.7 * alpha);
+    K.disc(x, y, w * 0.75, "#FFFFFF");
+  }
+
+  // a stream of dust grains flying past / into Earth at (ex,ey) radius R. N grains, ramp 0..1 shows how many.
+  function dust(t, ex, ey, R, N, ramp = 1, ang = 0.9, speed = 260, big = 1) {
+    const v = V(), g = K.g, L = 2300 * v, dx = cos(ang), dy = sin(ang), px = -dy, py = dx;
+    const shown = Math.floor(N * clamp(ramp));
+    for (let i = 0; i < shown; i++) {
+      const [a, b, c, d] = GR[i];
+      const lat = (a - 0.5) * 1100 * v;
+      const hit = Math.abs(lat) < R * 0.98;
+      const dHit = L / 2 - (hit ? sqrt(R * R - lat * lat) : 0);
+      const sp = (0.6 + b * 0.8) * speed * v;
+      const dd = (t * sp + c * L) % L;
+      if (hit && dd > dHit) continue;
+      const x = ex - dx * L / 2 + px * lat + dx * dd, y = ey - dy * L / 2 + py * lat + dy * dd;
+      const r = (5 + 6 * d) * v * big;
+      g.save(); g.globalAlpha *= 0.9;
+      K.disc(x, y, r, GCOL[i % 4]);
+      g.strokeStyle = C.ROCK_RIM; g.lineWidth = max(1.5, r * 0.25); g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+      g.restore();
+      if (hit) {
+        const near = clamp(1 - (dHit - dd) / (170 * v));
+        if (near > 0.05) { streak(x, y, ang, 90 * v * near, 7 * v, near, "#FFD38A"); }
+      }
+    }
+  }
+
+  const earth = (x, y, R, t, mouth) => K.body(x, y + sin(t * 1.6) * 6 * K.u, R * (1 + 0.015 * sin(t * 2.2)), { faceOn: true, faceOpts: { mouth, blink: blinkAt(t), look: 0.4 } });
+
+  // ── scene geometry shared by draw() and ui() ──
+  const comet = (s) => [lerp(-0.12 * K.W, 1.12 * K.W, s), K.cy - 300 * V() + 400 * V() * s + 40 * V() * sin(s * 5)];
+  const planetC = () => [K.cx, K.cy + 840 * V()], planetR = () => 600 * V();
+  const grainP = (q) => [lerp(K.cx - 430 * V(), K.cx + 20 * V(), q), lerp(K.cy - 230 * V(), K.cy + 270 * V(), q)];
+  const orb = () => ({ rx: K.P ? K.W * 0.36 : 520 * K.u, ry: (K.P ? K.W * 0.36 : 520 * K.u) * 0.5 });
+  const TB = at("trail", 2), THB = at("dates") - 0.1, PER = THB - TB, ANGB = -0.55;
+  const orbPt = (th) => { const o = orb(); return [K.cx + cos(th) * o.rx, K.cy + 30 * V() + sin(th) * o.ry]; };
+
+  const SCENES = [
+    // 0 hook: riding Earth through comet dust
+    { start: 0, end: T.b1,
+      draw: (t) => {
+        const v = V(), g = K.g;
+        K.sun(K.W * (K.P ? 0.17 : 0.14), K.cy - 330 * v, 62 * v, t, K.pop(t, 0.3), { mouth: "grin" });
+        K.flowLine([[K.W * (K.P ? 0.17 : 0.14) + 90 * v, K.cy - 300 * v], [K.cx - 150 * v, K.cy - 140 * v]], t, C.ORANGE, 0.6, 6);
+        // glittery comet-dust trail ahead of Earth (visible from the start), Earth glides into it by "zoom"/"dust"
+        const enter = smoothstep(0.3, at("dust"), t);
+        for (let i = 0; i < 70; i++) {
+          const [a, b, c, d] = GR[i], k = (i / 69 - 0.5) * 2;
+          const x = K.cx + k * K.W * 0.55 + (a - 0.5) * 120 * v, y = K.cy + 330 * v * (-k * 0.35) + 20 * v + (b - 0.5) * 300 * v * (0.5 + 0.5 * Math.abs(k));
+          const tw = 0.55 + 0.45 * sin(t * (3 + 4 * d) + a * 30);
+          g.save(); g.globalAlpha *= K.pop(t, 0.2 + i * 0.01, 0.3);
+          if (c > 0.6) K.sparkle(x, y, (10 + 12 * c) * v * tw, "#FFE9A8"); else K.disc(x, y, (5 + 6 * d) * v, GCOL[i % 4]);
+          g.restore();
+        }
+        K.glow(K.cx, K.cy + 20 * v, 420 * v, "#FFD38A", 0.12 + 0.2 * enter);
+        dust(t, K.cx, K.cy, 190 * v, 34, smoothstep(0.3, at("dust"), t), 0.9, 200);
+        earth(K.cx, K.cy, 190 * v, t, t > at("zoom") - 0.1 ? "wow" : "smile");
+      },
+      ui: (t) => K.headline("COMET DUST!", t, at("comet"), T.b1) },
+    // 1 comet leaves a trail
+    { start: T.b1, end: T.b2,
+      draw: (t) => {
+        const v = V(), g = K.g, s = (t - T.b1) / (T.b2 - T.b1 + 0.2);
+        for (let k = 0; k < 46; k++) {
+          const ss = s - k * 0.011; if (ss < 0) break;
+          const [x, y] = comet(ss), [a, b, c, d] = GR[k + 10];
+          const fade = 1 - k / 52;
+          g.save(); g.globalAlpha *= fade * K.pop(t, T.b1 + k * 0.03, 0.2);
+          K.disc(x + (a - 0.5) * 70 * v * (1 + k / 20), y + (b - 0.5) * 70 * v * (1 + k / 20) - 6 * v, (4 + 7 * c) * v, GCOL[k % 4]);
+          g.restore();
+        }
+        const [hx, hy] = comet(s);
+        K.glow(hx, hy, 230 * v, "#9FE7FF", 0.45);
+        K.body(hx, hy, 80 * v, { fill: "#D9F4FF", rim: "#6FB4DD", faceOn: true, faceOpts: { mouth: "grin", blink: K.bump(t, T.b1 + 1.5, 0.18) } });
+      },
+      ui: (t) => { const s = (t - T.b1) / (T.b2 - T.b1 + 0.2); const [x, y] = comet(s);
+        K.label("COMET", x, y - 130 * V(), t, T.b1 + 0.3, at("tiny") - 0.2);
+        const [tx, ty] = comet(max(0, s - 0.28));
+        K.label("TINY GRAINS", min(max(tx, 230 * V()), K.W - 230 * V()), ty + 120 * V(), t, at("tiny"), T.b2 - 0.1, { size: 60, color: C.CYAN }); } },
+    // 2 most nights: only a few
+    { start: T.b2, end: T.b3,
+      draw: (t) => {
+        const v = V();
+        dust(t, K.cx, K.cy, 190 * v, 3, 1, 0.5, 120, 1.3);
+        earth(K.cx, K.cy, 190 * v, t, "smile");
+      },
+      ui: (t) => { K.headline("MOST NIGHTS", t, T.b2 + 0.1, T.b3);
+        K.label("ONLY A FEW", K.cx, K.cy + 330 * V(), t, at("only"), T.b3 - 0.1, { size: 64, color: C.CYAN }); } },
+    // 3 crossing a trail: lots of grains
+    { start: T.b3, end: T.b4,
+      draw: (t) => {
+        const v = V();
+        dust(t, K.cx, K.cy, 190 * v, 90, smoothstep(T.b3, at("lots") + 0.8, t), 0.9, 330, 1.1);
+        earth(K.cx, K.cy, 190 * v, t, t > at("lots") ? "wow" : "worry");
+      },
+      ui: (t) => K.headline("LOTS OF GRAINS", t, at("lots"), T.b4) },
+    // 4 close-up: grain meets the air and glows
+    { start: T.b4, end: T.b5,
+      draw: (t) => {
+        const v = V(), g = K.g, [pcx, pcy] = planetC(), R = planetR();
+        const q = Easing.easeInOutCubic ? clamp((t - T.b4 - 0.2) / (T.b5 - T.b4 - 0.9)) : 0;
+        // planet + glowing atmosphere
+        K.disc(pcx, pcy, R + 120 * v, withAlpha("#78EBF9", 0.16));
+        K.disc(pcx, pcy, R + 60 * v, withAlpha("#78EBF9", 0.22));
+        K.body(pcx, pcy, R, { rot: 0, spin: t * 0.05 });
+        const [gx, gy] = grainP(q);
+        const dist = sqrt((gx - pcx) ** 2 + (gy - pcy) ** 2);
+        const inAir = clamp((R + 120 * v - dist) / (120 * v));
+        const heat = smoothstep(at("glows") - 0.3, at("glows") + 0.5, t) * Math.pow(inAir, 0.5);
+        const ang = atan2(grainP(1)[1] - grainP(0)[1], grainP(1)[0] - grainP(0)[0]);
+        if (heat > 0.02) {
+          streak(gx, gy, ang, (180 + 200 * heat) * v, 20 * v, heat, "#FFB13C");
+          K.glow(gx + cos(ang) * 40 * v, gy + sin(ang) * 40 * v, 150 * v * heat, "#FFE08A", 0.7 * heat);
+          // squeezed air in front of the grain
+          g.save(); g.strokeStyle = withAlpha("#FFF6C8", 0.9 * heat); g.lineWidth = 9 * v; g.lineCap = "round";
+          for (const r of [76, 104]) { g.beginPath(); g.arc(gx, gy, r * v, ang - 0.7, ang + 0.7); g.stroke(); }
+          g.restore();
+        }
+        K.disc(gx, gy, 42 * v, C.ROCK); g.strokeStyle = C.ROCK_RIM; g.lineWidth = 6 * v; g.beginPath(); g.arc(gx, gy, 42 * v, 0, TAU); g.stroke();
+        K.face(gx, gy + 3 * v, 0.24 * v / K.u, { mouth: heat > 0.2 ? "wow" : "smile", blink: 0 });
+      },
+      ui: (t) => { const v = V(), q = clamp((t - T.b4 - 0.2) / (T.b5 - T.b4 - 0.9)); const [gx, gy] = grainP(q);
+        K.label("TINY GRAIN", Math.max(gx + 120 * v, K.W * 0.3), gy - 110 * v, t, at("grain"), at("glows") - 0.1, { size: 60, color: C.CYAN });
+        K.label("HOT GLOWING AIR", K.cx, K.cy + 40 * v + (K.P ? 0 : 130 * v), t, at("heats") - 0.1, T.b5 - 0.05, { size: 58, color: C.GOLD }); } },
+    // 5 ground view: the glow is a shooting star
+    { start: T.b5, end: T.b6,
+      bg: (t) => {
+        const g = K.g, grd = g.createLinearGradient(0, 0, 0, K.H);
+        grd.addColorStop(0, "#0B0A2E"); grd.addColorStop(1, "#3B2A74"); g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+        K.stars(t, 1.2);
+        g.fillStyle = "#171243"; g.beginPath(); g.moveTo(0, K.H);
+        for (let i = 0; i <= 20; i++) g.lineTo(i / 20 * K.W, K.H * 0.9 + sin(i * 0.8) * 26 * K.u); g.lineTo(K.W, K.H); g.fill();
+      },
+      draw: (t) => {
+        const v = V(), s = (t - at("glow")) / 1.1;
+        K.moon(K.W * (K.P ? 0.82 : 0.86), K.cy - 360 * v, 70 * v, K.pop(t, T.b5 + 0.2), { mouth: "smile" });
+        const hx = lerp(K.cx - 380 * v, K.cx + 300 * v, clamp(s)), hy = lerp(K.cy - 260 * v, K.cy + 120 * v, clamp(s));
+        if (s > 0 && s < 1.25) streak(hx, hy, 0.46, 420 * v, 16 * v, 1 - smoothstep(1, 1.25, s), "#FFF6C8");
+        const s2 = (t - at("shooting")) / 0.9;
+        if (s2 > 0 && s2 < 1.3) streak(lerp(K.cx + 300 * v, K.cx - 220 * v, clamp(s2)), lerp(K.cy - 380 * v, K.cy - 60 * v, clamp(s2)), PI - 0.9, 360 * v, 13 * v, 1 - smoothstep(1, 1.3, s2), "#FFF6C8");
+        K.burst(K.cx - 220 * v, K.cy - 60 * v, t, at("shooting") + 0.8, 90 * v);
+      },
+      ui: (t) => { K.headline("SHOOTING STAR!", t, at("glow"), T.b6);
+        K.label("JUST DUST!", K.cx, K.cy + 250 * V(), t, at("star") + 0.2, T.b6 - 0.1, { size: 72, color: C.CYAN }); } },
+    // 6 the same trail every year
+    { start: T.b6, end: T.b7,
+      draw: (t) => {
+        const v = V(), g = K.g, o = orb(), cy0 = K.cy + 30 * v;
+        const pts = Array.from({ length: 49 }, (_, i) => orbPt(i / 48 * TAU));
+        K.flowLine(pts, t, withAlpha("#FFFFFF", 0.8), 0.55, 5);
+        const [bx, by] = orbPt(ANGB);
+        // the comet trail ribbon crossing the orbit
+        const tdx = cos(ANGB + 1.1), tdy = sin(ANGB + 1.1);
+        const lit = max(K.bump(t, TB - 0.25, 0.7), K.bump(t, THB - 0.25, 0.7));
+        K.glow(bx, by, 190 * v, "#FFD38A", 0.22 + 0.35 * lit);
+        for (let i = 0; i < 46; i++) {
+          const [a, b, c] = GR[i], k = (i / 45 - 0.5) * 2;
+          const px = bx + tdx * k * 330 * v + (a - 0.5) * 40 * v, py = by + tdy * k * 330 * v + (b - 0.5) * 40 * v;
+          K.disc(px, py, (5 + 5 * c) * v * K.pop(t, T.b6 + 0.1 + i * 0.012, 0.25), GCOL[i % 4]);
+        }
+        K.sun(K.cx, cy0, 56 * v, t, 1, { mouth: "smile" });
+        const th = ANGB + TAU * (t - TB) / PER;
+        const [ex, ey] = orbPt(th);
+        K.body(ex, ey, 64 * v, { faceOn: true, faceOpts: { mouth: lit > 0.3 ? "wow" : "smile", blink: 0 } });
+        K.burst(bx, by, t, TB, 110 * v, "#FFD38A"); K.burst(bx, by, t, THB, 110 * v, "#FFD38A");
+      },
+      ui: (t) => { const v = V(), [bx, by] = orbPt(ANGB);
+        K.headline("SAME TRAIL", t, at("same"), T.b7);
+        K.label("EVERY YEAR", K.cx, K.cy + (K.P ? 440 : 390) * v, t, at("every"), T.b7 - 0.1, { size: 70, color: C.CYAN }); } },
+    // 7 meteor shower
+    { start: T.b7, end: T.end,
+      draw: (t) => {
+        const v = V(), g = K.g, rx = K.cx, ry = K.cy - 330 * v;
+        K.sparkle(rx, ry, 26 * v, "#FFF6C8");
+        for (let i = 0; i < 9; i++) {
+          const ang = PI / 2 + (i - 4) * 0.2, per = 1.3 + (i % 3) * 0.25, ph = ((t * 0.9 + i * 0.37) % per) / per;
+          const d = lerp(40, 1.0, 1) * 0 + ph * 640 * v;
+          streak(rx + cos(ang) * (d + 90 * v), ry + sin(ang) * (d + 90 * v), ang, 150 * v, 10 * v, sin(ph * PI), "#FFF6C8");
+        }
+        earth(K.cx, K.cy + 150 * v, 170 * v, t, "grin");
+      },
+      ui: (t) => K.headline("METEOR SHOWER", t, at("shower") - 0.8, T.end) },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

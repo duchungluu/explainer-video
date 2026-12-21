@@ -1,0 +1,14 @@
+{
+  "id": "1024-there-be-an-ocean-under-the-ice",
+  "question": "Could there be an ocean under the ice on one of Jupiter's moons?",
+  "gist": "Yes. Evidence from spacecraft suggests Jupiter's moon Europa has a salty ocean under its icy shell, kept liquid by heat from Jupiter's tides, and scientists are sending probes to study it.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 35.568
+}

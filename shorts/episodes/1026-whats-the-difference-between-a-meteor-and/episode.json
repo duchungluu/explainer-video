@@ -1,0 +1,14 @@
+{
+  "id": "1026-whats-the-difference-between-a-meteor-and",
+  "question": "What's the difference between a meteor and a meteorite?",
+  "gist": "A meteor is the streak of light when a space rock burns up in the air. A meteorite is a piece of space rock that survives and lands on the ground.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.464
+}

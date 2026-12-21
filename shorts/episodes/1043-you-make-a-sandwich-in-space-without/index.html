@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How would you make a sandwich in space without the crumbs floating away? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, clamp, lerp, smoothstep, Easing, withAlpha } = K;
+  const { sin, cos, PI } = Math;
+  const T = {
+    hook: 0, tort: at("tortilla"), station: at("On"), float: at("crumbs"), fall: at("because"),
+    trouble: at("loose") - 0.15, eyes: at("eyes"), equip: at("equipment"),
+    bread: at("Bread") - 0.1, tortW: at("tortilla", 2), spread: at("Add") - 0.1, pb: at("peanut"),
+    roll: at("Then") - 0.1, rollW: at("roll"), bite: at("bite"),
+    micro: at("Scientists") - 0.1, microW: at("microgravity"), hero: at("tortilla", 3) - 0.1, sup: at("superpower"),
+  };
+  T.end = 99;
+  const st = K.createEpisode({ id: "1043-you-make-a-sandwich-in-space-without",
+    title: "How would you make a sandwich in space without the crumbs floating away?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [T.tort, "pop"], [T.station, "whoosh"], [T.float, "pop"], [T.fall, "whoosh"], [T.trouble, "whoosh"],
+      [T.eyes, "pop"], [T.bread, "whoosh"], [T.tortW, "chime", 0.7], [T.spread, "whoosh"], [T.pb, "pop"], [T.roll, "whoosh"],
+      [T.bite, "pop"], [T.micro - 0.7, "riser"], [T.micro, "whoosh"], [T.microW, "chime"], [T.hero, "whoosh"], [T.sup, "chime"]] });
+  T.end = st.meta.duration;
+
+  const rng = K.createRng("sandwich-crumbs");
+  const CR = Array.from({ length: 16 }, () => [rng(), rng(), rng(), rng()]);
+  const k_ = () => K.u * K.S;
+
+  // ── local art ────────────────────────────────────────────────────────────
+  const crumb = (x, y, r, rot = 0, a = 1) => K.rockPoly(x, y, r, [1, 0.78, 1.12, 0.85, 1.05, 0.8], rot, "#E2AC62", a);
+  const tortilla = (x, y, R, o = {}) => {
+    K.body(x, y, R, { fill: "#F6DDA8", rim: "#C9974F", faceOn: true, faceOpts: o.face || { mouth: "smile" }, alpha: o.alpha ?? 1 });
+    // toasty spots near the rim (clear of the face)
+    for (const [a, d, r] of [[-2.3, 0.78, 0.07], [-0.7, 0.8, 0.06], [2.6, 0.8, 0.06], [0.6, 0.82, 0.05], [1.5, 0.86, 0.05]])
+      K.disc(x + cos(a) * R * d, y + sin(a) * R * d, R * r, "rgba(190,130,60,0.55)");
+  };
+  function astronaut(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, rot = 0 } = o;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot);
+    K.disc(0, R * 1.05, R * 0.72, "#E9EEF9");
+    K.roundRect(-R * 0.4, R * 0.95, R * 0.8, R * 0.5, R * 0.1, "#FF5770", C.INK, 4 * K.u);
+    K.disc(0, 0, R, "#FFFFFF");
+    g.lineWidth = R * 0.05; g.strokeStyle = "#9AA5C8"; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    K.ellipse(0, R * 0.04, R * 0.8, R * 0.68, "#9BDFF7");
+    g.lineWidth = R * 0.04; g.strokeStyle = "#4C7FB5"; g.beginPath(); g.ellipse(0, R * 0.04, R * 0.8, R * 0.68, 0, 0, TAU); g.stroke();
+    K.face(0, R * 0.02, R / 300, { mouth, blink });
+    g.restore();
+  }
+  function equipment(x, y, w, h, t, glowOn = 0) {
+    const g = K.g;
+    K.roundRect(x - w / 2, y - h / 2, w, h, w * 0.1, "#B7C0D8", "#5C6890", 6 * K.u);
+    K.roundRect(x - w * 0.38, y - h * 0.38, w * 0.76, h * 0.34, w * 0.06, glowOn ? "#FF8A8A" : "#2E3B73", "#1B2350", 4 * K.u);
+    for (let i = 0; i < 3; i++) K.disc(x - w * 0.25 + i * w * 0.25, y + h * 0.18, w * 0.07, i === 1 ? C.GOLD : C.CYAN);
+    K.roundRect(x - w * 0.3, y + h * 0.32, w * 0.6, h * 0.08, 4, "#5C6890");
+  }
+  function station(x, y, s, rot = 0) {
+    const g = K.g; g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+    K.roundRect(-150, -18, 90, 36, 6, "#4E8CFF", "#1F4E9E", 5);
+    K.roundRect(60, -18, 90, 36, 6, "#4E8CFF", "#1F4E9E", 5);
+    K.roundRect(-52, -30, 104, 60, 24, "#E4E9F7", "#8E99B8", 6);
+    K.disc(0, 0, 14, "#9BDFF7");
+    g.restore();
+  }
+  const kk = () => k_();
+
+  // ── scenes ───────────────────────────────────────────────────────────────
+  const SCENES = [
+    { // 1 hook: the tortilla hero
+      start: 0, end: T.station,
+      draw: (t) => {
+        const k = kk(), R = 215 * k;
+        const p = K.pop(t, 0.1, 0.5), bob = sin(t * 2.2) * 10 * k;
+        K.glow(K.cx, K.cy, R * 2.1, C.GOLD, 0.25);
+        tortilla(K.cx, K.cy + bob, R * p, { face: { mouth: t < T.tort ? "smile" : "grin", blink: K.bump(t, 1.9, 0.18) } });
+        K.burst(K.cx, K.cy, t, T.tort, R * 1.2, "#FFF6C8");
+        for (let i = 0; i < 5; i++) K.sparkle(K.cx + cos(i * 1.3 + t) * R * 1.35, K.cy + sin(i * 1.7 + t * 0.8) * R * 1.15, 18 * K.u * (0.6 + 0.4 * sin(t * 3 + i)), "#FFF6C8");
+      },
+      ui: (t) => K.headline("SPACE LUNCH", t, 0.3, T.station),
+    },
+    { // 2 inside the station: crumbs float
+      start: T.station, end: T.fall,
+      draw: (t) => {
+        const k = kk(), g = K.g;
+        const w = K.P ? K.W * 0.9 : 1150 * K.u, h = (K.P ? 780 : 640) * K.u;
+        K.roundRect(K.cx - w / 2, K.cy - h / 2, w, h, 60 * K.u, "#8D98BA", "#566089", 10 * K.u);
+        K.roundRect(K.cx - w / 2 + 24 * K.u, K.cy - h / 2 + 24 * K.u, w - 48 * K.u, h - 48 * K.u, 40 * K.u, "#A9B3D2");
+        const pr = 190 * k;
+        K.disc(K.cx, K.cy - 40 * k, pr + 18 * k, "#EEF1FA");
+        K.disc(K.cx, K.cy - 40 * k, pr, "#0E0B33");
+        K.stars(t, 0.6);
+        g.save(); g.beginPath(); g.arc(K.cx, K.cy - 40 * k, pr, 0, TAU); g.clip();
+        K.body(K.cx - 60 * k, K.cy + 150 * k, pr * 1.5, { spin: t * 0.25, rock: 0 });
+        g.restore();
+        const q = smoothstep(T.float, T.float + 0.6, t);
+        CR.slice(0, 12).forEach(([a, b, c, d], i) => {
+          const bx = K.cx + (a - 0.5) * (w - 200 * K.u), by = K.cy + (b - 0.5) * (h - 260 * K.u);
+          const x = bx + sin(t * 0.8 + d * 6) * 34 * k, y = by + cos(t * 0.65 + c * 6) * 40 * k - (1 - q) * 60 * k;
+          crumb(x, y, (16 + 14 * c) * k, t * (0.5 + d) + a * 6, q);
+        });
+      },
+      ui: (t) => { K.headline("CRUMBS FLOAT", t, T.station + 0.3, T.fall);
+        K.label("SPACE STATION", K.cx, K.cy + (K.P ? 330 : 270) * K.u, t, T.station + 0.5, T.fall, { size: K.P ? 60 : 52, color: C.WHITE }); },
+    },
+    { // 3 free fall: station + crumb orbit together
+      start: T.fall, end: T.trouble, cut: true,
+      draw: (t) => {
+        const k = kk(), R = 150 * k, orb = (K.P ? 330 : 360) * k;
+        const ox = K.cx, oy = K.cy;
+        K.body(ox, oy, R, { faceOn: true, spin: t * 0.2, faceOpts: { mouth: "smile", blink: K.bump(t, T.fall + 2, 0.18) } });
+        const pts = Array.from({ length: 61 }, (_, i) => [ox + cos(i / 60 * TAU) * orb, oy + sin(i / 60 * TAU) * orb * 0.62]);
+        K.flowLine(pts, t, C.CYAN, 0.9, 7);
+        const a = (t - T.fall) * 0.9 - 1.0, sx = ox + cos(a) * orb, sy = oy + sin(a) * orb * 0.62;
+        K.glow(sx, sy, 110 * k, C.CYAN, 0.25);
+        station(sx, sy, 0.55 * k, 0);
+        crumb(sx + 62 * k, sy - 44 * k + sin(t * 3) * 5 * k, 20 * k, t * 1.2);
+        crumb(sx - 70 * k, sy + 46 * k + cos(t * 3) * 5 * k, 15 * k, -t);
+        // a gentle "pull" arrow toward Earth
+        const ax = sx + (ox - sx) * 0.0, ay = sy;
+        K.arrow(sx, sy + 70 * k * (sy > oy ? -1 : 1), sx + (ox - sx) * 0.18, sy + (oy - sy) * 0.18 + 70 * k * (sy > oy ? -1 : 1), 8 * K.u, C.GOLD, 0.9);
+      },
+      ui: (t) => K.headline("FREE FALL", t, T.fall + 0.2, T.trouble),
+    },
+    { // 4 crumb trouble: eye + equipment
+      start: T.trouble, end: T.bread,
+      draw: (t) => {
+        const k = kk(), R = 150 * k;
+        const ax = K.cx - 200 * k, ay = K.cy + 10 * k, ex = K.cx + 250 * k, ey = K.cy + 30 * k;
+        const worry = t > T.eyes - 0.5;
+        astronaut(ax, ay + sin(t * 1.5) * 8 * k, R, { mouth: worry ? "worry" : "flat", blink: K.bump(t, T.eyes + 0.5, 0.18), rot: sin(t) * 0.05 });
+        equipment(ex, ey, 190 * k, 250 * k, t, t > T.equip + 0.7 ? 1 : 0);
+        // crumb 1 drifts to the helmet visor
+        const p1 = Easing.easeInOutCubic(clamp((t - T.trouble - 0.3) / (T.eyes + 0.4 - T.trouble - 0.3)));
+        const x1 = lerp(K.cx + 20 * k, ax + 50 * k, p1), y1 = lerp(K.cy - 150 * k, ay - 10 * k, p1) + sin(t * 4) * 6 * k;
+        crumb(x1, y1, 20 * k, t * 1.5);
+        // crumb 2 drifts to the equipment
+        const p2 = Easing.easeInOutCubic(clamp((t - T.eyes) / (T.equip + 0.6 - T.eyes)));
+        const x2 = lerp(K.cx + 10 * k, ex - 20 * k, p2), y2 = lerp(K.cy + 150 * k, ey - 20 * k, p2) + sin(t * 4 + 1) * 6 * k;
+        crumb(x2, y2, 20 * k, -t * 1.3);
+        K.flowLine([[K.cx + 20 * k, K.cy - 150 * k], [ax + 50 * k, ay - 10 * k]], t, C.GOLD, 0.6 * smoothstep(T.trouble + 0.3, T.trouble + 0.8, t) * (1 - p1), 6);
+        K.burst(ex - 20 * k, ey - 20 * k, t, T.equip + 0.6, 90 * k, "#FF9AA8");
+      },
+      ui: (t) => K.headline("CRUMB TROUBLE", t, T.trouble + 0.3, T.bread),
+    },
+    { // 5 bread vs tortilla
+      start: T.bread, end: T.spread,
+      draw: (t) => {
+        const k = kk(), R = 165 * k, dx = 250 * k;
+        const bx = K.cx - dx, tx = K.cx + dx, y = K.cy;
+        K.body(bx, y, R, { n: 3.2, lump: 0.02, fill: "#EFC27C", rim: "#B8742C", faceOn: true, faceOpts: { mouth: "worry", blink: K.bump(t, T.bread + 1.5, 0.18) } });
+        const q = clamp((t - T.bread - 0.6) / 1.6);
+        for (let i = 0; i < 14; i++) {
+          const [a, b, c, d] = CR[i], ang = a * TAU, dist = R * (1.05 + 1.1 * Easing.easeOutCubic(clamp(q * (0.6 + b * 0.8)))) * (0.8 + c * 0.5);
+          crumb(bx + cos(ang) * dist + sin(t * 0.9 + d * 6) * 8 * k, y + sin(ang) * dist * 0.9 + cos(t * 0.8 + d * 6) * 8 * k, (9 + 9 * c) * k, t * 0.8 + a * 6, smoothstep(0, 0.2, q));
+        }
+        const p = K.pop(t, T.tortW - 0.2, 0.45);
+        tortilla(tx, y, R * p, { face: { mouth: "grin", blink: K.bump(t, T.tortW + 1.2, 0.18) } });
+        const q2 = smoothstep(T.tortW + 0.2, T.tortW + 0.7, t);
+        crumb(tx + R * 1.15, y - R * 0.5 + sin(t) * 5 * k, 9 * k, t, q2);
+        crumb(tx - R * 1.2, y + R * 0.4 + cos(t) * 5 * k, 8 * k, -t, q2);
+        K.sparkle(tx + R * 0.9, y - R * 0.95, 26 * K.u * q2, "#FFF6C8");
+      },
+      ui: (t) => { K.headline("FEWER CRUMBS", t, T.bread + 0.3, T.spread);
+        const k = kk(), dx = 250 * k, ly = K.cy + 165 * k + 90 * k;
+        K.label("BREAD", K.cx - dx, ly, t, T.bread + 0.6, T.spread, { size: K.P ? 58 : 52 });
+        K.label("TORTILLA", K.cx + dx, ly, t, T.tortW - 0.1, T.spread, { size: K.P ? 58 : 52, color: C.GOLD }); },
+    },
+    { // 6 sticky spread keeps the filling put
+      start: T.spread, end: T.roll,
+      draw: (t) => {
+        const k = kk(), R = 230 * k, g = K.g;
+        const y = K.cy + 30 * k;
+        tortilla(K.cx, y, R, { face: { mouth: "grin", blink: K.bump(t, T.spread + 2.4, 0.18) } });
+        // peanut butter spreads from the centre outward as a wobbly blob
+        const sp = Easing.easeOutCubic(clamp((t - T.pb) / 0.9));
+        if (sp > 0.01) {
+          g.save(); g.beginPath();
+          for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU, r = R * 0.62 * sp * (1 + 0.06 * sin(a * 5 + 1)); const px = K.cx + cos(a) * r, py = y + 0 + sin(a) * r * 0.42 + R * 0.68; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+          g.closePath(); g.fillStyle = "#B97A3C"; g.fill(); g.lineWidth = 5 * K.u; g.strokeStyle = "#7A4A1E"; g.stroke();
+          g.restore();
+          for (let i = 0; i < 4; i++) K.disc(K.cx - R * 0.3 + i * R * 0.2, y + R * 0.68 - R * 0.05, R * 0.03 * sp, "rgba(255,230,180,0.45)");
+        }
+        // filling bits drop and stay stuck
+        const FILL = [["#FFD349", -0.32], ["#FF8FA0", 0], ["#6FE08A", 0.32]];
+        FILL.forEach(([col, off], i) => {
+          const t0 = at("sticky") + i * 0.35, q = clamp((t - t0) / 0.5);
+          if (q <= 0) return;
+          const ty = y + R * 0.68 - 6 * k, yy = lerp(K.cy - R * 1.2, ty, Easing.easeOutBounce ? Easing.easeOutBounce(q) : q);
+          K.roundRect(K.cx + off * R - 34 * k, yy - 20 * k, 68 * k, 40 * k, 10 * k, col, C.INK, 4 * K.u);
+        });
+        K.glow(K.cx, y + R * 0.68, R * 0.9, C.GOLD, 0.18 * sp);
+      },
+      ui: (t) => { K.headline("STICKY SPREAD", t, T.spread + 0.3, T.roll);
+        const k = kk();
+        K.label("PEANUT BUTTER", K.cx, K.cy + (K.P ? 330 : 290) * K.u * (K.P ? 1 : 1), t, T.pb, T.roll, { size: K.P ? 56 : 48, color: C.GOLD }); },
+    },
+    { // 7 roll it up and take a bite
+      start: T.roll, end: T.micro,
+      draw: (t) => {
+        const k = kk(), R = 260 * k, g = K.g;
+        const p = Easing.easeInOutCubic(clamp((t - T.rollW) / 1.0));
+        const chomp = K.bump(t, T.bite, 0.3);
+        const rx = R * lerp(1, 0.42, p), ry = R * lerp(1, 0.78, p);
+        const y = K.cy + 10 * k;
+        g.save(); g.translate(K.cx, y); g.rotate(-0.25 * p + sin(t * 8) * 0.03 * chomp); g.scale(1 + 0.08 * chomp, 1 - 0.1 * chomp);
+        K.ellipse(0, 0, rx, ry, "#F6DDA8");
+        g.lineWidth = 8 * K.u; g.strokeStyle = "#C9974F"; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.stroke();
+        // spiral swirl visible once rolled
+        g.save(); g.globalAlpha = smoothstep(0.3, 1, p); g.strokeStyle = "#D9A95E"; g.lineWidth = 6 * K.u; g.beginPath();
+        for (let i = 0; i <= 40; i++) { const a = i / 40 * PI * 3, r = (0.1 + 0.2 * i / 40) * rx; i ? g.lineTo(cos(a) * r, sin(a) * r * 1.6 - ry * 0.05) : g.moveTo(cos(a) * r, sin(a) * r * 1.6); }
+        g.stroke(); g.restore();
+        // filling peeking out of the ends
+        K.roundRect(-rx * 0.5, -ry - 10 * k * p, rx, 22 * k * p, 8 * k, "#6FE08A", C.INK, 3 * K.u);
+        g.restore();
+        K.face(K.cx + 4 * k, y + 20 * k, (R * lerp(1, 0.62, p)) / 200 * 0.85, { mouth: t < T.bite ? "smile" : "grin", blink: K.bump(t, T.roll + 1.4, 0.18) });
+        K.burst(K.cx, y, t, T.bite, R * 1.1, "#FFF6C8");
+        const yum = smoothstep(T.bite, T.bite + 0.3, t) * (1 - smoothstep(T.micro - 0.4, T.micro - 0.1, t));
+        K.sparkle(K.cx + R * 0.95, y - R * 0.8, 30 * K.u * yum, "#FFF6C8");
+        K.sparkle(K.cx - R * 0.95, y - R * 0.6, 22 * K.u * yum, "#FFF6C8");
+      },
+      ui: (t) => K.headline("ROLL IT UP", t, T.roll + 0.3, T.micro),
+    },
+    { // 8 microgravity: everything floats, astronaut happy
+      start: T.micro, end: T.hero,
+      draw: (t) => {
+        const k = kk(), R = 150 * k;
+        K.glow(K.cx, K.cy, R * 2.6, C.CYAN, 0.18);
+        const happy = t > T.microW;
+        astronaut(K.cx + sin(t * 0.9) * 30 * k, K.cy + cos(t * 0.7) * 30 * k, R, { mouth: happy ? "grin" : "smile", rot: sin(t * 0.6) * 0.18, blink: K.bump(t, T.micro + 1.6, 0.18) });
+        CR.slice(0, 7).forEach(([a, b, c, d], i) => {
+          const ang = a * TAU, dist = R * (1.5 + 0.7 * c) + 20 * k;
+          const x = K.cx + cos(ang + t * 0.15 * (i % 2 ? 1 : -1)) * dist * (K.P ? 1 : 1.5), y = K.cy + sin(ang + t * 0.15 * (i % 2 ? 1 : -1)) * dist * 0.85;
+          crumb(x, y, (11 + 9 * c) * k, t * 0.9 + d * 6, smoothstep(T.micro, T.micro + 0.6, t));
+        });
+        K.sparkle(K.cx + R * 1.6, K.cy - R * 1.3, 24 * K.u * (0.6 + 0.4 * sin(t * 4)), "#FFF6C8");
+      },
+      ui: (t) => K.headline("MICROGRAVITY", t, T.micro + 0.3, T.hero),
+    },
+    { // 9 superpower tortilla with a cape
+      start: T.hero, end: T.end,
+      draw: (t) => {
+        const k = kk(), R = 200 * k, g = K.g;
+        const p = K.pop(t, T.hero + 0.05, 0.5), fl = sin(t * 5) * 0.08;
+        const bob = sin(t * 2) * 12 * k, y = K.cy + bob;
+        K.glow(K.cx, y, R * 2.4, C.GOLD, 0.3);
+        g.save(); g.translate(K.cx, y);
+        g.beginPath(); g.moveTo(-R * 0.7, -R * 0.4);
+        g.quadraticCurveTo(-R * 1.6, R * (0.5 + fl), -R * 1.35, R * (1.35 + fl)); g.lineTo(-R * 0.05, R * 0.9); g.lineTo(R * 0.05, R * 0.9);
+        g.lineTo(R * 1.35, R * (1.35 - fl)); g.quadraticCurveTo(R * 1.6, R * (0.5 - fl), R * 0.7, -R * 0.4); g.closePath();
+        g.scale(p, p); g.fillStyle = C.CORAL; g.fill(); g.lineWidth = 8 * K.u; g.strokeStyle = "#B72D4A"; g.stroke();
+        g.restore();
+        tortilla(K.cx, y, R * p, { face: { mouth: "grin", blink: K.bump(t, T.sup + 1.2, 0.18) } });
+        K.burst(K.cx, y, t, T.sup, R * 1.3, "#FFF6C8");
+        for (let i = 0; i < 5; i++) K.sparkle(K.cx + cos(i * 1.26 + t * 0.7) * R * 1.55, y + sin(i * 1.7 + t * 0.5) * R * 1.2, 20 * K.u * (0.6 + 0.4 * sin(t * 3 + i)), "#FFF6C8");
+      },
+      ui: (t) => K.headline("SUPERPOWER!", t, T.hero + 0.3, T.end + 1),
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

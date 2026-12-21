@@ -1,0 +1,14 @@
+{
+  "id": "1037-astronauts-sleep-upside-down",
+  "question": "Can astronauts sleep upside down?",
+  "gist": "Yes, but in space there is no up or down. Astronauts zip into sleeping bags fixed to a wall so they don't float around while they sleep.",
+  "age": "4-6",
+  "category": "space",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.72
+}

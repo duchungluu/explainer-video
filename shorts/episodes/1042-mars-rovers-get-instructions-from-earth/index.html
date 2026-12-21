@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do Mars rovers get instructions from Earth? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, lerp, clamp, smoothstep, Easing, withAlpha, TAU } = K;
+  const { sin, cos, PI, max, min, floor, atan2 } = Math;
+
+  const st = K.createEpisode({
+    id: "1042-mars-rovers-get-instructions-from-earth", title: "How do Mars rovers get instructions from Earth?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.3, "pop"], [at("message"), "pop"], [at("Mars"), "pop"],
+      [at("Engineers") - 0.05, "whoosh"], [at("Engineers") + 0.2, "pop"], [at("giant"), "pop"], [at("radio", 1) + 0.1, "radar_ping"],
+      [at("Radio", 2) - 0.05, "whoosh"], [at("Radio", 2) + 0.1, "radar_ping"], [at("three") - 0.5, "riser"], [at("three"), "pop"], [at("arrive"), "chime"],
+      [at("So", 2) - 0.05, "whoosh"], [at("instructions") - 0.5, "pop"],
+      [at("instructions"), "data_tick"], [at("follows"), "data_tick"], [at("step", 1), "data_tick"], [at("step", 2), "data_tick"],
+      [at("When") - 0.05, "whoosh"], [at("rock"), "pop"], [at("small"), "marker"], [at("choices"), "chime"],
+      [at("Scientists") - 0.05, "whoosh"], [at("autonomy"), "chime"],
+      [at("Plan"), "pop"], [at("send", 2), "radar_ping"], [at("wait"), "click"], [at("roll"), "chime"],
+    ],
+  });
+  const T = { b2: at("Engineers") - 0.1, b3: at("Radio", 2) - 0.1, b4: at("So", 2) - 0.1, b5: at("When") - 0.1, b6: at("Scientists") - 0.1, end: st.meta.duration };
+
+  const g = () => K.g;
+  const us = () => K.u * K.S;                    // hero unit
+  const X = (dx) => K.cx + dx * us();            // offsets from hero point in hero units
+  const Y = (dy) => K.cy + dy * us();
+  const popK = (t, t0) => Math.max(0.0001, K.pop(t, t0, 0.45));
+  const inScale = (x, y, k, fn) => { g().save(); g().translate(x, y); g().scale(k, k); fn(); g().restore(); };
+
+  // ── local art ────────────────────────────────────────────────────────────
+  function clock(x, y, R, tn) {
+    const c = g();
+    K.disc(x, y + R * 0.06, R * 1.02, "rgba(10,6,40,0.3)");
+    K.disc(x, y, R, "#FFFFFF");
+    c.lineWidth = R * 0.09; c.strokeStyle = C.INK; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke();
+    c.lineWidth = R * 0.05; c.strokeStyle = C.INK;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU - PI / 2, r0 = R * (i % 3 ? 0.82 : 0.74);
+      c.beginPath(); c.moveTo(x + cos(a) * r0, y + sin(a) * r0); c.lineTo(x + cos(a) * R * 0.9, y + sin(a) * R * 0.9); c.stroke();
+    }
+    const ha = -PI / 2 + 0.5 * PI + 0.15;
+    c.lineWidth = R * 0.09; c.beginPath(); c.moveTo(x, y); c.lineTo(x + cos(ha) * R * 0.5, y + sin(ha) * R * 0.5); c.stroke();
+    const k = tn * 10, f = k - floor(k);
+    const steps = floor(k) + smoothstep(0.7, 1, f);
+    const sa = -PI / 2 + (min(steps, 10) / 60) * TAU * 3; // exaggerated sweep so the ticking reads on screen
+    c.lineWidth = R * 0.05; c.strokeStyle = C.CORAL; c.beginPath(); c.moveTo(x - cos(sa) * R * 0.18, y - sin(sa) * R * 0.18); c.lineTo(x + cos(sa) * R * 0.8, y + sin(sa) * R * 0.8); c.stroke();
+    K.disc(x, y, R * 0.07, C.INK);
+  }
+  function envelope(x, y, w, rot = 0) {
+    const c = g();
+    c.save(); c.translate(x, y); c.rotate(rot);
+    K.glow(0, 0, w * 1.1, C.GOLD, 0.45);
+    K.roundRect(-w / 2, -w * 0.33, w, w * 0.66, w * 0.08, "#FFFDF2", C.INK, w * 0.05);
+    c.lineWidth = w * 0.05; c.strokeStyle = C.INK; c.beginPath();
+    c.moveTo(-w / 2, -w * 0.33); c.lineTo(0, w * 0.06); c.lineTo(w / 2, -w * 0.33); c.stroke();
+    K.disc(0, w * 0.06, w * 0.07, C.CORAL);
+    c.restore();
+  }
+  function mars(x, y, R, o = {}) {
+    K.body(x, y, R, { fill: "#E2674A", rim: "#9B3B2E", faceOn: true, faceOpts: o.face || { mouth: "smile" }, alpha: o.alpha ?? 1 });
+    // a couple of craters (drawn over the face-free area)
+    K.disc(x - R * 0.55, y - R * 0.45, R * 0.13, "rgba(120,40,30,0.35)");
+    K.disc(x + R * 0.6, y - R * 0.3, R * 0.09, "rgba(120,40,30,0.35)");
+  }
+  function dish(x, y, R, rot, t) {
+    const c = g();
+    c.save(); c.translate(x, y);
+    c.lineWidth = R * 0.13; c.strokeStyle = "#6E6A93"; c.beginPath(); c.moveTo(0, R * 0.9); c.lineTo(0, 0); c.stroke();
+    K.roundRect(-R * 0.5, R * 0.82, R, R * 0.18, R * 0.08, "#8A86B3", C.INK, R * 0.04);
+    c.rotate(rot);
+    c.beginPath(); c.moveTo(0, -R); c.quadraticCurveTo(-R * 0.95, 0, 0, R); c.closePath();
+    c.fillStyle = "#DAD6F0"; c.fill(); c.lineWidth = R * 0.06; c.strokeStyle = C.INK; c.stroke();
+    K.ellipse(0, 0, R * 0.2, R, "#F4F2FF"); c.lineWidth = R * 0.05; c.strokeStyle = C.INK; c.beginPath(); c.ellipse(0, 0, R * 0.2, R, 0, 0, TAU); c.stroke();
+    c.lineWidth = R * 0.06; c.beginPath(); c.moveTo(0, 0); c.lineTo(R * 0.85, 0); c.stroke();
+    K.disc(R * 0.85, 0, R * 0.1, C.GOLD);
+    c.restore();
+  }
+  function waves(x, y, dir, t, R0, col = C.CYAN, alpha = 1, spread = 0.55) {
+    const c = g();
+    for (let k = 0; k < 3; k++) {
+      const ph = (t * 0.9 + k / 3) % 1, r = R0 + ph * 330 * us() / 1;
+      c.save(); c.globalAlpha *= alpha * (1 - ph) * smoothstep(0, 0.1, ph);
+      c.strokeStyle = col; c.lineWidth = 14 * K.u; c.lineCap = "round";
+      c.beginPath(); c.arc(x, y, r, dir - spread, dir + spread); c.stroke(); c.restore();
+    }
+  }
+  function engineer(x, y, R, t, o = {}) {
+    const c = g();
+    K.roundRect(x - R * 0.9, y + R * 0.7, R * 1.8, R * 1.5, R * 0.45, C.PURPLE, C.INK, R * 0.05);
+    K.roundRect(x + R * 0.2, y + R * 1.25, R * 1.5, R * 0.95, R * 0.12, "#B9B6D6", C.INK, R * 0.05); // laptop
+    K.disc(x + R * 0.95, y + R * 1.72, R * 0.12, C.GOLD);
+    K.body(x, y, R, { fill: "#FFCF9E", rim: "#C98B55", faceOn: true, faceOpts: { mouth: o.mouth || "smile", blink: o.blink || 0, look: 0.6 } });
+    c.fillStyle = "#4A2E2A"; c.beginPath(); c.arc(x, y - R * 0.1, R * 1.02, PI * 1.08, PI * 1.92); c.quadraticCurveTo(x, y - R * 0.55, x - R * 1.0, y - R * 0.3); c.fill();
+  }
+  // generic cartoon rover (original design): box body, solar deck, 3 wheels, camera mast, little dish
+  function rover(x, y, s, o = {}) {
+    const c = g();
+    const { wheel = 0, mouth = "smile", blink = 0, look = 0, lookY = 0, bob = 0 } = o;
+    const by = y + bob * s;
+    // shadow
+    K.ellipse(x, y + 100 * s, 190 * s, 24 * s, "rgba(60,20,15,0.28)");
+    // suspension + wheels
+    for (const wx of [-108, 0, 108]) {
+      c.lineWidth = 12 * s; c.strokeStyle = "#6E6A93"; c.beginPath(); c.moveTo(x + wx * 0.8 * s, by + 30 * s); c.lineTo(x + wx * s, y + 62 * s); c.stroke();
+      const wxp = x + wx * s, wyp = y + 62 * s, r = 40 * s;
+      K.disc(wxp, wyp, r, C.INK); K.disc(wxp, wyp, r * 0.72, "#8A86B3");
+      c.lineWidth = 6 * s; c.strokeStyle = C.INK;
+      for (let i = 0; i < 4; i++) { const a = wheel + (i / 4) * TAU; c.beginPath(); c.moveTo(wxp, wyp); c.lineTo(wxp + cos(a) * r * 0.7, wyp + sin(a) * r * 0.7); c.stroke(); }
+      K.disc(wxp, wyp, r * 0.2, "#F4F2FF");
+    }
+    // mast + camera head
+    c.lineWidth = 14 * s; c.strokeStyle = "#6E6A93"; c.beginPath(); c.moveTo(x + 100 * s, by - 80 * s); c.lineTo(x + 100 * s, by - 172 * s); c.stroke();
+    K.roundRect(x + 62 * s, by - 222 * s, 92 * s, 56 * s, 18 * s, "#F4F1FF", C.INK, 6 * s);
+    K.disc(x + 124 * s + look * 4 * s, by - 194 * s, 17 * s, C.CYAN); K.disc(x + 124 * s + look * 4 * s, by - 194 * s, 8 * s, C.INK);
+    K.disc(x + 129 * s + look * 4 * s, by - 199 * s, 4 * s, C.WHITE);
+    // little dish on the back
+    c.lineWidth = 8 * s; c.strokeStyle = "#6E6A93"; c.beginPath(); c.moveTo(x - 98 * s, by - 80 * s); c.lineTo(x - 98 * s, by - 112 * s); c.stroke();
+    c.save(); c.translate(x - 98 * s, by - 124 * s); c.rotate(-0.6);
+    K.ellipse(0, 0, 14 * s, 44 * s, "#DAD6F0"); c.lineWidth = 5 * s; c.strokeStyle = C.INK; c.beginPath(); c.ellipse(0, 0, 14 * s, 44 * s, 0, 0, TAU); c.stroke();
+    K.disc(0, 0, 8 * s, C.GOLD); c.restore();
+    // solar deck
+    c.beginPath(); c.moveTo(x - 128 * s, by - 86 * s); c.lineTo(x + 44 * s, by - 86 * s); c.lineTo(x + 64 * s, by - 112 * s); c.lineTo(x - 108 * s, by - 112 * s); c.closePath();
+    c.fillStyle = "#3B4FA8"; c.fill(); c.lineWidth = 5 * s; c.strokeStyle = C.INK; c.stroke();
+    c.lineWidth = 2.5 * s; c.strokeStyle = "rgba(255,255,255,0.45)";
+    for (let i = 1; i < 4; i++) { const k = i / 4; c.beginPath(); c.moveTo(x - 128 * s + k * 172 * s, by - 86 * s); c.lineTo(x - 108 * s + k * 172 * s, by - 112 * s); c.stroke(); }
+    // body
+    K.roundRect(x - 150 * s, by - 90 * s, 300 * s, 132 * s, 34 * s, "#F4F1FF", C.INK, 6 * s);
+    c.save(); c.beginPath(); c.roundRect(x - 150 * s, by - 90 * s, 300 * s, 132 * s, 34 * s); c.clip();
+    c.fillStyle = C.ORANGE; c.fillRect(x - 150 * s, by + 22 * s, 300 * s, 22 * s); c.restore();
+    K.face(x, by - 34 * s, 0.55 * s, { mouth, blink, look, lookY });
+    K.roundRect(x - 150 * s, by - 90 * s, 300 * s, 132 * s, 34 * s, "rgba(0,0,0,0)", C.INK, 6 * s);
+  }
+  function marsBg(t) {
+    const c = g(), W = K.W, H = K.H, hy = K.cy + 130 * us();
+    const grd = c.createLinearGradient(0, 0, 0, hy); grd.addColorStop(0, "#C9735E"); grd.addColorStop(1, "#F6C79F");
+    c.fillStyle = grd; c.fillRect(0, 0, W, H);
+    K.stars(t, 0.35);
+    K.glow(W * 0.3, hy, W * 0.7, "#FFE2B8", 0.3);
+    c.fillStyle = "#B2563B"; c.beginPath(); c.moveTo(0, hy);
+    for (let i = 0; i <= 12; i++) c.lineTo((i / 12) * W, hy - (30 + 22 * sin(i * 1.7 + 1)) * K.u);
+    c.lineTo(W, hy); c.closePath(); c.fill();
+    const gr = c.createLinearGradient(0, hy, 0, H); gr.addColorStop(0, "#D9754F"); gr.addColorStop(1, "#A9482E");
+    c.fillStyle = gr; c.fillRect(0, hy, W, H - hy);
+    for (const [a, b, r] of [[0.12, 0.3, 26], [0.82, 0.5, 34], [0.3, 0.8, 22], [0.7, 0.9, 28], [0.5, 0.2, 14]]) K.ellipse(a * W, hy + b * (H - hy), r * K.u * 1.6, r * K.u * 0.5, "rgba(80,25,15,0.25)");
+  }
+  const PAL = { bad: "#FF5770" };
+
+  // ── scenes ───────────────────────────────────────────────────────────────
+  // 1  hook: clock + message toward Mars
+  const s1 = {
+    start: 0, end: T.b2,
+    draw(t) {
+      const cr = 220 * us(), cxk = X(-30), cyk = Y(-110);
+      inScale(cxk, cyk, popK(t, 0.1), () => clock(0, 0, cr, clamp((t - at("count")) / (at("ten") + 0.15 - at("count")))));
+      const mk = popK(t, at("Mars"));
+      const mx = X(260), my = Y(330), mr = 85 * us();
+      const wait = clamp((t - at("longer")) / 0.4);
+      inScale(mx, my, mk, () => mars(0, 0, mr, { face: { mouth: wait > 0.5 ? "flat" : "smile", blink: K.bump(t, 3.9, 0.18), look: -0.6 } }));
+      // message creeps toward Mars: it has barely left when the beat ends
+      const p = clamp((t - at("message")) / (T.b2 - at("message")));
+      const sx = X(-30) + 190 * us(), sy = Y(-110) + 150 * us();
+      const px = lerp(sx, mx - 70 * us(), p * 0.42), py = lerp(sy, my - 60 * us(), p * 0.42);
+      if (t > at("message")) {
+        K.flowLine([[sx, sy], [mx - 70 * us(), my - 60 * us()]], t, C.CYAN, 0.55 * K.pop(t, at("message"), 0.3), 6);
+        inScale(px, py, popK(t, at("message")), () => envelope(0, 0, 100 * us(), 0.2 * sin(t * 4)));
+      }
+    },
+    ui: (t) => K.headline("COUNT TO TEN", t, 0.3, T.b2),
+  };
+  // 2  engineers + giant antenna
+  const s2 = {
+    start: T.b2, end: T.b3,
+    draw(t) {
+      const c = g(), W = K.W;
+      const gy = Y(250);
+      c.fillStyle = "#3FB463"; c.beginPath(); c.ellipse(K.cx, gy + 190 * us(), W * 0.75, 190 * us(), 0, 0, TAU); c.fill();
+      K.ellipse(K.cx, gy + 5 * us(), W * 0.74, 30 * us(), "#5CD67A");
+      inScale(X(-230), Y(110), popK(t, at("Engineers")), () => engineer(0, 0, 80 * us(), t, { blink: K.bump(t, T.b2 + 1.6, 0.18), mouth: "smile" }));
+      const dk = popK(t, at("radio", 1) - 0.3);
+      inScale(X(165), Y(95), dk, () => {
+        dish(0, 0, 190 * us(), -0.75, t);
+      });
+      if (t > at("radio", 1)) {
+        const a = K.fadeWindow(t, at("radio", 1), T.b3, 0.2);
+        const ang = -0.75; // dish axis
+        waves(X(165) + cos(ang) * 120 * us(), Y(95) + sin(ang) * 120 * us(), ang, t - at("radio", 1), 70 * us(), C.CYAN, a);
+      }
+    },
+    ui(t) {
+      K.headline("COMMANDS", t, 0.3, T.b3);
+      K.label("ENGINEERS", K.cx - 210 * us(), Y(-30), t, at("Engineers") + 0.2, T.b3, { size: K.P ? 58 : 54 });
+      K.label("GIANT ANTENNA", K.cx + 60 * us(), Y(-215), t, at("giant") + 0.1, T.b3, { size: K.P ? 56 : 52 });
+    },
+  };
+  // 3  signal crosses space, 3–22 minutes
+  const earthPos = () => [X(-260), Y(-170)];
+  const marsPos = (t) => {
+    const k = smoothstep(at("depending"), at("planets") + 0.3, t) * (1 - smoothstep(at("planets") + 0.5, at("are") + 0.4, t));
+    return [X(250 - 70 * k), Y(230 - 40 * k)];
+  };
+  const s3 = {
+    start: T.b3, end: T.b4,
+    draw(t) {
+      const [ex, ey] = earthPos(), [mx, my] = marsPos(t);
+      const er = 105 * us(), mr = 78 * us();
+      const arriveT = at("arrive") + 0.1, startT = at("Radio", 2) + 0.1;
+      const p = clamp((t - startT) / (arriveT - startT));
+      K.flowLine([[ex + er * 0.9, ey + er * 0.4], [mx - mr, my - mr * 0.3]], t, C.CYAN, 0.5, 6);
+      K.body(ex, ey, er, { faceOn: true, faceOpts: { mouth: "smile", blink: K.bump(t, T.b3 + 2.2, 0.18) }, spin: t * 0.25 });
+      const arrived = t >= arriveT;
+      mars(mx, my, mr, { face: { mouth: arrived ? "wow" : "flat", blink: K.bump(t, T.b3 + 3.4, 0.18), look: -0.5 } });
+      if (arrived) K.burst(mx, my, t, arriveT, mr, "#FFF6C8");
+      if (t > startT && !arrived) {
+        const sx = lerp(ex + er * 0.9, mx - mr, p), sy = lerp(ey + er * 0.4, my - mr * 0.3, p);
+        K.glow(sx, sy, 70 * us(), C.CYAN, 0.6);
+        envelope(sx, sy, 76 * us(), 0.25 * sin(t * 5));
+      }
+      // rings leaving Earth at launch
+      const rq = clamp((t - startT) / 0.8);
+      if (rq > 0 && rq < 1) { const c = g(); c.save(); c.globalAlpha *= 1 - rq; c.strokeStyle = C.CYAN; c.lineWidth = 10 * K.u; c.beginPath(); c.arc(ex, ey, er * (1.1 + rq * 0.8), 0, TAU); c.stroke(); c.restore(); }
+    },
+    ui(t) {
+      K.headline("RADIO WAVES", t, 0.3, T.b4);
+      K.label("3 TO 22 MINUTES", Math.min(X(200), K.W - 300), Y(-45), t, at("three") - 0.1, T.b4, { size: K.P ? 70 : 62, color: C.GOLD });
+    },
+  };
+  // 4  rover waits, then follows a checklist
+  const clipboard = (x, y, w, h, t, ticks) => {
+    const c = g();
+    K.roundRect(x - w / 2, y - h / 2, w, h, w * 0.07, "#8B5E3C", C.INK, w * 0.025);
+    K.roundRect(x - w * 0.43, y - h * 0.44, w * 0.86, h * 0.88, w * 0.04, "#FFFDF2");
+    K.roundRect(x - w * 0.18, y - h * 0.5, w * 0.36, h * 0.09, w * 0.03, "#B9B6D6", C.INK, w * 0.02);
+    for (let i = 0; i < 4; i++) {
+      const ry = y - h * 0.3 + i * h * 0.2, k = ticks[i] != null ? K.pop(t, ticks[i], 0.3) : 0;
+      K.roundRect(x - w * 0.34, ry - h * 0.06, h * 0.12, h * 0.12, w * 0.02, "#FFFFFF", C.INK, w * 0.02);
+      c.lineWidth = w * 0.03; c.strokeStyle = "#B9B6D6"; c.lineCap = "round"; c.beginPath(); c.moveTo(x - w * 0.14, ry); c.lineTo(x + w * 0.3 - (i % 2) * w * 0.12, ry); c.stroke();
+      if (k > 0.01) { c.strokeStyle = "#2BBF6A"; c.lineWidth = w * 0.06; c.beginPath(); c.moveTo(x - w * 0.31, ry + h * 0.005); c.lineTo(x - w * (0.31 - 0.03 * k), ry + h * (0.005 + 0.04 * k)); c.lineTo(x - w * (0.31 - 0.03 * k - 0.07 * k), ry - h * 0.05 * k); c.stroke(); }
+    }
+  };
+  const TICKS = [at("instructions"), at("follows"), at("step", 1), at("step", 2)];
+  const s4 = {
+    start: T.b4, end: T.b5, bg: marsBg,
+    draw(t) {
+      const rx = X(-30), ry = Y(265), s = us() * 1.2;
+      const slide = 1 - Easing.easeOutCubic(clamp((t - T.b4) / 0.7));
+      // far-away Earth in the sky, a slow signal still on its way
+      K.body(X(310), Y(-340), 58 * us(), { faceOn: true, faceOpts: { mouth: "smile" }, spin: t * 0.2 });
+      K.flowLine([[X(310) - 50 * us(), Y(-340) + 40 * us()], [rx + 100 * us(), ry - 260 * us()]], t, C.CYAN, 0.5 * (1 - smoothstep(at("Instead") - 0.1, at("Instead") + 0.3, t)), 5);
+      rover(rx - slide * 500 * us(), ry, s, {
+        wheel: -t * 1.4 * (slide > 0.01 ? 1 : 0), mouth: t < at("Instead") ? "smile" : "grin", blink: K.bump(t, T.b4 + 2.2, 0.18), look: t < at("Instead") ? 0.7 : 0, bob: 0.02 * sin(t * 6) * (slide > 0.01 ? 1 : 0),
+      });
+      const ck = popK(t, at("list") - 0.2);
+      inScale(X(-20), Y(-175), ck, () => clipboard(0, 0, 300 * us(), 330 * us(), t, TICKS));
+    },
+    ui: (t) => K.headline("THE PLAN", t, 0.3, T.b5),
+  };
+  // 5  rock in the way: rover steers around it itself
+  const s5 = {
+    start: T.b5, end: T.b6, bg: marsBg, cut: true,
+    draw(t) {
+      const p = Easing.easeInOutCubic(clamp((t - (at("way", 2) - 0.3)) / (at("itself") + 0.2 - (at("way", 2) - 0.3))));
+      const pre = clamp((t - T.b5) / (at("way", 2) - 0.3 - T.b5));
+      const xr = lerp(lerp(-460, -300, pre), 260, p), yr = 255 + 115 * sin(PI * p) + 20 * p;
+      const rk = K.pop(t, at("rock"), 0.4);
+      K.rockPoly(X(70), Y(225), 95 * us() * rk, [1, 0.8, 0.95, 0.75, 1, 0.85, 0.9, 0.78], 0.4, "#8E6F63");
+      const wondering = t > at("rock") && t < at("small");
+      const mouth = wondering ? "wow" : t >= at("small") ? "grin" : "smile";
+      const ss = us() * (1.15 + 0.0004 * (yr - 255));
+      rover(X(xr), Y(yr), ss, { wheel: (xr * 0.03) + (p > 0 && p < 1 ? t * 2 : 0), mouth, blink: K.bump(t, T.b5 + 1.6, 0.18), look: p < 1 ? 0.8 : 0.3, lookY: wondering ? -0.5 : 0 });
+      // idea sparkle when it decides
+      const ik = K.pop(t, at("small"), 0.4) * (1 - smoothstep(at("itself"), at("itself") + 0.5, t));
+      if (ik > 0.02) {
+        const bx = X(xr) + 100 * ss, by = Y(yr) - 300 * ss;
+        K.glow(bx, by, 80 * us(), C.GOLD, 0.5 * ik);
+        K.disc(bx, by, 34 * us() * ik, "#FFF3B0"); K.sparkle(bx, by, 30 * us() * ik, C.GOLD);
+      }
+    },
+    ui: (t) => K.headline("SMALL CHOICES", t, 0.3, T.b6, C.GOLD, K.P ? 80 : 74),
+  };
+  // 6  autonomy + plan/send/wait/roll
+  const s6 = {
+    start: T.b6, end: T.end, bg: marsBg, cut: true,
+    draw(t) {
+      const roll = clamp((t - at("roll")) / 1.2);
+      const rx = X(-40 + 90 * Easing.easeInOutCubic(roll)), ry = Y(270);
+      const sendK = K.fadeWindow(t, at("send", 2), at("wait") + 0.2, 0.15);
+      const ex = X(270), ey = Y(-300);
+      K.body(ex, ey, 62 * us(), { faceOn: true, faceOpts: { mouth: "smile" }, spin: t * 0.2 });
+      if (t > at("send", 2) - 0.2) {
+        const q = clamp((t - at("send", 2)) / (at("roll") - at("send", 2) + 0.2));
+        K.flowLine([[ex - 50 * us(), ey + 40 * us()], [rx + 80 * us(), ry - 240 * us()]], t, C.CYAN, 0.55 * smoothstep(0, 0.1, q) * (1 - smoothstep(0.7, 1, q)), 5);
+        if (q > 0 && q < 0.85) envelope(lerp(ex - 50 * us(), rx + 80 * us(), q), lerp(ey + 40 * us(), ry - 240 * us(), q), 70 * us(), 0.2 * sin(t * 6));
+      }
+      const happy = K.bump(t, at("autonomy"), 0.5);
+      rover(rx, ry, us() * 1.35 * (1 + 0.05 * happy), { wheel: roll > 0 && roll < 1 ? t * 5 : 0, mouth: "grin", blink: K.bump(t, T.b6 + 2.8, 0.18), bob: -0.03 * happy });
+      K.burst(rx, ry - 120 * us(), t, at("autonomy"), 190 * us(), "#FFF6C8");
+      K.burst(rx, ry - 120 * us(), t, at("roll"), 210 * us(), C.GOLD);
+      if (roll > 0 && roll < 1) for (let i = 0; i < 4; i++) { const q = clamp(roll * 1.2 - i * 0.12); K.disc(rx - 170 * us() - i * 34 * us(), ry + 90 * us() - q * 24 * us(), (18 - i * 3) * us() * (1 - q * 0.6), withAlpha("#F3C9A7", 0.7 * (1 - q))); }
+    },
+    ui(t) {
+      K.headline("AUTONOMY", t, at("Scientists") + 0.1, at("Plan") - 0.1);
+      const seq = [["PLAN", at("Plan"), at("send", 2) - 0.05], ["SEND", at("send", 2), at("wait") - 0.05], ["WAIT", at("wait"), at("roll") - 0.05], ["ROLL!", at("roll"), T.end]];
+      for (const [w, a, b] of seq) K.label(w, K.cx, K.topY(), t, a, b, { size: K.P ? 110 : 96, color: C.GOLD });
+    },
+  };
+
+  K.run(st, [s1, s2, s3, s4, s5, s6]);
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+  "id": "1040-astronauts-need-to-exercise-in-space",
+  "question": "Why do astronauts need to exercise in space?",
+  "gist": "Without gravity working against them, muscles and bones get weaker, so astronauts exercise about two hours a day on special treadmills, bikes and resistance machines.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 35.352
+}

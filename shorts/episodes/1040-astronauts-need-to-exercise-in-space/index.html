@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do astronauts need to exercise in space? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, hypot, sqrt, abs } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    hours: at("hours"), why: at("why"), because: at("because"), float: at("float"),
+    on: at("on"), muscles: at("muscles"), bones: at("bones"), holding: at("holding"),
+    in2: at("in", 2), weightless: at("weightless"), weight: at("weight"),
+    without: at("without"), slowly: at("slowly"), weaker: at("weaker"),
+    so2: at("so", 2), run: at("run"), treadmills: at("treadmills"), pedal: at("pedal"), pull: at("pull"), machines: at("machines"),
+    straps: at("straps"), floating: at("floating"), away: at("away"),
+    heres: at("here's"), station: at("station"), falling: at("falling"), around: at("around"), called: at("called"),
+    free: at("free"), thats: at("that's"), floats: at("floats"), exercise2: at("exercise", 2), strong: at("strong"),
+  };
+  const st = K.createEpisode({
+    id: "1040-astronauts-need-to-exercise-in-space", title: "Why do astronauts need to exercise in space?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.3, "pop"], [T.hours, "chime"],
+      [T.why, "whoosh"], [T.float, "pop"],
+      [T.on, "whoosh"], [T.muscles, "pop"], [T.bones, "pop"], [T.holding, "click"],
+      [T.in2, "whoosh"], [T.weightless, "chime"],
+      [T.without, "whoosh", 0.7], [T.slowly, "sub_drop", 0.6],
+      [T.so2, "whoosh"], [T.treadmills, "pop"], [T.pedal - 0.05, "whoosh", 0.6], [T.pedal, "pop"], [T.pull - 0.05, "whoosh", 0.6], [T.pull + 0.1, "pop"],
+      [T.straps, "whoosh"], [T.floating, "pop"], [T.away, "click"],
+      [T.heres, "whoosh"], [T.station, "pop"], [T.falling, "riser"], [T.around, "pop"], [T.free, "chime"],
+      [T.thats, "pop"], [T.floats, "pop"],
+      [T.exercise2, "whoosh"], [T.strong, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S;
+  const L = (v) => v * K.u * K.S;
+  const FY = () => Y(-200);               // head centre of a full-size figure
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const sm = K.smoothstep;
+  const RIM = "#7C88B0";
+
+  // ── Local art: a figure (astronaut or kid) with 2-bone arms and legs ──────
+  function limb(pts, w, col, rim) {
+    const g = K.g;
+    g.lineCap = "round"; g.lineJoin = "round";
+    for (const [c, lw] of [[rim, w + 8], [col, w]]) {
+      g.strokeStyle = c; g.lineWidth = lw; g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.stroke();
+    }
+  }
+  function ik(x0, y0, x1, y1, l1, l2, px, py) {
+    const dx = x1 - x0, dy = y1 - y0, d = hypot(dx, dy) || 1;
+    const dm = min(max(d, abs(l1 - l2) + 1), l1 + l2 - 1);
+    const ux = dx / d, uy = dy / d;
+    const a = (l1 * l1 - l2 * l2 + dm * dm) / (2 * dm), h = sqrt(max(0, l1 * l1 - a * a));
+    const k1 = [x0 + ux * a - uy * h, y0 + uy * a + ux * h], k2 = [x0 + ux * a + uy * h, y0 + uy * a - ux * h];
+    const sc = (k) => (k[0] - x0) * px + (k[1] - y0) * py;
+    return [sc(k1) >= sc(k2) ? k1 : k2, [x0 + ux * dm, y0 + uy * dm]];
+  }
+  // Origin = head centre. Full-size figure is ~600 units tall (head top -128, boots ~ +470).
+  function figure(x, y, s, o = {}) {
+    if (!(s > 0.01)) return;
+    const g = K.g;
+    const { astro = true, rot = 0, hands, feet, mouth = "smile", blink = 0, look = 0, lookY = 0, hs = 36, ss = 72, alpha = 1 } = o;
+    const SUIT = astro ? "#FFFFFF" : "#FF5770", SR = astro ? RIM : "#B8304A";
+    const PANT = astro ? "#F1F4FF" : "#5B6BD6", PR = astro ? RIM : "#37428F";
+    const SKIN = "#F6C79A";
+    const H = hands || [[-ss - 40, 300], [ss + 40, 300]];
+    const F = feet || [[-hs - 4, 455], [hs + 4, 455]];
+    g.save(); g.globalAlpha *= alpha;
+    g.translate(x, y); g.rotate(rot); g.scale(s, s);
+    if (astro) K.roundRect(-98, 120, 196, 170, 40, "#C9D2EA", RIM, 6);
+    [-1, 1].forEach((sd, i) => {
+      const hx = sd * hs, hy = 285;
+      const [k, e] = ik(hx, hy, F[i][0], F[i][1], 88, 88, 1, 0.2);
+      limb([[hx, hy], k, e], 56, PANT, PR);
+      K.ellipse(e[0] + 10, e[1] + 8, 42, 25, astro ? "#FFB13C" : "#2A2A55");
+    });
+    K.roundRect(-80, 118, 160, 190, 54, SUIT, SR, 7);
+    if (astro) {
+      K.roundRect(-36, 172, 72, 46, 12, "#FF5770", RIM, 4);
+      K.disc(-14, 195, 8, "#FFD349"); K.disc(14, 195, 8, "#56FFE8");
+    } else K.sparkle(0, 200, 28, "#FFF6C8");
+    [-1, 1].forEach((sd, i) => {
+      const sx = sd * ss, sy = 150;
+      const [k, e] = ik(sx, sy, H[i][0], H[i][1], 74, 74, sd * 0.6, 1);
+      limb([[sx, sy], k, e], 48, SUIT, SR);
+      K.disc(e[0], e[1], 31, astro ? "#FFB13C" : SKIN);
+    });
+    if (astro) {
+      K.disc(-130, 4, 22, "#FFB13C"); K.disc(130, 4, 22, "#FFB13C");
+      K.disc(0, 0, 128, "#FFFFFF");
+      g.lineWidth = 9; g.strokeStyle = RIM; g.beginPath(); g.arc(0, 0, 128, 0, K.TAU); g.stroke();
+      K.ellipse(0, 10, 104, 90, SKIN);
+      g.lineWidth = 6; g.strokeStyle = "#E0A878"; g.beginPath(); g.ellipse(0, 10, 104, 90, 0, 0, K.TAU); g.stroke();
+      K.ellipse(-70, -86, 30, 12, "rgba(255,255,255,0.9)", -0.5);
+      K.face(0, 14, 0.78, { mouth, blink, look, lookY });
+    } else {
+      K.disc(0, 0, 118, SKIN);
+      g.lineWidth = 8; g.strokeStyle = "#D79F70"; g.beginPath(); g.arc(0, 0, 118, 0, K.TAU); g.stroke();
+      g.fillStyle = "#4A2E5E"; g.beginPath(); g.arc(0, -4, 121, PI * 1.06, PI * 1.94); g.quadraticCurveTo(0, -60, -118, -30); g.closePath(); g.fill();
+      K.face(0, 14, 0.9, { mouth, blink, look, lookY });
+    }
+    g.restore();
+  }
+
+  function bone(x, y, len, th, rot, col, rim) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot);
+    const kn = th * 0.62;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) K.disc(sx * len / 2, sy * th * 0.5, kn + 5, rim);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) K.disc(sx * len / 2, sy * th * 0.5, kn, col);
+    K.roundRect(-len / 2, -th / 2, len, th, th / 2, col);
+    g.fillStyle = col; g.fillRect(-len / 2, -th / 2 - 2, len, th + 4);
+    g.restore();
+  }
+
+  function clock(x, y, R, t, k, hourAng, minAng) {
+    const g = K.g;
+    if (k <= 0.02) return;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    K.glow(0, 0, R * 1.8, "#FFE680", 0.35);
+    K.disc(0, 0, R + 8, K.C.INK); K.disc(0, 0, R, "#FFFFFF");
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * K.TAU - PI / 2;
+      K.disc(cos(a) * R * 0.82, sin(a) * R * 0.82, R * (i % 3 ? 0.04 : 0.07), K.C.INK);
+    }
+    g.lineCap = "round"; g.strokeStyle = K.C.CORAL; g.lineWidth = R * 0.1;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(hourAng - PI / 2) * R * 0.5, sin(hourAng - PI / 2) * R * 0.5); g.stroke();
+    g.strokeStyle = K.C.INK; g.lineWidth = R * 0.07;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(cos(minAng - PI / 2) * R * 0.72, sin(minAng - PI / 2) * R * 0.72); g.stroke();
+    K.disc(0, 0, R * 0.09, K.C.INK);
+    g.restore();
+  }
+
+  // Poses -------------------------------------------------------------------
+  const floatPose = (t, off = 0) => ({
+    rot: 0.45 * sin(t * 0.55 + off) + 0.15,
+    hands: [[-200 + 14 * sin(t * 1.7 + off), 150 + 10 * cos(t * 1.3)], [190 + 14 * cos(t * 1.5 + off), 120 + 10 * sin(t * 1.4)]],
+    feet: [[-70 + 12 * sin(t * 1.2 + off), 400], [90 + 12 * cos(t * 1.1 + off), 385]],
+  });
+  function runLegs(t, rate = 7) {
+    const ph = t * rate;
+    const foot = (p) => { const s = sin(p); return [70 * cos(p), 455 - (s < 0 ? -s * 75 : 0)]; };
+    return { feet: [foot(ph), foot(ph + PI)], hands: [[-60 - 50 * cos(ph), 250 + 30 * sin(ph)], [60 + 50 * cos(ph), 250 - 30 * sin(ph)]] };
+  }
+
+  // Equipment (drawn in figure-local units, origin = head centre) ---------------
+  function treadmill(t) {
+    K.roundRect(-262, 470, 524, 50, 25, "#4A4F7A", "#2B2F5A", 6);
+    const g = K.g;
+    g.save(); g.beginPath(); g.rect(-236, 470, 472, 50); g.clip();
+    for (let i = 0; i < 9; i++) K.roundRect(-236 + ((i * 70 - t * 240) % 630 + 630) % 630 - 70, 484, 36, 12, 6, "#8A90C8");
+    g.restore();
+    K.roundRect(226, 150, 38, 340, 16, "#6A70A8", "#2B2F5A", 5);
+    K.roundRect(150, 118, 132, 66, 18, "#2B2F5A");
+    K.roundRect(164, 130, 104, 24, 8, "#56FFE8");
+  }
+  function bike(t) {
+    const g = K.g, ph = t * 5.5;
+    const cx0 = 80, cy0 = 392, r = 62;
+    K.roundRect(-230, 482, 460, 32, 16, "#4A4F7A", "#2B2F5A", 5);
+    K.roundRect(-30, 318, 120, 28, 14, "#6A70A8", "#2B2F5A", 5);
+    K.roundRect(-12, 340, 24, 150, 8, "#6A70A8");
+    K.roundRect(176, 190, 26, 300, 10, "#6A70A8", "#2B2F5A", 4);
+    K.roundRect(110, 178, 96, 26, 13, "#2B2F5A");
+    K.disc(cx0, cy0, 96, "#2B2F5A"); K.disc(cx0, cy0, 86, "#A5D6BE");
+    g.save(); g.translate(cx0, cy0); g.rotate(ph * 0.6); g.strokeStyle = "#5B9F86"; g.lineWidth = 8;
+    for (let i = 0; i < 4; i++) { g.rotate(PI / 4); g.beginPath(); g.moveTo(-80, 0); g.lineTo(80, 0); g.stroke(); }
+    g.restore();
+    const pa = [cx0 + r * cos(ph), cy0 + r * sin(ph)], pb = [cx0 - r * cos(ph), cy0 - r * sin(ph)];
+    limb([[cx0, cy0], pa], 14, "#FFD349", "#2B2F5A"); limb([[cx0, cy0], pb], 14, "#FFD349", "#2B2F5A");
+    return { feet: [[pa[0] - 10, pa[1] - 6], [pb[0] - 10, pb[1] - 6]] };
+  }
+  function resist(t) {
+    const g = K.g, ph = t * 3.2, pull = 0.5 + 0.5 * sin(ph);
+    K.roundRect(-250, 470, 500, 40, 20, "#4A4F7A", "#2B2F5A", 6);
+    K.roundRect(250, -150, 40, 640, 14, "#6A70A8", "#2B2F5A", 5);
+    for (let i = 0; i < 5; i++) K.roundRect(306, 66 + (1 - pull) * 90 + i * 40, 64, 34, 8, i % 2 ? "#FF5770" : "#FFB13C", "#2B2F5A", 4);
+    K.disc(270, -110, 36, "#2B2F5A"); K.disc(270, -110, 20, "#A5D6BE");
+    const hand = [lerp2(190, 70, pull), lerp2(180, 290, pull)];
+    g.lineCap = "round"; g.strokeStyle = "#FFD349"; g.lineWidth = 9;
+    g.beginPath(); g.moveTo(hand[0], hand[1]); g.lineTo(236, -110); g.arc(270, -110, 36, PI, 0); g.lineTo(338, 66 + (1 - pull) * 90); g.stroke();
+    return { hands: [hand, [hand[0] - 14, hand[1] + 14]] };
+  }
+  const lerp2 = (a, b, k) => a + (b - a) * k;
+
+  function exerciseShot(kind, t, t0) {
+    const g = K.g;
+    const k = K.pop(t, t0, 0.45);
+    const s = L(1) * k;
+    const ox = X(kind === "resist" ? -70 : 0), oy = FY() + (kind === "resist" ? 0 : L(0));
+    g.save(); g.translate(ox, oy); g.scale(s, s);
+    const tt = t - t0;
+    if (kind === "tread") {
+      treadmill(tt);
+      figure(0, 0, 1, { rot: 0.08, hs: 20, ...runLegs(tt, 8), mouth: "grin", blink: blinkAt(t) });
+    } else if (kind === "bike") {
+      const e = bike(tt);
+      figure(0, 0, 1, { rot: 0.06, hs: 8, ss: 60, feet: e.feet, hands: [[135, 232], [150, 222]], mouth: "grin", blink: blinkAt(t) });
+    } else {
+      const e = resist(tt);
+      figure(0, 0, 1, { hs: 30, ...e, mouth: "grin", blink: blinkAt(t, 1) });
+    }
+    g.restore();
+  }
+
+  // Station + Earth -----------------------------------------------------------
+  function station(x, y, s, t) {
+    const g = K.g;
+    if (!(s > 0.01)) return;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.glow(0, 0, 120, "#9FD7FF", 0.25);
+    K.roundRect(-150, -30, 100, 60, 8, "#2F7BE0", "#16123A", 5);
+    K.roundRect(50, -30, 100, 60, 8, "#2F7BE0", "#16123A", 5);
+    for (const sx of [-150, 50]) for (let i = 1; i < 4; i++) { g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 3; g.beginPath(); g.moveTo(sx + i * 25, -30); g.lineTo(sx + i * 25, 30); g.stroke(); }
+    K.roundRect(-50, -12, 100, 24, 8, "#A9B3D8", "#16123A", 4);
+    K.roundRect(-40, -40, 80, 80, 26, "#E9EDFB", RIM, 6);
+    K.disc(0, 0, 18, "#56FFE8"); K.disc(0, 0, 18, "#56FFE8");
+    g.lineWidth = 5; g.strokeStyle = RIM; g.beginPath(); g.arc(0, 0, 18, 0, K.TAU); g.stroke();
+    g.restore();
+  }
+  const EC = () => ({ x: K.cx, y: Y(20), R: L(165), Ro: L(300) });
+  const THETA = (t) => -PI / 2 - 0.5 + (t - T.heres) * 0.5;
+  function orbitScene(t) {
+    const g = K.g, e = EC();
+    const ek = K.pop(t, T.heres + 0.05, 0.5);
+    K.glow(e.x, e.y, e.R * 1.8, "#7FD6FF", 0.25);
+    K.body(e.x, e.y, e.R * ek, { spin: t * 0.25, faceOn: true, faceOpts: { mouth: t < T.falling ? "smile" : "wow", blink: blinkAt(t, 0.4) } });
+    const orb = K.fadeWindow(t, T.station, T.end + 9, 0.4);
+    const pts = []; for (let i = 0; i <= 60; i++) { const a = (i / 60) * K.TAU; pts.push([e.x + cos(a) * e.Ro, e.y + sin(a) * e.Ro]); }
+    K.flowLine(pts, t, "#FFFFFF", 0.35 * orb, 5);
+    const sk = K.pop(t, T.station, 0.45);
+    const th = THETA(max(t, T.station));
+    const sx = e.x + cos(th) * e.Ro, sy = e.y + sin(th) * e.Ro;
+    // gravity arrow (toward Earth) then speed arrow (along the orbit)
+    const ga = K.pop(t, T.falling, 0.4), ta = K.pop(t, T.around, 0.4);
+    const inx = -cos(th), iny = -sin(th), tx = -sin(th), ty = cos(th);
+    if (ga > 0.02) K.arrow(sx + inx * L(60), sy + iny * L(60), sx + inx * L(60 + 110 * ga), sy + iny * L(60 + 110 * ga), L(18), K.C.CYAN, ga);
+    if (ta > 0.02) K.arrow(sx + tx * L(95), sy + ty * L(95), sx + tx * L(95 + 120 * ta), sy + ty * L(95 + 120 * ta), L(18), K.C.GOLD, ta);
+    station(sx, sy, L(0.62) * sk, t);
+  }
+  function floatingBits(t, cx0, cy0) {
+    const g = K.g;
+    const bits = [
+      [-0.9, -0.55, 0, "pencil"], [1.0, -0.5, 1.7, "cookie"], [-1.0, 0.55, 3.1, "bubble"], [0.95, 0.6, 4.4, "pencil"],
+    ];
+    bits.forEach(([dx, dy, off, kind], i) => {
+      const k = K.pop(t, T.floats - 0.1 + i * 0.12, 0.4);
+      if (k <= 0.02) return;
+      const px = cx0 + dx * L(300) + 14 * sin(t * 1.1 + off) * K.u, py = cy0 + dy * L(250) + 18 * cos(t * 0.9 + off) * K.u;
+      g.save(); g.translate(px, py); g.rotate(0.8 * sin(t * 0.6 + off)); g.scale(k * K.u * K.S, k * K.u * K.S);
+      if (kind === "pencil") {
+        K.roundRect(-52, -12, 90, 24, 6, "#FFD349", "#16123A", 4);
+        g.fillStyle = "#F6C79A"; g.beginPath(); g.moveTo(38, -12); g.lineTo(62, 0); g.lineTo(38, 12); g.closePath(); g.fill();
+        K.roundRect(-64, -12, 18, 24, 5, "#FF5770", "#16123A", 4);
+      } else if (kind === "cookie") {
+        K.disc(0, 0, 40, "#C98B4F"); g.lineWidth = 5; g.strokeStyle = "#7A4A22"; g.beginPath(); g.arc(0, 0, 40, 0, K.TAU); g.stroke();
+        for (const [a, b] of [[-14, -10], [12, -14], [4, 14], [-16, 12]]) K.disc(a, b, 6, "#4A2A12");
+      } else {
+        K.disc(0, 0, 38, "rgba(120,220,255,0.75)"); g.lineWidth = 4; g.strokeStyle = "#E8FBFF"; g.beginPath(); g.arc(0, 0, 38, 0, K.TAU); g.stroke();
+        K.ellipse(-12, -14, 10, 6, "#FFFFFF", -0.5);
+      }
+      g.restore();
+    });
+  }
+  const earthBg = () => (t) => K.skyBackground(t, { ground: (FY() + L(470)) / K.H });
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const HL = (txt, t, a, b, col) => K.headline(txt, t, a, b, col);
+  const SCENES = [
+    // 1  hook: two hours a day
+    { start: 0, end: T.why,
+      draw: (t) => {
+        const run = runLegs(t, 7);
+        const hy = Y(-130), s = L(0.95);
+        const lift = 14 * sin(t * 2.2) * K.u;
+        figure(X(0), hy + lift, s, { rot: 0.28 + 0.06 * sin(t * 1.3), hs: 20, ...run, mouth: t < 2 ? "smile" : "grin", blink: blinkAt(t) });
+        const k = K.pop(t, 0.35, 0.5);
+        const hr = ease(t, 1.2, 1.2) * (2 / 12) * K.TAU, mn = ease(t, 0.5, 2.4) * 2 * K.TAU;
+        clock(X(255), Y(-270), L(95), t, k, hr, mn);
+        K.burst(X(255), Y(-270), t, T.hours, L(110), "#FFF6C8");
+      },
+      ui: (t) => HL("2 HOURS A DAY", t, 0.3, T.why - 0.1) },
+    // 1b they float
+    { start: T.why, end: T.on, cut: false,
+      draw: (t) => {
+        const p = floatPose(t - T.why);
+        figure(X(0), FY() + 22 * sin(t * 1.6) * K.u, L(1), { ...p, mouth: t < T.float ? "smile" : "wow", blink: blinkAt(t) });
+        K.burst(X(0), FY(), t, T.float, L(260), "#FFF6C8");
+      },
+      ui: (t) => HL("THEY FLOAT!", t, T.because, T.on - 0.1) },
+    // 2  on Earth muscles and bones hold you up
+    { start: T.on, end: T.in2, bg: (t) => K.skyBackground(t, { ground: (FY() + L(470)) / K.H }),
+      draw: (t) => {
+        const g = K.g, s = L(1);
+        figure(X(0), FY(), s, { astro: false, mouth: "smile", blink: blinkAt(t), hands: [[-100, 320], [100, 320]] });
+        const mk = K.pop(t, T.muscles, 0.4), bk = K.pop(t, T.bones, 0.4);
+        K.glow(X(0) + 36 * s, FY() + 340 * s, L(110), "#FF5770", 0.5 * mk);
+        if (mk > 0.02) K.ellipse(X(0) + 38 * s, FY() + 335 * s, 24 * s * mk, 50 * s * mk, K.withAlpha("#FF5770", 0.75), 0.1);
+        if (bk > 0.02) { bone(X(0) + 40 * s, FY() + 412 * s, 120 * s * bk, 16 * s, PI / 2, "#FFFFFF", "#7C88B0"); }
+        const wa = K.pop(t, T.holding - 0.3, 0.4);
+        const pulse = 1 + 0.08 * sin(t * 7);
+        if (wa > 0.02) K.arrow(X(-250), FY() + 80 * s, X(-250), FY() + (80 + 250 * pulse) * s * wa, L(34), K.C.CORAL, wa);
+      },
+      ui: (t) => {
+        HL("ON EARTH", t, T.on + 0.2, T.in2 - 0.1);
+        const s = L(1), lx = X(K.P ? 275 : 300);
+        K.label("MUSCLES", lx, FY() + 380 * s, t, T.muscles, T.in2 - 0.1, { size: 62 });
+        K.label("BONES", lx, FY() + 455 * s, t, T.bones, T.in2 - 0.1, { size: 62 });
+      } },
+    // 3  in space: weightless
+    { start: T.in2, end: T.without,
+      draw: (t) => {
+        const p = floatPose(t - T.in2, 1.3);
+        figure(X(0), FY() + 24 * sin(t * 1.5) * K.u, L(1), { ...p, mouth: "smile", blink: blinkAt(t, 0.7) });
+        const s = L(1);
+        const wa = 1 - sm(T.weightless, T.weightless + 0.9, t);
+        const ap = K.pop(t, T.in2, 0.3);
+        if (wa > 0.02) K.arrow(X(-250), FY() + 80 * s, X(-250), FY() + (80 + 250 * (0.5 + 0.5 * wa)) * s, L(34), K.C.CORAL, wa * ap);
+        K.burst(X(-250), FY() + 220 * s, t, T.weightless, L(90), "#FFF6C8");
+      },
+      ui: (t) => HL("WEIGHTLESS", t, T.in2 + 0.3, T.without - 0.1, K.C.CYAN) },
+    // 4  weaker
+    { start: T.without, end: T.so2,
+      draw: (t) => {
+        const wk = ease(t, T.slowly, T.weaker + 0.5 - T.slowly);
+        const th = lerp2(160, 100, wk), k = K.pop(t, T.without + 0.05, 0.45);
+        const col = K.lerpColor("#F7F1E3", "#D9CCAE", wk);
+        const cy0 = Y(-60), len = L(500);
+        K.g.save(); K.g.translate(X(0), cy0); K.g.scale(L(1) / L(1) * k, k); K.g.translate(-X(0), -cy0);
+        const U = K.u * K.S;
+        bone(X(0), cy0, 470 * U, th * U, -0.12, col, "#A38F6A");
+        K.g.save(); K.g.translate(X(0), cy0); K.g.rotate(-0.12);
+        K.face(0, 4 * U, (th / 165) * U, { mouth: wk > 0.3 ? "worry" : "smile", blink: blinkAt(t, 0.3), look: -0.5 * wk });
+        K.g.restore();
+        K.g.restore();
+        // strength meter
+        const mx = X(-250), mw = L(500), my = Y(250), mh = L(54);
+        K.roundRect(mx, my, mw, mh, mh / 2, "#2B2F5A", "#FFFFFF", 5);
+        const fillW = mw * lerp2(0.98, 0.4, wk);
+        if (fillW > mh) K.roundRect(mx + 4, my + 4, fillW - 8, mh - 8, (mh - 8) / 2, K.lerpColor("#5CD67A", "#FF5770", wk));
+      },
+      ui: (t) => HL("WEAKER", t, T.without + 0.2, T.so2 - 0.1, K.C.CORAL) },
+    // 5a treadmill
+    { start: T.so2, end: T.pedal,
+      draw: (t) => exerciseShot("tread", t, T.so2),
+      ui: (t) => HL("TREADMILL", t, T.so2 + 0.2, T.pedal - 0.1) },
+    // 5b bike
+    { start: T.pedal, end: T.pull,
+      draw: (t) => exerciseShot("bike", t, T.pedal),
+      ui: (t) => HL("BIKE", t, T.pedal + 0.05, T.pull - 0.1) },
+    // 5c resistance machine
+    { start: T.pull, end: T.straps,
+      draw: (t) => exerciseShot("resist", t, T.pull),
+      ui: (t) => HL("RESISTANCE", t, T.pull + 0.1, T.straps - 0.1) },
+    // 6  straps
+    { start: T.straps, end: T.heres, cut: true,
+      draw: (t) => {
+        const g = K.g, s = L(1);
+        const ox = X(0), oy = FY();
+        const up = 95 * K.bump(t, T.floating - 0.1, T.away + 0.4 - T.floating) * 1;
+        const tt = t - T.straps;
+        g.save(); g.translate(ox, oy); g.scale(s, s);
+        treadmill(tt);
+        const run = runLegs(tt, 8);
+        // straps: belt corners to shoulders
+        const ay = -up;
+        const sk = K.pop(t, T.straps + 0.1, 0.4);
+        for (const sd of [-1, 1]) {
+          const a = [sd * 215, 470], b = [sd * 72, 150 + ay];
+          const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+          const pts = [a]; for (let i = 1; i < 8; i++) { const q = i / 8; pts.push([lerp2(a[0], b[0], q) + (i % 2 ? 12 : -12) * (1 - up / 120), lerp2(a[1], b[1], q)]); } pts.push(b);
+          g.save(); g.globalAlpha *= sk; limb(pts, 12, "#FFB13C", "#16123A"); K.disc(a[0], a[1], 16, "#A9B3D8"); g.restore();
+        }
+        figure(0, ay, 1, { rot: 0.06, hs: 20, ...run, mouth: up > 30 ? "wow" : "grin", blink: blinkAt(t) });
+        g.restore();
+        if (up > 20) K.arrow(X(K.P ? 340 : 360), FY() + 250 * s, X(K.P ? 340 : 360), FY() + (250 - up * 1.6) * s, L(26), "#FFFFFF", min(1, up / 40) * 0.8);
+      },
+      ui: (t) => HL("STRAPS", t, T.straps + 0.2, T.heres - 0.1) },
+    // 7  bonus: free fall
+    { start: T.heres, end: T.thats, cut: true,
+      draw: (t) => orbitScene(t),
+      ui: (t) => { HL("BONUS FACT", t, T.heres + 0.1, T.called - 0.15, K.C.GOLD); HL("FREE FALL", t, T.called, T.thats - 0.05, K.C.CYAN); } },
+    // 7c everything floats
+    { start: T.thats, end: T.exercise2,
+      draw: (t) => {
+        const p = floatPose(t - T.thats, 2.4);
+        figure(X(0), FY() + 18 * sin(t * 1.5) * K.u, L(0.85), { ...p, mouth: "wow", blink: blinkAt(t, 0.2) });
+        floatingBits(t, X(0), Y(60));
+      },
+      ui: (t) => HL("IT ALL FLOATS", t, T.thats + 0.2, T.exercise2 - 0.1) },
+    // 8  strong
+    { start: T.exercise2, end: T.end,
+      draw: (t) => {
+        const g = K.g, s = L(1);
+        const fl = 0.5 + 0.5 * sin((t - T.strong) * 4);
+        const k = K.pop(t, T.strong, 0.4);
+        const hy = FY() + 14 * sin(t * 1.6) * K.u;
+        figure(X(0), hy, s, { rot: 0.04 * sin(t * 1.2), mouth: "grin", blink: blinkAt(t),
+          hands: [[-150, 40 - 14 * fl * k], [150, 40 - 14 * fl * k]], feet: [[-52, 455], [52, 455]] });
+        K.glow(X(0), hy + 300 * s, L(320), "#FFD349", 0.22 * k);
+        K.burst(X(0), FY() + 150 * s, t, T.strong, L(300), "#FFF6C8");
+        K.sparkle(X(-230), FY() + 40 * s, L(28 * (0.7 + 0.3 * sin(t * 5))), "#FFF6C8");
+        K.sparkle(X(235), FY() - 20 * s, L(24 * (0.7 + 0.3 * cos(t * 5))), "#FFF6C8");
+      },
+      ui: (t) => HL("STAY STRONG!", t, T.exercise2 + 0.15, T.end, K.C.GOLD) },
+  ];
+  // earth sky only in scene 2; every other scene uses the space background
+  K.run(st, SCENES);
+</script></body></html>

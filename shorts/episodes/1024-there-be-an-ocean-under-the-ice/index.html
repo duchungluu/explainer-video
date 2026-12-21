@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Could there be an ocean under the ice on one of Jupiter's moons? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    pond: 0,                 // "Look at a frozen pond: ice on top, and liquid water hiding underneath!"
+    jup: at("jupiter"),      // "Jupiter has a moon like that."
+    meet: at("meet"),        // "Meet Europa, a little icy world."
+    sci: at("scientists"),   // "Scientists think a salty ocean hides under her icy shell."
+    why: at("here's"),       // "Here's why: Jupiter's gravity squeezes and stretches Europa ..."
+    mag: at("magnetic"),     // "Magnetic clues from the Galileo spacecraft point to this secret sea."
+    tidal: at("scientists", 2), // "Scientists call it tidal heating."
+    clip: at("nasa's"),      // "NASA's Europa Clipper launched in twenty twenty-four and arrives around twenty thirty."
+    end0: at("a", 5),        // "A whole ocean, under the ice!"
+  };
+  T.end = null;
+
+  const st = K.createEpisode({ id: "1024-there-be-an-ocean-under-the-ice", title: "Could there be an ocean under the ice on one of Jupiter's moons?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("ice"), "pop"], [at("liquid"), "chime"],
+      [T.jup, "whoosh"], [at("moon"), "pop"],
+      [T.meet, "whoosh"], [at("europa"), "pop"],
+      [T.sci, "whoosh"], [at("salty"), "pop"], [at("hides"), "riser"],
+      [T.why, "whoosh"], [at("squeezes"), "pop"], [at("stretches"), "pop"], [at("heat"), "chime"], [at("liquid", 2), "pop"],
+      [T.mag, "whoosh"], [at("galileo"), "pop"], [at("sea"), "chime"],
+      [T.tidal, "whoosh"], [at("tidal"), "pop"],
+      [T.clip, "whoosh"], [at("clipper"), "pop"], [at("launched"), "pop"], [at("arrives"), "pop"],
+      [T.end0, "riser"], [at("ocean", 2), "chime"],
+    ] });
+  T.end = st.meta.duration;
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const rng = K.createRng("europa-1024");
+
+  const ICE = "#EAF4FA", ICE_DK = "#BFD9EA", ICE_RIM = "#6F8FAA", CRACK = "#C98B6B";
+  const OCEAN = "#2FA8E8", OCEAN_DK = "#1A6BAE";
+  const STARS = Array.from({ length: 30 }, () => [rng(), rng(), 0.5 + rng()]);
+  const RAYS = Array.from({ length: 12 }, (_, i) => i / 12 * TAU);
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  // Europa: icy ball with reddish cracks and a face. cut (0..1) opens a wedge that shows the layers inside.
+  function europa(x, y, R, t, o = {}) {
+    if (R < 2) return;
+    const { sx = 1, sy = 1, rot = 0, cut = 0, heat = 0, faceOpts = { mouth: "smile" }, glowOn = 0.25 } = o;
+    g.save();
+    g.translate(x, y); g.rotate(rot); g.scale(sx, sy);
+    K.glow(0, 0, R * 1.7, heat > 0 ? "#FFB060" : "#BFE6FF", glowOn + 0.35 * heat);
+    K.disc(0, 0, R, ICE);
+    g.save();
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+    // reddish cracks
+    g.strokeStyle = CRACK; g.lineWidth = max(3, R * 0.025); g.lineCap = "round";
+    for (const [a, b, c, d, e, f] of [[-0.9, -0.1, -0.5, -0.45, -0.1, -0.5], [-0.8, 0.5, -0.4, 0.2, -0.45, -0.1], [0.3, -0.8, 0.4, -0.45, 0.8, -0.35], [-0.2, 0.9, 0.0, 0.5, 0.25, 0.4]]) {
+      g.beginPath(); g.moveTo(a * R, b * R); g.lineTo(c * R, d * R); g.lineTo(e * R, f * R); g.stroke();
+    }
+    const grd = g.createRadialGradient(-R * 0.4, -R * 0.45, R * 0.1, 0, 0, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.35)");
+    grd.addColorStop(0.55, "rgba(255,255,255,0)");
+    grd.addColorStop(1, "rgba(40,70,110,0.4)");
+    g.fillStyle = grd; g.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+    g.restore();
+    g.lineWidth = max(3, R * 0.04); g.strokeStyle = ICE_RIM;
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    // cutaway wedge: shell / ocean / rocky core
+    if (cut > 0.01) {
+      const a0 = 0.12, a1 = a0 + 1.25 * Easing.easeOutCubic(cut);
+      g.save();
+      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 1.0, a0, a1); g.closePath(); g.clip();
+      K.disc(0, 0, R * 1.02, ICE_DK);
+      K.disc(0, 0, R * 0.84, OCEAN);
+      // little bubbles in the ocean
+      for (let i = 0; i < 5; i++) K.disc(R * (0.25 + 0.5 * ((i * 0.37) % 1)) * cos(0.6 + i * 0.25), R * (0.3 + 0.5 * ((i * 0.53) % 1)) * sin(0.9 + i * 0.1) + sin(t * 2 + i) * R * 0.02, R * 0.03, "rgba(255,255,255,0.45)");
+      K.disc(0, 0, R * 0.5, "#9A8172");
+      K.disc(R * 0.15, R * 0.2, R * 0.08, "rgba(40,28,50,0.25)");
+      g.strokeStyle = ICE_RIM; g.lineWidth = max(2, R * 0.02);
+      g.beginPath(); g.arc(0, 0, R * 0.84, a0, a1); g.stroke();
+      g.strokeStyle = "#5B4846";
+      g.beginPath(); g.arc(0, 0, R * 0.5, a0, a1); g.stroke();
+      g.restore();
+      g.strokeStyle = ICE_RIM; g.lineWidth = max(3, R * 0.035);
+      g.beginPath(); g.moveTo(cos(a0) * R, sin(a0) * R); g.lineTo(0, 0); g.lineTo(cos(a1) * R, sin(a1) * R); g.stroke();
+      g.beginPath(); g.arc(0, 0, R, a0, a1); g.stroke();
+    }
+    if (faceOpts) K.face(-R * 0.08, -R * 0.1, max(R, 90 * K.u) / 230, faceOpts);
+    g.restore();
+  }
+
+  // Jupiter: banded giant (optionally with a smile).
+  const BANDS = [[-0.7, 0.12, "#E8B07A"], [-0.42, 0.1, "#FBE3C2"], [-0.2, 0.13, "#D9935C"], [0.3, 0.15, "#D98F55"], [0.55, 0.1, "#FBE3C2"], [0.8, 0.12, "#E3A56E"]];
+  function jupiter(x, y, R, t, faceOpts = null) {
+    g.save();
+    g.translate(x, y);
+    K.glow(0, 0, R * 1.5, "#FFC98A", 0.22);
+    K.disc(0, 0, R, "#F2C894");
+    g.save();
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+    for (const [yy, h, col] of BANDS) {
+      g.fillStyle = col;
+      g.beginPath();
+      for (let i = 0; i <= 30; i++) {
+        const xx = -R * 1.1 + (i / 30) * R * 2.2;
+        const yv = (yy - h / 2) * R + sin(i * 0.6 + t * 0.8 + yy * 9) * R * 0.015;
+        i ? g.lineTo(xx, yv) : g.moveTo(xx, yv);
+      }
+      for (let i = 30; i >= 0; i--) g.lineTo(-R * 1.1 + (i / 30) * R * 2.2, (yy + h / 2) * R + sin(i * 0.5 - t * 0.7) * R * 0.015);
+      g.closePath(); g.fill();
+    }
+    K.ellipse(R * 0.42, R * 0.46, R * 0.2, R * 0.11, "#D2603F");
+    K.ellipse(R * 0.42, R * 0.46, R * 0.11, R * 0.055, "#E8865F");
+    const grd = g.createRadialGradient(-R * 0.4, -R * 0.45, R * 0.1, 0, 0, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.3)"); grd.addColorStop(0.55, "rgba(255,255,255,0)"); grd.addColorStop(1, "rgba(60,20,40,0.45)");
+    g.fillStyle = grd; g.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+    g.restore();
+    g.lineWidth = max(3, R * 0.03); g.strokeStyle = "#9C5E34";
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    if (faceOpts) K.face(0, -R * 0.05, R / 215, faceOpts);
+    g.restore();
+  }
+
+  // A tiny fish for the pond.
+  function fish(x, y, s, t) {
+    const w = sin(t * 5) * 0.25;
+    g.save(); g.translate(x, y);
+    g.fillStyle = "#FF9F43"; g.strokeStyle = "#B25E14"; g.lineWidth = 5 * s / 40;
+    g.beginPath(); g.moveTo(-s * 0.9, 0); g.lineTo(-s * 1.6, -s * 0.6 + w * s); g.lineTo(-s * 1.6, s * 0.6 + w * s); g.closePath(); g.fill(); g.stroke();
+    K.ellipse(0, 0, s, s * 0.62, "#FF9F43"); g.beginPath(); g.ellipse(0, 0, s, s * 0.62, 0, 0, TAU); g.stroke();
+    K.disc(s * 0.45, -s * 0.12, s * 0.2, "#FFFFFF"); K.disc(s * 0.5, -s * 0.1, s * 0.1, C.INK);
+    g.strokeStyle = C.INK; g.lineWidth = 4 * s / 40;
+    g.beginPath(); g.arc(s * 0.5, s * 0.12, s * 0.2, 0.2 * PI, 0.8 * PI); g.stroke();
+    g.restore();
+  }
+
+  // Original little spacecraft: a boxy body, a dish and two solar panels. mag=1 adds a boom with a sensor.
+  function probe(x, y, s, t, o = {}) {
+    const { rot = 0, mag = 0, big = 0 } = o;
+    g.save(); g.translate(x, y); g.rotate(rot);
+    const pw = s * (big ? 1.7 : 1.0), ph = s * 0.5;
+    for (const side of [-1, 1]) {
+      const x0 = side * s * 0.62;
+      K.roundRect(side > 0 ? x0 : x0 - pw, -ph / 2, pw, ph, s * 0.05, "#3E6FD1", C.INK, s * 0.05);
+      g.strokeStyle = "#8FB4FF"; g.lineWidth = s * 0.03;
+      for (let i = 1; i < 4; i++) { const gx = (side > 0 ? x0 : x0 - pw) + pw * i / 4; g.beginPath(); g.moveTo(gx, -ph / 2); g.lineTo(gx, ph / 2); g.stroke(); }
+    }
+    K.roundRect(-s * 0.62, -s * 0.5, s * 1.24, s, s * 0.15, "#D9DEE8", C.INK, s * 0.06);
+    K.disc(0, 0, s * 0.22, "#FFD349");
+    K.disc(-s * 0.2, -s * 0.05, s * 0.07, "#FFFFFF"); K.disc(s * 0.2, -s * 0.05, s * 0.07, "#FFFFFF");
+    K.disc(-s * 0.2, -s * 0.05, s * 0.035, C.INK); K.disc(s * 0.2, -s * 0.05, s * 0.035, C.INK);
+    // dish
+    g.fillStyle = "#F4F7FF"; g.strokeStyle = C.INK; g.lineWidth = s * 0.05;
+    g.beginPath(); g.ellipse(0, -s * 0.72, s * 0.38, s * 0.16, 0, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0, -s * 0.56); g.lineTo(0, -s * 0.5); g.stroke();
+    if (mag) {
+      g.strokeStyle = C.INK; g.lineWidth = s * 0.07;
+      g.beginPath(); g.moveTo(0, s * 0.5); g.lineTo(0, s * 1.15); g.stroke();
+      K.disc(0, s * 1.2, s * 0.14, C.CORAL);
+      K.sparkle(0, s * 1.2, s * 0.2 * (0.7 + 0.3 * sin(t * 8)), "#FFF6C8");
+    }
+    g.restore();
+  }
+
+  function heatWaves(x, y, R, t, alpha) {
+    if (alpha <= 0.01) return;
+    g.save(); g.globalAlpha *= alpha; g.lineCap = "round";
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * TAU + 0.3;
+      const ph = (t * 0.9 + i * 0.37) % 1;
+      const r0 = R * (1.08 + ph * 0.45);
+      g.strokeStyle = withAlpha(i % 2 ? "#FF8A3C" : "#FFD349", 1 - ph);
+      g.lineWidth = max(3, R * 0.045);
+      g.beginPath();
+      for (let k = 0; k <= 6; k++) {
+        const rr = r0 + k * R * 0.05, aa = a + sin(k * 1.4 + t * 6) * 0.05;
+        const px = x + cos(aa) * rr, py = y + sin(aa) * rr;
+        k ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function starfield(t, a = 1) { /* extra twinkle on top of the kit space background */
+    for (const [sx, sy, sz] of STARS) K.disc(sx * K.W, sy * K.H * 0.7, (2 + 3 * sz) * K.u * (0.7 + 0.3 * sin(t * 2 + sx * 20)), `rgba(255,246,200,${0.35 * a})`);
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Frozen pond cutaway
+    { start: 0, end: T.jup, bg: (t) => K.skyBackground(t),
+      draw: (t) => {
+        const k = kk(), x = K.cx, y = K.cy;
+        const pw = 760 * k, ph = 520 * k, top = y - 200 * k, left = x - pw / 2;
+        const slide = K.pop(t, 0.05, 0.5);
+        g.save(); g.translate(0, (1 - slide) * -80 * k); g.globalAlpha *= slide;
+        // soil frame
+        K.roundRect(left - 26 * k, top - 10 * k, pw + 52 * k, ph + 36 * k, 40 * k, "#8A5A3C", C.INK, 7 * k);
+        // water (revealed from the top down at "liquid")
+        const wk = smoothstep(at("liquid"), at("liquid") + 0.9, t);
+        K.roundRect(left, top + 70 * k, pw, ph - 70 * k, 20 * k, "#2A2F6B");
+        g.save(); g.beginPath(); g.rect(left, top + 70 * k, pw, (ph - 70 * k) * wk); g.clip();
+        const wg = g.createLinearGradient(0, top, 0, top + ph);
+        wg.addColorStop(0, "#38B6F0"); wg.addColorStop(1, "#1A6BAE");
+        g.fillStyle = wg; g.fillRect(left, top + 70 * k, pw, ph);
+        for (let i = 0; i < 6; i++) K.disc(left + pw * ((i * 0.19 + 0.1 + t * 0.02) % 1), top + ph * (0.55 + 0.35 * ((i * 0.43) % 1)) - ((t * 20 * k + i * 60 * k) % (160 * k)), (6 + 4 * (i % 3)) * k, "rgba(255,255,255,0.35)");
+        g.restore();
+        if (wk > 0.02) { g.save(); g.globalAlpha *= wk; fish(x + sin(t * 1.3) * 140 * k, top + 270 * k + sin(t * 2) * 10 * k, 46 * k, t); g.restore(); }
+        // ice slab on top
+        const ik = K.pop(t, 0.2, 0.5);
+        g.save(); g.translate(0, (1 - ik) * -40 * k); g.globalAlpha *= clamp(ik);
+        K.roundRect(left, top, pw, 82 * k, 16 * k, ICE, ICE_RIM, 6 * k);
+        g.strokeStyle = "#FFFFFF"; g.lineWidth = 7 * k;
+        for (const [a, b] of [[0.15, 0.3], [0.45, 0.6], [0.75, 0.9]]) { g.beginPath(); g.moveTo(left + pw * a, top + 22 * k); g.lineTo(left + pw * b, top + 22 * k); g.stroke(); }
+        g.strokeStyle = "#9FC4DE"; g.lineWidth = 4 * k;
+        g.beginPath(); g.moveTo(left + pw * 0.3, top + 82 * k); g.lineTo(left + pw * 0.34, top + 55 * k); g.lineTo(left + pw * 0.31, top + 30 * k); g.stroke();
+        g.restore();
+        g.restore();
+      },
+      ui: (t) => { K.headline(t < at("and") ? "FROZEN POND" : "WATER UNDERNEATH", t, 0.3, T.jup - 0.1); } },
+
+    // 2. Jupiter and Europa
+    { start: T.jup, end: T.meet,
+      draw: (t) => {
+        const k = kk(), a = t - T.jup;
+        starfield(t);
+        const jk = K.pop(t, T.jup, 0.6);
+        jupiter(K.cx - 160 * k, K.cy - 40 * k, 330 * k * jk, t, { mouth: K.P ? "smile" : "smile", blink: blinkAt(t, T.jup + 1.8) });
+        const ek = K.pop(t, at("moon"), 0.5);
+        const ang = -0.7 + a * 0.12;
+        const ex = K.cx + 300 * k, ey = K.cy + 190 * k + sin(a * 1.5) * 8 * k;
+        K.flowLine([[K.cx - 160 * k + cos(-0.2) * 460 * k, K.cy - 40 * k + sin(-0.2) * 160 * k], [ex - 40 * k, ey - 60 * k]], t, "#FFFFFF", 0.0, 5);
+        europa(ex, ey, 105 * k * ek, t, { rot: ang * 0.4, faceOpts: { mouth: "grin", blink: blinkAt(t, T.jup + 2.4) } });
+      },
+      ui: (t) => { K.headline("A MOON OF JUPITER", t, T.jup + 0.2, T.meet - 0.1); } },
+
+    // 3. Meet Europa, then the hidden ocean
+    { start: T.meet, end: T.why, cut: true,
+      draw: (t) => {
+        const k = kk();
+        starfield(t);
+        const hide = smoothstep(at("hides") - 0.1, at("hides") + 0.8, t);
+        const R = 250 * k * K.pop(t, T.meet + 0.1, 0.5);
+        const bounce = sin((t - T.meet) * 2.2) * 8 * k;
+        const faceM = t < T.sci ? "smile" : t < at("hides") ? "wow" : "grin";
+        europa(K.cx - 40 * k, K.cy + bounce, R, t, { cut: hide, faceOpts: { mouth: faceM, blink: blinkAt(t, T.meet + 2.2, T.sci + 2.5) } });
+        const sh = K.pop(t, at("icy", 2) - 0.1, 0.4);
+        if (sh > 0.01 && R > 1) {
+          // arrows to the layers
+          g.save(); g.globalAlpha *= clamp(sh);
+          K.arrow(K.cx + 380 * k, K.cy - 140 * k, K.cx + 120 * k + 130 * k, K.cy + 70 * k, 12 * k, "#BFE6FF");
+          g.restore();
+        }
+        const ok = K.pop(t, at("salty") - 0.1, 0.4);
+        if (ok > 0.01) { g.save(); g.globalAlpha *= clamp(ok); K.arrow(K.cx + 340 * k, K.cy + 330 * k, K.cx + 120 * k, K.cy + 170 * k, 12 * k, OCEAN); g.restore(); }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline(t < T.sci ? "MEET EUROPA" : "HIDDEN OCEAN?", t, T.meet + 0.2, T.why - 0.1);
+        K.label("ICY SHELL", K.cx + (K.P ? 300 : 360) * k, K.cy - 200 * k, t, at("icy", 2) - 0.1, T.why - 0.1, { size: 52 });
+        K.label("SALTY OCEAN", K.cx + (K.P ? 270 : 330) * k, K.cy + 395 * k, t, at("salty") - 0.1, T.why - 0.1, { size: 52, color: "#8FE3FF" });
+      } },
+
+    // 4. Squeeze, stretch, heat
+    { start: T.why, end: T.mag, cut: true,
+      draw: (t) => {
+        const k = kk(), a = t - T.why;
+        starfield(t);
+        const jx = K.cx - 560 * k, jy = K.cy - 60 * k;
+        jupiter(jx, jy, 300 * k, t);
+        const sq = at("squeezes"), stch = at("stretches"), ht = at("heat"), liq = at("liquid", 2);
+        // pulse: stretched toward Jupiter when "close", squashed after
+        const p = sin(max(0, t - sq) * 4.2);
+        const sx = t < sq ? 1 : 1 + 0.16 * p, sy = t < sq ? 1 : 1 - 0.1 * p;
+        const heat = smoothstep(ht - 0.1, ht + 0.7, t);
+        const ex = K.cx + 90 * k, ey = K.cy + 10 * k, R = 190 * k;
+        heatWaves(ex, ey, R, t, heat);
+        const open = smoothstep(liq - 0.3, liq + 0.5, t);
+        const mouth = t < sq ? "smile" : t < ht ? "wow" : t < liq ? "worry" : "grin";
+        europa(ex, ey, R, t, { sx, sy, heat, cut: max(open, 0), glowOn: 0.2, faceOpts: { mouth: t < ht ? "wow" : t < liq ? "grin" : "grin", blink: blinkAt(t, T.why + 0.4) } });
+        // gravity pull arrows
+        const ak = K.fadeWindow(t, T.why + 0.8, liq - 0.5, 0.3);
+        if (ak > 0.01) {
+          const sqz = t < stch ? 1 : 0;
+          const xl = ex - R * 1.2 - 40 * k, xr = ex + R * 1.2 + 40 * k;
+          if (sqz) { K.arrow(xl - 50 * k, ey, xl + 50 * k, ey, 16 * k, C.CYAN, ak); K.arrow(xr + 50 * k, ey, xr - 50 * k, ey, 16 * k, C.CYAN, ak); }
+          else { K.arrow(xl + 40 * k, ey, xl - 60 * k, ey, 16 * k, C.GOLD, ak); K.arrow(xr - 40 * k, ey, xr + 70 * k, ey, 16 * k, C.GOLD, ak); }
+        }
+      },
+      ui: (t) => {
+        const sq = at("squeezes"), stch = at("stretches"), ht = at("heat"), liq = at("liquid", 2);
+        K.headline(t < sq ? "JUPITER'S GRAVITY" : t < stch ? "SQUEEZE!" : t < ht ? "STRETCH!" : t < liq ? "HEAT INSIDE!" : "WATER STAYS LIQUID", t, T.why + 0.15, T.mag - 0.1);
+      } },
+
+    // 5. Galileo magnetic clues
+    { start: T.mag, end: T.tidal, cut: true,
+      draw: (t) => {
+        const k = kk(), a = t - T.mag;
+        starfield(t);
+        const ex = K.cx + 60 * k, ey = K.cy + 130 * k, R = 190 * k;
+        // magnetic field loops, wiggling
+        for (let i = 0; i < 4; i++) {
+          const rr = R * (1.35 + i * 0.28), wob = sin(t * 2 + i) * 0.04;
+          g.save(); g.translate(ex, ey);
+          g.strokeStyle = withAlpha("#B58CFF", 0.8 - i * 0.12); g.lineWidth = 7 * k; g.setLineDash([18 * k, 14 * k]); g.lineDashOffset = -t * 60 * k;
+          for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * rr * 0.25, 0, rr * (0.55 + wob), rr * 1.0, 0, 0, TAU); g.stroke(); }
+          g.restore();
+        }
+        const ok = smoothstep(at("secret") - 0.2, at("sea") + 0.4, t);
+        europa(ex, ey, R, t, { cut: ok, faceOpts: { mouth: t < at("point") ? "smile" : "wow", blink: blinkAt(t, T.mag + 1.3) } });
+        // Galileo sweeps in from the left and passes by
+        const fly = smoothstep(T.mag, at("point") + 0.5, t);
+        const px = lerp(-80 * k, K.cx - 330 * k, Easing.easeOutCubic(fly)), py = K.cy - 190 * k + sin(a * 2) * 10 * k;
+        probe(px, py, 84 * k, t, { mag: 1, rot: 0.15 });
+        if (fly > 0.6) K.flowLine([[px + 40 * k, py + 110 * k], [ex - R * 0.8, ey - R * 0.4]], t, C.GOLD, 0.8 * smoothstep(0.6, 1, fly), 6 * k);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("MAGNETIC CLUES", t, T.mag + 0.2, T.tidal - 0.1);
+        K.label("GALILEO", K.cx - 330 * k, K.cy - 310 * k, t, at("galileo") - 0.1, T.tidal - 0.1, { size: 52, color: C.GOLD });
+      } },
+
+    // 6. Tidal heating bonus term
+    { start: T.tidal, end: T.clip, cut: true,
+      draw: (t) => {
+        const k = kk(), a = t - T.tidal;
+        starfield(t);
+        const p = sin(a * 4.2);
+        const ex = K.cx, ey = K.cy + 40 * k, R = 235 * k;
+        heatWaves(ex, ey, R, t, 1);
+        europa(ex, ey, R * K.pop(t, T.tidal, 0.4), t, { sx: 1 + 0.12 * p, sy: 1 - 0.08 * p, heat: 1, cut: 0.7, faceOpts: { mouth: "grin", blink: blinkAt(t, T.tidal + 1) } });
+      },
+      ui: (t) => { K.headline("TIDAL HEATING", t, T.tidal + 0.1, T.clip - 0.1); } },
+
+    // 7. Europa Clipper
+    { start: T.clip, end: T.end0, cut: true,
+      draw: (t) => {
+        const k = kk(), a = t - T.clip;
+        starfield(t);
+        const earthX = K.cx - (K.P ? 330 : 520) * k, earthY = K.cy + 260 * k;
+        const eurX = K.cx + (K.P ? 250 : 480) * k, eurY = K.cy - 40 * k;
+        // Earth start
+        K.glow(earthX, earthY, 150 * k, "#9FE3FF", 0.4);
+        K.disc(earthX, earthY, 80 * k, C.OCEAN);
+        K.ellipse(earthX - 22 * k, earthY - 12 * k, 28 * k, 20 * k, C.LAND);
+        K.ellipse(earthX + 24 * k, earthY + 22 * k, 20 * k, 14 * k, C.LAND);
+        g.lineWidth = 6 * k; g.strokeStyle = C.OCEAN_RIM; g.beginPath(); g.arc(earthX, earthY, 80 * k, 0, TAU); g.stroke();
+        K.face(earthX, earthY + 6 * k, 0.36 * k, { mouth: "smile", cheeks: true });
+        europa(eurX, eurY, 130 * k, t, { cut: 0.8, faceOpts: { mouth: t > at("arrives") ? "wow" : "smile", blink: blinkAt(t, T.clip + 1.9) } });
+        // path from Earth to Europa and the travelling Clipper
+        const prog = smoothstep(at("launched") - 0.2, at("thirty") + 0.3, t);
+        const cxp = (f) => lerp(earthX + 70 * k, eurX - 270 * k, f), cyp = (f) => lerp(earthY - 30 * k, eurY + 20 * k, f) - sin(f * PI) * 170 * k;
+        const pts = []; for (let i = 0; i <= 20; i++) pts.push([cxp(i / 20 * prog), cyp(i / 20 * prog)]);
+        if (prog > 0.03) K.flowLine(pts, t, C.GOLD, 0.7, 6 * k);
+        const pp = clamp(prog);
+        probe(cxp(pp), cyp(pp), 64 * k, t, { big: 1, rot: 0.7 * (1 - pp) * 0.6 + 0.9 });
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("EUROPA CLIPPER", t, T.clip + 0.15, T.end0 - 0.1);
+        K.label("LAUNCHED 2024", K.cx - (K.P ? 200 : 520) * k, K.cy + 440 * k - (K.P ? 40 : 0) * k, t, at("twenty") - 0.1, T.end0 - 0.1, { size: 52 });
+        K.label("ARRIVES ~2030", K.cx + (K.P ? 190 : 460) * k, K.cy - 330 * k, t, at("arrives") - 0.1, T.end0 - 0.1, { size: 52, color: C.CYAN });
+      } },
+
+    // 8. Takeaway
+    { start: T.end0, end: T.end,
+      draw: (t) => {
+        const k = kk(), a = t - T.end0;
+        starfield(t);
+        K.sparkle(K.cx - 330 * k, K.cy - 210 * k, 34 * k * (0.7 + 0.3 * sin(a * 6)));
+        K.sparkle(K.cx + 340 * k, K.cy - 120 * k, 28 * k * (0.7 + 0.3 * sin(a * 6 + 2)));
+        const R = 255 * k * (1 + 0.03 * sin(a * 3));
+        europa(K.cx, K.cy + 10 * k, R * K.pop(t, T.end0, 0.5), t, { cut: 1, faceOpts: { mouth: "grin", blink: blinkAt(t, T.end0 + 1.6) } });
+      },
+      ui: (t) => { K.headline("OCEAN UNDER ICE!", t, T.end0 + 0.1, T.end - 0.1); } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do scientists work out whether a space rock might pass close to Earth? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    hook: 0, years: at("years"), trick: at("trick"), tele: at("telescope"), takes: at("takes"), pics: at("pictures"), mins: at("minutes"),
+    slides: at("slides"), stars: at("stars"), every: at("Every"), dot: at("dot"), conn: at("Connect"), calc: at("calculate"), sun: at("Sun"),
+    first: at("At"), fuzzy: at("fuzzy"), more: at("More"), sharper: at("sharper"), sci: at("Scientists"), unc: at("uncertainty"),
+    keep: at("They", 2), hund: at("hundred"), yrs2: at("years", 2), thr: at("threat"),
+  };
+  const st = K.createEpisode({
+    id: "1033-scientists-work-out-whether-a-space-rock", title: "How do scientists work out whether a space rock might pass close to Earth?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [T.years, "pop"], [T.trick, "chime"],
+      [T.trick + 0.9, "whoosh"], [T.takes, "shutter"], [T.pics, "shutter"], [T.mins, "shutter"], [T.slides, "pop"],
+      [T.every, "whoosh"], [T.dot, "pop"], [T.conn, "riser"], [T.calc, "pop"], [T.sun, "chime"],
+      [T.first, "whoosh"], [T.fuzzy, "pop"], [T.more, "data_tick"], [T.sharper, "chime"],
+      [T.sci, "whoosh"], [T.unc, "pop"],
+      [T.keep, "whoosh"], [T.hund, "pop"], [T.thr, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+  const g = () => K.g;
+
+  // ── local props ──
+  const rocky = (x, y, R, t, mouth = "smile", seed = 2, off = 0) =>
+    K.body(x, y, R, { fill: "#9A8172", rim: "#5B4846", n: 2.6, lump: 0.1, seed, faceOn: true, faceOpts: { mouth, blink: blinkAt(t, off) } });
+  const tinyRock = (x, y, R) => K.body(x, y, R, { fill: "#9A8172", rim: "#5B4846", n: 2.6, lump: 0.1, seed: 2 });
+  // Orbit ellipse (sun at centre, slightly offset for a friendly squashed oval)
+  const OR = { cx: 0, cy: 20, rx: 330, ry: 215, tilt: -0.25 };
+  function orbitPt(a, o = OR) {
+    const x = cos(a) * o.rx, y = sin(a) * o.ry;
+    return [X(o.cx + x * cos(o.tilt) - y * sin(o.tilt)), Y(o.cy + x * sin(o.tilt) + y * cos(o.tilt))];
+  }
+  function orbitPath(a0, a1, color, width, alpha = 1, dash = false, t = 0) {
+    if (alpha <= 0.01 || a1 - a0 < 0.01) return;
+    const c = g(); c.save(); c.globalAlpha *= alpha; c.lineCap = "round";
+    if (dash) { c.setLineDash([L(22), L(18)]); c.lineDashOffset = -t * L(60); }
+    c.strokeStyle = color; c.lineWidth = L(width); c.beginPath();
+    const N = 90;
+    for (let i = 0; i <= N; i++) { const [px, py] = orbitPt(a0 + (a1 - a0) * i / N); i ? c.lineTo(px, py) : c.moveTo(px, py); }
+    c.stroke(); c.restore();
+  }
+  function dotMark(x, y, r, k, col = K.C.GOLD) {
+    if (k <= 0.01) return;
+    K.disc(x, y, r * k * 1.35, K.C.INK); K.disc(x, y, r * k, col);
+  }
+  function telescope(x, y, s, aim) {
+    const c = g(); c.save(); c.translate(x, y); c.scale(s, s);
+    c.strokeStyle = K.C.INK; c.lineWidth = 9; c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, 30); c.lineTo(-50, 110); c.moveTo(0, 30); c.lineTo(50, 110); c.moveTo(0, 30); c.lineTo(0, 115); c.stroke();
+    c.rotate(aim);
+    c.beginPath(); c.roundRect(-110, -26, 150, 52, 16); c.fillStyle = "#8EA6FF"; c.fill(); c.lineWidth = 7; c.stroke();
+    c.beginPath(); c.roundRect(-150, -36, 52, 72, 14); c.fillStyle = "#5B6BFF"; c.fill(); c.stroke();
+    K.ellipse(-152, 0, 8, 26, "#BFF5FF");
+    c.restore();
+  }
+  const FSTARS = [[0.2, 0.25], [0.75, 0.2], [0.5, 0.7], [0.15, 0.78], [0.85, 0.72], [0.4, 0.35], [0.65, 0.5]];
+  function photo(x, y, w, h, k, ax, t, flashT) {
+    if (k <= 0.01) return;
+    const c = g(); c.save(); c.translate(x, y); c.scale(k, k);
+    c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, L(16)); c.fillStyle = "#0F0C2E"; c.fill();
+    c.save(); c.clip();
+    for (const [sx, sy] of FSTARS) K.sparkle(-w / 2 + sx * w, -h / 2 + sy * h, L(11), "#FFF6C8");
+    tinyRock(ax * w, 0, L(30));
+    const f = 1 - K.clamp((t - flashT) / 0.3);
+    if (f > 0) { c.fillStyle = `rgba(255,255,255,${0.7 * f})`; c.fillRect(-w / 2, -h / 2, w, h); }
+    c.restore();
+    c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, L(16)); c.lineWidth = L(8); c.strokeStyle = "#FFFFFF"; c.stroke();
+    c.lineWidth = L(4); c.strokeStyle = K.C.INK; c.stroke();
+    c.restore();
+  }
+  function check(x, y, r, k) {
+    if (k <= 0.01) return;
+    const c = g(); c.save(); c.translate(x, y); c.scale(k, k);
+    K.disc(0, 0, r, "#5CD67A"); c.lineWidth = r * 0.22; c.strokeStyle = "#FFFFFF"; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath(); c.moveTo(-r * 0.45, 0); c.lineTo(-r * 0.1, r * 0.35); c.lineTo(r * 0.5, -r * 0.35); c.stroke();
+    c.restore();
+  }
+  const sunDot = (x, y, R, t, k = 1) => K.sun(x, y, R, t, k, { mouth: "smile" });
+  const earth = (x, y, R, t, mouth = "smile") => K.body(x, y, R, { spin: t * 0.4, faceOn: true, faceOpts: { mouth, blink: blinkAt(t, 0.9) } });
+
+  const DOT_ANG = [-2.5, -2.3, -2.1, -1.9, -1.7, -1.5, -1.3]; // observed dots along the path
+
+  const SCENES = [
+    // 1 hook: superpower — asteroid now, and a ghost of where it will be years later
+    { start: 0, end: T.trick,
+      draw: (t) => {
+        const k = K.pop(t, 0.1);
+        const a = -2.2 + ease(t, T.years - 0.3, T.trick - T.years) * 2.4;
+        orbitPath(-2.3, 0.4, K.C.CYAN, 7, 0.8 * K.clamp((t - 1.0) / 0.5), true, t);
+        const [gx, gy] = orbitPt(0.4);
+        const gk = K.pop(t, T.years - 0.1);
+        const c = g(); c.save(); c.globalAlpha *= 0.55 * gk; tinyRock(gx, gy, L(52) * gk); c.restore();
+        K.sparkle(gx + L(60), gy - L(60), L(30) * gk, "#FFF6C8");
+        sunDot(X(0), Y(30), L(70), t, K.pop(t, 0.2));
+        const [rx, ry] = orbitPt(-2.3);
+        rocky(rx, ry, L(95) * k, t, t > T.years ? "grin" : "wow", 2);
+      },
+      ui: (t) => { K.headline("A SUPERPOWER", t, 0.3, T.trick - 0.1); K.label("YEARS FROM NOW", X(150), Y(-215), t, T.years, T.trick - 0.1, { size: K.P ? 52 : 46, color: K.C.CYAN }); } },
+    // 2 the trick: pictures minutes apart
+    { start: T.trick, end: T.every,
+      draw: (t) => {
+        const w = L(215), h = L(260), gap = L(235);
+        const ts = [T.takes, T.pics, T.mins];
+        const slide = ease(t, T.slides, T.stars - T.slides + 0.6);
+        telescope(X(-300), Y(-235), L(0.7) * K.pop(t, T.trick + 0.1), -0.5 + 0.08 * sin(t * 3));
+        ts.forEach((t0, i) => {
+          const ax = -0.28 + 0.28 * i;
+          photo(X(-gap + i * gap), Y(0), w, h, K.pop(t, t0 + 0.05), ax, t, t0 + 0.05);
+        });
+        // asteroid keeps its little face in the last picture
+        const k3 = K.pop(t, T.mins + 0.1);
+        if (slide > 0) K.arrow(X(-gap + 70), Y(150), X(gap - 40), Y(150), L(12), K.C.CYAN, K.clamp(slide * 2));
+      },
+      ui: (t) => {
+        K.headline("SNAP SNAP SNAP", t, T.trick + 0.2, T.every - 0.1);
+        K.label("MINUTES APART", X(0), Y(215), t, T.mins, T.every - 0.1, { size: K.P ? 56 : 50, color: K.C.WHITE });
+      } },
+    // 3 connect the dots → whole orbit
+    { start: T.every, end: T.first,
+      draw: (t) => {
+        sunDot(X(0), Y(20), L(70), t);
+        const dk = (i) => K.pop(t, T.every + 0.2 + i * (T.conn - T.every - 0.6) / 6, 0.3);
+        DOT_ANG.forEach((a, i) => { const [px, py] = orbitPt(a); dotMark(px, py, L(15), dk(i)); });
+        const lk = ease(t, T.conn, T.calc - T.conn);
+        orbitPath(DOT_ANG[0], DOT_ANG[6], K.C.CYAN, 8, K.clamp((t - T.conn) / 0.4));
+        const full = ease(t, T.calc, T.sun - T.calc + 0.8);
+        orbitPath(DOT_ANG[6], DOT_ANG[6] + (6.2832 - (DOT_ANG[6] - DOT_ANG[0])) * full, K.C.CYAN, 8, full > 0 ? 1 : 0, true, t);
+        const ang = DOT_ANG[6] + 6.2832 * ((t - T.calc) * 0.18);
+        const [ax, ay] = orbitPt(t > T.calc ? ang : DOT_ANG[6]);
+        rocky(ax, ay, L(72) * K.pop(t, T.every), t, t > T.calc ? "grin" : "smile");
+      },
+      ui: (t) => { K.headline("CONNECT THE DOTS", t, T.every + 0.2, T.first - 0.1); K.label("ITS WHOLE PATH", X(0), Y(285), t, T.calc + 0.3, T.first - 0.1, { size: K.P ? 54 : 48, color: K.C.CYAN }); } },
+    // 4 fuzzy → sharper
+    { start: T.first, end: T.sci, cut: true,
+      draw: (t) => {
+        sunDot(X(0), Y(20), L(70), t);
+        const sharp = ease(t, T.more, T.sharper - T.more + 0.4);
+        const wid = 95 * (1 - sharp) + 6;
+        orbitPath(0, 6.2832, K.C.CYAN, wid, 0.28 + 0.4 * sharp);
+        orbitPath(0, 6.2832, K.C.CYAN, 5, 0.9 * sharp, true, t);
+        const nd = 5 + Math.floor(sharp * 9);
+        for (let i = 0; i < nd; i++) { const [px, py] = orbitPt(i * 6.2832 / 14 + 0.3); dotMark(px, py, L(12), K.pop(t, T.more + i * 0.1, 0.3) * (t > T.more ? 1 : 0)); }
+        const [ax, ay] = orbitPt(-0.6 + t * 0.15);
+        rocky(ax, ay, L(70), t, t > T.more ? "grin" : "worry", 2, 0.5);
+      },
+      ui: (t) => {
+        K.headline(t < T.more ? "A LITTLE FUZZY" : "SHARPER!", t, T.first + 0.2, T.sci - 0.1);
+      } },
+    // 5 uncertainty region
+    { start: T.sci, end: T.keep, cut: true,
+      draw: (t) => {
+        const k = K.pop(t, T.sci + 0.1);
+        const R = L(125) * k;
+        const hk = K.pop(t, T.unc - 0.3, 0.5);
+        const c = g();
+        c.save(); c.globalAlpha *= 0.35 * hk; K.ellipse(X(0), Y(-20), L(290) * hk, L(205) * hk, K.C.CYAN); c.restore();
+        c.save(); c.setLineDash([L(20), L(14)]); c.lineDashOffset = -t * L(40); c.lineWidth = L(7); c.strokeStyle = K.C.CYAN; c.globalAlpha *= hk;
+        c.beginPath(); c.ellipse(X(0), Y(-20), L(290) * hk + 0.1, L(205) * hk + 0.1, 0, 0, 6.2832); c.stroke(); c.restore();
+        rocky(X(0), Y(-20), R, t, "smile", 2, 0.2);
+        if (t > T.unc + 0.6) K.sparkle(X(230), Y(-150), L(26) * K.bump((t * 0.8) % 1, 0, 1) + L(8), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("THE FUZZY ZONE", t, T.sci + 0.2, T.keep - 0.1);
+        K.label("UNCERTAINTY", X(0), Y(215), t, T.unc, T.keep - 0.1, { size: K.P ? 70 : 62, color: K.C.GOLD });
+        K.label("REGION", X(0), Y(285), t, T.unc + 0.5, T.keep - 0.1, { size: K.P ? 70 : 62, color: K.C.GOLD });
+      } },
+    // 6 keep checking: far from a calm Earth
+    { start: T.keep, end: T.end, cut: true,
+      draw: (t) => {
+        sunDot(X(0), Y(20), L(70), t);
+        const eo = { cx: 0, cy: 20, rx: 150, ry: 150, tilt: 0 };
+        const c = g(); c.save(); c.globalAlpha *= 0.5; c.setLineDash([L(10), L(14)]); c.lineWidth = L(5); c.strokeStyle = "#BFE7FF";
+        c.beginPath(); c.arc(X(0), Y(20), L(150), 0, 6.2832); c.stroke(); c.restore();
+        orbitPath(0, 6.2832, K.C.CYAN, 6, 0.85, true, t);
+        const [ex, ey] = orbitPt(t * 0.5 + 1.0, eo);
+        earth(ex, ey, L(52) * K.pop(t, T.keep + 0.1), t, t > T.thr ? "grin" : "smile");
+        const [ax, ay] = orbitPt(-0.9 + (t - T.keep) * 0.18);
+        rocky(ax, ay, L(62), t, "smile", 2, 0.4);
+        // a little magnifier for "keep checking"
+        const mk = K.pop(t, T.keep + 0.2);
+        if (mk > 0.01) {
+          c.save(); c.translate(X(200), Y(-310)); c.scale(mk, mk); c.rotate(0.5);
+          c.lineWidth = L(14); c.strokeStyle = K.C.INK; c.lineCap = "round"; c.beginPath(); c.moveTo(L(52), L(52)); c.lineTo(L(95), L(95)); c.stroke();
+          c.lineWidth = L(8); c.strokeStyle = "#FFD349"; c.stroke();
+          K.disc(0, 0, L(56), "rgba(190,240,255,0.55)"); c.lineWidth = L(10); c.strokeStyle = K.C.INK; c.beginPath(); c.arc(0, 0, L(56), 0, 6.2832); c.stroke();
+          c.restore();
+        }
+        check(X(-230), Y(-310), L(48), K.pop(t, T.thr));
+        if (t > T.thr) K.burst(X(-230), Y(-310), t, T.thr, L(90), "#BFFFD0");
+      },
+      ui: (t) => {
+        K.headline("KEEP CHECKING", t, T.keep + 0.2, T.hund - 0.1);
+        K.headline("100 YEARS AHEAD", t, T.hund - 0.1, T.end, K.C.GOLD, K.P ? 80 : 70);
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

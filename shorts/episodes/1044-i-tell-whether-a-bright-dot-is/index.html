@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How can I tell whether a bright dot is a star, a planet or a satellite? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, clamp, smoothstep, lerp, withAlpha, Easing } = K;
+  const { sin, cos, PI, max, min } = Math;
+
+  const T = {
+    h: 0, s2: at("stars", 1) - 0.25, s3: at("planets") - 0.25, s4: at("satellite", 2) - 0.2,
+    s5: at("sometimes") - 0.1, s6: at("scientists") - 0.1, s7: at("twinkle", 2) - 0.2,
+  };
+  const st = K.createEpisode({
+    id: "1044-i-tell-whether-a-bright-dot-is", title: "How can I tell whether a bright dot is a star, a planet or a satellite?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("star", 1), "pop"], [at("planet", 1), "pop"], [at("satellite", 1), "pop"], [at("mystery"), "chime"],
+      [T.s2, "whoosh"], [at("twinkle", 1), "pop"], [at("patterns"), "chime"],
+      [T.s3, "whoosh"], [at("many"), "pop"], [at("wander"), "pop"],
+      [T.s4, "whoosh"], [at("minutes"), "pop"], [at("blink"), "click"],
+      [T.s5, "whoosh"], [at("shadow"), "sub_drop"],
+      [T.s6, "whoosh"], [at("scintillation"), "chime"],
+      [T.s7, "whoosh"], [at("steady"), "pop"], [at("gliding"), "pop"], [at("tell"), "chime"]],
+  });
+  T.end = st.meta.duration;
+  const g = K.g;
+  const rng = K.createRng("bright-dot");
+  const SKY = Array.from({ length: 120 }, () => [rng(), rng() * 0.8, rng(), rng()]);
+
+  // ── Local drawing ──────────────────────────────────────────────────────────
+  function nightBg(t) {
+    const { W, H, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#0E0C33"); grd.addColorStop(0.7, "#2B2468"); grd.addColorStop(1, "#4A3A86");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    K.glow(W * 0.8, H * 0.8, W * 0.6, C.PURPLE, 0.2);
+    for (const [a, b, c, d] of SKY) { // fixed stars: they stay put, they only twinkle
+      const tw = 0.55 + 0.45 * sin(t * (2 + 5 * d) + a * 60);
+      K.disc(a * W, b * H, (1.2 + 2.4 * c * c) * u, withAlpha("#FFFFFF", 0.75 * tw));
+    }
+    g.fillStyle = "#171347";
+    g.beginPath(); g.moveTo(0, H);
+    g.lineTo(0, H * 0.93);
+    g.quadraticCurveTo(W * 0.3, H * 0.87, W * 0.6, H * 0.93);
+    g.quadraticCurveTo(W * 0.85, H * 0.96, W, H * 0.92);
+    g.lineTo(W, H); g.closePath(); g.fill();
+  }
+  function starShape(x, y, R, rot = 0) {
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = rot - PI / 2 + (i / 10) * TAU, r = i % 2 ? R * 0.5 : R;
+      g.lineTo(x + cos(a) * r, y + sin(a) * r);
+    }
+    g.closePath();
+  }
+  // Cartoon star (optional face). tw = twinkle amount 0..1
+  function star(x, y, R, t, { tw = 0, face = null, alpha = 1, rim = "#E0A21B", fill = "#FFE066" } = {}) {
+    const f = 1 + tw * (0.12 * sin(t * 23) + 0.08 * sin(t * 37 + 1));
+    const a = alpha * (1 - tw * 0.25 * (0.5 + 0.5 * sin(t * 29 + 2)));
+    if (R <= 1 || a <= 0.01) return;
+    g.save(); g.globalAlpha *= a;
+    K.glow(x, y, R * 2.3 * f, "#FFF2A8", 0.55);
+    starShape(x, y, R * f, tw * 0.1 * sin(t * 17));
+    g.fillStyle = fill; g.fill();
+    g.lineWidth = max(3, R * 0.07); g.strokeStyle = rim; g.lineJoin = "round"; g.stroke();
+    if (face) K.face(x, y + R * 0.08, R * 0.55 / 200 * 1.1, face);
+    g.restore();
+  }
+  function planet(x, y, R, t, { face = null, alpha = 1 } = {}) {
+    if (R <= 1 || alpha <= 0.01) return;
+    g.save(); g.globalAlpha *= alpha;
+    K.glow(x, y, R * 2.1, "#FFD9A0", 0.35);
+    const ring = (a0, a1) => { g.beginPath(); g.ellipse(x, y, R * 1.85, R * 0.5, -0.3, a0, a1); g.lineWidth = R * 0.2; g.strokeStyle = "#F7E3B0"; g.stroke(); };
+    ring(PI, TAU);
+    K.body(x, y, R, { fill: "#FF9F5A", rim: "#C45E2B", faceOn: false });
+    g.save(); g.beginPath(); g.arc(x, y, R * 0.97, 0, TAU); g.clip();
+    g.fillStyle = "rgba(196,94,43,0.28)";
+    g.fillRect(x - R, y - R * 0.55, R * 2, R * 0.22); g.fillRect(x - R, y + R * 0.4, R * 2, R * 0.16);
+    g.restore();
+    ring(0, PI);
+    if (face) K.face(x, y + R * 0.05, max(R, 95 * K.u) / 200, face);
+    g.restore();
+  }
+  function satellite(x, y, R, t, { face = null, alpha = 1, tilt = 0 } = {}) {
+    if (R <= 1 || alpha <= 0.01) return;
+    g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.rotate(tilt);
+    for (const s of [-1, 1]) {
+      const px = s * R * 1.25;
+      g.fillStyle = "#3B7BE0"; g.strokeStyle = "#1D4A9E"; g.lineWidth = R * 0.06;
+      g.beginPath(); g.roundRect(px - R * 0.6, -R * 0.3, R * 1.2, R * 0.6, R * 0.06); g.fill(); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = R * 0.03;
+      for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(px - R * 0.6 + i * R * 0.4, -R * 0.3); g.lineTo(px - R * 0.6 + i * R * 0.4, R * 0.3); g.stroke(); }
+      g.beginPath(); g.moveTo(px - R * 0.6, 0); g.lineTo(px + R * 0.6, 0); g.stroke();
+      g.strokeStyle = "#9AA6C0"; g.lineWidth = R * 0.07;
+      g.beginPath(); g.moveTo(s * R * 0.55, 0); g.lineTo(s * R * 0.65, 0); g.stroke();
+    }
+    g.fillStyle = "#E3EAF8"; g.strokeStyle = "#7C89AA"; g.lineWidth = R * 0.07;
+    g.beginPath(); g.roundRect(-R * 0.6, -R * 0.5, R * 1.2, R, R * 0.2); g.fill(); g.stroke();
+    g.strokeStyle = "#7C89AA"; g.beginPath(); g.moveTo(0, -R * 0.5); g.lineTo(0, -R * 0.85); g.stroke();
+    K.disc(0, -R * 0.9, R * 0.1, C.CORAL);
+    if (face) K.face(0, R * 0.02, R * 0.5 / 200, face);
+    g.restore();
+  }
+  function sunBall(x, y, R, t) {
+    K.glow(x, y, R * 2.6, "#FFD349", 0.5);
+    K.disc(x, y, R, "#FFD349");
+    g.lineWidth = R * 0.07; g.strokeStyle = "#E0A21B"; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    K.face(x, y + R * 0.05, R / 200 * 0.9, { mouth: "grin" });
+  }
+  const row3 = (i, k = 1) => (K.P ? [K.cx + (i - 1) * 330 * K.u, 0] : [K.cx + (i - 1) * 520 * K.u, 0]);
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const CON = [[-300, 40], [-170, -150], [0, -60], [180, -170], [310, 20], [-30, 130]];
+  const CON_LINES = [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5]];
+  const conPt = (i, k = 1) => [K.cx + CON[i][0] * K.u * K.S * k, K.cy + CON[i][1] * K.u * K.S];
+
+  const SCENES = [];
+
+  // 1 · hook: a bright dot, three suspects
+  SCENES.push({ start: 0, end: T.s2,
+    draw: (t) => {
+      const { u, S, cx, cy, P } = K;
+      const R = 135 * u * S;
+      const gl = 1 + 0.04 * sin(t * 3);
+      K.glow(cx, cy, R * 2.6 * gl, "#FFF2A8", 0.5);
+      const sq = 1 + 0.06 * K.bump(t, at("mystery"), 0.4);
+      K.body(cx, cy, R * sq, { fill: "#FFF1A0", rim: "#E0A21B", faceOn: true,
+        faceOpts: { mouth: t < at("star", 1) ? "wow" : t > at("mystery") ? "grin" : "smile", blink: K.bump(t, 3.0, 0.18),
+          look: t < at("star", 1) ? 0 : t < at("planet", 1) ? -1 : t < at("satellite", 1) ? 0 : 1, lookY: 0.6 } });
+      const y = P ? K.H * 0.6 : K.H * 0.65;
+      const k = P ? 1 : 0.8;
+      const items = [[at("star", 1), (x) => star(x, y, 62 * u * k, t, { tw: 0.5 })],
+                     [at("planet", 1), (x) => planet(x, y, 44 * u * k, t)],
+                     [at("satellite", 1), (x) => satellite(x, y, 38 * u * k, t, { tilt: -0.25 })]];
+      items.forEach(([t0, fn], i) => {
+        const s = K.pop(t, t0, 0.4);
+        if (s <= 0.01) return;
+        g.save(); g.translate(row3(i)[0], y); g.scale(s, s); g.translate(-row3(i)[0], -y); fn(row3(i)[0]); g.restore();
+      });
+    },
+    ui: (t) => {
+      const { u, P, H } = K;
+      K.headline("WHAT IS IT?", t, 0.3, T.s2 - 0.1);
+      const y = (P ? H * 0.6 : H * 0.65) + (P ? 110 : 92) * u;
+      [["STAR", "star"], ["PLANET", "planet"], ["SATELLITE", "satellite"]].forEach(([txt, w], i) =>
+        K.label(txt, row3(i)[0], y, t, at(w, 1) + 0.05, T.s2 - 0.1, { size: 50 }));
+    } });
+
+  // 2 · stars twinkle, stay put
+  SCENES.push({ start: T.s2, end: T.s3,
+    draw: (t) => {
+      const { u, S, cx, cy } = K;
+      const tTw = at("twinkle", 1), tWob = at("wobbles"), tPat = at("patterns");
+      const mix = Easing.easeInOutCubic(clamp((t - tPat + 0.25) / 0.7));
+      const [hx, hy] = conPt(2);
+      const x = lerp(cx, hx, mix), y = lerp(cy - 60 * u * S, hy, mix);
+      const R = lerp(150, 58, mix) * u * S;
+      // constellation (appears with "patterns")
+      const lineA = smoothstep(tPat + 0.1, tPat + 0.7, t);
+      g.save(); g.lineWidth = 5 * u; g.strokeStyle = withAlpha("#BDEBFF", 0.55 * lineA);
+      for (const [a, b] of CON_LINES) { const p = conPt(a), q = conPt(b); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+      g.restore();
+      [0, 1, 3, 4, 5].forEach((i, n) => {
+        const [px, py] = conPt(i);
+        star(px, py, 40 * u * S * K.pop(t, tPat + 0.05 + n * 0.12, 0.35), t, { tw: 0.6, fill: "#FFF1A0" });
+      });
+      // wobbling air + a light ray (the twinkle)
+      const air = K.fadeWindow(t, tWob - 0.1, tPat + 0.1, 0.25);
+      if (air > 0.01) {
+        g.save(); g.globalAlpha *= air;
+        const ys = [90, 130, 170].map((d) => cy + d * u * S);
+        ys.forEach((yy, i) => {
+          g.beginPath();
+          for (let j = 0; j <= 30; j++) { const xx = cx + (j / 30 - 0.5) * 640 * u * S; const w = sin(j * 0.9 + t * 6 + i) * 9 * u; j ? g.lineTo(xx, yy + w) : g.moveTo(xx, yy + w); }
+          g.strokeStyle = withAlpha(C.CYAN, 0.6); g.lineWidth = 8 * u; g.stroke();
+        });
+        g.beginPath();
+        const y0 = y + R, y1 = cy + 215 * u * S;
+        for (let j = 0; j <= 24; j++) { const k = j / 24; const xx = cx + sin(k * 14 + t * 9) * 28 * u * k * S; const yy = lerp(y0, y1, k); j ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+        g.strokeStyle = withAlpha("#FFF2A8", 0.85); g.lineWidth = 9 * u; g.stroke();
+        g.restore();
+      }
+      const tw = (t > tTw ? 1 : 0.2) * (1 - mix * 0.4);
+      star(x, y, R, t, { tw, face: { mouth: t < tTw ? "smile" : "grin", blink: K.bump(t, T.s2 + 3.2, 0.18) } });
+    },
+    ui: (t) => {
+      const { u, S, cy } = K;
+      K.headline("STARS TWINKLE", t, at("stars", 1), at("patterns") - 0.15);
+      K.label("WOBBLY AIR", K.cx, cy + 270 * u * S, t, at("wobbles") - 0.1, at("patterns") - 0.15, { size: 56 });
+      K.headline("STAY PUT", t, at("patterns") - 0.1, T.s3 - 0.1);
+      K.label("SAME PATTERN", K.cx, cy + 270 * u * S, t, at("patterns") + 0.2, T.s3 - 0.1, { size: 56 });
+    } });
+
+  // 3 · planets: steady, slowly wander over many nights
+  SCENES.push({ start: T.s3, end: T.s4,
+    draw: (t) => {
+      const { u, S, cx, cy, P } = K;
+      const dx = (P ? 300 : 440) * u;
+      const px = (i) => cx + (i - 1) * dx, py = cy + 40 * u * S;
+      const tMany = at("many"), tSlow = at("slowly"), tWan = at("wander"), tSt = at("stars", 2);
+      // faint pattern behind
+      g.save(); g.globalAlpha *= 0.55;
+      g.lineWidth = 4 * u; g.strokeStyle = withAlpha("#BDEBFF", 0.35);
+      for (const [a, b] of CON_LINES) { const p = conPt(a, P ? 1 : 1.2), q = conPt(b, P ? 1 : 1.2); g.beginPath(); g.moveTo(p[0], p[1] - 70 * u); g.lineTo(q[0], q[1] - 70 * u); g.stroke(); }
+      CON.forEach((_, i) => { const p = conPt(i, P ? 1 : 1.2); star(p[0], p[1] - 70 * u, 20 * u, t, { tw: 0.8, fill: "#FFF1A0" }); });
+      g.restore();
+      const m1 = Easing.easeInOutCubic(clamp((t - tSlow) / (tWan - tSlow + 0.15)));
+      const m2 = Easing.easeInOutCubic(clamp((t - tWan - 0.1) / (tSt - tWan + 0.3)));
+      const x = lerp(lerp(px(0), px(1), m1), px(2), m2);
+      const R = 80 * u * S;
+      // ghosts of earlier nights + arrows
+      [[0, tMany], [1, tWan + 0.5]].forEach(([i, t0]) => {
+        const a = K.pop(t, t0, 0.3) * 0.4;
+        if (a > 0.01 && Math.abs(x - px(i)) > R * 0.8) { g.save(); g.globalAlpha *= a; K.disc(px(i), py, R * 0.7, "#FFB074"); g.restore(); }
+      });
+      K.arrow(px(0) + R, py - R * 1.25, px(1) - R, py - R * 1.25, 10 * u, C.CYAN, smoothstep(tSlow - 0.1, tSlow + 0.3, t));
+      K.arrow(px(1) + R, py - R * 1.25, px(2) - R, py - R * 1.25, 10 * u, C.CYAN, smoothstep(tWan, tWan + 0.4, t));
+      planet(x, py, R, t, { face: { mouth: t < tSlow ? "smile" : "grin", blink: K.bump(t, T.s3 + 2.4, 0.18), look: m1 + m2 > 0.1 ? 1 : 0 } });
+    },
+    ui: (t) => {
+      const { u, S, cx, cy, P } = K;
+      const dx = (P ? 300 : 440) * u;
+      K.headline("PLANETS", t, at("planets"), T.s4 - 0.1);
+      K.label("STEADY GLOW", cx, cy + 230 * u * S, t, at("steadier") - 0.15, at("many") - 0.05, { size: 56 });
+      const ly = cy - 150 * u * S;
+      [["NIGHT 1", at("many"), cx - dx], ["NIGHT 2", at("wander") + 0.2, cx], ["NIGHT 3", at("stars", 2) + 0.15, cx + dx]].forEach(([txt, t0, x]) =>
+        K.label(txt, x, ly, t, t0, T.s4 - 0.1, { size: 46 }));
+    } });
+
+  // 4 · satellite glides across in minutes, no blink
+  SCENES.push({ start: T.s4, end: T.s5,
+    draw: (t) => {
+      const { u, S, cx, cy, W, P } = K;
+      const k = clamp((t - T.s4) / (T.s5 - T.s4));
+      const x0 = W * 0.14, x1 = W * 0.86;
+      const pos = (q) => [lerp(x0, x1, q), cy + 30 * u - sin(q * PI) * 120 * u * S];
+      const [x, y] = pos((k * 0.9 + 0.05));
+      // trail
+      g.save(); g.setLineDash([4 * u, 22 * u]); g.lineWidth = 8 * u; g.strokeStyle = withAlpha("#FFFFFF", 0.55);
+      g.beginPath();
+      const kq = (k * 0.9 + 0.05);
+      for (let j = 0; j <= 40; j++) { const p = pos(kq * j / 40); j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+      g.stroke(); g.restore();
+      K.glow(x, y, 150 * u * S, "#BFE3FF", 0.35);
+      satellite(x, y, 105 * u * S, t, { tilt: (kq - 0.5) * 0.25, face: { mouth: t < at("doesn't") ? "smile" : "grin", blink: K.bump(t, T.s4 + 2.0, 0.18) } });
+    },
+    ui: (t) => {
+      const { u, S, cx, cy } = K;
+      K.headline("SATELLITES GLIDE", t, at("satellite", 2), T.s5 - 0.1);
+      K.label("IN MINUTES", cx, cy + 250 * u * S, t, at("minutes"), at("doesn't") - 0.05, { size: 60 });
+      K.label("NO BLINKING", cx, cy + 250 * u * S, t, at("doesn't") + 0.1, T.s5 - 0.1, { size: 60 });
+    } });
+
+  // 5 · fades into Earth's shadow
+  SCENES.push({ start: T.s5, end: T.s6,
+    draw: (t) => {
+      const { u, S, cx, cy, W } = K;
+      const ex = W * 0.4, ey = cy, ER = 118 * u * S, orb = ER * 1.6;
+      const sx = W * 0.11;
+      sunBall(sx, ey, 62 * u * S, t);
+      for (const d of [-50, 0, 50]) K.arrow(sx + 90 * u * S, ey + d * u * S, ex - ER - 20 * u, ey + d * u * S * 0.6, 7 * u, "#FFE9A0", 0.8);
+      // shadow cone
+      g.fillStyle = "rgba(6,4,30,0.55)";
+      g.beginPath(); g.moveTo(ex, ey - ER); g.lineTo(W * 0.95, ey - ER * 0.9); g.lineTo(W * 0.95, ey + ER * 0.9); g.lineTo(ex, ey + ER); g.closePath(); g.fill();
+      g.strokeStyle = withAlpha("#BDEBFF", 0.4); g.lineWidth = 3 * u; g.setLineDash([14 * u, 12 * u]);
+      g.beginPath(); g.arc(ex, ey, orb, 0, TAU); g.stroke(); g.setLineDash([]);
+      K.body(ex, ey, ER, { spin: t * 0.15 });
+      const k = clamp((t - T.s5 - 0.2) / (T.s6 - T.s5 - 0.9));
+      const ang = lerp(-2.2, 0.12, k);
+      const x = ex + cos(ang) * orb, y = ey + sin(ang) * orb;
+      const lit = 1 - smoothstep(ey - ER * 0.95, ey - ER * 0.3, y) ; // 1 in sunlight, → 0 as it enters the shadow
+      const a = lerp(0.12, 1, lit);
+      satellite(x, y, 42 * u * S, t, { alpha: a, face: { mouth: lit > 0.5 ? "smile" : "wow" } });
+    },
+    ui: (t) => {
+      const { u, S, cy, W } = K;
+      K.headline("EARTH'S SHADOW", t, T.s5 + 0.1, T.s6 - 0.05);
+      K.label("FADES OUT", W * 0.7, cy + 220 * u * S, t, at("fades"), T.s6 - 0.05, { size: 56 });
+    } });
+
+  // 6 · bonus word
+  SCENES.push({ start: T.s6, end: T.s7,
+    draw: (t) => {
+      const { u, S, cx, cy } = K;
+      const R = 140 * u * S;
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * TAU + t * 0.4, f = 0.5 + 0.5 * sin(t * 6 + i * 2);
+        K.sparkle(cx + cos(a) * R * 1.7, cy + sin(a) * R * 1.7, (14 + 14 * f) * u, "#FFF6C8");
+      }
+      star(cx, cy, R, t, { tw: 1, face: { mouth: t > at("scintillation") ? "wow" : "smile", blink: K.bump(t, T.s6 + 1.5, 0.18) } });
+    },
+    ui: (t) => {
+      const { u, S, cx, cy, P } = K;
+      K.headline("BONUS WORD", t, T.s6 + 0.1, T.s7 - 0.1);
+      K.label("SCINTILLATION", cx, cy + 280 * u * S, t, at("scintillation") - 0.1, T.s7 - 0.1, { size: P ? 72 : 80 });
+    } });
+
+  // 7 · recap
+  SCENES.push({ start: T.s7, end: T.end,
+    draw: (t) => {
+      const { u, S, cy } = K;
+      const y = cy + 10 * u;
+      const k = 0.75;
+      const sets = [[at("twinkle", 2), (x) => star(x, y, 82 * u * k * 1.3, t, { tw: 0.8, face: { mouth: "grin", blink: K.bump(t, T.s7 + 1.4, 0.18) } })],
+                    [at("steady"), (x) => planet(x, y, 62 * u * k * 1.3, t, { face: { mouth: "smile" } })],
+                    [at("gliding"), (x) => satellite(x + (sin(t * 1.5) * 12 * u), y, 58 * u * k * 1.3, t, { face: { mouth: "smile" }, tilt: 0.08 * sin(t * 1.5) })]];
+      sets.forEach(([t0, fn], i) => {
+        const x = row3(i)[0], s = K.pop(t, t0 - 0.2, 0.45);
+        if (s <= 0.01) return;
+        g.save(); g.translate(x, y); g.scale(s, s); g.translate(-x, -y); fn(x); g.restore();
+      });
+    },
+    ui: (t) => {
+      const { u, cy } = K;
+      K.headline("YOU CAN TELL!", t, at("now"), T.end);
+      [["TWINKLES", "twinkle", 2], ["STEADY", "steady", 1], ["GLIDES", "gliding", 1]].forEach(([txt, w, n], i) =>
+        K.label(txt, row3(i)[0], cy + 190 * u, t, at(w, n), T.end, { size: 50 }));
+    } });
+
+  K.run(st, SCENES, { background: nightBg });
+</script></body></html>

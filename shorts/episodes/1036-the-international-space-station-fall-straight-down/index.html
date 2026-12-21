@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why doesn't the International Space Station fall straight down? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, abs } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    secret: at("secret"), falling: at("falling"), now: at("now"),
+    gravity: at("gravity"), pulls: at("pulls"), you: at("you"),
+    but: at("but"), sideways: at("sideways"), about: at("about"), thousand: at("thousand"),
+    as: at("as"), round: at("round"), curves: at("curves"), beneath: at("beneath"),
+    so: at("so"), missing: at("missing"), again1: at("again"), again2: at("again", 2),
+    that: at("that"), orbit: at("orbit"),
+    one: at("one"), ninety: at("ninety"),
+    scientists: at("scientists"), free: at("free"), why: at("why"), float: at("float"),
+    fall2: at("falling", 2), miss2: at("missing", 2),
+  };
+  T.end = VOICE_DURATION;
+
+  const st = K.createEpisode({
+    id: "1036-the-international-space-station-fall-straight-down",
+    title: "Why doesn't the International Space Station fall straight down?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [T.secret, "pop"], [T.falling - 0.1, "riser"], [T.falling + 0.3, "pop"],
+      [T.gravity - 0.1, "whoosh"], [T.pulls, "pop"],
+      [T.but - 0.1, "whoosh"], [T.sideways, "pop"], [T.thousand, "data_tick"],
+      [T.as - 0.1, "whoosh"], [T.curves, "pop"],
+      [T.missing, "click"], [T.again1, "click"], [T.again2, "click"],
+      [T.that - 0.1, "whoosh"], [T.orbit, "chime"],
+      [T.ninety, "data_tick"],
+      [T.scientists - 0.1, "whoosh"], [T.free, "pop"], [T.float, "pop"],
+      [T.fall2 - 0.1, "whoosh"], [T.miss2, "chime"],
+    ],
+  });
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.4, 3.2, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+
+  // ── Local characters & props ──────────────────────────────────────────────
+  // Our hero: a cute cartoon space station with a face and two solar-panel wings.
+  function iss(x, y, sz, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, k = 1, tilt = 0, ink = K.C.INK } = o;
+    if (k <= 0.01 || sz <= 1) return;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(tilt);
+    g.scale(k, k);
+    const lw = max(4, sz * 0.07);
+    for (const s of [-1, 1]) {
+      // strut
+      K.roundRect(s > 0 ? sz * 0.8 : -sz * 1.6, -sz * 0.09, sz * 0.8, sz * 0.18, sz * 0.08, "#B9C4DA", ink, lw * 0.8);
+      // panel
+      const px = s > 0 ? sz * 1.5 : -sz * 2.75, pw = sz * 1.25, ph = sz * 1.9;
+      K.roundRect(px, -ph / 2, pw, ph, sz * 0.1, "#3E7BE0", ink, lw);
+      g.save();
+      g.strokeStyle = "#9EC3FF"; g.lineWidth = max(2, sz * 0.04);
+      for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(px + (pw * i) / 3, -ph / 2 + sz * 0.08); g.lineTo(px + (pw * i) / 3, ph / 2 - sz * 0.08); g.stroke(); }
+      for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(px + sz * 0.08, -ph / 2 + (ph * i) / 4); g.lineTo(px + pw - sz * 0.08, -ph / 2 + (ph * i) / 4); g.stroke(); }
+      g.restore();
+    }
+    // antenna
+    g.strokeStyle = ink; g.lineWidth = lw * 0.8;
+    g.beginPath(); g.moveTo(0, -sz * 0.75); g.lineTo(sz * 0.18, -sz * 1.15); g.stroke();
+    K.disc(sz * 0.18, -sz * 1.18, sz * 0.1, K.C.CORAL);
+    // body
+    K.roundRect(-sz, -sz * 0.78, sz * 2, sz * 1.56, sz * 0.45, "#F1F4FB", ink, lw);
+    K.roundRect(-sz * 0.9, sz * 0.28, sz * 1.8, sz * 0.32, sz * 0.16, "#D5DCEC");
+    K.face(0, sz * 0.02, sz / 150, { mouth, blink, look, lookY });
+    g.restore();
+  }
+  // Little Earth with a face (the pulling friend).
+  function earth(x, y, R, t, o = {}) {
+    K.glow(x, y, R * 1.5, "#7FD6FF", 0.22);
+    K.body(x, y, R, { spin: t * 0.25, faceOn: true, faceOpts: o });
+  }
+  // Floating astronaut with a face visible through the helmet.
+  function astronaut(x, y, s, t, o = {}) {
+    const { mouth = "grin", blink = 0, rot = 0 } = o;
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    const lw = max(4, s * 0.06), ink = K.C.INK;
+    K.roundRect(-s * 0.62, -s * 0.5, s * 1.24, s * 1.1, s * 0.25, "#B9C4DA", ink, lw); // backpack
+    for (const sd of [-1, 1]) {
+      K.roundRect(sd > 0 ? s * 0.18 : -s * 0.5, s * 0.55, s * 0.32, s * 0.7, s * 0.15, "#EEF2FA", ink, lw); // legs
+      K.roundRect(sd > 0 ? s * 0.12 : -s * 0.56, s * 1.1, s * 0.44, s * 0.2, s * 0.1, "#FF5770", ink, lw); // boots
+    }
+    for (const sd of [-1, 1]) {
+      g.save();
+      g.translate(sd * s * 0.45, s * 0.0);
+      g.rotate(sd * (0.9 + 0.2 * sin(t * 1.6 + sd)));
+      K.roundRect(-s * 0.13, -s * 0.05, s * 0.26, s * 0.62, s * 0.13, "#EEF2FA", ink, lw); // arms
+      g.restore();
+    }
+    K.roundRect(-s * 0.42, -s * 0.2, s * 0.84, s * 0.95, s * 0.3, "#F5F7FC", ink, lw); // torso
+    K.roundRect(-s * 0.2, s * 0.15, s * 0.4, s * 0.26, s * 0.06, K.C.GOLD, ink, lw * 0.6); // chest panel
+    K.disc(0, -s * 0.5, s * 0.52, "#F5F7FC");
+    g.beginPath(); g.arc(0, -s * 0.5, s * 0.52, 0, K.TAU); g.lineWidth = lw; g.strokeStyle = ink; g.stroke();
+    K.ellipse(0, -s * 0.48, s * 0.4, s * 0.37, "#FFD9B5");
+    K.face(0, -s * 0.5, s / 330, { mouth, blink });
+    K.glow(-s * 0.2, -s * 0.68, s * 0.22, "#FFFFFF", 0.6);
+    g.restore();
+  }
+  // Rising "free fall" bubbles / floating bits inside the station.
+  const rng = K.createRng("iss-1036");
+  const BITS = Array.from({ length: 7 }, () => [rng() * 2 - 1, rng() * 2 - 1, 0.5 + rng(), rng() * K.TAU]);
+
+  function interiorBg(t) {
+    const g = K.g, W = K.W, H = K.H;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#6C7FB8"); grd.addColorStop(1, "#4A5A94");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(255,255,255,0.12)"; g.lineWidth = L(6);
+    for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(K.cx + i * L(150), 0); g.lineTo(K.cx + i * L(150), H); g.stroke(); }
+    // porthole showing space and Earth
+    const px = K.cx, py = Y(30), pr = L(300);
+    g.save();
+    g.beginPath(); g.arc(px, py, pr, 0, K.TAU); g.clip();
+    g.fillStyle = "#17143F"; g.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+    K.stars(t, 1);
+    K.disc(px, py + pr * 1.55, pr * 1.1, K.C.OCEAN);
+    K.ellipse(px - pr * 0.4, py + pr * 0.6, pr * 0.3, pr * 0.1, K.C.LAND);
+    K.ellipse(px + pr * 0.35, py + pr * 0.72, pr * 0.25, pr * 0.08, K.C.LAND);
+    g.restore();
+    g.beginPath(); g.arc(px, py, pr, 0, K.TAU); g.lineWidth = L(26); g.strokeStyle = "#DDE4F4"; g.stroke();
+    g.beginPath(); g.arc(px, py, pr + L(13), 0, K.TAU); g.lineWidth = L(6); g.strokeStyle = K.C.INK; g.stroke();
+  }
+
+  // ── Orbit shot (shared by the "curve away … orbit … lap" beats and the finale) ──
+  const E = () => ({ x: K.cx, y: Y(130), R: L(230), RO: L(335) });
+  const rate = 0.6;
+  function ang(t) {
+    const d = max(0, t - T.curves);
+    const q = d < 1 ? (d * d) / 2 : d - 0.5;
+    return -PI / 2 + rate * q;
+  }
+  function orbitDraw(t, finale) {
+    const e = E(), a = ang(t);
+    const sx = e.x + cos(a) * e.RO, sy = e.y + sin(a) * e.RO;
+    // the orbit ring appears as the station traces it
+    const ringK = finale ? 1 : K.smoothstep(T.that - 0.2, T.that + 0.5, t);
+    if (ringK > 0.01) {
+      const pts = [];
+      for (let i = 0; i <= 60; i++) { const q = (i / 60) * K.TAU; pts.push([e.x + cos(q) * e.RO, e.y + sin(q) * e.RO]); }
+      K.flowLine(pts, t * 0.5, K.C.CYAN, 0.55 * ringK, 7);
+    }
+    // the "straight path" the station would take with no gravity
+    if (!finale) {
+      const sk = K.smoothstep(T.as, T.as + 0.4, t) * (1 - K.smoothstep(T.orbit - 0.3, T.orbit, t));
+      if (sk > 0.01) {
+        const x0 = e.x, y0 = e.y - e.RO, len = L(K.P ? 440 : 420);
+        K.flowLine([[x0, y0], [x0 + len, y0]], t, K.C.ORANGE, 0.95 * sk, 9);
+        K.arrow(x0 + len - L(60), y0, x0 + len, y0, L(14), K.C.ORANGE, sk);
+      }
+    }
+    earth(e.x, e.y, e.R, t, { mouth: t > T.orbit || finale ? "grin" : "smile", blink: blinkAt(t, 1.1), look: 0, lookY: -0.4 });
+    // gravity pull arrow always aims at Earth
+    const dx = e.x - sx, dy = e.y - sy, dl = Math.hypot(dx, dy);
+    const ux = dx / dl, uy = dy / dl;
+    const pulse = 1 + 0.12 * sin(t * 6);
+    const gk = finale ? 0.8 : K.smoothstep(T.as, T.as + 0.3, t);
+    K.arrow(sx + ux * L(52), sy + uy * L(52), sx + ux * L(52 + 78 * pulse), sy + uy * L(52 + 78 * pulse), L(14), K.C.PINK, gk);
+    // the station itself
+    const missing = t > T.so && t < T.that;
+    const mouth = finale ? (t > T.miss2 ? "grin" : "smile") : t < T.round ? "wow" : missing ? "grin" : "smile";
+    iss(sx, sy, L(42), { mouth, blink: blinkAt(t, 0.4), look: 0.6 * (cos(a) > 0 ? 1 : -1) * 0.6, lookY: 0.4 });
+    // near-misses
+    if (!finale) for (const tm of [T.missing, T.again1, T.again2]) K.burst(sx, sy, t, tm, L(70), "#FFF6C8");
+    if (finale) K.burst(sx, sy, t, T.miss2, L(80), "#FFFFFF");
+    return { sx, sy, e };
+  }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · A secret: the station is falling right now!
+    {
+      start: 0, end: T.gravity,
+      draw: (t) => {
+        const ey = Y(280), R = L(230);
+        earth(K.cx, ey, R, t, { mouth: "smile", blink: blinkAt(t, 0.9), look: 0, lookY: -0.5 });
+        const k = K.pop(t, 0.1, 0.6);
+        const dip = ease(t, T.falling, 0.7) * L(60);
+        const bob = sin(t * 2) * L(8) * (1 - ease(t, T.falling, 0.3));
+        const sy = Y(-170) + bob + dip;
+        // little falling streaks above the station
+        const fk = K.smoothstep(T.falling, T.falling + 0.3, t);
+        for (const dxx of [-150, 0, 150]) {
+          const px = K.cx + L(dxx), py = Y(-300);
+          K.flowLine([[px, py], [px, py + L(70)]], -t * 2, K.C.CYAN, 0.8 * fk, 8);
+        }
+        iss(K.cx, sy, L(74), { k, mouth: t < T.falling ? "smile" : "wow", blink: blinkAt(t, 0.4) });
+        K.burst(K.cx, Y(-170), t, T.falling + 0.1, L(150), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("A SPACE SECRET!", t, T.secret, T.falling - 0.1);
+        K.headline("IT IS FALLING!", t, T.falling - 0.1, T.gravity, K.C.CORAL);
+      },
+    },
+    // 2 · Gravity pulls it toward Earth, just like it pulls you
+    {
+      start: T.gravity, end: T.but,
+      draw: (t) => {
+        const ey = Y(280), R = L(230);
+        const press = 0.04 * K.bump(t, T.pulls, 0.5);
+        earth(K.cx, ey, R * (1 + press), t, { mouth: "grin", blink: blinkAt(t, 0.3), look: 0, lookY: -0.5 });
+        const k = K.smoothstep(T.gravity - 0.05, T.gravity + 0.3, t);
+        const sy = Y(-170) + L(60) + sin((t - T.gravity) * 2.4) * L(10);
+        for (const sd of [-1, 0, 1]) {
+          const px = K.cx + sd * L(190);
+          const lenK = 0.75 + 0.25 * sin(t * 6 + sd);
+          K.arrow(px, sy + L(105), px, sy + L(105) + L(85) * lenK, L(22), K.C.PINK, k);
+        }
+        iss(K.cx, sy, L(74), { mouth: t < T.you ? "worry" : "smile", blink: blinkAt(t, 0.8) });
+      },
+      ui: (t) => K.headline("GRAVITY PULLS!", t, T.gravity, T.but, K.C.PINK),
+    },
+    // 3 · ...but it also zooms sideways, 28,000 km/h
+    {
+      start: T.but, end: T.as,
+      draw: (t) => {
+        const ey = Y(280), R = L(230);
+        earth(K.cx, ey, R, t, { mouth: "wow", blink: blinkAt(t, 0.6), look: 0.8, lookY: -0.5 });
+        const move = ease(t, T.but, 3.0);
+        const x = K.cx + L(-300) + move * L(330) + sin(t * 1.5) * L(10);
+        const y = Y(-170);
+        // speed lines trailing behind
+        const sk = K.smoothstep(T.sideways - 0.2, T.sideways + 0.3, t);
+        for (const dy of [-90, -30, 30, 90]) {
+          const off = ((t * 2.2 + dy * 0.013) % 1) * L(70);
+          K.flowLine([[x - L(230) - off, y + L(dy)], [x - L(420) - off, y + L(dy)]], t * 3, K.C.CYAN, 0.8 * sk, 8);
+        }
+        // big sideways arrow + the small falling arrow still on
+        const ak = K.smoothstep(T.sideways, T.sideways + 0.35, t);
+        K.arrow(x + L(230), y, x + L(230) + L(150) * ak, y, L(24), K.C.ORANGE, ak);
+        K.arrow(x, y + L(120), x, y + L(120) + L(70), L(14), K.C.PINK, 0.85);
+        iss(x, y, L(66), { mouth: t < T.sideways ? "smile" : "grin", blink: blinkAt(t, 0.2), look: 0.9 });
+        K.burst(x, y, t, T.thousand, L(140), "#FFE680");
+      },
+      ui: (t) => {
+        K.headline("ZOOMING SIDEWAYS", t, T.sideways - 0.15, T.about, K.C.ORANGE, K.P ? 84 : 76);
+        K.headline("28,000 KM/H!", t, T.about, T.as, K.C.GOLD);
+      },
+    },
+    // 4 · Earth curves away; it keeps missing; the never-ending fall is an orbit; one lap = 90 min
+    {
+      start: T.as, end: T.scientists,
+      draw: (t) => { orbitDraw(t, false); },
+      ui: (t) => {
+        const e = E();
+        K.headline("EARTH CURVES AWAY", t, T.as, T.so, K.C.CYAN, K.P ? 80 : 74);
+        K.headline("KEEPS MISSING!", t, T.so, T.that, K.C.CORAL);
+        K.headline("NEVER-ENDING FALL", t, T.that, T.orbit, K.C.PINK, K.P ? 80 : 74);
+        K.headline("ORBIT!", t, T.orbit, T.one, K.C.GOLD);
+        K.headline("ABOUT 90 MINUTES", t, T.one, T.scientists, K.C.CYAN, K.P ? 82 : 76);
+        K.label("STRAIGHT PATH", e.x + L(K.P ? 180 : 190), e.y - e.RO - L(46), t, T.as + 0.3, T.so, { size: 44 * K.S, color: K.C.ORANGE });
+        K.label("EARTH", e.x, e.y + e.R + L(40), t, T.round, T.so, { size: 46 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 5 · Free fall: astronauts float
+    {
+      start: T.scientists, end: T.fall2, bg: interiorBg,
+      draw: (t) => {
+        const ax = K.cx + sin(t * 0.9) * L(34), ay = Y(30) + sin(t * 1.3) * L(26);
+        const fk = K.pop(t, T.scientists + 0.1, 0.6);
+        // floating bits
+        for (const [a, b, s, ph] of BITS) {
+          const px = K.cx + a * L(240) + sin(t * 0.8 + ph) * L(18), py = Y(30) + b * L(230) + cos(t * 0.7 + ph) * L(18);
+          const kk = K.pop(t, T.float - 0.1 + s * 0.15, 0.4);
+          K.disc(px, py, L(14 + 8 * s) * kk, "rgba(180,240,255,0.8)");
+          K.sparkle(px - L(4), py - L(4), L(7) * kk, "#FFFFFF");
+        }
+        astronaut(ax, ay, L(150) * fk, t, { mouth: t < T.float ? "smile" : "grin", blink: blinkAt(t, 0.5), rot: sin(t * 0.8) * 0.25 + (t > T.float ? 0.3 * sin((t - T.float) * 2) : 0) });
+        K.burst(ax, ay, t, T.float, L(220), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("FREE FALL", t, T.free - 0.1, T.why, K.C.CYAN);
+        K.headline("THEY FLOAT!", t, T.why, T.fall2, K.C.GOLD);
+      },
+    },
+    // 6 · Falling, but always missing!
+    {
+      start: T.fall2, end: T.end + 1,
+      draw: (t) => { orbitDraw(t, true); },
+      ui: (t) => {
+        K.headline("FALLING...", t, T.fall2, T.miss2, K.C.PINK);
+        K.headline("ALWAYS MISSING!", t, T.miss2, T.end + 1, K.C.GOLD);
+      },
+    },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

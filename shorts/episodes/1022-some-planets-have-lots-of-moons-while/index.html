@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do some planets have lots of moons while others have none? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, hypot, atan2 } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    hundred: at("hundred"), but: at("but"), merc1: at("mercury"), venus1: at("venus"), none: at("none"),
+    big: at("big"), gravity: at("gravity"), their: at("their"), grabs: at("grabs"), rocks: at("rocks"),
+    swirling: at("swirling"), debris: at("debris"), clumps: at("clumps"), moons1: at("moons", 2),
+    merc2: at("mercury", 2), venus2: at("venus", 2), sun1: at("sun"), strong: at("strong"),
+    it: at("it"), tugs: at("tugs"), stay: at("stay"),
+    so: at("so"), safe: at("safe"), zone: at("zone"), tiny: at("tiny"), hill: at("hill"), sphere: at("sphere"),
+    far: at("far"), giant: at("giant"), more: at("more"), moons2: at("moons", 3),
+  };
+  const st = K.createEpisode({
+    id: "1022-some-planets-have-lots-of-moons-while", title: "Why do some planets have lots of moons while others have none?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.5, "pop"], [1.0, "pop"], [1.5, "pop"], [T.hundred, "chime"],
+      [T.but, "whoosh"], [T.merc1, "pop"], [T.venus1, "pop"], [T.none, "pop"],
+      [T.big, "whoosh"], [T.gravity, "chime"],
+      [T.grabs, "pop"], [T.swirling, "riser"], [T.clumps, "pop"], [T.clumps + 0.7, "chime"],
+      [T.merc2, "whoosh"], [T.sun1, "pop"], [T.strong, "riser"], [T.it, "pop"], [T.stay, "sub_drop"],
+      [T.so, "whoosh"], [T.zone, "pop"], [T.hill, "chime"],
+      [T.far, "whoosh"], [T.giant, "pop"], [T.more, "chime"],
+    ],
+  });
+  const T0 = { end: st.meta.duration };
+
+  const L = (v) => v * K.u * K.S;
+  const X = (dx) => K.cx + L(dx);
+  const Y = (dy) => K.cy + L(dy);
+  const blink = (t, off = 0) => K.bump((t + off) % 3.3, 3.1, 0.18);
+  const ez = (t, t0, d = 0.6) => K.Easing.easeOutCubic(K.clamp((t - t0) / d));
+  const PURP = "#6E4BC0";
+
+  // Gas-giant hero (Saturn-like, with a ring). x,y centre in px, R radius px.
+  function saturn(x, y, R, t, o = {}) {
+    const { k = 1, mouth = "smile", bl = 0, look = 0, ring = true, fill = "#F5C26B", rim = "#C98A2E" } = o;
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k, k); g.rotate(-0.2);
+    const rx = R * 2.0, ry = R * 0.62;
+    const arc = (a0, a1) => {
+      g.beginPath(); g.ellipse(0, 0, rx, ry, 0, a0, a1); 
+      g.lineCap = "round";
+      g.lineWidth = R * 0.2; g.strokeStyle = "#B8862E"; g.stroke();
+      g.lineWidth = R * 0.12; g.strokeStyle = "#FFE29A"; g.stroke();
+    };
+    if (ring) arc(PI, 2 * PI);
+    g.rotate(0.2);
+    K.body(0, 0, R, { fill, rim, faceOn: false });
+    // bands
+    g.save(); g.beginPath(); g.arc(0, 0, R, 0, K.TAU); g.clip();
+    g.fillStyle = "rgba(201,138,46,0.28)"; g.fillRect(-R, -R * 0.62, 2 * R, R * 0.14); g.fillRect(-R, R * 0.5, 2 * R, R * 0.12);
+    g.restore();
+    K.face(0, R * 0.05, R / 200, { mouth, blink: bl, look });
+    g.rotate(-0.2);
+    if (ring) arc(0, PI);
+    g.restore();
+  }
+  // Small rocky planet.
+  function rocky(x, y, R, o = {}) {
+    const { k = 1, mouth = "smile", bl = 0, fill = "#B9A79A", rim = "#6E5B52", look = 0, alpha = 1 } = o;
+    if (k <= 0.01) return;
+    K.body(x, y, R * k, { fill, rim, alpha });
+    const g = K.g; g.save(); g.globalAlpha *= alpha;
+    for (const [dx, dy, r] of [[-0.45, -0.4, 0.14], [0.5, 0.35, 0.11], [-0.2, 0.62, 0.08]]) K.disc(x + dx * R * k, y + dy * R * k, r * R * k, "rgba(60,40,50,0.25)");
+    K.face(x, y + R * k * 0.1, (R * k) / 190, { mouth, blink: bl, look });
+    g.restore();
+  }
+  function moonF(x, y, R, k = 1, face = { mouth: "smile" }) { K.moon(x, y, R, k, face); }
+  function dashed(x, y, r, color, w, alpha = 1, off = 0) {
+    if (r <= 1) return;
+    const g = K.g; g.save();
+    g.globalAlpha *= alpha; g.setLineDash([L(22), L(16)]); g.lineDashOffset = off;
+    g.lineWidth = w; g.strokeStyle = color;
+    g.beginPath(); g.arc(x, y, r, 0, K.TAU); g.stroke(); g.restore();
+  }
+  const pulse = (t, f = 1.6) => 0.5 + 0.5 * sin(t * f * K.TAU / 2);
+
+  // ── Scene 1: Saturn and its swarm of moons ───────────────────────────────
+  const MOONS1 = Array.from({ length: 18 }, (_, i) => ({
+    a0: i * 2.39, rho: 1.15 + (i % 6) * 0.1 + (i % 3) * 0.04, sp: (i % 2 ? 0.45 : -0.38) * (1 - (i % 6) * 0.05),
+    r: L(22 + (i % 4) * 6), t0: 0.35 + i * 0.1, face: i % 5 === 0,
+  }));
+  function sc1(t) {
+    const R = L(160), x = X(0), y = Y(10);
+    K.glow(x, y, R * 3.3, "#FFC66B", 0.18);
+    saturn(x, y, R, t, { k: ez(t, 0.05, 0.5), mouth: t < T.hundred ? "smile" : "grin", bl: blink(t) });
+    for (const m of MOONS1) {
+      const kk = K.pop(t, m.t0, 0.4);
+      const a = m.a0 + t * m.sp;
+      const rx = R * (m.rho + 1.05), ry = R * (m.rho + 1.05) * 0.78;
+      K.moon(x + cos(a) * rx, y + sin(a) * ry, m.r, kk, m.face ? { mouth: "smile" } : null);
+    }
+    K.burst(x, y, t, T.hundred, R * 2.4, "#FFF6C8");
+  }
+  // ── Scene 1b: no moons ───────────────────────────────────────────────────
+  function sc1b(t) {
+    const t0 = T.but;
+    const m = [X(-210), Y(20), L(88), "#B9A79A", "#6E5B52"], v = [X(215), Y(20), L(112), "#F2C77A", "#B8782A"];
+    K.glow(m[0], m[1], m[2] * 2.2, "#E6D8CE", 0.15); K.glow(v[0], v[1], v[2] * 2.2, "#FFD28A", 0.18);
+    rocky(m[0], m[1], m[2], { k: K.pop(t, T.merc1, 0.45), fill: m[3], rim: m[4], mouth: t > T.none ? "flat" : "smile", bl: blink(t) });
+    rocky(v[0], v[1], v[2], { k: K.pop(t, T.venus1, 0.45), fill: v[3], rim: v[4], mouth: t > T.none ? "flat" : "smile", bl: blink(t, 1) });
+    for (const [p, r, ta] of [[m, m[2], T.merc1], [v, v[2], T.venus1]]) {
+      const q = K.fadeWindow(t, ta + 0.3, 99, 0.3);
+      dashed(p[0], p[1], r * 2.1, K.C.WHITE, L(5), 0.45 * q, -t * 14);
+    }
+    // little "0" tags
+    const z = K.pop(t, T.none, 0.4);
+    for (const p of [m, v]) {
+      K.disc(p[0], p[1] - p[2] * 2.45, L(46) * z, K.C.CORAL);
+      if (z > 0.3) st.drawText("0", p[0], p[1] - p[2] * 2.45, { size: L(58) * z, weight: 900, family: K.FONT, color: K.C.WHITE, align: "center", baseline: "middle", strokeColor: K.C.INK, strokeWidth: L(10) * z, role: "label" });
+    }
+  }
+  function sc1bUi(t) {
+    K.headline("NO MOONS!", t, T.none - 0.1, T.big, K.C.GOLD);
+    K.label("Mercury", X(-210), Y(20 + 170), t, T.merc1 + 0.2, T.big, { size: L(56) });
+    K.label("Venus", X(215), Y(20 + 190), t, T.venus1 + 0.2, T.big, { size: L(56) });
+  }
+
+  // ── Scene 2: big planet = big pull ───────────────────────────────────────
+  function sc2(t) {
+    const R = L(185), x = X(0), y = Y(10);
+    K.glow(x, y, R * 3, "#FFC66B", 0.16);
+    saturn(x, y, R, t, { k: 1 + 0.06 * K.bump(t, T.gravity, 0.5), mouth: t > T.gravity ? "grin" : "smile", bl: blink(t) });
+    const k = K.smoothstep(T.big + 0.9, T.big + 1.4, t);
+    for (let i = 0; i < 8; i++) {
+      const a = i * K.TAU / 8 + 0.4;
+      const ph = (t * 0.9 + i * 0.37) % 1;
+      const r0 = R * (2.4 - 0.45 * ph), r1 = r0 - R * 0.55;
+      const aa = 0.9 * k * sin(PI * ph);
+      K.arrow(x + cos(a) * r0, y + sin(a) * r0 * 0.82, x + cos(a) * r1, y + sin(a) * r1 * 0.82, L(14), K.C.CYAN, aa);
+    }
+  }
+  const ui2 = (t) => K.headline("BIG = BIG PULL", t, T.big + 0.2, T.their, K.C.GOLD);
+
+  // ── Scene 3: grabs rocks, debris clumps into moons ───────────────────────
+  const DEB = [];
+  for (let i = 0; i < 8; i++) DEB.push({ big: true, a0: i * 0.79 + 0.3, rho: 1.0 + (i % 3) * 0.13, ta: T.grabs + 0.05 + i * 0.16, sp: i % 2 ? 0.5 : -0.5, r: 24 + (i % 3) * 7, j: i % 3 });
+  for (let i = 0; i < 12; i++) DEB.push({ big: false, a0: i * 0.52 + 1.1, rho: 0.95 + (i % 4) * 0.09, ta: T.swirling + i * 0.05, sp: i % 2 ? 0.5 : -0.5, r: 10 + (i % 3) * 3, j: i % 3 });
+  const MJ = [{ a: 0.9, rho: 1.05 }, { a: 3.0, rho: 1.1 }, { a: 5.2, rho: 1.0 }];
+  const CL = T.clumps + 0.55;
+  const ORB = 1.6; // orbit radius multiplier on R (beyond the ring)
+  const orbP = (x, y, R, a, rho) => [x + cos(a) * R * ORB * rho * 1.2, y + sin(a) * R * ORB * rho * 0.82];
+  function sc3(t) {
+    const R = L(150), x = X(0), y = Y(10);
+    K.glow(x, y, R * 3, "#FFC66B", 0.16);
+    const mood = t < T.clumps ? "smile" : t < CL + 0.2 ? "wow" : "grin";
+    saturn(x, y, R, t, { mouth: mood, bl: blink(t), look: sin(t * 2) });
+    // pull arrows early
+    const kk = K.fadeWindow(t, T.grabs - 0.2, T.swirling, 0.3);
+    for (let i = 0; i < 4; i++) {
+      const a = i * K.TAU / 4 + 0.8, ph = (t * 1.1 + i * 0.25) % 1;
+      const r0 = R * (3.1 - 0.7 * ph);
+      K.arrow(x + cos(a) * r0, y + sin(a) * r0 * 0.82, x + cos(a) * (r0 - R * 0.5), y + sin(a) * (r0 - R * 0.5) * 0.82, L(12), K.C.CYAN, 0.8 * kk * sin(PI * ph));
+    }
+    for (const d of DEB) {
+      if (t < d.ta - 1.0) continue;
+      const tt = t - d.ta;
+      const a = d.a0 + d.sp * (t - T.grabs);
+      let [px, py] = orbP(x, y, R, a, d.rho);
+      if (tt < 0) { // arriving from far away
+        const q = K.Easing.easeOutCubic(K.clamp((tt + 1.0) / 1.0));
+        const fx = x + cos(d.a0) * R * 6, fy = y + sin(d.a0) * R * 5;
+        const [ox, oy] = orbP(x, y, R, d.a0, d.rho);
+        px = K.lerp(fx, ox, q); py = K.lerp(fy, oy, q);
+        if (d.big) K.flowLine([[K.lerp(fx, px, 0.3), K.lerp(fy, py, 0.3)], [px, py]], t, "#FFE9B8", 0.5, L(5));
+      }
+      let alpha = 1, sz = d.big ? 1 : 0.7;
+      if (t > T.clumps) {
+        const m = MJ[d.j];
+        const [mx, my] = orbP(x, y, R, m.a + 0.35 * (t - T.clumps), m.rho);
+        const q = K.Easing.easeInCubic(K.clamp((t - T.clumps - (d.big ? 0 : 0.15)) / 0.65));
+        px = K.lerp(px, mx, q); py = K.lerp(py, my, q);
+        alpha = 1 - K.smoothstep(0.7, 1, q); sz *= 1 - 0.3 * q;
+      }
+      if (t < d.ta - 1.0) continue;
+      K.rockPoly(px, py, L(d.r) * sz, [1, 0.82, 1.05, 0.9, 1.1, 0.86, 0.98, 0.8], t * 2 + d.a0, K.C.ROCK, alpha);
+    }
+    for (let j = 0; j < 3; j++) {
+      const m = MJ[j], q = K.pop(t, CL + j * 0.1, 0.45);
+      if (t < CL) continue;
+      const [mx, my] = orbP(x, y, R, m.a + 0.35 * (t - T.clumps), m.rho);
+      K.moon(mx, my, L(40), q, { mouth: "grin", blink: blink(t, j) });
+      K.burst(mx, my, t, CL + j * 0.1, L(70), "#FFF6C8");
+    }
+  }
+  const ui3 = (t) => [
+    K.headline("GRABS ROCKS", t, T.grabs - 0.1, T.swirling - 0.1, K.C.GOLD),
+    K.headline("DEBRIS CLUMPS", t, T.swirling, T.merc2 - 0.1, K.C.GOLD),
+  ];
+
+  // ── Scene 4: close to the Sun, the Sun tugs the moon away ────────────────
+  const SUNP = [-345, -20];
+  function sc4(t) {
+    const sx = X(SUNP[0]), sy = Y(SUNP[1]);
+    const mx = X(45), my = Y(20), vx = X(290), vy = Y(20);
+    K.sun(sx, sy, L(118), t, K.pop(t, T.sun1 - 0.3, 0.5), { mouth: t > T.strong - 1 ? "grin" : "smile" });
+    rocky(mx, my, L(62), { k: K.pop(t, T.merc2, 0.4), bl: blink(t), mouth: t > T.it ? "worry" : "smile" });
+    rocky(vx, vy, L(80), { k: K.pop(t, T.venus2, 0.4), fill: "#F2C77A", rim: "#B8782A", bl: blink(t, 1), mouth: t > T.it ? "worry" : "smile" });
+    // strong gravity arrows from the Sun
+    const ka = K.smoothstep(T.strong - 1.6, T.strong - 1.2, t) * (1 - K.smoothstep(T.it - 0.2, T.it + 0.1, t) * 0.2);
+    for (let i = 0; i < 3; i++) {
+      const ph = (t * 0.8 + i * 0.33) % 1;
+      const yy = sy + L((i - 1) * 56 + 10);
+      K.arrow(X(-185 + 30 * ph), yy, X(-70 + 30 * ph), yy, L(20 + 5 * i % 2), K.C.CORAL, 0.35 + 0.65 * ka * sin(PI * (0.15 + 0.7 * ph)));
+    }
+    // the little moon tries to stay, then gets tugged toward the Sun
+    if (t > T.it - 0.1) {
+      const q = K.pop(t, T.it, 0.4);
+      const tug = K.Easing.easeInCubic(K.clamp((t - T.tugs) / 1.5));
+      const a = -1.2 + 1.6 * K.clamp((t - T.it) / 1.4);
+      let px = mx + cos(a) * L(130), py = my + sin(a) * L(130) * 0.9;
+      px = K.lerp(px, sx + L(60), tug); py = K.lerp(py, sy - L(150), tug);
+      const fade = 1 - K.smoothstep(T.stay + 0.1, T.stay + 0.8, t);
+      K.g.save(); K.g.globalAlpha *= fade;
+      K.moon(px, py, L(36), q, { mouth: tug < 0.05 ? "smile" : "worry", blink: blink(t) });
+      if (tug > 0.05) K.arrow(px + L(60), py + L(10), px + L(0), py, L(12), K.C.CORAL, 0.9 * fade);
+      K.g.restore();
+    }
+  }
+  const ui4 = (t) => [
+    K.headline("SUN'S PULL IS STRONG", t, T.sun1 + 0.2, T.so, K.C.GOLD, K.P ? 76 : 70),
+    K.label("Mercury", X(45), Y(20 + 110), t, T.merc2 + 0.2, T.so - 0.1, { size: L(48) }),
+    K.label("Venus", X(290), Y(20 + 135), t, T.venus2 + 0.2, T.so - 0.1, { size: L(48) }),
+  ];
+
+  // ── Scene 5: tiny safe zone (Hill sphere) ────────────────────────────────
+  function sc5(t) {
+    const x = X(80), y = Y(20), R = L(95);
+    K.sun(X(-400), Y(-30), L(110), t, 1, { mouth: "smile" });
+    for (let i = 0; i < 3; i++) {
+      const ph = (t * 0.7 + i * 0.33) % 1;
+      const yy = Y(-30 + (i - 1) * 56);
+      K.arrow(X(-250 + 20 * ph), yy, X(-120 + 20 * ph), yy, L(16), K.C.CORAL, 0.55 * sin(PI * ph));
+    }
+    const q = ez(t, T.safe, 0.6) * (1 + 0.04 * sin(t * 4));
+    const zr = R * 1.9 * q;
+    K.glow(x, y, zr * 1.4, K.C.CYAN, 0.12 * q);
+    dashed(x, y, zr, K.C.CYAN, L(8), q, -t * 18);
+    rocky(x, y, R, { bl: blink(t), mouth: "smile" });
+    const mk = K.pop(t, T.zone, 0.4);
+    const a = t * 0.9;
+    K.moon(x + cos(a) * R * 1.4, y + sin(a) * R * 1.4, L(26), mk, { mouth: "smile" });
+    K.burst(x, y, t, T.hill, zr, "#FFF6C8");
+  }
+  const ui5 = (t) => [
+    K.headline("TINY SAFE ZONE", t, T.safe - 0.1, T.far, K.C.GOLD),
+    K.label("Hill sphere", X(80), Y(20 - 200), t, T.hill - 0.05, T.far, { size: L(70), color: K.C.CYAN }),
+  ];
+
+  // ── Scene 6: far from the Sun, a giant safe zone full of moons ───────────
+  const MOONS6 = Array.from({ length: 9 }, (_, i) => ({ a0: i * 2.2, rho: 1.8 + (i % 4) * 0.55, sp: (i % 2 ? 0.4 : -0.33), r: 24 + (i % 3) * 6, t0: T.more + i * 0.22 - 0.1 }));
+  function sc6(t) {
+    const x = X(30), y = Y(30), R = L(105);
+    K.sun(X(-440), Y(-260), L(42), t, 1, { mouth: "smile" });
+    // long dotted line showing distance
+    const g = K.g; g.save(); g.setLineDash([L(10), L(18)]); g.lineWidth = L(6); g.strokeStyle = "rgba(255,255,255,0.35)";
+    g.beginPath(); g.moveTo(X(-390), Y(-235)); g.lineTo(x - R * 1.3, y - R * 1.3); g.stroke(); g.restore();
+    const q = ez(t, T.giant - 0.5, 0.9);
+    const zr = L(370) * q;
+    K.glow(x, y, zr, K.C.CYAN, 0.1 * q);
+    dashed(x, y, zr, K.C.CYAN, L(8), q, -t * 18);
+    saturn(x, y, R, t, { ring: false, fill: "#F28C5E", rim: "#B4502F", mouth: t > T.more ? "grin" : "smile", bl: blink(t) });
+    for (const m of MOONS6) {
+      const a = m.a0 + t * m.sp;
+      K.moon(x + cos(a) * R * m.rho, y + sin(a) * R * m.rho * 0.95, L(m.r), K.pop(t, m.t0, 0.4), m.r > 30 ? { mouth: "smile" } : null);
+    }
+    K.burst(x, y, t, T.more, zr * 0.8, "#FFF6C8");
+  }
+  const ui6 = (t) => [
+    K.label("Far from the Sun", X(-70), Y(-325), t, T.far - 0.05, T.giant + 0.3, { size: L(54) }),
+    K.headline("BIG SAFE ZONE", t, T.giant - 0.1, T.more, K.C.GOLD),
+    K.headline("MORE MOONS!", t, T.more, T0.end, K.C.GOLD),
+  ];
+
+  const SCENES = [
+    { start: 0, end: T.but, draw: sc1, ui: (t) => K.headline("OVER 100 MOONS", t, 0.2, T.but, K.C.GOLD) },
+    { start: T.but, end: T.big, draw: sc1b, ui: sc1bUi },
+    { start: T.big, end: T.their, draw: sc2, ui: ui2 },
+    { start: T.their, end: T.merc2, cut: false, draw: sc3, ui: ui3 },
+    { start: T.merc2, end: T.so, draw: sc4, ui: ui4 },
+    { start: T.so, end: T.far, draw: sc5, ui: ui5 },
+    { start: T.far, end: T0.end, draw: sc6, ui: ui6 },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

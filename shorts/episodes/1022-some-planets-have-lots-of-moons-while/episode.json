@@ -1,0 +1,14 @@
+{
+  "id": "1022-some-planets-have-lots-of-moons-while",
+  "question": "Why do some planets have lots of moons while others have none?",
+  "gist": "Big planets have strong gravity that can capture or build many moons from nearby rocks and debris. Small planets close to the Sun, like Mercury and Venus, have too little pull to hold onto a moon.",
+  "age": "10-14",
+  "category": "space",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.664
+}

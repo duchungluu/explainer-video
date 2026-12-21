@@ -1,0 +1,14 @@
+{
+  "id": "1038-to-your-tears-if-you-cry-in",
+  "question": "What happens to your tears if you cry in space?",
+  "gist": "With no gravity, tears don't run down your face. They gather into a wobbly ball that sticks to your eye, and you wipe it away with a towel.",
+  "age": "6-8",
+  "category": "space",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.064
+}

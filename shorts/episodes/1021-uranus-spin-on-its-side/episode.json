@@ -1,0 +1,14 @@
+{
+  "id": "1021-uranus-spin-on-its-side",
+  "question": "Why does Uranus spin on its side?",
+  "gist": "Scientists think a giant collision long ago, probably with an Earth-sized object, knocked Uranus over, so it now spins tilted about 98 degrees, almost rolling along its orbit like a ball.",
+  "age": "10-14",
+  "category": "space",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.224
+}

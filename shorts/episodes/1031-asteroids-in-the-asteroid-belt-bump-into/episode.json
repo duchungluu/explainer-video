@@ -1,0 +1,14 @@
+{
+  "id": "1031-asteroids-in-the-asteroid-belt-bump-into",
+  "question": "Why don't asteroids in the asteroid belt bump into one another all the time?",
+  "gist": "Space is so enormous that the belt is mostly empty. Asteroids are typically hundreds of thousands of kilometres apart, so spacecraft can cross it safely and collisions between them are rare.",
+  "age": "10-14",
+  "category": "space",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.264
+}

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What happens to your tears if you cry in space? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  const T = {
+    hook: 0, grow: at("grow"), meet: at("meet"), floating: at("floating"),
+    yawns: at("yawns"), watery: at("watery"),
+    earth: at("on"), rolls: at("rolls"), gravity: at("gravity"), down: at("down"),
+    but: at("but"), weightless: at("weightless"), nothing: at("nothing"),
+    water: at("water", 2), sticks: at("sticks"), gathers: at("gathers"), ball: at("ball", 2),
+    wipes: at("wipes"), towel: at("towel"),
+    sci: at("scientists"), surface: at("surface"), tension: at("tension"), outro: at("weightless", 2),
+  };
+  const st = K.createEpisode({ id: "1038-to-your-tears-if-you-cry-in", title: "What happens to your tears if you cry in space?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [T.grow, "pop"], [at("wobbly"), "marker"],
+      [T.meet, "whoosh"], [at("pip"), "pop"], [T.floating, "pop"],
+      [T.yawns, "whoosh"], [T.watery, "pop"],
+      [T.earth, "whoosh"], [T.rolls, "marker"], [T.gravity, "click"],
+      [T.but, "whoosh"], [T.weightless, "pop"], [T.nothing, "chime", 0.7],
+      [T.water, "whoosh"], [T.sticks, "click"], [T.gathers, "riser"], [T.ball, "pop"],
+      [T.wipes - 0.1, "whoosh"], [T.towel, "pop"],
+      [T.sci, "whoosh"], [T.tension, "chime"], [T.outro, "pop"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const SKIN = "#FFCBA4", SKIN_RIM = "#C9835F", HAIR = "#5B3A29";
+  const WATER = "#7FD8FF", WATER_RIM = "#2B8FD0";
+
+  // ── Backgrounds ────────────────────────────────────────────────────────────
+  const floorY = () => (K.P ? K.H * 0.64 : K.H * 0.82);
+  function cabin(t) {
+    const { W, H, u } = K;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#C9CCF5"); grd.addColorStop(1, "#9EA6E3");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    K.glow(W / 2, K.cy, max(W, H) * 0.55, "#FFFFFF", 0.35);
+    for (let i = 0; i < 6; i++) { g.fillStyle = "rgba(60,60,130,0.10)"; g.fillRect((i / 5) * W - 4 * u, 0, 8 * u, floorY()); }
+    const wx = K.P ? W * 0.82 : W * 0.86, wy = K.P ? H * 0.1 : H * 0.34, wr = (K.P ? 100 : 130) * u;
+    K.disc(wx, wy, wr + 16 * u, "#6E76B8");
+    g.save(); g.beginPath(); g.arc(wx, wy, wr, 0, TAU); g.clip();
+    K.disc(wx, wy, wr, "#17143F");
+    for (let i = 0; i < 7; i++) K.disc(wx - wr + ((i * 37) % 100) / 100 * 2 * wr, wy - wr + ((i * 61) % 100) / 100 * wr, 3 * u, "#FFFFFF");
+    K.body(wx, wy + wr * 1.5, wr * 1.1, { spin: t * 0.2 });
+    g.restore();
+    K.disc(wx - wr * 0.4, wy - wr * 0.45, wr * 0.18, "rgba(255,255,255,0.25)");
+    const fy = floorY();
+    g.fillStyle = "#7C84C9"; g.fillRect(0, fy, W, H - fy);
+    g.fillStyle = "#5D64AA"; g.fillRect(0, fy, W, 16 * u);
+  }
+  const sky = (t) => K.skyBackground(t);
+
+  // ── Props & characters ─────────────────────────────────────────────────────
+  // A wobbly ball of water. r radius, wob = wobble amount 0..1
+  function waterBall(x, y, r, t, wob = 1, faceOpts = null, alpha = 1) {
+    if (r < 2 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.beginPath();
+    const n = 56;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * TAU;
+      const rr = r * (1 + wob * (0.05 * sin(3 * a + t * 5) + 0.035 * sin(5 * a - t * 7) + 0.03 * sin(2 * a + t * 3.2)));
+      const px = x + cos(a) * rr, py = y + sin(a) * rr;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.closePath();
+    const grd = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.1);
+    grd.addColorStop(0, "#D9F6FF"); grd.addColorStop(0.6, WATER); grd.addColorStop(1, "#4DB4F0");
+    g.fillStyle = grd; g.fill();
+    g.lineWidth = max(3, r * 0.05); g.strokeStyle = WATER_RIM; g.stroke();
+    g.restore();
+    // shine
+    g.save(); g.globalAlpha *= alpha;
+    K.ellipse(x - r * 0.38, y - r * 0.42, r * 0.2, r * 0.12, "rgba(255,255,255,0.85)", -0.7);
+    K.disc(x - r * 0.12, y - r * 0.62, r * 0.05, "rgba(255,255,255,0.85)");
+    g.restore();
+    if (faceOpts) K.face(x, y + r * 0.1, r / 210, faceOpts);
+  }
+  // Classic teardrop shape (point up), for the Earth version
+  function teardrop(x, y, r, alpha = 1) {
+    if (r < 2) return;
+    g.save(); g.globalAlpha *= alpha;
+    g.beginPath();
+    g.moveTo(x, y - r * 1.7);
+    g.bezierCurveTo(x + r * 0.25, y - r * 0.9, x + r, y - r * 0.5, x + r, y + r * 0.1);
+    g.arc(x, y + r * 0.1, r, 0, PI);
+    g.bezierCurveTo(x - r, y - r * 0.5, x - r * 0.25, y - r * 0.9, x, y - r * 1.7);
+    g.closePath();
+    g.fillStyle = WATER; g.fill();
+    g.lineWidth = max(2, r * 0.12); g.strokeStyle = WATER_RIM; g.stroke();
+    K.ellipse(x - r * 0.35, y, r * 0.16, r * 0.3, "rgba(255,255,255,0.8)", 0.3);
+    g.restore();
+  }
+  // Pip: round head, hair, cozy blue collar. floatHair: hair strands drift up.
+  function pip(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, rot = 0, hairFloat = 0, t = 0, shine = 0, squint = 0 } = o;
+    if (R < 2) return;
+    g.save();
+    g.translate(x, y); g.rotate(rot);
+    // collar / shoulders
+    K.roundRect(-R * 0.85, R * 0.78, R * 1.7, R * 0.9, R * 0.35, "#F4F6FF", "#9AA3C7", R * 0.05);
+    K.disc(-R * 0.35, R * 1.12, R * 0.07, C.CORAL); K.disc(0, R * 1.12, R * 0.07, C.CYAN); K.disc(R * 0.35, R * 1.12, R * 0.07, C.GOLD);
+    // hair behind: a soft puff; when weightless a few tufts drift upward
+    K.ellipse(0, -R * 0.2, R * 1.12, R * 1.05, HAIR);
+    for (let i = -2; i <= 2; i++) {
+      const sw = sin(t * 2.2 + i * 1.3) * 0.12 * hairFloat;
+      const ang = -PI / 2 + i * 0.42 + sw;
+      const d = R * (1.0 + 0.4 * hairFloat);
+      K.ellipse(cos(ang) * d, sin(ang) * d, R * 0.24, R * (0.2 + 0.16 * hairFloat), HAIR, ang + PI / 2);
+    }
+    // ears
+    K.disc(-R * 0.98, R * 0.1, R * 0.16, SKIN_RIM); K.disc(R * 0.98, R * 0.1, R * 0.16, SKIN_RIM);
+    K.disc(0, 0, R * 1.03, SKIN_RIM);
+    K.disc(0, 0, R, SKIN);
+    // fringe
+    g.save(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+    K.ellipse(0, -R * 0.98, R * 1.05, R * 0.55, HAIR);
+    K.ellipse(-R * 0.55, -R * 0.62, R * 0.32, R * 0.3, HAIR);
+    g.restore();
+    K.face(0, R * 0.12, R / 200, { mouth, blink: min(1, blink + squint), look, lookY });
+    // eyes shiny with water
+    if (shine > 0.01) for (const s of [-1, 1]) {
+      const ex = s * R * 0.32, ey = R * 0.12 - R * 0.09 + R * 0.1;
+      g.save(); g.globalAlpha *= shine;
+      K.ellipse(ex, ey, R * 0.15, R * 0.05, withAlpha(WATER, 0.9));
+      g.restore();
+    }
+    g.restore();
+  }
+  // small helper: where Pip's right eye bottom is (before rotation)
+  const eyeR = (x, y, R) => [x + R * 0.32, y + R * 0.12 - R * 0.09 + R * 0.13];
+
+  function towel(x, y, s, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot);
+    K.roundRect(-s, -s * 0.6, s * 2, s * 1.2, s * 0.18, "#FFFFFF", "#9AA3C7", s * 0.05);
+    for (const yy of [-0.25, 0.1, 0.45]) K.roundRect(-s * 0.9, s * yy, s * 1.8, s * 0.1, s * 0.05, "#FF9BB0");
+    g.restore();
+  }
+  function stickyArrows(x, y, r, a, t) {
+    if (a <= 0.01) return;
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * TAU + 0.2, p = 0.5 + 0.5 * sin(t * 5 + i);
+      const d0 = r * (1.9 - 0.25 * p), d1 = r * (1.35 - 0.1 * p);
+      K.arrow(x + cos(ang) * d0, y + sin(ang) * d0, x + cos(ang) * d1, y + sin(ang) * d1, 10 * kk(), C.CYAN, a);
+    }
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Hook: one little tear grows into a wobbly ball of water!
+    { start: T.hook, end: T.meet,
+      draw: (t) => {
+        const k = kk();
+        const grow = Easing.easeOutBack(clamp((t - T.grow + 0.1) / 1.4));
+        const r = lerp(30, 175, grow) * k * K.pop(t, 0.2, 0.5);
+        const x = K.cx, y = K.cy - 10 * k + sin(t * 1.2) * 14 * k;
+        K.glow(x, y, r * 1.8, "#7FD8FF", 0.3);
+        waterBall(x, y, r, t, 0.4 + 0.8 * smoothstep(at("wobbly") - 0.1, at("wobbly") + 0.6, t),
+          { mouth: t > at("ball") ? "grin" : t > T.grow ? "wow" : "smile", blink: blinkAt(t, 1.0), look: 0 });
+        for (let i = 0; i < 5; i++) K.sparkle(K.cx + cos(t * 0.7 + i * 1.3) * (r + 130 * k), y + sin(t * 0.9 + i * 2.1) * (r + 70 * k), (12 + 4 * (i % 3)) * k, withAlpha("#FFF6C8", 0.8));
+      },
+      ui: (t) => {
+        K.headline("A FLOATING TEAR!", t, 0.3, T.grow + 1.2, C.GOLD, K.P ? 84 : 76);
+        K.headline("WOBBLY WATER!", t, T.grow + 1.3, T.meet, C.CYAN, K.P ? 88 : 76);
+      } },
+
+    // 2. Meet Pip, an astronaut floating in orbit.
+    { start: T.meet, end: T.yawns, bg: cabin,
+      draw: (t) => {
+        const k = kk();
+        const R = 215 * k * K.pop(t, T.meet, 0.5);
+        const x = K.cx - 20 * k + sin(t * 0.8) * 22 * k, y = K.cy - 10 * k + sin(t * 1.3) * 18 * k;
+        pip(x, y, R, { mouth: t > T.floating ? "grin" : "smile", blink: blinkAt(t, 5.9), hairFloat: 1, t, rot: sin(t * 0.7) * 0.1, look: 0.2 });
+        for (let i = -1; i <= 1; i++) K.sparkle(x + i * R * 1.5, y + R * 1.6 + (i % 2) * 20 * k, (10 - Math.abs(i) * 2) * k, withAlpha("#FFFFFF", 0.7));
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("MEET PIP!", t, T.meet + 0.05, T.floating - 0.05, C.GOLD, K.P ? 100 : 88);
+        K.headline("FLOATING IN ORBIT", t, T.floating, T.yawns, C.WHITE, K.P ? 76 : 70);
+      } },
+
+    // 3. Pip yawns, and her eyes get watery.
+    { start: T.yawns, end: T.earth, bg: cabin, cut: false,
+      draw: (t) => {
+        const k = kk();
+        const R = 215 * k;
+        const x = K.cx - 20 * k + sin(t * 0.8) * 14 * k, y = K.cy - 10 * k + sin(t * 1.3) * 12 * k;
+        const yawn = smoothstep(T.yawns - 0.1, T.yawns + 0.4, t) * (1 - smoothstep(T.watery - 0.6, T.watery, t));
+        const sh = smoothstep(T.watery - 0.5, T.watery + 0.3, t);
+        pip(x, y, R, { mouth: yawn > 0.5 ? "wow" : t > T.watery ? "smile" : "smile", squint: yawn * 0.9, blink: 0, hairFloat: 1, t, rot: sin(t * 0.7) * 0.08, shine: sh });
+        // tiny sparkle drops in eyes
+        for (const s of [-1, 1]) K.sparkle(x + s * R * 0.4, y + R * 0.1, 12 * k * sh, "#CFF3FF");
+        const [ex, ey] = eyeR(x, y, R);
+        waterBall(ex + R * 0.02, ey, 16 * k * sh * (1 + 0.3 * sin(t * 4)), t, 0.6, null, sh);
+      },
+      ui: (t) => {
+        K.headline("A BIG YAWN!", t, T.yawns + 0.05, T.watery - 0.05, C.GOLD, K.P ? 100 : 88);
+        K.headline("WATERY EYES", t, T.watery, T.earth, C.CYAN, K.P ? 92 : 80);
+      } },
+
+    // 4. On Earth, a tear rolls down your cheek because gravity pulls it down.
+    { start: T.earth, end: T.but, bg: sky,
+      draw: (t) => {
+        const k = kk();
+        const R = 215 * k * K.pop(t, T.earth, 0.5);
+        const x = K.cx - 50 * k, y = K.cy - 10 * k;
+        pip(x, y, R, { mouth: "smile", blink: blinkAt(t, T.earth + 1.2), hairFloat: 0, t, shine: 1 });
+        // tear rolls from eye down to chin
+        const [ex, ey] = eyeR(x, y, R);
+        const roll = Easing.easeInCubic(clamp((t - T.rolls) / (T.down - T.rolls + 0.2)));
+        const ty = lerp(ey + 4 * k, y + R * 0.98, roll);
+        const fade = 1 - smoothstep(T.down + 0.15, T.down + 0.5, t);
+        teardrop(ex + 4 * k, ty, 18 * k * K.pop(t, T.earth + 0.4, 0.3), fade * (t > T.earth + 0.4 ? 1 : 0));
+        // gravity arrow on the side
+        const ga = smoothstep(T.gravity - 0.1, T.gravity + 0.3, t);
+        const pulse = 0.5 + 0.5 * sin(t * 6);
+        const ax = x + R * 1.7;
+        K.arrow(ax, K.cy - R * 0.9, ax, K.cy - R * 0.9 + (R * 1.5 + 20 * pulse * k) * ga, 26 * k, C.CORAL, ga);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("ON EARTH", t, T.earth + 0.05, T.gravity - 0.05, C.GOLD, K.P ? 100 : 88);
+        K.headline("GRAVITY PULLS DOWN", t, T.gravity, T.but, C.WHITE, K.P ? 70 : 68);
+        K.label("GRAVITY", K.cx + (K.P ? 190 : 330) * k, K.cy + 210 * k, t, T.gravity + 0.2, T.but, { size: 54, color: C.CORAL });
+      } },
+
+    // 5. But Pip is weightless, so nothing pulls the tear along her face.
+    { start: T.but, end: T.water, bg: cabin,
+      draw: (t) => {
+        const k = kk();
+        const R = 215 * k * K.pop(t, T.but, 0.5);
+        const x = K.cx - 50 * k + sin(t * 0.8) * 14 * k, y = K.cy - 10 * k + sin(t * 1.3) * 14 * k;
+        pip(x, y, R, { mouth: t > T.nothing ? "grin" : "wow", blink: blinkAt(t, T.but + 1.4), hairFloat: 1, t, rot: sin(t * 0.7) * 0.08, shine: 1, lookY: 0.4 });
+        const [ex, ey] = eyeR(x, y, R);
+        waterBall(ex + 6 * k, ey, 22 * k + 4 * k * sin(t * 3), t, 0.8);
+        // the pull arrow shrinks away
+        const ax = x + R * 1.7;
+        const shrink = 1 - smoothstep(T.nothing - 0.2, T.nothing + 0.5, t);
+        const ga = smoothstep(T.but, T.but + 0.3, t) * shrink;
+        K.arrow(ax, K.cy - R * 0.9, ax, K.cy - R * 0.9 + 190 * k * shrink, 26 * k, withAlpha(C.CORAL, 0.6), ga);
+        for (let i = -1; i <= 1; i++) K.sparkle(x + i * R * 1.5, y + R * 1.6, 10 * k, withAlpha("#FFFFFF", 0.7));
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("WEIGHTLESS!", t, T.weightless - 0.1, T.nothing - 0.05, C.GOLD, K.P ? 100 : 88);
+        K.headline("NO PULL ALONG!", t, T.nothing, T.water, C.CYAN, K.P ? 88 : 76);
+      } },
+
+    // 6. Water sticks to itself and to her eye, so the tear gathers into a wobbly ball.
+    { start: T.water, end: T.wipes - 0.15, bg: cabin, cut: true,
+      draw: (t) => {
+        const k = kk();
+        // close-up eye
+        const ex = K.cx, ey = K.cy + 10 * k;
+        const eR = 250 * k * K.pop(t, T.water, 0.5);
+        K.ellipse(ex, ey, eR * 1.25, eR * 0.95, SKIN);
+        K.ellipse(ex, ey, eR * 1.25 * 0.96, eR * 0.95 * 0.96, SKIN);
+        K.ellipse(ex, ey, eR * 1.05, eR * 0.72, "#FFFFFF");
+        K.disc(ex + 6 * k, ey + 10 * k, eR * 0.42, "#4A8FD8");
+        K.disc(ex + 6 * k, ey + 10 * k, eR * 0.22, C.INK);
+        K.disc(ex - 20 * k, ey - 20 * k, eR * 0.1, "#FFFFFF");
+        // lashes
+        g.strokeStyle = C.INK; g.lineWidth = 8 * k; g.lineCap = "round";
+        for (let i = -3; i <= 3; i++) { const a = -PI / 2 + i * 0.3; g.beginPath(); g.moveTo(ex + cos(a) * eR * 1.1, ey + sin(a) * eR * 0.78); g.lineTo(ex + cos(a) * eR * 1.35, ey + sin(a) * eR * 0.98 - 6 * k); g.stroke(); }
+        // tear gathers on the lower lid into a ball
+        const gr = Easing.easeOutCubic(clamp((t - T.gathers) / (T.ball - T.gathers + 0.3)));
+        const r = lerp(34, 100, gr) * k;
+        const bx = ex + eR * 0.3, by = ey + eR * 0.42 - r * 0.25;
+        // sticky water bits drifting into the ball
+        const bits = smoothstep(T.sticks - 0.1, T.sticks + 0.3, t) * (1 - smoothstep(T.ball, T.ball + 0.5, t));
+        for (let i = 0; i < 9; i++) {
+          const a = i * 0.7 + 1, ph = (t * 0.6 + i * 0.13) % 1;
+          const d = lerp(r * 3.2, r * 1.15, Easing.easeInCubic(ph));
+          K.disc(bx + cos(a) * d, by + sin(a) * d * 0.9, 9 * k * (1 - ph * 0.4), withAlpha(WATER, 0.9 * bits));
+        }
+        waterBall(bx, by, r, t, 0.3 + 0.7 * gr);
+        stickyArrows(bx, by, r, 0.9 * smoothstep(T.gathers - 0.2, T.gathers + 0.3, t) * (1 - smoothstep(T.ball + 0.2, T.ball + 0.7, t)), t);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("WATER STICKS!", t, T.water + 0.05, T.gathers - 0.05, C.GOLD, K.P ? 100 : 88);
+        K.headline("IT GATHERS", t, T.gathers, T.wipes - 0.15, C.CYAN, K.P ? 100 : 88);
+        K.label("STICKS TO EYE", K.cx, K.cy + 330 * k, t, T.sticks + 0.5, T.gathers - 0.1, { size: 54, color: C.CYAN });
+      } },
+
+    // 7. Pip gently wipes it away with a towel.
+    { start: T.wipes - 0.15, end: T.sci, bg: cabin,
+      draw: (t) => {
+        const k = kk();
+        const R = 215 * k;
+        const x = K.cx - 60 * k + sin(t * 0.8) * 10 * k, y = K.cy - 10 * k + sin(t * 1.3) * 10 * k;
+        pip(x, y, R * K.pop(t, T.wipes - 0.15, 0.4), { mouth: "smile", blink: blinkAt(t, T.wipes + 0.9), hairFloat: 1, t, rot: sin(t * 0.7) * 0.06, shine: 0.7, lookY: 0.2 });
+        const [ex, ey] = eyeR(x, y, R);
+        const bx = ex + 6 * k, by = ey + 14 * k;
+        // towel swoops in from the right and dabs
+        const tin = Easing.easeInOutCubic(clamp((t - (T.wipes - 0.1)) / 0.9));
+        const tx = lerp(K.cx + R * 2.6, bx + R * 0.55, tin), tY = lerp(by - R * 0.5, by, tin) + sin(t * 9) * 6 * k * smoothstep(T.wipes + 0.7, T.wipes + 1.0, t);
+        const absorbed = smoothstep(T.wipes + 0.7, T.towel + 0.2, t);
+        waterBall(bx, by, 90 * k * (1 - absorbed * 0.9), t, 0.7, null, 1 - absorbed);
+        towel(tx, tY, 90 * k, -0.15);
+        K.disc(tx + 80 * k, tY + 50 * k, 26 * k, SKIN);
+        if (absorbed > 0.2) K.sparkle(bx, by - R * 0.3, 14 * k * absorbed, "#CFF3FF");
+      },
+      ui: (t) => {
+        K.headline("WIPE IT AWAY!", t, T.wipes - 0.1, T.sci, C.GOLD, K.P ? 92 : 84);
+        const k = kk();
+        K.label("TOWEL", K.cx + 330 * k, K.cy + 280 * k, t, T.towel - 0.1, T.sci, { size: 56, color: C.WHITE });
+      } },
+
+    // 8. Scientists call water's sticky pull surface tension. Weightless tears make tiny water balls!
+    { start: T.sci, end: T.end,
+      draw: (t) => {
+        const k = kk();
+        const r = 165 * k * K.pop(t, T.sci, 0.5);
+        const x = K.cx, y = K.cy - 10 * k + sin(t * 1.2) * 12 * k;
+        K.glow(x, y, r * 1.8, "#7FD8FF", 0.3);
+        waterBall(x, y, r, t, 0.9, { mouth: t > T.outro ? "grin" : "smile", blink: blinkAt(t, T.sci + 1.6, T.outro + 1.2) });
+        const a = smoothstep(T.surface - 0.1, T.surface + 0.3, t);
+        stickyArrows(x, y, r, a, t);
+        // a skin-like ring on the surface
+        g.save(); g.globalAlpha *= 0.7 * a; g.strokeStyle = "#FFFFFF"; g.lineWidth = 6 * k; g.setLineDash([16 * k, 14 * k]);
+        g.beginPath(); g.arc(x, y, r * 1.1, t * 0.4, t * 0.4 + TAU); g.stroke(); g.restore();
+        K.sparkle(x + r * 1.4, y - r * 1.1, 14 * k * K.pop(t, T.outro, 0.4), "#FFF6C8");
+        K.sparkle(x - r * 1.5, y + r * 0.6, 11 * k * K.pop(t, T.outro + 0.2, 0.4), "#FFF6C8");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("SCIENCE TIME!", t, T.sci + 0.05, T.surface - 0.05, C.GOLD, K.P ? 100 : 88);
+        K.headline("SURFACE TENSION", t, T.surface, T.outro - 0.05, C.CYAN, K.P ? 78 : 72);
+        K.headline("TINY WATER BALLS!", t, T.outro, T.end, C.GOLD, K.P ? 78 : 72);
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

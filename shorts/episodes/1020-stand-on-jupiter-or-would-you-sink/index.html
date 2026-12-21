@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Could you stand on Jupiter, or would you sink into it? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, disc, ellipse, roundRect, TAU, clamp, lerp, smoothstep, withAlpha, lerpColor } = K;
+  const { sin, cos, PI, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1020-stand-on-jupiter-or-would-you-sink", title: "Could you stand on Jupiter, or would you sink into it?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("Meet"), "pop"], [at("mostly"), "whoosh"], [at("Its", 2), "whoosh"], [at("floor"), "pop"],
+      [at("Step"), "whoosh"], [at("sinking"), "pop"], [at("pressure"), "riser"], [at("Even"), "whoosh"], [at("bonus"), "whoosh"],
+      [at("liquid"), "chime"], [at("sky", 1) , "whoosh"], [at("floor", 2), "chime"]] });
+  const T = { hook: 0, meet: at("Meet") - 0.1, gas: at("mostly") - 0.15, top: at("Its", 2) - 0.15, step: at("Step") - 0.15,
+    ship: at("Even") - 0.15, bonus: at("bonus") - 0.2, end: at("Jupiter", 2) - 0.15, last: st.meta.duration };
+
+  const rng = K.createRng("jupiter-gas");
+  const DOTS = Array.from({ length: 150 }, () => [rng(), rng(), rng()]);
+  const BANDS = [[-0.78, 0.13, "#E7B98A"], [-0.52, 0.12, "#C7855A"], [-0.28, 0.14, "#F0CFA3"], [-0.02, 0.12, "#B9704B"],
+    [0.22, 0.15, "#EDC79A"], [0.5, 0.12, "#C98A60"], [0.76, 0.13, "#E4B488"]];
+
+  // ── Local art ──────────────────────────────────────────────────────────────
+  function jupiter(x, y, R, t, o = {}) {
+    const { face: f = null, blink = 0, wob = 0 } = o;
+    if (R <= 1) return;
+    K.g.save();
+    K.g.translate(x, y + wob);
+    K.g.beginPath(); K.g.arc(0, 0, R, 0, TAU);
+    K.g.fillStyle = "#EBC796"; K.g.fill();
+    K.g.save(); K.g.clip();
+    for (const [c, h, col] of BANDS) {
+      const yy = c * R + sin(t * 0.6 + c * 5) * R * 0.012;
+      K.g.fillStyle = col;
+      K.g.beginPath();
+      K.g.moveTo(-R, yy - h * R);
+      for (let i = 0; i <= 12; i++) K.g.lineTo(-R + (i / 12) * 2 * R, yy - h * R + sin(i * 1.3 + c * 9 + t * 0.5) * R * 0.02);
+      for (let i = 12; i >= 0; i--) K.g.lineTo(-R + (i / 12) * 2 * R, yy + h * R + sin(i * 1.1 + c * 7 + t * 0.4) * R * 0.02);
+      K.g.closePath(); K.g.fill();
+    }
+    ellipse(R * 0.42, R * 0.34, R * 0.2, R * 0.12, "#D9604A");
+    ellipse(R * 0.42, R * 0.34, R * 0.12, R * 0.065, "#E98A6E");
+    const sh = K.g.createRadialGradient(-R * 0.4, -R * 0.45, R * 0.1, 0, 0, R * 1.5);
+    sh.addColorStop(0, "rgba(255,255,255,0.22)"); sh.addColorStop(0.55, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(60,20,30,0.45)");
+    K.g.fillStyle = sh; K.g.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+    K.g.restore();
+    K.g.beginPath(); K.g.arc(0, 0, R, 0, TAU);
+    K.g.lineWidth = max(4, R * 0.035); K.g.strokeStyle = "#8E4E3A"; K.g.stroke();
+    if (f) K.face(0, R * 0.08, max(R, 95 * K.u) / 200, { blink, ...f });
+    K.g.restore();
+  }
+  // little cartoon spacecraft probe, (x,y)=centre, r = size. squash = 0..1 gentle squeeze
+  function probe(x, y, r, t, o = {}) {
+    const { squash = 0, mouth = "smile", blink = 0, alpha = 1 } = o;
+    if (r <= 1 || alpha <= 0.01) return;
+    K.g.save(); K.g.globalAlpha *= alpha;
+    K.g.translate(x, y); K.g.scale(1 + 0.22 * squash, 1 - 0.3 * squash);
+    // dish
+    K.g.fillStyle = "#EDEAF8"; K.g.strokeStyle = C.INK; K.g.lineWidth = r * 0.07;
+    K.g.beginPath(); K.g.moveTo(-r * 0.05, -r * 0.7); K.g.lineTo(-r * 0.05, -r * 1.0); K.g.stroke();
+    K.g.beginPath(); K.g.ellipse(-r * 0.05, -r * 1.1, r * 0.42, r * 0.16, -0.2, 0, TAU); K.g.fill(); K.g.stroke();
+    // legs / panels
+    roundRect(-r * 1.25, -r * 0.18, r * 0.55, r * 0.36, r * 0.06, "#4FA3E0", C.INK, r * 0.06);
+    roundRect(r * 0.7, -r * 0.18, r * 0.55, r * 0.36, r * 0.06, "#4FA3E0", C.INK, r * 0.06);
+    // body
+    roundRect(-r * 0.75, -r * 0.72, r * 1.5, r * 1.3, r * 0.34, "#F3F0FF", C.INK, r * 0.08);
+    roundRect(-r * 0.75, r * 0.2, r * 1.5, r * 0.38, r * 0.2, C.GOLD, C.INK, r * 0.06);
+    K.face(0, -r * 0.1, r * 0.0085, { mouth, blink, cheeks: true });
+    K.g.restore();
+  }
+  function balloon(x, y, r, t) {
+    const by = y + sin(t * 1.6) * r * 0.1;
+    K.g.strokeStyle = C.INK; K.g.lineWidth = r * 0.06; K.g.beginPath(); K.g.moveTo(x, by + r * 1.15);
+    K.g.bezierCurveTo(x - r * 0.3, by + r * 1.7, x + r * 0.3, by + r * 2.0, x, by + r * 2.5); K.g.stroke();
+    ellipse(x, by, r * 0.85, r, C.CORAL);
+    K.g.lineWidth = r * 0.07; K.g.strokeStyle = C.INK; K.g.beginPath(); K.g.ellipse(x, by, r * 0.85, r, 0, 0, TAU); K.g.stroke();
+    ellipse(x - r * 0.3, by - r * 0.35, r * 0.18, r * 0.3, "rgba(255,255,255,0.45)", 0.5);
+    K.g.fillStyle = C.CORAL; K.g.beginPath(); K.g.moveTo(x, by + r * 1.0); K.g.lineTo(x - r * 0.18, by + r * 1.25); K.g.lineTo(x + r * 0.18, by + r * 1.25); K.g.closePath(); K.g.fill(); K.g.stroke();
+  }
+  // gas molecule bubble with a letter drawn by ui? keep letters off canvas; colour-coded dots only
+  function gasDot(x, y, r, col) { disc(x, y, r, col); disc(x - r * 0.3, y - r * 0.3, r * 0.3, "rgba(255,255,255,0.5)"); }
+
+  // sinking panel geometry (shared by draw and ui)
+  const PW = () => 560 * K.u * K.S, PH = () => 780 * K.u * K.S;
+  const PX = () => K.cx - PW() / 2, PY = () => K.cy - PH() / 2;
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const R0 = () => 300 * K.u * K.S;
+  const SCENES = [
+    // 1 hook: big Jupiter, a probe visitor asks "ground?"
+    { start: 0, end: T.meet,
+      draw: (t) => {
+        const k = K.pop(t, 0.05, 0.6);
+        jupiter(K.cx, K.cy + 40 * K.u, R0() * k, t, { face: { mouth: t > at("no") ? "grin" : "wow", blink: K.bump(t, 3.4, 0.18) }, wob: sin(t * 1.2) * 8 * K.u });
+        const pk = K.pop(t, at("stand") - 0.5, 0.5);
+        const py = K.cy - R0() * 1.12 + sin(t * 2) * 8 * K.u;
+        probe(K.cx + R0() * 0.55, py, 46 * K.u * K.S * pk, t, { mouth: "wow" });
+        K.arrow(K.cx + R0() * 0.55, py + 70 * K.u, K.cx + R0() * 0.4, K.cy - R0() * 0.78, 14 * K.u * pk, C.CYAN, pk);
+        K.sparkle(K.cx - R0() * 1.1, K.cy - R0() * 0.9, 26 * K.u * (0.6 + 0.4 * sin(t * 4)), "#FFF6C8");
+      },
+      ui: (t) => { K.headline("A SECRET!", t, 0.25, at("there") - 0.1); K.headline("NO GROUND?", t, at("there"), T.meet); } },
+    // 2 meet Jojo
+    { start: T.meet, end: T.gas,
+      draw: (t) => {
+        const q = K.bump(t, at("Jojo"), 0.4);
+        jupiter(K.cx, K.cy, R0() * (1 + 0.04 * q), t, { face: { mouth: "grin", blink: K.bump(t, T.meet + 1.6, 0.18) }, wob: sin(t * 1.4) * 10 * K.u });
+        K.burst(K.cx, K.cy, t, at("Jojo"), R0() * 1.15);
+      },
+      ui: (t) => { K.label("JOJO", K.cx, K.topY() + (K.P ? 0 : 0), t, T.meet + 0.2, T.gas, { size: K.P ? 120 : 100, color: C.GOLD });
+        K.label("GIANT PLANET", K.cx, K.cy + R0() * 1.28, t, at("giant"), T.gas, { size: K.P ? 64 : 56, color: C.WHITE }); } },
+    // 3 hydrogen + helium gas, balloon
+    { start: T.gas, end: T.top,
+      draw: (t) => {
+        const R = R0() * 0.92;
+        jupiter(K.cx, K.cy, R, t, { face: { mouth: "smile", blink: K.bump(t, T.gas + 2.5, 0.18) } });
+        const kh = K.pop(t, at("hydrogen") - 0.1, 0.4), ke = K.pop(t, at("helium", 1) - 0.1, 0.4);
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * TAU + t * 0.25, rr = R * (1.28 + 0.1 * sin(t * 1.3 + i));
+          const x = K.cx + cos(a) * rr, y = K.cy + sin(a) * rr * 0.92;
+          if (i % 2 === 0) gasDot(x, y, 22 * K.u * kh, "#6FE3FF"); else gasDot(x, y, 22 * K.u * ke, "#FF9DD2");
+        }
+        const kb = K.pop(t, at("party") - 0.3, 0.5);
+        balloon(K.cx + (K.P ? R * 1.0 : R * 1.55), K.cy - R * 1.05 + (K.P ? 0 : 60 * K.u), 62 * K.u * K.S * kb, t);
+      },
+      ui: (t) => { K.headline("MOSTLY GAS", t, T.gas + 0.2, T.top);
+        K.label("HYDROGEN", K.cx - (K.P ? 250 : 420) * K.u, K.cy + R0() * 1.2, t, at("hydrogen"), T.top, { size: K.P ? 52 : 48, color: "#6FE3FF" });
+        K.label("HELIUM", K.cx + (K.P ? 250 : 420) * K.u, K.cy + R0() * 1.2, t, at("helium", 1), T.top, { size: K.P ? 52 : 48, color: "#FF9DD2" }); } },
+    // 4 top is clouds, not a floor: cutaway wedge — cloud top, then probe waving over "floor?" ...
+    { start: T.top, end: T.step,
+      draw: (t) => {
+        const w = 760 * K.u * K.S, x0 = K.cx - w / 2, ytop = K.cy - 60 * K.u * K.S;
+        // gas slab: soft layers, fading down; no hard floor
+        const grd = K.g.createLinearGradient(0, ytop, 0, ytop + 420 * K.u * K.S);
+        grd.addColorStop(0, "#F7E3C0"); grd.addColorStop(0.45, "#E9B27E"); grd.addColorStop(1, withAlpha("#C7684A", 0));
+        K.g.fillStyle = grd; K.g.fillRect(x0, ytop, w, 520 * K.u * K.S);
+        for (let i = 0; i < 6; i++) K.cloud(K.cx + (i - 2.5) * 140 * K.u * K.S, ytop + 6 * K.u + sin(t * 0.8 + i) * 8 * K.u, 78 * K.u * K.S, "#FFF4E0");
+        const pk = K.pop(t, T.top + 0.1, 0.5);
+        probe(K.cx, ytop - 190 * K.u * K.S + sin(t * 2) * 8 * K.u, 84 * K.u * K.S * pk, t, { mouth: t < at("floor") ? "smile" : "wow" });
+        // floating "floor?" — dotted flat line that dissolves
+        const f = smoothstep(at("floor") - 0.2, at("floor") + 0.2, t) * (1 - smoothstep(at("floor") + 1.4, at("floor") + 1.9, t));
+        if (f > 0.01) { K.g.save(); K.g.globalAlpha = f; K.flowLine([[x0 + 20 * K.u, ytop + 120 * K.u], [x0 + w - 20 * K.u, ytop + 120 * K.u]], t, C.WHITE, 0.9, 8); K.g.restore(); }
+      },
+      ui: (t) => { K.headline("CLOUD TOP", t, T.top + 0.2, at("floor") - 0.1);
+        K.headline("NOT A FLOOR", t, at("floor") - 0.05, T.step); } },
+    // 5 sinking: panel
+    { start: T.step, end: T.ship, cut: true,
+      draw: (t) => {
+        const x0 = PX(), y0 = PY(), w = PW(), h = PH(), kin = K.pop(t, T.step + 0.05, 0.5);
+        K.g.save(); K.g.globalAlpha = min(1, kin);
+        const grd = K.g.createLinearGradient(0, y0, 0, y0 + h);
+        grd.addColorStop(0, "#F7E3C0"); grd.addColorStop(0.45, "#E7A56D"); grd.addColorStop(1, "#B83F4A");
+        K.g.beginPath(); K.g.roundRect(x0, y0, w, h, 36 * K.u); K.g.fillStyle = grd; K.g.fill();
+        K.g.save(); K.g.clip();
+        for (const [a, b, c] of DOTS) {
+          const y = y0 + b * h, x = x0 + a * w, d = (y - y0) / h;
+          if (c > 0.15 + d * 0.95) continue;
+          const r = (9 + 9 * c) * K.u * K.S * (0.7 + 0.6 * d);
+          gasDot(x + sin(t * 1.5 + a * 30) * 6 * K.u, y + cos(t + b * 20) * 6 * K.u, r, withAlpha(d < 0.5 ? "#FFFFFF" : "#FFD0C0", 0.55 + 0.3 * d));
+        }
+        K.g.restore();
+        K.g.lineWidth = 8 * K.u; K.g.strokeStyle = C.INK; K.g.beginPath(); K.g.roundRect(x0, y0, w, h, 36 * K.u); K.g.stroke();
+        K.g.restore();
+        // probe sinks
+        const s = smoothstep(T.step + 0.2, T.ship - 0.3, t);
+        const py = lerp(y0 + 110 * K.u * K.S, y0 + h * 0.8, s);
+        const worry = t > at("pressure") - 0.2;
+        probe(K.cx + sin(t * 1.5) * 12 * K.u, py, 50 * K.u * K.S * kin, t, { mouth: worry ? "worry" : "wow", blink: K.bump(t, T.step + 4, 0.18), squash: 0.1 * smoothstep(at("pressure"), T.ship, t) });
+        // squeezing arrows inward, pulsing
+        const ka = smoothstep(at("pressure") - 0.1, at("pressure") + 0.3, t) * (1 - smoothstep(T.ship - 0.3, T.ship, t));
+        if (ka > 0.01) { const p = 0.5 + 0.5 * sin(t * 6), yy = y0 + h * 0.62;
+          K.arrow(x0 - 30 * K.u + p * 30 * K.u, yy, x0 + 120 * K.u + p * 30 * K.u, yy, 18 * K.u, C.CORAL, ka);
+          K.arrow(x0 + w + 30 * K.u - p * 30 * K.u, yy, x0 + w - 120 * K.u - p * 30 * K.u, yy, 18 * K.u, C.CORAL, ka); }
+      },
+      ui: (t) => { K.headline("SINKING!", t, T.step + 0.15, at("thicker") - 0.1);
+        K.headline("THICKER", t, at("thicker") - 0.05, at("hotter") - 0.05);
+        K.headline("HOTTER", t, at("hotter") - 0.05, at("pressure") - 0.1, C.ORANGE);
+        K.headline("SQUEEZE!", t, at("pressure") - 0.05, T.ship, C.CORAL); } },
+    // 6 spacecraft squeezed until it stops working (gentle)
+    { start: T.ship, end: T.bonus,
+      draw: (t) => {
+        const q = smoothstep(at("squeezed") - 0.1, at("squeezed") + 1.2, t);
+        const off = smoothstep(at("stops") - 0.1, at("stops") + 0.8, t);
+        const ycy = K.cy + 20 * K.u;
+        K.glow(K.cx, ycy, 420 * K.u * K.S, "#E7704F", 0.45);
+        probe(K.cx, ycy, 110 * K.u * K.S, t, { mouth: off > 0.5 ? "flat" : "worry", squash: q * 0.7, blink: off > 0.3 ? 1 : K.bump(t, T.ship + 2.5, 0.18) });
+        const p = 0.5 + 0.5 * sin(t * 5);
+        const ka = 1 - 0.6 * off;
+        K.arrow(K.cx - 380 * K.u * K.S + p * 36 * K.u, ycy, K.cx - 190 * K.u * K.S + p * 36 * K.u, ycy, 20 * K.u, C.CORAL, ka);
+        K.arrow(K.cx + 380 * K.u * K.S - p * 36 * K.u, ycy, K.cx + 190 * K.u * K.S - p * 36 * K.u, ycy, 20 * K.u, C.CORAL, ka);
+        K.arrow(K.cx, ycy - 330 * K.u * K.S + p * 30 * K.u, K.cx, ycy - 190 * K.u * K.S + p * 30 * K.u, 20 * K.u, C.CORAL, ka);
+        if (off > 0.4) { K.label("zzz", K.cx + 150 * K.u, ycy - 190 * K.u * K.S, t, at("stops") + 0.2, T.bonus, { size: 70, color: C.CYAN }); }
+      },
+      ui: (t) => { K.headline("TOO MUCH SQUEEZE", t, T.ship + 0.2, T.bonus); } },
+    // 7 bonus: liquid metal hydrogen cutaway
+    { start: T.bonus, end: T.end,
+      draw: (t) => {
+        const R = R0() * 0.95, k = K.pop(t, T.bonus + 0.1, 0.5);
+        jupiter(K.cx, K.cy, R * k, t, {});
+        // cutaway: reveal rings inside, drawn over
+        const rc = smoothstep(at("deep") - 0.1, at("deep") + 0.8, t);
+        if (rc > 0.01) {
+          K.g.save(); K.g.globalAlpha = rc;
+          const rings = [[0.78, "#E0905A"], [0.56, "#B7C4D6"], [0.22, "#9A8172"]];
+          for (const [f, col] of rings) { disc(K.cx, K.cy, R * f * rc, col); }
+          K.g.lineWidth = 6 * K.u; K.g.strokeStyle = C.INK;
+          for (const [f] of rings) { K.g.beginPath(); K.g.arc(K.cx, K.cy, R * f * rc, 0, TAU); K.g.stroke(); }
+          // shiny metal glints
+          const gl = smoothstep(at("metal") - 0.2, at("metal") + 0.4, t);
+          for (let i = 0; i < 5; i++) K.sparkle(K.cx + cos(i * 1.7 + t) * R * 0.4, K.cy + sin(i * 2.3 + t * 0.7) * R * 0.4, 20 * K.u * gl * (0.6 + 0.4 * sin(t * 5 + i)), "#FFFFFF");
+          K.g.restore();
+        }
+        K.burst(K.cx, K.cy, t, at("metal"), R * 1.1, "#E8F4FF");
+      },
+      ui: (t) => { K.headline("BONUS FACT", t, T.bonus + 0.2, at("liquid") - 0.15);
+        K.headline("LIQUID METAL", t, at("liquid") - 0.1, T.end, C.CYAN);
+        K.label("HYDROGEN, SQUEEZED", K.cx, K.cy + R0() * 1.28, t, at("squeezes"), T.end, { size: K.P ? 56 : 50 }); } },
+    // 8 takeaway
+    { start: T.end, end: T.last,
+      draw: (t) => {
+        jupiter(K.cx, K.cy, R0(), t, { face: { mouth: "grin", blink: K.bump(t, T.end + 1.6, 0.18) }, wob: sin(t * 1.3) * 8 * K.u });
+        K.burst(K.cx, K.cy, t, at("floor", 2) - 0.1, R0() * 1.2);
+        K.sparkle(K.cx + R0() * 1.05, K.cy - R0() * 0.8, 28 * K.u * (0.6 + 0.4 * sin(t * 4)), "#FFF6C8");
+      },
+      ui: (t) => { K.headline("ALL SKY!", t, T.end + 0.15, at("floor", 2) - 0.1); K.headline("NO FLOOR!", t, at("floor", 2) - 0.05, T.last, C.GOLD); } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+  "id": "1025-a-sunset-look-like-on-mars",
+  "question": "What would a sunset look like on Mars?",
+  "gist": "Mars sunsets look blue near the Sun. Fine red dust in the sky scatters red light away from the Sun and lets blue light pass through, the opposite of colors on Earth.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.936
+}

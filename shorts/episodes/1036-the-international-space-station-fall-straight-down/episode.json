@@ -1,0 +1,14 @@
+{
+  "id": "1036-the-international-space-station-fall-straight-down",
+  "question": "Why doesn't the International Space Station fall straight down?",
+  "gist": "The ISS is falling, but it also moves sideways at about 28,000 km/h, so fast that as it falls it keeps missing the curved Earth. That endless falling is an orbit.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.92
+}

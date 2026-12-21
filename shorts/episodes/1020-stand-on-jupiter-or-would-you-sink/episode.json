@@ -1,0 +1,14 @@
+{
+  "id": "1020-stand-on-jupiter-or-would-you-sink",
+  "question": "Could you stand on Jupiter, or would you sink into it?",
+  "gist": "You could not stand on Jupiter: it is mostly hydrogen and helium gas with no solid surface. You would sink deeper into thicker, hotter, higher-pressure gas until the pressure crushed any spacecraft.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.984
+}

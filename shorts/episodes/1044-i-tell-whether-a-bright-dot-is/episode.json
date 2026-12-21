@@ -1,0 +1,14 @@
+{
+  "id": "1044-i-tell-whether-a-bright-dot-is",
+  "question": "How can I tell whether a bright dot is a star, a planet or a satellite?",
+  "gist": "Stars twinkle and stay put in patterns, planets shine steadier and slowly wander, and satellites glide steadily across the sky in minutes, often fading as they enter Earth's shadow.",
+  "age": "8-10",
+  "category": "space",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.456
+}

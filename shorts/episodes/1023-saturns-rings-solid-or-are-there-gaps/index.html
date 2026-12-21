@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Are Saturn's rings solid, or are there gaps you could fly through? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,                      // "Quick guess: what are Saturn's rings made of?"
+    chunks: at("billions"),       // "Billions of separate chunks of ice!"
+    size: at("some"),             // "Some are as tiny as dust. Some are as big as a house."
+    circle: at("they"),           // "They all circle Saturn together, so from far away they look solid."
+    space: at("but"),             // "But up close, there's lots of empty space between the chunks,"
+    gaps: at("plus"),             // "plus real gaps."
+    cassini: at("in"),            // "In twenty seventeen, a spacecraft named Cassini zoomed through the gap..."
+    bonus: at("bonus"),          // "Bonus: the wide Cassini Division still has thin, wispy ring bits inside."
+    end0: at("mostly"),           // "Mostly empty space!"
+  };
+
+  const st = K.createEpisode({ id: "1023-saturns-rings-solid-or-are-there-gaps", title: "Are Saturn's rings solid, or are there gaps you could fly through?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [0.3, "pop"], [at("rings"), "chime"],
+      [T.chunks - 0.4, "riser"], [T.chunks, "whoosh"], [at("separate"), "pop"], [at("ice"), "chime"],
+      [T.size, "whoosh"], [at("tiny"), "click"], [at("big"), "pop"], [at("house"), "stamp"],
+      [T.circle, "whoosh"], [at("circle"), "marker"], [at("solid"), "pop"],
+      [T.space, "whoosh"], [at("empty"), "pop"], [at("space"), "chime"],
+      [T.gaps, "whoosh"], [at("gaps"), "pop"],
+      [T.cassini, "whoosh"], [at("spacecraft"), "pop"], [at("zoomed"), "riser"], [at("through"), "whoosh"], [at("rings", 2), "chime"],
+      [T.bonus, "whoosh"], [at("division"), "marker"], [at("wispy"), "chime"],
+      [T.end0, "whoosh"], [at("space", 2) - 0.4, "riser"], [at("space", 2), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("saturn-rings-1023");
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  const SAT = "#F5D08C", SAT_RIM = "#A8723A", BAND1 = "#E6B46A", BAND2 = "#FBE6B8";
+  const ICE = "#E4F6FF", ROCK = "#9A8172";
+  const FLAT = 0.3, TILT = -0.13;
+
+  // Ring chunks: [radius (x R), start angle, size, isRock, rotation]
+  const CHUNKS = Array.from({ length: 300 }, () => {
+    const r = rng() < 0.55 ? lerp(1.3, 1.66, rng()) : lerp(1.78, 2.15, rng());
+    return [r, rng() * TAU, 0.4 + rng() * rng() * 1.6, rng() < 0.22, rng() * TAU];
+  });
+  // Close-up field: [x frac, y frac, size, isRock, rot, speed]
+  const FIELD = Array.from({ length: 40 }, () => [rng(), rng(), 0.25 + rng() * rng() * 1.2, rng() < 0.3, rng() * TAU, 0.6 + rng() * 0.8]);
+  const DUST = Array.from({ length: 24 }, () => [rng() * TAU, Math.sqrt(rng()), 0.6 + rng() * 0.8]);
+  const V1 = [1, 0.82, 1.08, 0.9, 1.12, 0.86, 0.98], V2 = [1.05, 0.9, 0.96, 1.12, 0.84, 1.0, 0.92, 1.08];
+
+  function ringPt(x, y, R, r, a) {
+    const px = cos(a) * r * R, py = sin(a) * r * R * FLAT;
+    return [x + px * cos(TILT) - py * sin(TILT), y + px * sin(TILT) + py * cos(TILT)];
+  }
+  const angAt = (r, a0, t, speed) => a0 + t * speed * Math.pow(1.3 / r, 1.5);
+
+  function chunk(x, y, r, isRock, rot, o = {}) {
+    if (r < 0.6) return;
+    const { alpha = 1, faceOpts = null, sx = 1, sy = 1 } = o;
+    g.save();
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.rockPoly(0, 0, r, isRock ? V1 : V2, rot, isRock ? ROCK : ICE, alpha);
+    if (!isRock && r > 6) {
+      g.save();
+      g.globalAlpha *= alpha;
+      K.disc(-r * 0.3, -r * 0.3, r * 0.16, "rgba(255,255,255,0.9)");
+      g.restore();
+    }
+    if (faceOpts) K.face(0, r * 0.05, r / 210, faceOpts);
+    g.restore();
+  }
+
+  // Ring bands (half = "back" | "front"). Bands leave a real gap (the Cassini Division) at 1.68-1.78.
+  function ringBands(x, y, R, half, alpha) {
+    if (alpha <= 0.01 || R < 1) return;
+    const [a0, a1] = half === "back" ? [PI, TAU] : [0, PI];
+    g.save();
+    g.globalAlpha *= alpha;
+    for (const [ri, ro, col] of [[1.28, 1.68, "#EBD6A8"], [1.36, 1.52, "#F6E7C4"], [1.78, 2.17, "#D9BE8E"], [1.9, 2.02, "#E8D2A4"]]) {
+      g.beginPath();
+      g.ellipse(x, y, ro * R, ro * R * FLAT, TILT, a0, a1);
+      g.ellipse(x, y, ri * R, ri * R * FLAT, TILT, a1, a0, true);
+      g.closePath();
+      g.fillStyle = col;
+      g.fill();
+    }
+    g.restore();
+  }
+  // Thin wispy ring bits inside the Cassini Division.
+  function wisps(x, y, R, half, alpha) {
+    if (alpha <= 0.01 || R < 1) return;
+    const [a0, a1] = half === "back" ? [PI, TAU] : [0, PI];
+    g.save();
+    g.lineCap = "round";
+    for (const [r, w, a] of [[1.715, 0.014, 0.9], [1.745, 0.009, 0.7], [1.693, 0.008, 0.6]]) {
+      g.strokeStyle = withAlpha("#FFF4D6", a * alpha);
+      g.lineWidth = max(2, w * R);
+      g.beginPath();
+      g.ellipse(x, y, r * R, r * R * FLAT, TILT, a0 + 0.05, a1 - 0.05);
+      g.stroke();
+    }
+    g.restore();
+  }
+  function ringChunks(x, y, R, t, half, { alpha = 1, speed = 0.25, scale = 1 } = {}) {
+    if (alpha <= 0.01 || R < 1) return;
+    const k = kk();
+    for (let i = 0; i < CHUNKS.length; i++) {
+      const [r, a0, s, rock, rot] = CHUNKS[i];
+      const a = angAt(r, a0, t, speed);
+      if ((half === "front") !== (sin(a) > 0)) continue;
+      const [px, py] = ringPt(x, y, R, r, a);
+      chunk(px, py, (2.2 + 3.2 * s) * k * scale * (R / (160 * k)), rock, rot + t * 0.5, { alpha });
+    }
+  }
+  function planet(x, y, R, o = {}) {
+    if (R < 1) return;
+    const { faceOpts = { mouth: "smile" }, sx = 1, sy = 1 } = o;
+    g.save();
+    g.translate(x, y);
+    g.scale(sx, sy);
+    K.glow(0, 0, R * 1.8, "#FFD38A", 0.28);
+    K.disc(0, 0, R, SAT);
+    g.save();
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+    for (const [yy, h, col] of [[-0.72, 0.16, BAND1], [-0.42, 0.1, BAND2], [0.3, 0.14, BAND1], [0.6, 0.1, "#D99D57"], [0.86, 0.14, BAND2]]) {
+      K.ellipse(0, yy * R, R * 1.2, h * R, col, TILT);
+    }
+    const grd = g.createRadialGradient(-R * 0.4, -R * 0.45, R * 0.1, 0, 0, R * 1.5);
+    grd.addColorStop(0, "rgba(255,255,255,0.3)");
+    grd.addColorStop(0.55, "rgba(255,255,255,0)");
+    grd.addColorStop(1, "rgba(60,20,40,0.45)");
+    g.fillStyle = grd;
+    g.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+    g.restore();
+    g.lineWidth = max(3, R * 0.04);
+    g.strokeStyle = SAT_RIM;
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    K.face(0, -R * 0.14, R / 210, faceOpts);
+    g.restore();
+  }
+  function saturn(x, y, R, t, o = {}) {
+    const { bands = 1, chunks = 0.6, speed = 0.25, faceOpts, sx, sy, chunkScale = 1, wisp = 0 } = o;
+    ringBands(x, y, R, "back", bands);
+    wisps(x, y, R, "back", wisp);
+    ringChunks(x, y, R, t, "back", { alpha: chunks, speed, scale: chunkScale });
+    planet(x, y, R, { faceOpts, sx, sy });
+    ringBands(x, y, R, "front", bands);
+    wisps(x, y, R, "front", wisp);
+    ringChunks(x, y, R, t, "front", { alpha: chunks, speed, scale: chunkScale });
+  }
+
+  function house(x, y, h, alpha = 1) {
+    if (h < 2 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    const w = h * 0.8, bh = h * 0.58;
+    K.roundRect(x - w / 2, y - bh, w, bh, h * 0.03, "#FF8A5B", C.INK, h * 0.025);
+    g.beginPath();
+    g.moveTo(x - w * 0.62, y - bh + h * 0.01); g.lineTo(x, y - h); g.lineTo(x + w * 0.62, y - bh + h * 0.01); g.closePath();
+    g.fillStyle = "#C0392B"; g.fill(); g.lineWidth = h * 0.025; g.strokeStyle = C.INK; g.stroke();
+    K.roundRect(x - w * 0.12, y - bh * 0.55, w * 0.24, bh * 0.55, h * 0.02, "#7A4A2B");
+    K.roundRect(x + w * 0.18, y - bh * 0.8, w * 0.2, w * 0.2, h * 0.015, "#FFE98A", C.INK, h * 0.015);
+    K.roundRect(x - w * 0.38, y - bh * 0.8, w * 0.2, w * 0.2, h * 0.015, "#FFE98A", C.INK, h * 0.015);
+    g.restore();
+  }
+
+  // A tiny cartoon spacecraft (original design): gold body, blue solar panels, white dish.
+  function probe(x, y, s, rot = 0, alpha = 1, mouth = "grin", blink = 0) {
+    if (s < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    g.translate(x, y);
+    g.rotate(rot);
+    for (const side of [-1, 1]) {
+      K.roundRect(side * s * 1.05 - s * 0.55, -s * 0.38, s * 1.1, s * 0.76, s * 0.08, "#5BB8F5", C.INK, s * 0.07);
+      K.roundRect(side * s * 1.05 - s * 0.03, -s * 0.38, s * 0.06, s * 0.76, 0, "rgba(255,255,255,0.7)");
+      K.roundRect(side * s * 0.55 - s * 0.12, -s * 0.06, s * 0.24, s * 0.12, 0, C.INK);
+    }
+    K.roundRect(-s * 0.5, -s * 0.5, s, s, s * 0.2, "#FFD349", C.INK, s * 0.08);
+    g.beginPath(); g.arc(0, -s * 0.5, s * 0.46, PI, TAU); g.closePath();
+    g.fillStyle = "#FFFFFF"; g.fill(); g.lineWidth = s * 0.08; g.strokeStyle = C.INK; g.stroke();
+    K.face(0, s * 0.06, s / 400, { mouth, blink });
+    g.restore();
+  }
+
+  function field(t, alpha = 1, n = FIELD.length, big = 1) {
+    if (alpha <= 0.01) return;
+    const k = kk();
+    const span = K.P ? 760 : 620;
+    for (let i = 0; i < n; i++) {
+      const [fx, fy, s, rock, rot, sp] = FIELD[i];
+      const x = ((fx + t * 0.02 * sp) % 1.2 - 0.1) * K.W;
+      const y = K.cy + (fy - 0.55) * span * k;
+      chunk(x, y, (14 + 46 * s) * k * big, rock, rot + t * 0.4 * (sp - 1.1), { alpha: alpha * (0.55 + 0.45 * s) });
+    }
+  }
+
+  const R0 = () => (K.P ? 175 : 160) * kk();
+  const RB = () => R0() * (K.P ? 1.25 : 1.6);
+  const SCENES = [
+    // 1. Quick guess: what are Saturn's rings made of?
+    { start: T.hook, end: T.chunks,
+      draw: (t) => {
+        const R = R0() * K.pop(t, 0.15, 0.6);
+        const wig = K.bump(t, at("rings"), 0.5);
+        saturn(K.cx, K.cy, R, t, { bands: 1, chunks: 0.15, faceOpts: { mouth: t < at("rings") ? "smile" : "wow", blink: blinkAt(t, at("guess") + 0.3, at("made") + 0.2), look: 0.6, lookY: -0.5 }, sx: 1 + 0.05 * wig, sy: 1 - 0.04 * wig });
+        const q = clamp((t - at("rings")) / 0.7);
+        if (q > 0 && q < 1) {
+          const [px, py] = ringPt(K.cx, K.cy, R, 1.95, lerp(PI * 0.95, PI * 0.08, q));
+          K.glow(px, py, 70 * kk(), "#FFFFFF", 0.7);
+          K.sparkle(px, py, 34 * kk(), "#FFF6C8");
+        }
+      },
+      ui: (t) => K.headline("QUICK GUESS!", t, 0.3, T.chunks) },
+
+    // 2. Billions of separate chunks of ice!
+    { start: T.chunks, end: T.size,
+      draw: (t) => {
+        const k = kk(), R = R0();
+        const z = Easing.easeInOutCubic(clamp((t - T.chunks) / 1.1));
+        const fa = smoothstep(0.7, 1, z);
+        if (fa < 0.99) {
+          const [px, py] = ringPt(K.cx, K.cy, R, 1.95, PI * 0.32);
+          const s = lerp(1, 7, z);
+          g.save();
+          g.globalAlpha = 1 - fa;
+          g.translate(K.cx, K.cy);
+          g.scale(s, s);
+          g.translate(-lerp(K.cx, px, z), -lerp(K.cy, py, z));
+          saturn(K.cx, K.cy, R, t, { bands: 1 - smoothstep(0.1, 0.6, z), chunks: 0.5 + 0.5 * z, faceOpts: { mouth: "wow" } });
+          g.restore();
+        }
+        field(t, fa);
+        const ci = K.pop(t, at("ice") - 0.15, 0.45);
+        const dx = (K.P ? 150 : 250) * k;
+        chunk(K.cx, K.cy - 10 * k + 10 * k * sin(t * 2.2), 125 * k * ci, false, 0.2, { faceOpts: { mouth: "grin", blink: blinkAt(t, at("ice") + 0.8) } });
+        if (t > at("separate")) K.burst(K.cx, K.cy, t, at("separate"), 330 * k, "#DFF4FF");
+      },
+      ui: (t) => {
+        K.headline("BILLIONS OF CHUNKS", t, T.chunks + 0.1, T.size, C.GOLD, K.P ? 84 : 76);
+        K.label("ICE", K.cx, K.cy + 190 * kk(), t, at("ice"), T.size, { size: K.P ? 64 : 58, color: "#BFEAFF" });
+      } },
+
+    // 3. Some are as tiny as dust. Some are as big as a house.
+    { start: T.size, end: T.circle,
+      draw: (t) => {
+        const k = kk();
+        field(t, 0.3);
+        const lx = K.cx - (K.P ? 265 : 380) * k, rx = K.cx + (K.P ? 110 : 250) * k;
+        const gy = K.cy + 150 * k;
+        const m = K.pop(t, at("tiny") - 0.15, 0.45);
+        const mr = 115 * k * m;
+        if (m > 0.01) {
+          g.save();
+          g.beginPath(); g.arc(lx, K.cy - 60 * k, mr, 0, TAU); g.clip();
+          K.disc(lx, K.cy - 60 * k, mr, "rgba(30,26,80,0.8)");
+          for (const [a, d, s] of DUST) K.disc(lx + cos(a) * d * mr * 0.8, K.cy - 60 * k + sin(a) * d * mr * 0.8, 7 * k * s, (s > 1.1) ? "#CDBBA8" : "#EAF7FF");
+          g.restore();
+          // magnifier (drawn here, original)
+          g.save(); g.lineCap = "round";
+          g.strokeStyle = "#5A3825"; g.lineWidth = mr * 0.22;
+          g.beginPath(); g.moveTo(lx + mr * 0.72, K.cy - 60 * k + mr * 0.72); g.lineTo(lx + mr * 1.5, K.cy - 60 * k + mr * 1.5); g.stroke();
+          g.strokeStyle = C.INK; g.lineWidth = mr * 0.2;
+          g.beginPath(); g.arc(lx, K.cy - 60 * k, mr, 0, TAU); g.stroke();
+          g.strokeStyle = "#FFD349"; g.lineWidth = mr * 0.11;
+          g.beginPath(); g.arc(lx, K.cy - 60 * k, mr, 0, TAU); g.stroke();
+          g.restore();
+        }
+        const b = K.pop(t, at("big") - 0.1, 0.5);
+        const H = 300 * k;
+        const sq = K.bump(t, at("house"), 0.4);
+        chunk(rx - 55 * k, gy - H * 0.5, H * 0.55 * b, false, 0.6, { sx: 1 + 0.06 * sq, sy: 1 - 0.05 * sq, faceOpts: { mouth: t < at("house") ? "wow" : "grin", blink: blinkAt(t, at("house") + 0.5) } });
+        house(rx + (K.P ? 225 : 300) * k, gy, H * K.pop(t, at("house") - 0.15, 0.45));
+      },
+      ui: (t) => {
+        const k = kk();
+        const lx = K.cx - (K.P ? 265 : 380) * k, rx = K.cx + (K.P ? 110 : 250) * k;
+        K.headline("TINY TO HUGE!", t, T.size + 0.05, T.circle);
+        K.label("DUST-SIZED", lx, K.cy + 150 * k, t, at("dust") - 0.4, T.circle, { size: K.P ? 52 : 48, color: "#BFEAFF" });
+        K.label("HOUSE-SIZED", rx + (K.P ? 80 : 120) * k, K.cy + 225 * k, t, at("house"), T.circle, { size: K.P ? 52 : 48, color: "#FFD0A8" });
+      } },
+
+    // 4. They all circle Saturn together, so from far away they look solid.
+    { start: T.circle, end: T.space,
+      draw: (t) => {
+        const k = kk(), R = R0();
+        const solidK = smoothstep(at("far") - 0.3, at("solid"), t);
+        // chunks fade as the view pulls back; ring looks like one flat plate
+        saturn(K.cx, K.cy, R, t, { bands: lerp(0.25, 1, solidK), chunks: lerp(1, 0.15, solidK), speed: 0.55, chunkScale: 1.3,
+          faceOpts: { mouth: "smile", look: sin(t * 2.5) * 0.7, blink: blinkAt(t, T.circle + 0.8, at("solid") + 0.2) } });
+        const sp = smoothstep(at("circle") - 0.1, at("circle") + 0.4, t) * (1 - solidK);
+        for (const r of [1.5, 1.95]) {
+          const pts = [];
+          for (let i = 0; i <= 22; i++) pts.push(ringPt(K.cx, K.cy, R, r * 1.12, PI * 0.1 + (i / 22) * PI * 0.8));
+          K.flowLine(pts, t, "#FFFFFF", 0.7 * sp, 8);
+        }
+        const [ax, ay] = ringPt(K.cx, K.cy, R, 2.4, PI * 0.4), [bx, by] = ringPt(K.cx, K.cy, R, 2.4, PI * 0.6);
+        K.arrow(ax, ay, bx, by, 16 * k, C.CYAN, sp);
+        if (t > at("solid")) K.sparkle(K.cx + R * 1.6, K.cy - R * 0.55, 40 * k * K.pop(t, at("solid"), 0.5), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("ALL CIRCLE TOGETHER", t, T.circle + 0.05, at("far") - 0.2, C.GOLD, K.P ? 80 : 74);
+        K.headline("LOOKS SOLID", t, at("far") - 0.1, T.space, C.WHITE);
+      } },
+
+    // 5. But up close, lots of empty space between the chunks.
+    { start: T.space, end: T.gaps,
+      draw: (t) => {
+        const k = kk();
+        field(t, 1, 15, 1.1);
+        // dashed "empty space" outlines in the voids + a tiny dust-speck path weaving through
+        const e = K.pop(t, at("empty") - 0.1, 0.5);
+        const voids = [[0.3, 0.56], [0.72, 0.5]];
+        voids.forEach(([fx, fy], i) => {
+          const x = K.cx + (fx - 0.5) * K.W * 0.8, y = K.cy + (fy - 0.55) * (K.P ? 700 : 540) * k;
+          g.save();
+          g.setLineDash([16 * k, 14 * k]); g.lineDashOffset = -t * 40 * k;
+          g.strokeStyle = withAlpha("#FFFFFF", 0.85 * e); g.lineWidth = 6 * k;
+          g.beginPath(); g.arc(x, y, 95 * k * e, 0, TAU); g.stroke();
+          g.restore();
+        });
+        const p = clamp((t - at("space")) / (T.gaps - at("space")));
+        probe(lerp(-0.05, 1.05, p) * K.W, K.cy + (K.P ? 40 : 30) * k + sin(p * 9) * 70 * k, 70 * k * K.pop(t, at("empty") - 0.2, 0.4), 0.15 * cos(p * 9), 1, "grin", blinkAt(t, T.space + 1));
+      },
+      ui: (t) => {
+        K.headline("LOTS OF EMPTY SPACE", t, T.space + 0.05, T.gaps, C.GOLD, K.P ? 80 : 74);
+      } },
+
+    // 6. ...plus real gaps.
+    { start: T.gaps, end: T.cassini, cut: true,
+      draw: (t) => {
+        const k = kk(), R = RB();
+        saturn(K.cx, K.cy, R, t, { bands: 1, chunks: 0.6, speed: 0.3, faceOpts: { mouth: "grin", blink: blinkAt(t, T.gaps + 0.6), look: 0.5, lookY: -0.2 } });
+        // highlight the real gap(s)
+        const q = K.pop(t, at("real") - 0.1, 0.5);
+        const [gx, gy] = ringPt(K.cx, K.cy, R, 1.73, PI * 1.78);
+        const [fx, fy] = ringPt(K.cx, K.cy, R, 1.73 + 0.5, PI * 1.62);
+        K.arrow(fx, fy - 30 * k, gx + 6 * k, gy - 6 * k, 14 * k, C.LEMON, q);
+        K.sparkle(gx, gy, 36 * k * q, "#FFF6C8");
+        const [ix, iy] = ringPt(K.cx, K.cy, R, 1.14, PI * 0.98);
+        K.sparkle(ix, iy, 30 * k * K.pop(t, at("gaps") - 0.1, 0.5), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("REAL GAPS!", t, T.gaps + 0.05, T.cassini);
+      } },
+
+    // 7. In twenty seventeen, Cassini zoomed through the gap between Saturn and its rings!
+    { start: T.cassini, end: T.bonus,
+      draw: (t) => {
+        const k = kk(), R = RB();
+        saturn(K.cx, K.cy, R, t, { bands: 1, chunks: 0.6, speed: 0.3, faceOpts: { mouth: t < at("through") ? "smile" : "grin", look: -0.7, blink: blinkAt(t, T.cassini + 0.9, at("rings", 2) + 0.2) } });
+        // the gap between the planet and its innermost ring: left tip
+        const gxm = K.cx - 1.13 * R, gyt = K.cy - (K.P ? 1.75 : 1.3) * R, gyb = K.cy + (K.P ? 1.75 : 1.3) * R;
+        const p = Easing.easeInOutCubic(clamp((t - at("spacecraft")) / (at("rings", 2) - at("spacecraft") + 0.3)));
+        const px = gxm - 0.04 * R * sin(p * PI * 2), py = lerp(gyt, gyb, p);
+        // dashed path
+        g.save();
+        g.setLineDash([16 * k, 14 * k]); g.lineDashOffset = -t * 50 * k;
+        g.strokeStyle = withAlpha("#FFFFFF", 0.8 * smoothstep(at("spacecraft"), at("named"), t)); g.lineWidth = 6 * k;
+        g.beginPath(); g.moveTo(gxm, gyt); g.lineTo(gxm, py); g.stroke();
+        g.restore();
+        probe(px, py, (K.P ? 40 : 52) * k * K.pop(t, at("spacecraft") - 0.1, 0.5), PI / 2 + 0.1 * sin(t * 6), 1, "wow", blinkAt(t, at("zoomed") + 0.5));
+        // gap marker
+        const gm = K.pop(t, at("gap") - 0.1, 0.45);
+        K.arrow(gxm - 0.5 * R, K.cy + 0.62 * R, gxm - 0.06 * R, K.cy + 0.16 * R, 13 * k, C.LEMON, gm);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("CASSINI, 2017", t, T.cassini + 0.1, T.bonus);
+        K.label("THE GAP", K.cx - 1.63 * RB(), K.cy + 0.62 * RB() + 60 * k, t, at("gap"), T.bonus, { size: K.P ? 52 : 48, color: C.LEMON });
+      } },
+
+    // 8. Bonus: the wide Cassini Division still has thin, wispy ring bits inside.
+    { start: T.bonus, end: T.end0,
+      draw: (t) => {
+        const k = kk(), R = RB();
+        const w = smoothstep(at("thin") - 0.2, at("wispy") + 0.4, t);
+        saturn(K.cx, K.cy, R, t, { bands: 1, chunks: 0.5, speed: 0.25, wisp: w, faceOpts: { mouth: "smile", look: 0.6, lookY: -0.3, blink: blinkAt(t, T.bonus + 0.9, at("inside") + 0.1) } });
+        const [gx, gy] = ringPt(K.cx, K.cy, R, 1.73, PI * 1.72);
+        const pa = K.pop(t, at("division") - 0.2, 0.5);
+        const [lx, ly] = ringPt(K.cx, K.cy, R, 2.45, PI * 1.72);
+        K.arrow(lx, ly - 10 * k, gx + 8 * k, gy - 8 * k, 14 * k, C.LEMON, pa);
+        if (w > 0.2) K.sparkle(gx, gy, 30 * k * w, "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("CASSINI DIVISION", t, T.bonus + 0.1, T.end0, C.GOLD, K.P ? 84 : 76);
+      } },
+
+    // 9. Mostly empty space!
+    { start: T.end0, end: T.end + 1,
+      draw: (t) => {
+        const k = kk(), R = RB() * K.pop(t, T.end0 - 0.1, 0.5);
+        const sq = K.bump(t, at("space", 2), 0.5);
+        saturn(K.cx, K.cy, R, t, { bands: 0.7, chunks: 1, speed: 0.3, faceOpts: { mouth: "grin", blink: blinkAt(t, T.end0 + 1) }, sx: 1 + 0.05 * sq, sy: 1 - 0.04 * sq });
+        K.burst(K.cx, K.cy, t, at("space", 2), R * 2.3, C.LEMON);
+      },
+      ui: (t) => K.headline("MOSTLY EMPTY SPACE!", t, T.end0, T.end + 1, C.GOLD, K.P ? 84 : 76) },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

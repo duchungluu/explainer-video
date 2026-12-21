@@ -1,0 +1,14 @@
+{
+  "id": "1032-scientists-tell-what-an-asteroid-is-made",
+  "question": "How can scientists tell what an asteroid is made of from far away?",
+  "gist": "Scientists split an asteroid's reflected sunlight into a spectrum. Different minerals absorb different colors, so the pattern is like a fingerprint that shows whether it is rocky, metallic, or carbon-rich.",
+  "age": "10-14",
+  "category": "space",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 34.176
+}

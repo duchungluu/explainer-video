@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What would a sunset look like on Mars? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (pinned to spoken words) ─────────────────────────────────────────
+  const T = {
+    hook: 0,
+    rovers: at("robot"),      // "Robot rovers like Curiosity and Opportunity have photographed it."
+    day: at("in"),            // "In the daytime, the sky on Mars looks butterscotch"
+    fine: at("but"),          // "But that dust is super fine."
+    fwd: at("its"),           // "Its tiny grains send blue light forward"
+    set: at("so"),            // "So when the Sun sinks low, a blue glow wraps around it"
+    opp: at("that's"),        // "That's the opposite of Earth!"
+    term: at("scientists"),   // "Scientists call this forward scattering."
+    end0: at("a", 6),         // "A blue sunset on a red planet!"
+  };
+  const st = K.createEpisode({ id: "1025-a-sunset-look-like-on-mars", title: "What would a sunset look like on Mars?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("blue") - 0.4, "riser"], [at("glow"), "chime"],
+      [T.rovers, "whoosh"], [at("photographed"), "shutter"], [at("curiosity"), "pop"], [at("opportunity"), "pop"],
+      [T.day, "whoosh"], [at("butterscotch"), "pop"], [at("dust"), "pop"],
+      [T.fine, "whoosh"], [at("fine"), "pop"],
+      [T.fwd, "whoosh"], [at("grains"), "pop"], [at("forward"), "riser"], [at("cone"), "chime"],
+      [T.set, "whoosh"], [at("sinks"), "pop"], [at("glow", 2), "chime"],
+      [T.opp, "whoosh"], [at("opposite"), "pop"], [at("earth"), "stamp"],
+      [T.term, "whoosh"], [at("scattering"), "chime"],
+      [T.end0, "whoosh"], [at("planet"), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const rng = K.createRng("mars-sunset-1025");
+  const DUST = Array.from({ length: 60 }, () => [rng(), rng(), rng()]);
+  const STAR = Array.from({ length: 30 }, () => [rng(), rng(), rng()]);
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const ramp = (t, a, b) => smoothstep(a, b, t);
+
+  // ── Layout helpers (live values, call inside frames) ───────────────────────
+  const hy = () => (K.P ? K.H * 0.57 : K.H * 0.62);               // horizon y
+  const sunR = () => 82 * K.u * K.S;
+  const sunX = () => (K.P ? K.W * 0.68 : K.W * 0.68);
+  const sunY = (k) => lerp(hy() - K.H * (K.P ? 0.3 : 0.36), hy() + sunR() * 0.35, k); // k: 0 high → 1 half-sunk
+  const roverX = () => (K.P ? K.W * 0.27 : K.W * 0.3);
+  const roverS = () => (K.P ? 1.1 : 0.9) * K.u * K.S;
+  const groundY = () => hy() + 80 * K.u;
+
+  const SKY_DAY = ["#D98B5B", "#F3BF8A"], SKY_DUSK = ["#6E3B45", "#C9694A"];
+  // Mars scene backdrop. dusk 0..1 darkens the sky; glow 0..1 is the blue halo; sk = sun progress for the halo position.
+  function marsSky(t, { dusk = 0, glow = 0, sk = 0.8, dust = 0.6, ground = true } = {}) {
+    const { W, H, u } = K, h = hy();
+    const grd = g.createLinearGradient(0, 0, 0, h);
+    grd.addColorStop(0, lerpColor(SKY_DAY[0], SKY_DUSK[0], dusk));
+    grd.addColorStop(1, lerpColor(SKY_DAY[1], SKY_DUSK[1], dusk));
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, H);
+    // a few stars once it gets dark
+    if (dusk > 0.5) for (const [a, b, c] of STAR) K.disc(a * W, b * h * 0.6, (1.5 + 2 * c) * u, withAlpha("#FFF6E0", 0.55 * (dusk - 0.5) * 2 * (0.6 + 0.4 * sin(t * 2 + a * 30))));
+    // blue forward-scattering halo around the Sun
+    if (glow > 0.01) {
+      const x = sunX(), y = sunY(sk), R = sunR();
+      K.glow(x, y, R * 9 * glow, "#3F8DE8", 0.55 * glow);
+      K.glow(x, y, R * 5 * glow, "#6FC3FF", 0.8 * glow);
+      K.glow(x, y, R * 2.6 * glow, "#CDEFFF", 0.95 * glow);
+    }
+    // floating dust
+    if (dust > 0.01) for (const [a, b, c] of DUST) {
+      const px = ((a + t * 0.006 * (0.4 + c)) % 1) * W, py = b * h * 0.95 + sin(t * 0.8 + a * 20) * 10 * u;
+      K.disc(px, py, (2 + 3 * c) * u, withAlpha(lerpColor("#F6D2A6", "#B9583A", dusk), 0.55 * dust));
+    }
+    if (ground) {
+      const gg = g.createLinearGradient(0, h, 0, H);
+      gg.addColorStop(0, lerpColor("#C66A3E", "#7A3A2C", dusk));
+      gg.addColorStop(1, lerpColor("#9E4A2B", "#4E2420", dusk));
+      g.fillStyle = gg;
+      g.fillRect(0, h, W, H - h);
+      g.fillStyle = withAlpha("#5B2619", 0.25);
+      g.fillRect(0, h, W, 5 * u);
+      for (let i = 0; i < 9; i++) {
+        const rx = ((i * 0.131 + 0.05) % 1) * W, ry = h + (24 + (i * 47) % 70) * u;
+        K.ellipse(rx, ry, (26 + (i % 3) * 14) * u, (8 + (i % 2) * 4) * u, withAlpha("#7B3522", 0.45));
+      }
+    }
+  }
+  const sky = (o) => (t) => marsSky(t, typeof o === "function" ? o(t) : o);
+
+  // ── Characters & props ─────────────────────────────────────────────────────
+  // Rover: a cute little six-wheel explorer with a face on its chassis. dir 1 faces right, -1 left.
+  function rover(x, gy, s, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, dir = 1, tilt = 0, hop = 0, camFlash = 0 } = o;
+    g.save();
+    g.translate(x, gy - hop);
+    g.scale(dir, 1);
+    const BODY = "#F6F2FF", RIM = "#5A4C86", DARK = "#3B3157";
+    // wheels
+    for (const wx of [-120, 0, 120]) {
+      K.disc(wx * s, -42 * s, 44 * s, DARK);
+      K.disc(wx * s, -42 * s, 22 * s, "#B8B0D8");
+      K.disc(wx * s, -42 * s, 8 * s, DARK);
+    }
+    // rocker bar
+    K.roundRect(-150 * s, -92 * s, 300 * s, 22 * s, 11 * s, DARK);
+    // mast + camera head
+    g.save();
+    g.translate(-95 * s, -200 * s);
+    g.rotate(tilt);
+    K.roundRect(-7 * s, -112 * s, 14 * s, 112 * s, 6 * s, RIM);
+    K.roundRect(-40 * s, -150 * s, 80 * s, 50 * s, 14 * s, BODY, RIM, 6 * s);
+    K.disc(-12 * s, -125 * s, 14 * s, DARK);
+    K.disc(14 * s, -125 * s, 14 * s, DARK);
+    K.disc(-12 * s, -125 * s, 6 * s, "#7FD3FF");
+    K.disc(14 * s, -125 * s, 6 * s, "#7FD3FF");
+    if (camFlash > 0.01) K.glow(0, -125 * s, 90 * s, "#FFFFFF", camFlash);
+    g.restore();
+    // antenna dish
+    g.strokeStyle = RIM; g.lineWidth = 8 * s;
+    g.beginPath(); g.moveTo(110 * s, -200 * s); g.lineTo(125 * s, -250 * s); g.stroke();
+    K.ellipse(125 * s, -258 * s, 30 * s, 12 * s, "#FFD349", -0.5);
+    // chassis
+    K.roundRect(-170 * s, -215 * s, 340 * s, 130 * s, 38 * s, BODY, RIM, 7 * s);
+    K.roundRect(-150 * s, -262 * s, 300 * s, 46 * s, 14 * s, "#4B7CE0", RIM, 6 * s); // solar deck
+    for (let i = 1; i < 4; i++) { g.strokeStyle = withAlpha("#CFE0FF", 0.6); g.lineWidth = 3 * s; g.beginPath(); g.moveTo((-150 + i * 75) * s, -262 * s); g.lineTo((-150 + i * 75) * s, -216 * s); g.stroke(); }
+    g.restore();
+    // face stays upright and unflipped
+    K.face(x + dir * 20 * s, gy - hop - 150 * s, 0.72 * s, { mouth, blink, look: look * dir, lookY });
+  }
+
+  // Cartoon Mars Sun (pale gold, a bit small, friendly). Clipped to the sky so it can sink behind the horizon.
+  function marsSun(x, y, R, t, { mouth = "smile", blink = 0, clip = true } = {}) {
+    g.save();
+    if (clip) { g.beginPath(); g.rect(0, 0, K.W, hy()); g.clip(); }
+    K.glow(x, y, R * 2.2, "#FFE9A8", 0.55);
+    g.save();
+    g.translate(x, y);
+    for (let i = 0; i < 12; i++) {
+      g.rotate(TAU / 12);
+      g.fillStyle = "#FFE08A";
+      g.beginPath(); g.moveTo(R * 1.1, -R * 0.1); g.lineTo(R * 1.38 + sin(t * 3 + i) * R * 0.04, 0); g.lineTo(R * 1.1, R * 0.1); g.closePath(); g.fill();
+    }
+    g.restore();
+    K.disc(x, y, R, "#FFF1BF");
+    g.lineWidth = R * 0.05; g.strokeStyle = "#F2B24A";
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    K.face(x, y + R * 0.08, R / 200, { mouth, blink });
+    g.restore();
+  }
+
+  // Earth-style sunset sun for the comparison (orange).
+  function earthSun(x, y, R, clipY) {
+    g.save();
+    g.beginPath(); g.rect(x - R * 3, y - R * 3, R * 6, clipY - (y - R * 3)); g.clip();
+    K.glow(x, y, R * 3, "#FF8A3C", 0.7);
+    K.disc(x, y, R, "#FFC94D");
+    g.lineWidth = R * 0.05; g.strokeStyle = "#E8872A";
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+    K.face(x, y + R * 0.08, R / 200, { mouth: "smile" });
+    g.restore();
+  }
+
+  // ── Scene 1: hook ──────────────────────────────────────────────────────────
+  const dim = (t) => ramp(t, T.hook, T.hook + 0.6);
+  function sunsetShot(t, { k, mouth = "smile", roverMouth = "smile", wowT = null, look = 1, extra = null } = {}) {
+    const R = sunR();
+    marsSun(sunX(), sunY(k), R, t, { mouth });
+    rover(roverX(), groundY(), roverS(), { mouth: roverMouth, blink: blinkAt(t, 1.8, 6.2, 11.4, 17, 24, 29), look, lookY: -0.3, dir: 1, tilt: 0.04 * sin(t * 2) });
+    extra?.();
+  }
+
+  const SCENES = [
+    { start: 0, end: T.rovers, bg: sky({ dusk: 0.8, glow: 1, sk: 0.75, dust: 0.2 }),
+      draw: (t) => {
+        const q = K.pop(t, 0.1, 0.6);
+        sunsetShot(t, { k: 0.75, mouth: t > at("blue") ? "grin" : "smile", roverMouth: t < at("glow", 1) ? "smile" : "wow" });
+        if (t > at("blue")) K.burst(sunX(), sunY(0.75) - sunR() * 1.2, t, at("glow"), sunR() * 2.2, "#CDEFFF");
+      },
+      ui: (t) => K.headline("BLUE SUNSET!", t, 0.3, T.rovers) },
+
+    // photos from rovers
+    { start: T.rovers, end: T.day, bg: sky({ dusk: 0.8, glow: 1, sk: 0.75, dust: 0.2 }),
+      draw: (t) => {
+        const flash = K.bump(t, at("photographed"), 0.35);
+        sunsetShot(t, { k: 0.75, mouth: "smile", roverMouth: t > at("photographed") ? "grin" : "smile" });
+        // redraw rover with camera flash (overlays small glow on the camera head)
+        const s = roverS();
+        K.glow(roverX() - 95 * s, groundY() - 325 * s, 110 * s, "#FFFFFF", 0.9 * flash);
+        // polaroid
+        const q = K.pop(t, at("curiosity") - 0.2, 0.5);
+        const pw = (K.P ? 330 : 300) * K.u * K.S, ph = pw * 1.15;
+        const px = K.W * 0.68, py = K.H * (K.P ? 0.355 : 0.4);
+        g.save();
+        g.translate(px, py); g.rotate(-0.1); g.scale(max(0.01, q), max(0.01, q));
+        K.roundRect(-pw / 2, -ph / 2, pw, ph, 18 * K.u, "#FFFFFF", C.INK, 6 * K.u);
+        const ix = -pw * 0.43, iy = -ph * 0.43, iw = pw * 0.86, ih = ph * 0.72;
+        g.save();
+        g.beginPath(); g.rect(ix, iy, iw, ih); g.clip();
+        const gg = g.createLinearGradient(0, iy, 0, iy + ih * 0.78);
+        gg.addColorStop(0, "#6E3B45"); gg.addColorStop(1, "#C9694A");
+        g.fillStyle = gg; g.fillRect(ix, iy, iw, ih);
+        K.glow(0, iy + ih * 0.72, iw * 0.7, "#3F8DE8", 0.7);
+        K.glow(0, iy + ih * 0.72, iw * 0.4, "#9ADCFF", 0.9);
+        K.glow(0, iy + ih * 0.72, iw * 0.2, "#EFFBFF", 1);
+        g.fillStyle = "#7A3A2C"; g.fillRect(ix, iy + ih * 0.78, iw, ih * 0.3);
+        K.disc(0, iy + ih * 0.78, iw * 0.09, "#FFF1BF");
+        g.fillStyle = "#7A3A2C"; g.fillRect(ix, iy + ih * 0.78, iw, ih * 0.3);
+        g.restore();
+        g.restore();
+        // shutter flash across the camera view
+        if (flash > 0.01) { g.fillStyle = withAlpha("#FFFFFF", 0.25 * flash); g.fillRect(0, 0, K.W, K.H); }
+      },
+      ui: (t) => {
+        K.headline("ROVER PHOTOS", t, T.rovers + 0.25, T.day);
+        const y = K.topY() + (K.P ? 130 : 100) * K.u;
+        K.label("CURIOSITY", K.cx, y, t, at("curiosity") - 0.1, at("and") + 0.05, { size: K.P ? 66 : 56, color: C.CYAN });
+        K.label("OPPORTUNITY", K.cx, y, t, at("opportunity") - 0.05, T.day, { size: K.P ? 66 : 56, color: C.CYAN });
+      } },
+
+    // daytime butterscotch sky
+    { start: T.day, end: T.fine, bg: sky((t) => ({ dusk: 0, glow: 0, dust: 1 })),
+      draw: (t) => {
+        const R = sunR();
+        marsSun(sunX(), sunY(0), R * 0.9, t, { mouth: "smile", blink: blinkAt(t, T.day + 2) });
+        rover(roverX(), groundY(), roverS(), { mouth: "smile", blink: blinkAt(t, T.day + 1.2, T.day + 4.5), look: 0.8, lookY: -0.6, tilt: 0.05 * sin(t * 1.5) });
+      },
+      ui: (t) => {
+        K.headline("BUTTERSCOTCH SKY", t, T.day + 0.2, T.fine, C.WHITE);
+        const y = K.topY() + (K.P ? 130 : 100) * K.u;
+        K.label("FLOATING DUST", K.cx, y, t, at("floating") - 0.05, T.fine, { size: K.P ? 62 : 52, color: C.GOLD });
+      } },
+
+    // super fine dust under the magnifier
+    { start: T.fine, end: T.fwd, bg: sky({ dusk: 0, glow: 0, dust: 0.5 }),
+      draw: (t) => {
+        const q = K.pop(t, T.fine + 0.05, 0.55);
+        const R = (K.P ? 330 : 280) * K.u * K.S * max(0.01, q);
+        const lx = K.cx, ly = K.cy + (K.P ? 60 : 30) * K.u;
+        // handle
+        g.save();
+        g.lineCap = "round";
+        g.strokeStyle = C.INK; g.lineWidth = 44 * K.u; g.beginPath(); g.moveTo(lx + R * 0.72, ly + R * 0.72); g.lineTo(lx + R * 1.3, ly + R * 1.3); g.stroke();
+        g.strokeStyle = "#8B5CD6"; g.lineWidth = 28 * K.u; g.beginPath(); g.moveTo(lx + R * 0.72, ly + R * 0.72); g.lineTo(lx + R * 1.3, ly + R * 1.3); g.stroke();
+        g.restore();
+        // lens
+        K.disc(lx, ly, R, "#FFE9CC");
+        g.save();
+        g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.clip();
+        K.glow(lx, ly, R, "#FFFFFF", 0.5);
+        // tiny grains drifting
+        DUST.slice(0, 40).forEach(([a, b, c], i) => {
+          const ang = a * TAU + t * (0.25 + c * 0.3), d = R * (0.2 + 0.7 * b);
+          const gx = lx + cos(ang) * d, gy = ly + sin(ang * 1.3) * d * 0.9;
+          K.disc(gx, gy, (6 + 9 * c) * K.u * K.S, i % 3 ? "#C9764C" : "#A85A3A");
+        });
+        // one big friendly grain
+        const bob = sin(t * 2.2) * 8 * K.u;
+        K.body(lx, ly + bob, R * 0.3, { fill: "#D8824F", rim: "#8E3F22", lump: 0.1, seed: 4.2, faceOn: true, faceOpts: { mouth: t > at("fine") ? "grin" : "smile", blink: blinkAt(t, T.fine + 1.6) } });
+        g.restore();
+        g.lineWidth = 16 * K.u; g.strokeStyle = C.INK; g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.stroke();
+        g.lineWidth = 9 * K.u; g.strokeStyle = "#8B5CD6"; g.beginPath(); g.arc(lx, ly, R, 0, TAU); g.stroke();
+        K.sparkle(lx - R * 0.55, ly - R * 0.62, 30 * K.u * q, "#FFFFFF");
+      },
+      ui: (t) => {
+        K.headline("SUPER FINE DUST", t, T.fine + 0.2, T.fwd, C.GOLD);
+      } },
+
+    // forward scattering diagram
+    { start: T.fwd, end: T.set, bg: sky({ dusk: 0.15, glow: 0, dust: 0.25 }),
+      draw: (t) => {
+        const { W, H, u, S, P } = K;
+        const sx = W * (P ? 0.2 : 0.16), sy = H * (P ? 0.27 : 0.25);
+        const dx = W * 0.5, dy = H * (P ? 0.37 : 0.4);
+        const rx = roverX() + (P ? W * 0.52 : W * 0.5), ry = groundY() - roverS() * 245;
+        const rvx = P ? W * 0.8 : W * 0.78;
+        const rvY = groundY();
+        const camX = rvx - 95 * roverS(), camY = rvY - 325 * roverS();
+        // sun
+        marsSun(sx, sy, sunR() * 0.95, t, { mouth: "smile", clip: false });
+        // incoming light arrows (white-gold) from the Sun to the dust
+        const inQ = K.pop(t, T.fwd + 0.1, 0.5);
+        for (let i = -1; i <= 1; i++) {
+          const ox = i * 34 * u * S, oy = -i * 20 * u * S;
+          K.arrow(lerp(sx + 100 * u, dx - 110 * u, 0) + ox, lerp(sy + 40 * u, dy - 50 * u, 0) + oy,
+            lerp(sx + 100 * u, dx - 80 * u, inQ) + ox, lerp(sy + 40 * u, dy - 40 * u, inQ) + oy, 16 * u * S, "#FFF1A0", inQ > 0.05 ? 1 : 0);
+        }
+        // the dust cloud
+        const dq = K.pop(t, at("grains") - 0.3, 0.5);
+        K.glow(dx, dy, 230 * u * S * dq, "#B9583A", 0.35);
+        DUST.slice(0, 16).forEach(([a, b, c], i) => {
+          const ang = a * TAU + t * (0.6 + c), d = (40 + 120 * b) * u * S * dq;
+          K.disc(dx + cos(ang) * d, dy + sin(ang * 1.2) * d * 0.75, (10 + 9 * c) * u * S * dq, i % 2 ? "#C9764C" : "#8E3F22");
+        });
+        // narrow blue cone, dust -> rover camera
+        const cq = ramp(t, at("forward") - 0.1, at("cone") + 0.3);
+        if (cq > 0.01) {
+          const ex = lerp(dx, camX, cq), ey = lerp(dy, camY, cq);
+          const nx = -(camY - dy), ny = camX - dx, nl = Math.hypot(nx, ny);
+          const half = 75 * u * S;
+          g.save();
+          g.beginPath();
+          g.moveTo(dx, dy);
+          g.lineTo(ex + (nx / nl) * half * cq, ey + (ny / nl) * half * cq);
+          g.lineTo(ex - (nx / nl) * half * cq, ey - (ny / nl) * half * cq);
+          g.closePath();
+          const cg = g.createLinearGradient(dx, dy, camX, camY);
+          cg.addColorStop(0, "rgba(111,195,255,0.85)"); cg.addColorStop(1, "rgba(63,141,232,0.35)");
+          g.fillStyle = cg; g.fill();
+          g.restore();
+          for (let i = 0; i < 3; i++) {
+            const f = clamp(cq * 1.2 - i * 0.18);
+            const a0 = 0.2 + i * 0.22, a1 = a0 + 0.2;
+            K.arrow(lerp(dx, camX, a0), lerp(dy, camY, a0), lerp(dx, camX, a0 + 0.2 * f), lerp(dy, camY, a0 + 0.2 * f), 14 * u * S, "#7FD3FF", f > 0.05 ? 1 : 0);
+          }
+        }
+        // rover looks up at the glow
+        rover(rvx, rvY, roverS() * 0.9, { mouth: cq > 0.5 ? "wow" : "smile", blink: blinkAt(t, T.fwd + 1.5, T.fwd + 5), look: -0.8, lookY: -0.5, dir: -1, tilt: 0.04 * sin(t * 2) });
+      },
+      ui: (t) => {
+        K.headline("BLUE GOES FORWARD", t, T.fwd + 0.2, T.set, "#9ADCFF");
+        const { W, H, u, S, P } = K;
+        K.label("DUST", W * 0.5, H * (P ? 0.37 : 0.4) + 220 * u * S, t, at("grains") + 0.1, at("forward") - 0.1, { size: P ? 56 : 48, color: C.GOLD });
+        K.label("BLUE LIGHT", W * (P ? 0.66 : 0.64), H * (P ? 0.37 : 0.4) - 150 * u * S, t, at("blue", 2) - 0.1, T.set, { size: P ? 56 : 48, color: "#9ADCFF" });
+      } },
+
+    // the sunset itself
+    { start: T.set, end: T.opp, bg: (t) => { const k = lerp(0.05, 0.82, Easing.easeInOutCubic(ramp(t, at("sinks") - 0.9, at("sinks") + 2.4))); marsSky(t, { dusk: ramp(k, 0.1, 0.8), glow: ramp(k, 0.15, 0.7), sk: k, dust: 0.2 }); },
+      draw: (t) => {
+        const k = lerp(0.05, 0.82, Easing.easeInOutCubic(ramp(t, at("sinks") - 0.9, at("sinks") + 2.4)));
+        sunsetShot(t, { k, mouth: k > 0.5 ? "grin" : "smile", roverMouth: k > 0.5 ? "wow" : "smile" });
+      },
+      ui: (t) => {
+        K.headline("BLUE SUNSET", t, T.set + 0.2, T.opp, "#9ADCFF");
+        const { W, H, u, S, P } = K;
+        const k = 0.82;
+        K.label("BLUE GLOW", sunX(), sunY(k) - sunR() * 3.3, t, at("glow", 2) - 0.1, T.opp, { size: P ? 56 : 48, color: "#9ADCFF" });
+        K.label("REDDISH SKY", W * (P ? 0.35 : 0.3), hy() - H * 0.31, t, at("rest") - 0.1, T.opp, { size: P ? 56 : 48, color: C.CORAL });
+      } },
+
+    // Earth vs Mars
+    { start: T.opp, end: T.term, bg: sky({ dusk: 0.6, glow: 0, dust: 0 }),
+      draw: (t) => {
+        const { W, H, u, S, P } = K;
+        const top = P ? H * 0.23 : 210 * u, bot = P ? H * 0.62 : H - 280 * u;
+        const pw = P ? W * 0.43 : W * 0.34, ph = bot - top;
+        const gap = P ? W * 0.03 : W * 0.04;
+        const lx = W / 2 - gap / 2 - pw, rx0 = W / 2 + gap / 2;
+        const q = K.pop(t, T.opp + 0.1, 0.5);
+        const hrz = top + ph * 0.72;
+        const R = pw * 0.15;
+        for (const side of [0, 1]) {
+          const x0 = side ? rx0 : lx;
+          const qq = side ? K.pop(t, at("opposite") - 0.1, 0.5) : q;
+          g.save();
+          g.translate(x0 + pw / 2, top + ph / 2); g.scale(max(0.01, qq), max(0.01, qq)); g.translate(-(x0 + pw / 2), -(top + ph / 2));
+          g.save();
+          g.beginPath(); g.roundRect(x0, top, pw, ph, 36 * u); g.clip();
+          const gg = g.createLinearGradient(0, top, 0, hrz);
+          if (side) { gg.addColorStop(0, "#6E3B45"); gg.addColorStop(1, "#C9694A"); }
+          else { gg.addColorStop(0, "#3C3A8C"); gg.addColorStop(0.6, "#B2508F"); gg.addColorStop(1, "#FFA64D"); }
+          g.fillStyle = gg; g.fillRect(x0, top, pw, ph);
+          const sxp = x0 + pw / 2, syp = hrz - R * 0.1;
+          if (side) {
+            K.glow(sxp, syp, pw * 0.9, "#3F8DE8", 0.55);
+            K.glow(sxp, syp, pw * 0.55, "#6FC3FF", 0.8);
+            K.glow(sxp, syp, pw * 0.3, "#CDEFFF", 0.95);
+          } else {
+            K.glow(sxp, syp, pw * 0.8, "#FF7A3C", 0.7);
+            K.glow(sxp, syp, pw * 0.45, "#FFC04D", 0.8);
+          }
+          g.save();
+          g.beginPath(); g.rect(x0, top, pw, hrz - top); g.clip();
+          if (side) { K.disc(sxp, syp, R, "#FFF1BF"); g.lineWidth = R * 0.05; g.strokeStyle = "#F2B24A"; g.beginPath(); g.arc(sxp, syp, R, 0, TAU); g.stroke(); K.face(sxp, syp + R * 0.08, R / 200, { mouth: "smile" }); }
+          else earthSun(sxp, syp, R, hrz);
+          g.restore();
+          g.fillStyle = side ? "#6B3226" : "#2E7A4B"; g.fillRect(x0, hrz, pw, bot - hrz);
+          g.restore();
+          g.lineWidth = 8 * u; g.strokeStyle = C.INK; g.beginPath(); g.roundRect(x0, top, pw, ph, 36 * u); g.stroke();
+          g.restore();
+        }
+      },
+      ui: (t) => {
+        K.headline("THE OPPOSITE!", t, T.opp + 0.15, T.term);
+        const { W, H, u, S, P } = K;
+        const top = P ? H * 0.23 : 210 * u, bot = P ? H * 0.62 : H - 280 * u;
+        const pw = P ? W * 0.43 : W * 0.34, gap = P ? W * 0.03 : W * 0.04;
+        K.label("EARTH: RED", W / 2 - gap / 2 - pw / 2, top + 60 * u, t, T.opp + 0.3, T.term, { size: P ? 46 : 46, color: "#FFD08A" });
+        K.label("MARS: BLUE", W / 2 + gap / 2 + pw / 2, top + 60 * u, t, at("opposite") + 0.2, T.term, { size: P ? 46 : 46, color: "#9ADCFF" });
+      } },
+
+    // takeaway
+    { start: T.term, end: T.end, bg: sky({ dusk: 0.85, glow: 1, sk: 0.86, dust: 0.1 }),
+      draw: (t) => {
+        sunsetShot(t, { k: 0.86, mouth: "grin", roverMouth: t > T.end0 ? "grin" : "smile" });
+        if (t > T.end0) { K.burst(sunX(), sunY(0.86) - sunR() * 1.4, t, T.end0 + 0.2, sunR() * 2.6, "#CDEFFF"); K.sparkle(roverX() + 160 * K.u, groundY() - 330 * K.u, 26 * K.u * K.bump(t, T.end0, 1.2), "#FFF6C8"); }
+      },
+      ui: (t) => {
+        K.headline("FORWARD SCATTERING", t, T.term + 0.2, T.end0 - 0.1, "#9ADCFF", K.P ? 74 : 72);
+        K.headline("BLUE SUNSET!", t, T.end0 + 0.1, T.end + 3, C.GOLD);
+      } },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

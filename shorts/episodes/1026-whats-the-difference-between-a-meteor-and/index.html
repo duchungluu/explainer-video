@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>What's the difference between a meteor and a meteorite? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, atan2, hypot } = Math;
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (pinned to spoken words) ─────────────────────────────────────────
+  const T = {
+    hook: 0,                    // "Mystery in the night sky: a streak of light up high, and a rock down on the ground!"
+    same: at("are"),            // "Are they the same thing?"
+    space: at("space"),         // "In space, a little rock is called a meteoroid."
+    zoom: at("when"),           // "When it zooms into our air, it squashes the air in front so hard that the air glows."
+    meteor: at("that", 2),      // "That bright streak is a meteor."
+    tiny: at("most"),           // "Most are as small as a grain of sand, so they fade away high above us."
+    land: at("but"),            // "But if a piece survives and lands, it gets a new name: meteorite."
+    cool: at("it's"),           // "It's usually cool to the touch!"
+    outro: at("streak", 3),     // "Streak in the sky: meteor. Rock on the ground: meteorite."
+  };
+  const st = K.createEpisode({ id: "1026-whats-the-difference-between-a-meteor-and", title: "What's the difference between a meteor and a meteorite?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("streak"), "pop"], [at("rock"), "pop"], [T.same, "click"],
+      [T.space, "whoosh"], [at("meteoroid"), "chime"],
+      [T.zoom, "whoosh"], [at("squashes"), "pop"], [at("glows") - 0.5, "riser"], [at("glows"), "chime"],
+      [T.meteor, "whoosh"], [at("meteor"), "chime"],
+      [T.tiny, "whoosh"], [at("sand"), "pop"], [at("fade"), "pop"],
+      [T.land, "whoosh"], [at("lands"), "pop"], [at("meteorite"), "chime"],
+      [T.cool, "whoosh"], [at("cool"), "pop"],
+      [T.outro, "whoosh"], [at("meteor", 2), "chime"], [at("meteorite", 2), "chime"],
+    ] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const rng = K.createRng("meteor-1026");
+  const AIR = Array.from({ length: 60 }, () => [rng(), rng(), rng()]);
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+
+  // ── Characters & props ─────────────────────────────────────────────────────
+  // Hero: a friendly little space rock. hot 0 → 1 glows orange-white; cool 0 → 1 gives a calm blue tint.
+  function rocky(x, y, R, o = {}) {
+    const { hot = 0, cool = 0, faceOpts = { mouth: "smile" }, alpha = 1, sx = 1, sy = 1, rot = 0 } = o;
+    if (R < 1 || alpha <= 0.01) return;
+    g.save();
+    g.globalAlpha *= alpha;
+    if (hot > 0.01) {
+      K.glow(x, y, R * 3.2, "#FF9A3C", 0.75 * hot);
+      K.glow(x, y, R * 1.8, "#FFF3B0", 0.8 * hot);
+    }
+    g.translate(x, y); g.rotate(rot); g.scale(sx, sy);
+    K.body(0, 0, R, {
+      lump: 0.12, seed: 3.1,
+      fill: cool > 0 ? lerpColor("#9A8676", "#8FA8B8", cool * 0.5) : lerpColor("#9A8676", "#FFB65C", hot),
+      rim: cool > 0 ? lerpColor("#5B4846", "#4A5C70", cool * 0.5) : lerpColor("#5B4846", "#E0702A", hot),
+      faceOn: true, faceOpts: { ...faceOpts, look: faceOpts.look ?? 0 },
+    });
+    g.restore();
+  }
+
+  function trail(hx, hy, ang, len, w, alpha = 1, warm = 1) {
+    if (alpha <= 0.01 || len < 2) return;
+    const tx = hx + cos(ang) * len, ty = hy + sin(ang) * len;
+    const nx = -sin(ang), ny = cos(ang);
+    g.save();
+    g.globalAlpha *= alpha;
+    for (const [ww, col, a] of [[w * 2.6, lerpColor("#7FD8FF", "#FF8A3C", warm), 0.35], [w, "#FFF6C8", 1]]) {
+      const grd = g.createLinearGradient(hx, hy, tx, ty);
+      grd.addColorStop(0, withAlpha(col, a)); grd.addColorStop(1, withAlpha(col, 0));
+      g.fillStyle = grd;
+      g.beginPath();
+      g.moveTo(hx + nx * ww / 2, hy + ny * ww / 2);
+      g.lineTo(tx, ty);
+      g.lineTo(hx - nx * ww / 2, hy - ny * ww / 2);
+      g.arc(hx, hy, ww / 2, atan2(-ny, -nx), atan2(ny, nx), false);
+      g.closePath(); g.fill();
+    }
+    K.glow(hx, hy, w * 3.2, "#FFE7A0", 0.8);
+    K.disc(hx, hy, w * 0.55, "#FFFFFF");
+    g.restore();
+  }
+
+  function planetEdge(x, y, R) {
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, TAU); g.fillStyle = C.OCEAN; g.fill(); g.clip();
+    for (const [dx, dy, rx, ry] of [[-0.42, -0.93, 0.2, 0.09], [0.12, -0.97, 0.13, 0.06], [0.5, -0.88, 0.18, 0.1]]) {
+      K.ellipse(x + dx * R, y + dy * R, rx * R, ry * R, C.LAND);
+      K.ellipse(x + dx * R - rx * R * 0.25, y + dy * R - ry * R * 0.25, rx * R * 0.45, ry * R * 0.35, C.LAND_HI);
+    }
+    const grd = g.createRadialGradient(x, y - R * 0.6, R * 0.2, x, y, R);
+    grd.addColorStop(0, "rgba(255,255,255,0.10)"); grd.addColorStop(1, "rgba(10,6,40,0.35)");
+    g.fillStyle = grd; g.fillRect(x - R, y - R, R * 2, R * 2);
+    g.restore();
+    g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU);
+    g.lineWidth = max(3, 14 * K.u); g.strokeStyle = C.OCEAN_RIM; g.stroke(); g.restore();
+  }
+
+  // Ground line (shared by the sky/ground shots).
+  const groundY = () => (K.P ? K.H * 0.6 : K.H * 0.72);
+  function nightGround(t, dusty = false) {
+    K.spaceBackground(t);
+    const gy = groundY();
+    g.fillStyle = "#2F7A52";
+    g.beginPath(); g.moveTo(0, K.H); g.lineTo(0, gy);
+    for (let i = 0; i <= 30; i++) g.lineTo((i / 30) * K.W, gy - (10 + 26 * sin(i * 0.45 + 1)) * K.u);
+    g.lineTo(K.W, K.H); g.closePath(); g.fill();
+    g.fillStyle = "#3C9A66";
+    g.fillRect(0, gy + 30 * K.u, K.W, K.H);
+  }
+
+  // Grain of sand.
+  const sandGrain = (x, y, R) => K.body(x, y, R, { lump: 0.07, seed: 1.4, fill: "#F2C879", rim: "#B88A3E" });
+
+  // A diagonal streak coming down from the upper right. q: 0..1 progress.
+  function streakPath(k, q, len = 700, w = 20, alpha = 1, x0o = 0, y0o = 0) {
+    const x0 = K.cx + (K.P ? 440 : 760) * k + x0o, y0 = K.cy - (K.P ? 640 : 420) * k + y0o;
+    const x1 = K.cx - (K.P ? 330 : 560) * k + x0o, y1 = K.cy - (K.P ? 360 : 200) * k + y0o;
+    const hx = lerp(x0, x1, q), hy = lerp(y0, y1, q);
+    const ang = atan2(y0 - y1, x0 - x1);
+    trail(hx, hy, ang, min(hypot(hx - x0, hy - y0), len * k), w * k, alpha);
+    return [hx, hy];
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. Mystery: a streak in the sky, a rock on the ground. Are they the same thing?
+    { start: T.hook, end: T.space,
+      bg: (t) => nightGround(t),
+      draw: (t) => {
+        const k = kk();
+        const q = Easing.easeInOutCubic(clamp((t - at("streak") + 0.3) / 1.4));
+        const [hx, hy] = streakPath(k, q, 600, 18, 1 - smoothstep(0.9, 1, q) * 0.5);
+        const R = 105 * k * K.pop(t, at("rock") - 0.1, 0.45);
+        const rx = K.cx + (K.P ? 40 : 60) * k, ry = groundY() - 5 * k;
+        rocky(rx, ry, R, { rot: -0.1, faceOpts: { mouth: t < T.same ? "smile" : "wow", blink: blinkAt(t, 3.0, T.same + 0.9), look: -0.3, lookY: -0.5 } });
+        const m = smoothstep(T.same - 0.1, T.same + 0.2, t);
+        if (m > 0.01) {
+          K.label("?", K.cx - (K.P ? 330 : 560) * k, K.cy - (K.P ? 190 : 150) * k, t, T.same, T.space, { size: 150 * k, color: C.GOLD });
+          K.label("?", rx + 150 * k, ry - 190 * k, t, T.same + 0.2, T.space, { size: 130 * k, color: C.GOLD });
+        }
+        if (q > 0.99) K.sparkle(hx, hy, 26 * k * (1 - clamp((t - at("light") - 0.6) / 0.5)));
+      },
+      ui: (t) => {
+        K.headline("STREAK OR ROCK?", t, 0.3, T.same, C.GOLD);
+        K.headline("SAME THING?", t, T.same, T.space, C.CYAN);
+      } },
+
+    // 2. In space, a little rock is called a meteoroid.
+    { start: T.space, end: T.zoom,
+      draw: (t) => {
+        const k = kk();
+        const R = 150 * k * K.pop(t, T.space + 0.1, 0.5);
+        rocky(K.cx, K.cy + sin(t * 2) * 10 * k, R, {
+          rot: sin(t * 0.8) * 0.18,
+          faceOpts: { mouth: t < at("meteoroid") ? "smile" : "grin", blink: blinkAt(t, T.space + 1.6, at("called") + 0.5), look: sin(t) * 0.4 },
+        });
+        for (let i = 0; i < 6; i++) K.sparkle(K.cx + cos(i * 1.7) * 340 * k, K.cy + sin(i * 2.3) * 230 * k, (9 + 5 * sin(t * 3 + i)) * k, "#FFF6C8");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("IN SPACE", t, T.space + 0.1, at("meteoroid") - 0.1);
+        K.label("METEOROID", K.cx, K.cy + 290 * k, t, at("meteoroid") - 0.05, T.zoom, { size: K.P ? 88 : 80, color: "#E6D2C0" });
+      } },
+
+    // 3. Zooms into our air, squashes the air in front so hard the air glows.
+    { start: T.zoom, end: T.meteor,
+      bg: (t) => {
+        const grd = g.createLinearGradient(0, 0, 0, K.H);
+        grd.addColorStop(0, "#1A3A7A"); grd.addColorStop(1, "#2B5FA8");
+        g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+        K.stars(t, 0.4);
+      },
+      draw: (t) => {
+        const k = kk();
+        const R = 140 * k;
+        const sx = K.cx + 120 * k, sy = K.cy;
+        const front = sx - R * 1.05;
+        const sq = smoothstep(at("squashes") - 0.2, at("squashes") + 0.4, t);
+        const hot = smoothstep(at("glows") - 0.4, at("glows") + 0.3, t);
+        AIR.forEach(([a, b, c], i) => {
+          const s = (a + (t - T.zoom) * (0.45 + 0.25 * c)) % 1;
+          const e = 1 - (1 - s) ** (1 + 2 * sq);
+          const x = lerp(K.cx - (K.P ? 560 : 900) * k, front - 10 * k, e);
+          const y = sy + (b - 0.5) * 2 * lerp(R * 1.8, R * 0.95, e * sq);
+          K.disc(x, y, (7 + 4 * c) * k * (1 + e * sq * 0.4), withAlpha(lerpColor("#BFF3FF", "#FFB65C", hot * e * e), 0.9));
+        });
+        if (sq > 0.01) {
+          g.save(); g.globalAlpha *= sq; g.lineCap = "round";
+          for (const [lw, col] of [[56 * k, lerpColor("#7FD8FF", "#FF8A3C", hot)], [22 * k, lerpColor("#E8FCFF", "#FFF6C8", hot)]]) {
+            g.strokeStyle = col; g.lineWidth = lw;
+            g.beginPath(); g.arc(sx + R * 0.35, sy, R * 1.5, PI * 0.72, PI * 1.28); g.stroke();
+          }
+          g.restore();
+          if (hot > 0.01) K.glow(front - 20 * k, sy, R * 2.2, "#FF9A3C", 0.6 * hot);
+        }
+        if (hot > 0.01) trail(sx, sy, 0, (K.P ? 520 : 820) * k, 110 * k * hot, hot, 1);
+        const wob = K.bump(t, at("squashes"), 0.4);
+        rocky(sx, sy, R, {
+          hot: hot * 0.6, sx: 1 - 0.06 * wob, sy: 1 + 0.06 * wob,
+          faceOpts: { mouth: t < at("squashes") ? "smile" : t < at("glows") ? "wow" : "grin", look: -0.9, blink: blinkAt(t, T.zoom + 0.5, at("glows") + 0.4) },
+        });
+        K.arrow(K.cx + (K.P ? 380 : 620) * k, sy - R * 1.7, K.cx - (K.P ? 160 : 260) * k, sy - R * 1.7, 20 * k, C.LEMON, smoothstep(T.zoom, T.zoom + 0.3, t) * (1 - hot));
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("ZOOMS INTO AIR", t, T.zoom + 0.1, at("squashes") - 0.1, C.CYAN);
+        K.headline("SQUASHED AIR GLOWS", t, at("squashes") - 0.1, T.meteor, C.ORANGE, K.P ? 78 : 70);
+        K.label("AIR", K.cx - (K.P ? 330 : 560) * k, K.cy - 260 * k, t, at("air") + 0.1, at("squashes"), { size: K.P ? 60 : 54, color: "#BFF3FF" });
+      } },
+
+    // 4. That bright streak is a meteor.
+    { start: T.meteor, end: T.tiny,
+      bg: (t) => nightGround(t),
+      draw: (t) => {
+        const k = kk();
+        const q = Easing.easeInOutCubic(clamp((t - T.meteor + 0.1) / 1.6));
+        const [hx, hy] = streakPath(k, q, 800, 24, 1 - smoothstep(0.92, 1, q) * 0.4);
+        rocky(hx, hy, 42 * k * (1 - smoothstep(0.7, 1, q)), { hot: 0.9, rot: -0.3, faceOpts: { mouth: "grin", look: -0.8, lookY: 0.5 } });
+        K.burst(K.cx + (K.P ? 0 : 120) * k, K.cy - 280 * k, t, at("meteor"), 90 * k, C.LEMON);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("THE STREAK", t, T.meteor + 0.05, at("meteor") - 0.15, C.ORANGE);
+        K.label("METEOR", K.cx, K.cy + (K.P ? 110 : 90) * k, t, at("meteor") - 0.05, T.tiny, { size: K.P ? 120 : 104, color: C.GOLD });
+      } },
+
+    // 5. Most are as small as a grain of sand, so they fade away high above us.
+    { start: T.tiny, end: T.land,
+      bg: (t) => nightGround(t),
+      draw: (t) => {
+        const k = kk();
+        const cmp = Easing.easeOutBack(clamp((t - at("small") + 0.1) / 0.55));
+        const sandK = smoothstep(at("sand") - 0.25, at("sand") + 0.1, t);
+        const fade = smoothstep(at("fade") - 0.1, at("fade") + 1.2, t);
+        // meteoroid shrinks next to a sand grain (upper area)
+        const mx = K.cx - (K.P ? 170 : 220) * k, sx = K.cx + (K.P ? 170 : 220) * k, my = K.cy - 40 * k;
+        rocky(mx, my, lerp(150, 62, clamp(cmp)) * k * K.pop(t, T.tiny, 0.4) * (1 - fade * 0.0), {
+          rot: sin(t * 0.8) * 0.12,
+          faceOpts: { mouth: "grin", blink: blinkAt(t, T.tiny + 1.2), look: 0.7 },
+        });
+        if (sandK > 0.01) sandGrain(sx, my + 8 * k, 56 * k * Easing.easeOutBack(sandK));
+        // high above: a little streak fading away over the hills
+        if (fade > 0.001) {
+          const q = clamp((t - at("fade") + 0.1) / 1.6);
+          const x0 = K.cx + (K.P ? 380 : 700) * k, y0 = K.cy + (K.P ? 150 : 90) * k;
+          const x1 = K.cx - (K.P ? 330 : 520) * k, y1 = y0 + 150 * k;
+          const hx = lerp(x0, x1, q), hy = lerp(y0, y1, q);
+          trail(hx, hy, atan2(y0 - y1, x0 - x1), min(hypot(hx - x0, hy - y0), 380 * k), 11 * k * (1 - fade * 0.6), (1 - fade) * 0.95);
+          if (fade > 0.55 && fade < 1) for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * TAU;
+            K.sparkle(hx + cos(a) * 36 * k * fade, hy + sin(a) * 36 * k * fade, 10 * k * (1 - fade), "#FFE7A0");
+          }
+        }
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("MOST ARE TINY", t, T.tiny + 0.05, at("so"), C.CORAL);
+        K.headline("THEY FADE AWAY", t, at("so"), T.land, C.CYAN);
+        K.label("SAND", K.cx + (K.P ? 170 : 220) * k, K.cy + 150 * k, t, at("sand") - 0.05, at("fade"), { size: K.P ? 58 : 52, color: "#F2C879" });
+      } },
+
+    // 6. But if a piece survives and lands, it gets a new name: meteorite.
+    { start: T.land, end: T.cool,
+      bg: (t) => K.skyBackground(t, { ground: K.P ? 0.6 : 0.72 }),
+      draw: (t) => {
+        const k = kk();
+        const gy = groundY();
+        const restY = gy + 20 * k;
+        const q = Easing.easeInCubic(clamp((t - at("survives") + 0.3) / (at("lands") + 0.2 - at("survives") + 0.3)));
+        const y = lerp(K.cy - (K.P ? 330 : 250) * k, restY, q);
+        const x = lerp(K.cx - 40 * k, K.cx, q);
+        const landed = clamp((t - (at("lands") + 0.2)) / 0.5);
+        const sq = K.bump(t, at("lands") + 0.2, 0.35) * 0.1;
+        // gentle fading wisp while still falling
+        if (q < 1 && q > 0.02) trail(x, y, atan2(-1, 0.1), 220 * k * (1 - q), 8 * k, 0.5 * (1 - q), 0.2);
+        rocky(x, y, 105 * k * K.pop(t, T.land, 0.35), {
+          cool: smoothstep(at("lands"), at("lands") + 1.2, t), rot: (1 - q) * 1.2,
+          sx: 1 + sq, sy: 1 - sq,
+          faceOpts: { mouth: landed > 0 ? "grin" : "smile", blink: blinkAt(t, at("name") + 0.2), look: 0.2 },
+        });
+        // soft puff of dust on landing
+        if (landed > 0 && landed < 1) for (let i = 0; i < 5; i++) {
+          const a = PI + (i / 4) * PI;
+          K.disc(x + cos(a) * (90 + 120 * landed) * k, restY + 70 * k + sin(a) * 30 * k * landed, 22 * k * (1 - landed), withAlpha("#FFF6E0", 0.9 * (1 - landed)));
+        }
+        if (landed >= 1) K.sparkle(x + 160 * k, y - 120 * k, 20 * k * (0.7 + 0.3 * sin(t * 6)), "#FFF6C8");
+      },
+      ui: (t) => {
+        const k = kk();
+        K.headline("IT LANDS!", t, T.land + 0.05, at("meteorite") - 0.2, C.CORAL);
+        K.label("METEORITE", K.cx, K.cy + (K.P ? 130 : 110) * k, t, at("meteorite") - 0.05, T.cool, { size: K.P ? 100 : 90, color: C.GOLD });
+      } },
+
+    // 7. It's usually cool to the touch!
+    { start: T.cool, end: T.outro, cut: false,
+      bg: (t) => K.skyBackground(t, { ground: K.P ? 0.6 : 0.72 }),
+      draw: (t) => {
+        const k = kk();
+        const gy = groundY();
+        const x = K.cx, y = gy + 20 * k;
+        K.glow(x, y, 220 * k, "#BFEFFF", 0.35 * smoothstep(T.cool, T.cool + 0.6, t));
+        rocky(x, y, 105 * k, { cool: 1, faceOpts: { mouth: "grin", blink: blinkAt(t, T.cool + 1.0), look: sin(t) * 0.3 } });
+        const n = smoothstep(at("cool") - 0.1, at("cool") + 0.5, t);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * TAU + t * 0.5;
+          K.sparkle(x + cos(a) * 190 * k, y - 20 * k + sin(a) * 120 * k, 14 * k * n * (0.7 + 0.3 * sin(t * 4 + i)), "#BFEFFF");
+        }
+      },
+      ui: (t) => K.headline("COOL TO TOUCH", t, T.cool + 0.05, T.outro, "#9BE6FF") },
+
+    // 8. Streak in the sky: meteor. Rock on the ground: meteorite.
+    { start: T.outro, end: T.end,
+      bg: (t) => nightGround(t),
+      draw: (t) => {
+        const k = kk();
+        const gy = groundY();
+        const q = Easing.easeInOutCubic(clamp((t - T.outro + 0.1) / 1.6));
+        streakPath(k, q, 650, 20, 1 - smoothstep(0.92, 1, q) * 0.3);
+        rocky(K.cx, gy + 20 * k, 100 * k * K.pop(t, at("rock", 3) - 0.2, 0.4) * 1.15, { cool: 1, faceOpts: { mouth: "grin", blink: blinkAt(t, at("ground") + 0.5), look: 0 } });
+        K.burst(K.cx + (K.P ? 0 : 120) * k, K.cy - 280 * k, t, at("meteor", 2), 90 * k, C.LEMON);
+      },
+      ui: (t) => {
+        const k = kk();
+        K.label("SKY: METEOR", K.cx, K.cy - (K.P ? 20 : 0) * k, t, at("sky", 2) - 0.2, T.end, { size: K.P ? 92 : 82, color: C.ORANGE });
+        K.label("GROUND: METEORITE", K.cx, groundY() - 170 * k, t, at("ground", 2) - 0.3, T.end, { size: K.P ? 70 : 64, color: C.GOLD });
+      } },
+  ];
+  K.run(st, SCENES, { background: K.spaceBackground });
+</script></body></html>

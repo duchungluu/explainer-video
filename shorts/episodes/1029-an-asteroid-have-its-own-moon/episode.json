@@ -1,0 +1,14 @@
+{
+  "id": "1029-an-asteroid-have-its-own-moon",
+  "question": "Could an asteroid have its own moon?",
+  "gist": "Yes. Astronomers have found many small moons orbiting asteroids, and NASA's DART mission even visited and changed the orbit of Dimorphos, a small moon of the asteroid Didymos.",
+  "age": "10-14",
+  "category": "space",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 36.816
+}

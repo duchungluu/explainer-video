@@ -1,0 +1,7 @@
+{
+  "queries": ["why do rockets drop parts", "why do rockets drop their boosters", "what are rocket stages"],
+  "title": "Why Do Rockets Drop Parts After Launch? Rocket Stages 🚀",
+  "description": "Why do rockets drop parts after launch? Empty fuel tanks and spent engines are heavy dead weight, so letting them go makes the rocket lighter and it speeds up more easily with the fuel it has left.\nBonus: each piece a rocket drops is called a stage, and rockets built this way are called multistage rockets.\n\n🤔 A new \"why\" question answered every day. Subscribe to Daddy Why?\n\n#rockets #rocketstages #space #scienceforkids #shorts",
+  "tags": ["why do rockets drop parts", "why do rockets drop their boosters", "why do rockets drop empty fuel tanks", "what are rocket stages", "how do rockets work", "multistage rocket", "rocket boosters for kids", "science shorts", "daddywhy"],
+  "notes": "Gist checked: dropping spent stages removes dead mass so the same engine thrust gives more acceleration per remaining fuel. Narration says 'speed up faster' (acceleration), not a speed number. Stage 1/Stage 2 diagram is schematic. Falling tank shown simply drifting down with no landing/crash depiction. Readcheck needed the venv python on PATH (system python3 lacks numpy)."
+}
