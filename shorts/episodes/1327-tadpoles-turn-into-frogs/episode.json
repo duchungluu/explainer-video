@@ -1,0 +1,15 @@
+{
+  "id": "1327-tadpoles-turn-into-frogs",
+  "question": "How do tadpoles turn into frogs?",
+  "gist": "Tadpoles go through metamorphosis, growing legs, absorbing their tails, and developing lungs, so they change from water-breathing swimmers into air-breathing frogs.",
+  "age": "4-6",
+  "category": "animals",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 29.688
+}

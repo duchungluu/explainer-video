@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why are there so few tall trees in the Arctic tundra? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, clamp, lerp, smoothstep, Easing, withAlpha } = K;
+  const { sin, cos, PI, abs, max, min } = Math;
+
+  const B = {
+    tundra: at("Up"), why: at("Why"), under: at("Under"), thaw: at("Only"), summer: at("Summer", 2),
+    wind: at("And", 2), low: at("So", 2), snow: at("snow"), perm: at("Scientists"), meet: at("Meet"), side: at("grows"),
+  };
+  const st = K.createEpisode({ id: "1344-there-so-few-tall-trees-in-the", title: "Why are there so few tall trees in the Arctic tundra?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("tallest"), "pop"], [B.tundra, "whoosh"], [at("rare"), "pop"], [B.why, "pop"],
+      [B.under, "whoosh"], [at("frozen"), "stamp"], [B.thaw, "pop"], [at("roots"), "marker"], [at("deep"), "click"],
+      [B.summer, "whoosh"], [at("grow"), "pop"], [B.wind, "whoosh"], [at("batter"), "stamp"], [B.low, "whoosh"],
+      [at("warmer"), "pop"], [B.snow, "chime"], [B.perm, "riser"], [at("permafrost"), "chime"], [B.meet, "whoosh"],
+      [at("Arctic", 2), "pop"], [B.side, "pop"], [at("up", 3), "chime"]] });
+  const END = st.meta.duration;
+  const g = () => K.g;
+
+  const rng = K.createRng("tundra-1344");
+  const R = Array.from({ length: 200 }, () => [rng(), rng(), rng(), rng()]);
+
+  const U = () => K.u * K.S;
+  const GY = () => K.cy + (K.P ? 190 : 150) * K.u;
+
+  function line(pts, color, w) {
+    const c = g(); c.strokeStyle = color; c.lineWidth = w; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
+  }
+
+  // ── Backgrounds (drawn oversize so camera zoom never shows an edge) ──
+  function sky(top, bottom) {
+    const c = g(), grd = c.createLinearGradient(0, 0, 0, GY());
+    grd.addColorStop(0, top); grd.addColorStop(1, bottom);
+    c.fillStyle = grd; c.fillRect(-60, -60, K.W + 120, K.H + 120);
+  }
+  function hills(color, base, amp, ph) {
+    const c = g(), W = K.W; c.fillStyle = color; c.beginPath(); c.moveTo(-60, K.H + 60);
+    for (let i = -1; i <= 25; i++) c.lineTo((i / 24) * W, base + sin(i * 0.55 + ph) * amp);
+    c.lineTo(W + 60, K.H + 60); c.closePath(); c.fill();
+  }
+  function tundraBg(t, top = "#6FB7E8", bottom = "#D6F1FF") {
+    sky(top, bottom);
+    for (let i = 0; i < 3; i++) K.cloud(((i * 0.37 + t * 0.015) % 1.3 - 0.15) * K.W, K.H * (0.09 + 0.08 * i), 55 * K.u);
+    const gy = GY(), u = K.u;
+    hills("#B9D3E6", gy - 90 * u, 34 * u, 1);
+    hills("#A7C07A", gy - 14 * u, 16 * u, 3);
+    hills("#8FAE5E", gy + 50 * u, 12 * u, 0);
+    for (let i = 0; i < 90; i++) {
+      const [a, b, c, d] = R[i];
+      const x = a * K.W, y = gy + 40 * u + b * (K.H - gy);
+      if (d < 0.6) line([[x - 8 * u, y - 14 * u], [x, y], [x + 8 * u, y - 16 * u]], "#6F8F45", 5 * u);
+      else K.disc(x, y, (4 + 5 * c) * u, d < 0.8 ? "#C97BA8" : "#D8C37A");
+    }
+  }
+
+  // ── Tall tree with a friendly face. base (x,y), h = height in px ──
+  function tallTree(x, y, h, t, { mouth = "smile", lean = 0, alpha = 1, look = 0, faceOn = true } = {}) {
+    if (alpha <= 0.01 || h <= 2) return;
+    const c = g(); c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.rotate(lean);
+    K.roundRect(-h * 0.055, -h * 0.5, h * 0.11, h * 0.5 + 4, h * 0.03, "#9A6440", "#5E3A24", h * 0.012);
+    const blobs = [[0, -0.62, 0.23], [-0.15, -0.55, 0.15], [0.16, -0.56, 0.15], [-0.08, -0.78, 0.16], [0.09, -0.8, 0.14], [0, -0.88, 0.11]];
+    for (const [dx, dy, r] of blobs) K.disc(dx * h, dy * h, r * h + h * 0.012, "#2F7D46");
+    for (const [dx, dy, r] of blobs) K.disc(dx * h, dy * h, r * h, "#4FB864");
+    K.disc(-0.09 * h, -0.76 * h, 0.06 * h, "#7FD87F");
+    if (faceOn) K.face(0, -0.62 * h, h / 850, { mouth, look, blink: K.bump(t, 1.5, 0.18) });
+    c.restore();
+  }
+
+  // ── Hero: little Arctic willow. (x,y) = ground point, s = scale (1 ≈ 260 px wide), spread = branches creeping ──
+  function leaf(x, y, r, rot) {
+    K.ellipse(x, y, r + 4 * K.u, r * 0.6 + 4 * K.u, "#2F6E3C", rot);
+    K.ellipse(x, y, r, r * 0.6, "#6FCB5B", rot);
+  }
+  function willow(x, y, s, t, { mouth = "smile", spread = 0, sway = 0, look = 0, lookY = 0, blink = 0 } = {}) {
+    if (s <= 0.01) return;
+    const c = g(); c.save(); c.translate(x, y); c.scale(s, s);
+    for (const side of [-1, 1]) {
+      const L = 110 + 230 * spread;
+      const pts = [];
+      for (let i = 0; i <= 14; i++) { const k = i / 14; pts.push([side * k * L, -14 - sin(k * PI * 2.2) * 14 * (1 - k * 0.3)]); }
+      line(pts, "#5E3A24", 22); line(pts, "#A5714A", 13);
+      for (let i = 4; i <= 14; i += 2) {
+        const [px, py] = pts[i];
+        leaf(px - 8 * side, py - 24 + sway * sin(t * 6 + i), 24, -0.8 * side);
+        leaf(px + 6 * side, py + 2, 19, 0.5 * side);
+      }
+      if (spread > 0.6) { const [px, py] = pts[10]; K.ellipse(px, py - 56, 12, 26, "#F1D9E6", 0.3 * side); K.ellipse(px, py - 56, 6, 17, "#D98BB0", 0.3 * side); }
+    }
+    for (const [dx, dy, r] of [[-70, -135, -0.7], [0, -160, -1.57], [70, -135, 0.7]]) leaf(dx + sway * sin(t * 7), dy, 42, r);
+    K.body(0, -78, 82, { fill: "#8ED96C", rim: "#2F6E3C" });
+    K.face(0, -72, 0.56, { mouth, look, lookY, blink });
+    c.restore();
+  }
+
+  // ── Underground cross-section: thawed soil on top, frozen ground below ──
+  const thawH = () => (K.P ? 120 : 100) * K.u;
+  function ground(t, { frost = 1, thawGlow = 0, warm = true } = {}) {
+    const c = g(), gy = GY(), u = K.u, W = K.W, H = K.H, th = thawH();
+    c.fillStyle = "#8A5A3C"; c.fillRect(-60, gy, W + 120, th);
+    const grd = c.createLinearGradient(0, gy + th, 0, H);
+    grd.addColorStop(0, "#A9D4EE"); grd.addColorStop(1, "#3F6FA3");
+    c.fillStyle = grd; c.fillRect(-60, gy + th, W + 120, H - gy);
+    line([[-60, gy + th], [W + 60, gy + th]], "#EAF8FF", 8 * u);
+    for (let i = 0; i < 60; i++) {
+      const [a, b, cc] = R[i + 100];
+      K.disc(a * W, gy + 14 * u + b * (th - 28 * u), (3 + 5 * cc) * u, "#6E4530");
+    }
+    for (let i = 0; i < 34; i++) {
+      const [a, b, cc, d] = R[i + 160];
+      const x = a * W, y = gy + th + 30 * u + b * (H - gy - th - 40 * u);
+      const r = (9 + 13 * cc) * u * frost * (0.75 + 0.25 * sin(t * 2 + d * 20));
+      K.sparkle(x, y, r, "#F2FCFF");
+    }
+    K.roundRect(-60, gy - 18 * u, W + 120, 30 * u, 14 * u, "#8FAE5E");
+    if (thawGlow > 0) {
+      c.save(); c.globalAlpha *= thawGlow;
+      c.setLineDash([22 * u, 16 * u]); c.lineDashOffset = -t * 60 * u;
+      c.strokeStyle = C.GOLD; c.lineWidth = 9 * u; c.strokeRect(16 * u, gy + 8 * u, W - 32 * u, th - 16 * u);
+      c.restore();
+    }
+  }
+  function root(pts, k) {
+    if (k <= 0) return;
+    const n = (pts.length - 1) * k, i = Math.floor(n), f = n - i;
+    const cut = pts.slice(0, i + 1);
+    if (i < pts.length - 1) cut.push([lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f)]);
+    line(cut, "#5E3A24", 18 * U()); line(cut, "#F4DDB5", 10 * U());
+  }
+
+  function calendar(x, y, w, t) {
+    const u = K.u, cell = w / 4, h = cell * 1.8 + 70 * u, row = cell * 0.6;
+    K.roundRect(x - w / 2 - 20 * u, y - 60 * u, w + 40 * u, h, 30 * u, "#FFFFFF", C.INK, 8 * u);
+    K.roundRect(x - w / 2 - 20 * u, y - 60 * u, w + 40 * u, 46 * u, 22 * u, C.CORAL, C.INK, 8 * u);
+    for (let i = 0; i < 12; i++) {
+      const px = x - w / 2 + (i % 4) * cell, py = y + Math.floor(i / 4) * row;
+      const warm = i === 5 || i === 6;
+      const k = warm ? K.pop(t, at("short") + (i - 5) * 0.2, 0.4) : 0;
+      K.roundRect(px + 7 * u, py + 7 * u, cell - 14 * u, row - 12 * u, 16 * u, k > 0 ? C.GOLD : "#B9D8F2");
+      if (k > 0) K.sun(px + cell / 2, py + row / 2, row * 0.28 * k, t, 1, null);
+      else K.sparkle(px + cell / 2, py + row / 2, row * 0.3, "#FFFFFF");
+    }
+  }
+
+  function wind(t, k) {
+    if (k <= 0) return;
+    const c = g(), u = K.u;
+    c.save(); c.globalAlpha *= k;
+    for (let i = 0; i < 9; i++) {
+      const [a, b, d] = R[i + 40];
+      const x = ((a + t * (0.55 + 0.3 * d)) % 1.4 - 0.2) * K.W;
+      const y = GY() - (K.P ? 640 : 460) * u * (0.28 + 0.72 * b);
+      const pts = [];
+      for (let j = 0; j <= 12; j++) pts.push([x + j * 18 * u, y + sin(j * 0.6 + t * 5 + i) * 10 * u]);
+      line(pts, "#FFFFFF", 9 * u);
+    }
+    for (let i = 0; i < 45; i++) {
+      const [a, b, d] = R[i + 50];
+      K.disc(((a + t * (0.7 + 0.4 * d)) % 1) * K.W, b * (GY() - 190 * u * K.S), (3 + 4 * d) * u, "#FFFFFF");
+    }
+    c.restore();
+  }
+
+  const SCENES = [
+    // 1 · hook: a big tall tree in a sunny yard
+    { start: 0, end: B.tundra,
+      draw: (t) => {
+        sky("#5FD3F5", "#D9FAFF");
+        const gy = GY(), u = K.u, s = U();
+        K.cloud(K.W * 0.16 + t * 14 * u, K.H * 0.24, 55 * u);
+        hills("#5CD67A", gy, 8 * u, 0);
+        const h = (K.P ? 720 : 580) * s;
+        tallTree(K.cx + 90 * s, gy + 14 * u, h * K.pop(t, 0.02, 0.6), t, { mouth: t > at("tallest") ? "grin" : "smile", look: -0.6 });
+        willow(K.cx - 270 * s, gy + 60 * u, 0.75 * s * K.pop(t, 0.3), t, { mouth: "wow", look: 0.7, lookY: -1 });
+        const a = K.pop(t, at("tallest"));
+        if (a > 0.05) K.arrow(K.cx + 380 * s, gy, K.cx + 380 * s, gy - h * 0.93 * min(a, 1), 18 * s, C.GOLD);
+      },
+      ui: (t) => K.headline("SO TALL!", t, at("tallest"), B.tundra) },
+    // 2 · tundra: tall trees fade away, the little willow remains
+    { start: B.tundra, end: B.under,
+      draw: (t) => {
+        tundraBg(t);
+        const gy = GY(), s = U(), u = K.u;
+        const gone = smoothstep(at("trees") + 0.2, at("rare") + 0.2, t);
+        for (const [dx, h] of [[-300, 470], [30, 600], [320, 500]]) {
+          tallTree(K.cx + dx * s, gy - 8 * u, h * s * (1 - 0.3 * gone), t, { alpha: 1 - gone, mouth: "flat" });
+          const q = gone * (1 - smoothstep(B.under - 0.2, B.under, t));
+          if (q > 0.01) {
+            const c = g(); c.save(); c.globalAlpha *= q * 0.8; c.setLineDash([16 * u, 14 * u]); c.strokeStyle = "#FFFFFF"; c.lineWidth = 7 * u;
+            c.beginPath(); c.ellipse(K.cx + dx * s, gy - h * 0.62 * s, 115 * s, 150 * s, 0, 0, TAU); c.stroke();
+            line([[K.cx + dx * s, gy - h * 0.62 * s + 150 * s], [K.cx + dx * s, gy - 20 * u]], "#FFFFFF", 7 * u); c.restore();
+          }
+        }
+        willow(K.cx, gy + 90 * u, 1.15 * s * K.pop(t, B.tundra + 0.1), t, { mouth: t > B.why ? "wow" : "smile", lookY: t > at("trees") ? -0.8 : 0, blink: K.bump(t, at("Arctic") + 0.3, 0.18) });
+      },
+      ui: (t) => { K.headline("ARCTIC TUNDRA", t, B.tundra + 0.2, B.why, C.GOLD); K.headline("WHY?", t, B.why, B.under, C.CYAN, K.P ? 130 : 100); } },
+    // 3 · frozen ground under the grass
+    { start: B.under, end: B.thaw,
+      draw: (t) => {
+        tundraBg(t); const gy = GY(), s = U(), u = K.u;
+        const open = Easing.easeOutCubic(clamp((t - B.under) / 0.7));
+        const c = g(); c.save(); c.translate(0, (1 - open) * 420 * u); ground(t, { frost: smoothstep(at("ground"), at("frozen") + 0.3, t) }); c.restore();
+        willow(K.cx, gy - 12 * u, 1.2 * s, t, { mouth: t > at("frozen") ? "worry" : "smile", lookY: 0.9 });
+        K.arrow(K.cx - 320 * s, gy - 130 * s, K.cx - 320 * s, gy + thawH() + 30 * u, 18 * s, C.CORAL, K.fadeWindow(t, at("ground"), B.thaw));
+      },
+      ui: (t) => {
+        K.headline("FROZEN GROUND", t, at("frozen"), B.thaw, C.CYAN);
+        K.label("Even in summer!", K.cx, GY() + thawH() + (K.P ? 100 : 60) * K.u, t, at("even"), B.thaw, { size: 60 });
+      } },
+    // 4 · only the top thaws; roots spread sideways
+    { start: B.thaw, end: B.summer, cut: false,
+      draw: (t) => {
+        tundraBg(t); const gy = GY(), s = U(), u = K.u, th = thawH();
+        ground(t, { thawGlow: smoothstep(B.thaw, B.thaw + 0.4, t) });
+        const k1 = smoothstep(at("roots"), at("roots") + 0.7, t);
+        const stop = gy + th - 10 * u;
+        root([[K.cx, gy], [K.cx - 4 * s, gy + th * 0.55], [K.cx + 4 * s, stop]], k1);
+        for (const side of [-1, 1]) {
+          root([[K.cx + side * 30 * s, gy], [K.cx + side * 110 * s, gy + th * 0.55], [K.cx + side * 230 * s, gy + th * 0.5], [K.cx + side * 390 * s, gy + th * 0.72]], smoothstep(at("roots"), at("deep") + 0.2, t));
+        }
+        const bonk = K.bump(t, at("go"), 0.4);
+        K.burst(K.cx, stop, t, at("go"), 40 * s, C.WHITE);
+        willow(K.cx, gy - 12 * u - 10 * u * bonk, 1.2 * s, t, { mouth: t > at("go") ? "worry" : "smile", lookY: 0.9, blink: K.bump(t, B.thaw + 0.6, 0.18) });
+      },
+      ui: (t) => {
+        K.headline("SHALLOW ROOTS", t, at("roots"), B.summer);
+        K.label("Thawed soil", K.cx - 290 * U(), GY() + thawH() * 0.5, t, at("thaws") - 0.3, at("roots") + 0.5, { size: 52, color: C.GOLD });
+        K.label("Still frozen", K.cx, GY() + thawH() + (K.P ? 100 : 60) * K.u, t, at("can't"), B.summer, { size: 60, color: C.CYAN });
+      } },
+    // 5 · short, cool summer
+    { start: B.summer, end: B.wind,
+      draw: (t) => {
+        tundraBg(t); const gy = GY(), s = U(), u = K.u;
+        calendar(K.cx, K.P ? gy - 545 * u : gy - 405 * u, (K.P ? 600 : 440) * u, t);
+        const grow = 1 + 0.08 * smoothstep(at("little"), at("grow") + 0.4, t);
+        willow(K.cx, gy + 80 * u, 1.05 * s * grow, t, { mouth: t > at("little") ? "worry" : "smile", lookY: -0.8, blink: K.bump(t, at("cool"), 0.18) });
+        K.burst(K.cx, gy - 30 * u, t, at("grow"), 110 * s);
+      },
+      ui: (t) => {
+        K.headline("SHORT SUMMER", t, B.summer + 0.2, B.wind);
+        K.label("Just a little time to grow", K.cx, GY() + (K.P ? 190 : 175) * K.u, t, at("little"), B.wind, { size: 56 });
+      } },
+    // 6 · icy wind batters a tall young tree; the low willow is fine
+    { start: B.wind, end: B.low,
+      draw: (t) => {
+        tundraBg(t, "#6C86B8", "#C9D8EE"); const gy = GY(), s = U(), u = K.u;
+        const hit = smoothstep(at("winds"), at("batter") + 0.2, t);
+        tallTree(K.cx + 190 * s, gy + 20 * u, 540 * s, t, { mouth: "worry", lean: hit * (0.2 + 0.05 * sin(t * 17)), look: -0.8 });
+        for (let i = 0; i < 12; i++) {
+          const q = clamp((t - at("batter") - i * 0.08) / 1.1);
+          if (q > 0 && q < 1) K.ellipse(K.cx + 220 * s + q * 500 * s, gy - 360 * s + sin(i * 2.3) * 110 * s + q * 160 * s, 20 * s, 11 * s, "#4FB864", q * 9 + i);
+        }
+        wind(t, smoothstep(B.wind, B.wind + 0.3, t));
+        willow(K.cx - 240 * s, gy + 100 * u, 0.85 * s, t, { mouth: "smile", sway: 3, look: 0.8, lookY: -0.6 });
+      },
+      ui: (t) => K.headline("ICY WIND", t, at("icy"), B.low, C.CYAN) },
+    // 7 · stay low: warmer near the ground, snow blanket
+    { start: B.low, end: B.perm,
+      draw: (t) => {
+        tundraBg(t, "#6C86B8", "#C9D8EE"); const gy = GY(), s = U(), u = K.u;
+        wind(t, 1);
+        const warm = smoothstep(at("where"), at("warmer") + 0.2, t);
+        K.glow(K.cx, gy + 10 * u, 420 * s, C.ORANGE, 0.7 * warm);
+        willow(K.cx, gy + 60 * u, 1.3 * s, t, { mouth: t > at("tucks") ? "grin" : "smile", blink: smoothstep(at("tucks") + 0.2, at("tucks") + 0.5, t) * 0.0 + K.bump(t, at("them"), 0.3) });
+        const k = Easing.easeOutCubic(clamp((t - B.snow) / 0.9));
+        if (k > 0) {
+          const c = g(), top = gy + 75 * u - 45 * s * k, W = K.W;
+          c.fillStyle = "#F4FBFF"; c.strokeStyle = "#B5D6EE"; c.lineWidth = 8 * u;
+          c.beginPath(); c.moveTo(-60, K.H + 60); c.lineTo(-60, gy + 80 * u);
+          c.bezierCurveTo(K.cx - 420 * s, gy + 80 * u, K.cx - 320 * s, top, K.cx - 150 * s, top);
+          c.bezierCurveTo(K.cx - 70 * s, top + 30 * u, K.cx + 70 * s, top + 30 * u, K.cx + 150 * s, top);
+          c.bezierCurveTo(K.cx + 320 * s, top, K.cx + 420 * s, gy + 80 * u, W + 60, gy + 80 * u);
+          c.lineTo(W + 60, K.H + 60); c.closePath(); c.fill(); c.stroke();
+          for (let i = 0; i < 40; i++) {
+            const [a, b, d] = R[i + 120];
+            K.disc(a * W + sin(t * 2 + i) * 14 * u, ((b + t * 0.18 * (0.6 + d)) % 1) * gy, (5 + 5 * d) * u, withAlpha("#FFFFFF", k));
+          }
+        }
+      },
+      ui: (t) => {
+        K.headline("STAY LOW!", t, at("stay"), B.perm);
+        K.label("Warmer down here", K.cx, GY() - (K.P ? 330 : 280) * K.u, t, at("warmer"), B.snow, { size: 58, color: C.GOLD });
+        K.label("Snow blanket", K.cx, GY() - (K.P ? 330 : 280) * K.u, t, B.snow + 0.1, B.perm, { size: 62 });
+      } },
+    // 8 · permafrost
+    { start: B.perm, end: B.meet,
+      draw: (t) => {
+        tundraBg(t); const gy = GY(), s = U(), u = K.u;
+        ground(t, { frost: 1 + 0.5 * K.bump(t, at("permafrost"), 0.7) });
+        for (const side of [-1, 0, 1]) root([[K.cx + side * 30 * s, gy], [K.cx + side * 120 * s, gy + thawH() * 0.55], [K.cx + side * 260 * s, gy + thawH() * 0.65]], side ? 1 : 0);
+        willow(K.cx, gy - 12 * u, 1.2 * s, t, { mouth: t > at("permafrost") ? "grin" : "smile", lookY: 0.9 });
+        K.burst(K.cx, gy + thawH() + 140 * u, t, at("permafrost"), 220 * s, C.WHITE);
+      },
+      ui: (t) => K.label("PERMAFROST", K.cx, GY() + thawH() + (K.P ? 110 : 62) * K.u, t, at("permafrost") - 0.1, B.meet, { size: K.P ? 110 : 78, color: C.GOLD }) },
+    // 9 · meet the Arctic willow, creeping sideways
+    { start: B.meet, end: END,
+      draw: (t) => {
+        tundraBg(t); const gy = GY(), s = U(), u = K.u;
+        const spread = Easing.easeInOutCubic(clamp((t - B.side) / 1.2));
+        K.glow(K.cx, gy - 40 * u, 480 * s, C.LEMON, 0.35);
+        willow(K.cx, gy + 40 * u, 1.35 * s, t, { mouth: t > B.side ? "grin" : "smile", spread, blink: K.bump(t, B.meet + 0.9, 0.18) });
+        const a = smoothstep(B.side, B.side + 0.3, t);
+        for (const side of [-1, 1]) K.arrow(K.cx + side * 110 * s, gy + 140 * u, K.cx + side * (170 + 270 * spread) * s, gy + 140 * u, 22 * s, C.GOLD, a);
+        K.burst(K.cx, gy - 80 * u, t, at("up", 3), 190 * s);
+      },
+      ui: (t) => {
+        K.headline("ARCTIC WILLOW", t, at("Arctic", 2), END + 1);
+        K.label("Grows sideways!", K.cx, GY() - (K.P ? 390 : 330) * K.u, t, B.side, END + 1, { size: 68 });
+      } },
+  ];
+  K.run(st, SCENES, { background: () => {} });
+</script></body></html>

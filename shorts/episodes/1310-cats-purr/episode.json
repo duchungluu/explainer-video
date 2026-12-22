@@ -1,0 +1,15 @@
+{
+  "id": "1310-cats-purr",
+  "question": "Why do cats purr?",
+  "gist": "Cats purr by rapidly twitching muscles in their voice box as they breathe; they do it when content, but also when stressed or hurt, and scientists aren't sure why exactly.",
+  "age": "6-8",
+  "category": "animals",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.264
+}

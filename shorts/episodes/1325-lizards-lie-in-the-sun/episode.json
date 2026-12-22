@@ -1,0 +1,15 @@
+{
+  "id": "1325-lizards-lie-in-the-sun",
+  "question": "Why do lizards lie in the sun?",
+  "gist": "Lizards are cold-blooded, so they can't make much body heat; they bask in the sun to warm up and get energy to move, hunt and digest food.",
+  "age": "4-6",
+  "category": "animals",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.264
+}

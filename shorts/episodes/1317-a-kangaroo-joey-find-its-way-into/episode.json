@@ -1,0 +1,15 @@
+{
+  "id": "1317-a-kangaroo-joey-find-its-way-into",
+  "question": "How does a kangaroo joey find its way into the pouch?",
+  "gist": "A tiny, blind newborn joey crawls by itself up through its mother's belly fur into the pouch, guided by instinct, smell and touch.",
+  "age": "6-8",
+  "category": "animals",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 33.456
+}

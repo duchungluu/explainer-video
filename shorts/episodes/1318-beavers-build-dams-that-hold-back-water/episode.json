@@ -1,0 +1,15 @@
+{
+  "id": "1318-beavers-build-dams-that-hold-back-water",
+  "question": "How do beavers build dams that hold back water?",
+  "gist": "Beavers cut trees with strong teeth and pile logs, sticks and mud across a stream; the water slows and pools behind the dam, and the packed material is hard for water to push through.",
+  "age": "6-8",
+  "category": "animals",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 36.384
+}

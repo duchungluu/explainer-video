@@ -1,0 +1,15 @@
+{
+  "id": "1344-there-so-few-tall-trees-in-the",
+  "question": "Why are there so few tall trees in the Arctic tundra?",
+  "gist": "In the tundra the ground below the surface stays frozen, roots can't go deep, and the summer is short and windy, so only low plants survive.",
+  "age": "8-10",
+  "category": "animals",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.104
+}

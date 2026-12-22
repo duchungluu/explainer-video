@@ -1,0 +1,15 @@
+{
+  "id": "1313-squirrels-find-the-nuts-they-buried",
+  "question": "How do squirrels find the nuts they buried?",
+  "gist": "Squirrels remember where they hid many nuts using landmarks and smell, but they don't find all of them, and forgotten nuts can grow into new trees.",
+  "age": "8-10",
+  "category": "animals",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.048
+}

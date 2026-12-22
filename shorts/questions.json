@@ -13485,10 +13485,16 @@
    "gist": "Cats purr by rapidly twitching muscles in their voice box as they breathe; they do it when content, but also when stressed or hurt, and scientists aren't sure why exactly.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1141
+   "seq": 1141,
+   "folder": "shorts/episodes/1310-cats-purr",
+   "updated": "2026-12-22T22:18:33.335Z",
+   "video": "shorts/episodes/1310-cats-purr/out/1310-cats-purr-9x16.mp4",
+   "videoId": "fqPhOx0E7pA",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1311,
@@ -13497,10 +13503,16 @@
    "gist": "Dogs have hundreds of millions of smell receptors (we have far fewer), a big brain area for smell, and a special nose design that holds scents, so they detect odours far too faint for us.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1144
+   "seq": 1144,
+   "folder": "shorts/episodes/1311-dogs-smell-things-we-cant",
+   "updated": "2026-12-22T22:26:17.436Z",
+   "video": "shorts/episodes/1311-dogs-smell-things-we-cant/out/1311-dogs-smell-things-we-cant-9x16.mp4",
+   "videoId": "6Ut2FGb2aJM",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1312,
@@ -13509,10 +13521,16 @@
    "gist": "Rabbits thump a back foot to warn other rabbits of danger; the thump travels through the ground and tells everyone to be alert or run.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1147
+   "seq": 1147,
+   "folder": "shorts/episodes/1312-rabbits-thump-their-feet",
+   "updated": "2026-12-22T22:34:09.302Z",
+   "video": "shorts/episodes/1312-rabbits-thump-their-feet/out/1312-rabbits-thump-their-feet-9x16.mp4",
+   "videoId": "lJWlWwKJ1Wo",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1313,
@@ -13521,10 +13539,16 @@
    "gist": "Squirrels remember where they hid many nuts using landmarks and smell, but they don't find all of them, and forgotten nuts can grow into new trees.",
    "age": "8-10",
    "category": "animals",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1149
+   "seq": 1149,
+   "folder": "shorts/episodes/1313-squirrels-find-the-nuts-they-buried",
+   "updated": "2026-12-22T22:41:22.500Z",
+   "video": "shorts/episodes/1313-squirrels-find-the-nuts-they-buried/out/1313-squirrels-find-the-nuts-they-buried-9x16.mp4",
+   "videoId": "vj3MGV6S-wA",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1314,
@@ -13533,10 +13557,12 @@
    "gist": "In winter food is scarce, so some animals sleep deeply with a slowed heartbeat and low body temperature, using stored fat to save energy until spring.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1150
+   "seq": 1150,
+   "folder": "shorts/episodes/1314-some-animals-hibernate",
+   "updated": "2026-12-22T22:22:46.422Z"
   },
   {
    "n": 1315,
@@ -13545,10 +13571,12 @@
    "gist": "Giraffe tongues are dark purple-black; scientists think the dark colour may protect them from sunburn while they reach out to eat in strong sun, but this isn't fully proven.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1153
+   "seq": 1153,
+   "folder": "shorts/episodes/1315-giraffes-tongues-so-dark",
+   "updated": "2026-12-22T22:23:05.586Z"
   },
   {
    "n": 1316,
@@ -13557,10 +13585,16 @@
    "gist": "A polar bear's skin is black, which absorbs sunlight and helps it stay warm, while its clear, hollow-looking fur looks white because it scatters light.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1155
+   "seq": 1155,
+   "folder": "shorts/episodes/1316-a-polar-bears-skin-dark-under-its",
+   "updated": "2026-12-22T22:50:37.340Z",
+   "video": "shorts/episodes/1316-a-polar-bears-skin-dark-under-its/out/1316-a-polar-bears-skin-dark-under-its-9x16.mp4",
+   "videoId": "ESst3RFlJJI",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1317,
@@ -13569,10 +13603,12 @@
    "gist": "A tiny, blind newborn joey crawls by itself up through its mother's belly fur into the pouch, guided by instinct, smell and touch.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1156
+   "seq": 1156,
+   "folder": "shorts/episodes/1317-a-kangaroo-joey-find-its-way-into",
+   "updated": "2026-12-22T22:24:21.770Z"
   },
   {
    "n": 1318,
@@ -13581,10 +13617,12 @@
    "gist": "Beavers cut trees with strong teeth and pile logs, sticks and mud across a stream; the water slows and pools behind the dam, and the packed material is hard for water to push through.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1158
+   "seq": 1158,
+   "folder": "shorts/episodes/1318-beavers-build-dams-that-hold-back-water",
+   "updated": "2026-12-22T22:29:03.926Z"
   },
   {
    "n": 1319,
@@ -13593,10 +13631,12 @@
    "gist": "Bamboo gives little energy per bite and pandas digest it poorly, so they must eat 10 kilograms or more a day and spend most of their time eating.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1159
+   "seq": 1159,
+   "folder": "shorts/episodes/1319-pandas-eat-so-much-bamboo",
+   "updated": "2026-12-22T22:35:19.941Z"
   },
   {
    "n": 1320,
@@ -13605,10 +13645,12 @@
    "gist": "Mammals are defined by fur and feeding babies milk, not by how they give birth; the platypus has fur and makes milk, though it lays eggs, so it is a mammal.",
    "age": "8-10",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1160
+   "seq": 1160,
+   "folder": "shorts/episodes/1320-a-platypus-be-a-mammal-if-it",
+   "updated": "2026-12-22T22:38:56.332Z"
   },
   {
    "n": 1321,
@@ -13653,10 +13695,12 @@
    "gist": "A snake's skin doesn't grow as the snake does, so it grows a new layer underneath and sheds the old one; young snakes shed more often, and shedding also removes parasites.",
    "age": "6-8",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1173
+   "seq": 1173,
+   "folder": "shorts/episodes/1324-snakes-shed-their-skin",
+   "updated": "2026-12-22T22:35:43.729Z"
   },
   {
    "n": 1325,
@@ -13665,10 +13709,12 @@
    "gist": "Lizards are cold-blooded, so they can't make much body heat; they bask in the sun to warm up and get energy to move, hunt and digest food.",
    "age": "4-6",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1175
+   "seq": 1175,
+   "folder": "shorts/episodes/1325-lizards-lie-in-the-sun",
+   "updated": "2026-12-22T22:40:58.504Z"
   },
   {
    "n": 1326,
@@ -13677,10 +13723,12 @@
    "gist": "No, a turtle's shell is part of its skeleton, fused to its backbone and ribs, so it cannot crawl out of it.",
    "age": "4-6",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1177
+   "seq": 1177,
+   "folder": "shorts/episodes/1326-a-turtle-crawl-out-of-its-shell",
+   "updated": "2026-12-22T22:44:08.177Z"
   },
   {
    "n": 1327,
@@ -13689,10 +13737,12 @@
    "gist": "Tadpoles go through metamorphosis, growing legs, absorbing their tails, and developing lungs, so they change from water-breathing swimmers into air-breathing frogs.",
    "age": "4-6",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1178
+   "seq": 1178,
+   "folder": "shorts/episodes/1327-tadpoles-turn-into-frogs",
+   "updated": "2026-12-22T22:51:58.539Z"
   },
   {
    "n": 1328,
@@ -13701,10 +13751,12 @@
    "gist": "Some wood frogs make a natural antifreeze from sugar in their blood, so ice forms only between cells while the heart stops until they thaw in spring; most frogs cannot survive freezing.",
    "age": "10-14",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1180
+   "seq": 1180,
+   "folder": "shorts/episodes/1328-some-frogs-survive-being-partly-frozen",
+   "updated": "2026-12-22T22:51:23.819Z"
   },
   {
    "n": 1329,
@@ -13845,10 +13897,12 @@
    "gist": "A good animal home has food, water, shelter and a safe place to raise young, with the right temperature for that animal.",
    "age": "4-6",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1201
+   "seq": 1201,
+   "folder": "shorts/episodes/1340-a-place-a-good-home-for-an",
+   "updated": "2026-12-22T22:51:47.331Z"
   },
   {
    "n": 1341,
@@ -13869,10 +13923,12 @@
    "gist": "Desert animals get water from food, drink dew, stay in burrows by day and come out at night, and some, like kangaroo rats, make very little pee to save water.",
    "age": "8-10",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1203
+   "seq": 1203,
+   "folder": "shorts/episodes/1342-desert-animals-find-enough-water",
+   "updated": "2026-12-22T22:53:30.988Z"
   },
   {
    "n": 1343,
@@ -13881,10 +13937,12 @@
    "gist": "Rainforests are warm and wet all year, giving lots of food, space and places to live at every level, so many species can fit in; scientists think stable climate over long times also helped.",
    "age": "10-14",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1204
+   "seq": 1204,
+   "folder": "shorts/episodes/1343-there-so-many-different-species-in-rainforests",
+   "updated": "2026-12-22T22:54:37.180Z"
   },
   {
    "n": 1344,
@@ -13893,10 +13951,12 @@
    "gist": "In the tundra the ground below the surface stays frozen, roots can't go deep, and the summer is short and windy, so only low plants survive.",
    "age": "8-10",
    "category": "animals",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1205
+   "seq": 1205,
+   "folder": "shorts/episodes/1344-there-so-few-tall-trees-in-the",
+   "updated": "2026-12-22T22:56:55.047Z"
   },
   {
    "n": 1345,

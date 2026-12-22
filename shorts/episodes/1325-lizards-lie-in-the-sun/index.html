@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do lizards lie in the sun? · DaddyWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { clamp, smoothstep, lerp, lerpColor, withAlpha, TAU, C } = K;
+  const { sin, cos, PI, abs } = Math;
+
+  const T = {
+    superpower: at("superpower"), charge: at("charge"),
+    body: at("your"), little: at("lizard's"), only: at("little"),
+    night: at("so"), slow: at("slow"),
+    crawl: at("it"), soaks: at("soaks"),
+    warm1: at("warmer"), warm2: at("warmer", 2), ready: at("ready"),
+    zoom: at("now"), zoomW: at("zoom"), snap: at("snap"), tummy: at("tummy") - 0.3, digest: at("digest"),
+    hot: at("too"), scoot: at("scoots"), shade: at("shade"),
+    sci: at("scientists"), ecto: at("ectotherms"), heat: at("they", 2), outside: at("outside"),
+  };
+
+  const st = K.createEpisode({ id: "1325-lizards-lie-in-the-sun", title: "Why do lizards lie in the sun?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [[0.05, "whoosh"], [T.superpower, "pop"], [T.charge, "riser"], [T.body, "whoosh"], [T.little, "pop"],
+      [T.night, "whoosh"], [T.crawl, "whoosh"], [T.soaks, "pop"], [T.warm1, "riser"], [T.ready, "chime"],
+      [T.zoomW, "whoosh"], [T.snap, "pop"], [T.digest, "pop"], [T.hot, "whoosh"], [T.shade, "pop"], [T.sci, "whoosh"], [T.ecto, "chime"]] });
+  T.end = st.meta.duration;
+
+  const GREEN = "#62C95A", COOL = "#5FA8B8", WARM = "#9AD34A", HOT = "#E8904A";
+  const INK = C.INK;
+
+  // ── local drawing ─────────────────────────────────────────────────────────
+  const ground = () => (K.P ? 0.56 : 0.66);
+  const sand = (t) => K.skyBackground(t, { ground: ground(), top: "#5FC8F5", bottom: "#C9F1FF", grass: "#F4CC80", grassDark: "#DDAA5E" });
+  const dusk = (t, k) => { // k: 0 night → 1 morning
+    K.skyBackground(t, { ground: ground(), top: lerpColor("#171A4D", "#5FC8F5", k), bottom: lerpColor("#4A4A8C", "#FFD9B0", k),
+      grass: lerpColor("#6D6488", "#F4CC80", k), grassDark: lerpColor("#514A70", "#DDAA5E", k) });
+  };
+  const L = () => ({ x: K.cx, y: K.cy + 40 * K.u, s: K.u * K.S });
+
+  function stroke(color, w) { const g = K.g; g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); }
+
+  function rock(x, y, s, color = "#B08D7C") {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.ellipse(0, 210, 430, 34, "rgba(80,40,20,0.22)");
+    g.beginPath();
+    g.moveTo(-400, 210);
+    g.bezierCurveTo(-390, 110, -280, 70, -150, 80);
+    g.bezierCurveTo(-30, 62, 180, 66, 300, 84);
+    g.bezierCurveTo(390, 100, 420, 160, 410, 210);
+    g.closePath();
+    g.fillStyle = color; g.fill(); stroke("#6E4F45", 10);
+    K.ellipse(-190, 150, 60, 18, "rgba(255,255,255,0.22)");
+    K.ellipse(180, 170, 40, 14, "rgba(60,30,30,0.18)");
+    g.restore();
+  }
+
+  // Lizard: origin = belly centre, faces right. mood: smile|grin|wow|worry|sleep|bask
+  function lizard(x, y, s, t, o = {}) {
+    const { color = GREEN, mood = "smile", walk = 0, tongue = null, blink = 0, look = 0 } = o;
+    const g = K.g;
+    const dark = lerpColor(color, "#12402A", 0.35), belly = lerpColor(color, "#FFF6C0", 0.6);
+    g.save(); g.translate(x, y); g.scale(s, s);
+    const wag = sin(t * 2.2) * 16 + walk * sin(t * 16) * 26;
+    // tail
+    g.beginPath();
+    g.moveTo(-150, -55);
+    g.bezierCurveTo(-290, -40, -340, 30, -445, -45 + wag);
+    g.bezierCurveTo(-370, 100, -260, 105, -140, 55);
+    g.closePath();
+    g.fillStyle = color; g.fill(); stroke(dark, 10);
+    const leg = (hx, phase, col) => {
+      const sw = walk * sin(t * 16 + phase) * 36;
+      const lift = walk * Math.max(0, cos(t * 16 + phase)) * 22;
+      g.beginPath(); g.moveTo(hx, 20); g.lineTo(hx + 52, 72 - lift); g.lineTo(hx + 30 + sw, 128 - lift);
+      stroke(dark, 56); stroke(col, 38);
+      for (let i = -1; i <= 1; i++) K.disc(hx + 46 + sw + i * 24, 134 - lift + abs(i) * -3, 15, col);
+    };
+    leg(-90, PI, dark); leg(120, 0, dark);
+    // back crest
+    for (let i = 0; i < 6; i++) {
+      const px = -150 + i * 52;
+      g.beginPath(); g.moveTo(px - 24, -70); g.lineTo(px, -128); g.lineTo(px + 24, -76); g.closePath();
+      g.fillStyle = "#FFC94A"; g.fill(); stroke(dark, 7);
+    }
+    g.beginPath(); g.ellipse(-10, 0, 205, 95, 0, 0, TAU); g.fillStyle = color; g.fill(); stroke(dark, 10);
+    K.ellipse(0, 42, 150, 40, belly);
+    for (const [px, py, r] of [[-110, -35, 20], [-45, -55, 14], [-30, -5, 11], [40, -50, 17]]) K.disc(px, py, r, withAlpha(dark, 0.55));
+    leg(-130, 0, color); leg(80, PI, color);
+    // head
+    const hx = 210, hy = -85;
+    if (tongue) {
+      const [tx, ty] = tongue; // local coords of tongue tip
+      g.beginPath(); g.moveTo(hx + 10, hy + 58); g.quadraticCurveTo((hx + tx) / 2 + 40, hy + 80, tx, ty);
+      stroke(INK, 30); stroke("#FF6B8A", 18); K.disc(tx, ty, 18, "#FF6B8A");
+    }
+    g.beginPath(); g.ellipse(hx, hy, 158, 128, -0.08, 0, TAU); g.fillStyle = color; g.fill(); stroke(dark, 10);
+    K.ellipse(hx - 55, hy - 85, 55, 22, "rgba(255,255,255,0.28)", -0.4);
+    if (mood === "sleep" || mood === "bask") {
+      for (const side of [-1, 1]) {
+        g.beginPath();
+        if (mood === "sleep") g.arc(hx + side * 56, hy - 28, 28, 0.12 * PI, 0.88 * PI);
+        else g.arc(hx + side * 56, hy - 8, 28, 1.12 * PI, 1.88 * PI);
+        stroke(INK, 11);
+        K.ellipse(hx + side * 92, hy + 26, 20, 12, withAlpha(C.CORAL, 0.55));
+      }
+      g.beginPath(); g.arc(hx, hy + 24, 26, 0.18 * PI, 0.82 * PI); stroke(INK, 10);
+    } else {
+      K.face(hx, hy, 0.88, { mouth: mood, blink, look });
+    }
+    g.restore();
+  }
+
+  function kid(x, y, s, t, blink) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    for (const sd of [-1, 1]) {
+      g.beginPath(); g.moveTo(sd * 55, 170); g.lineTo(sd * 62, 285); stroke(INK, 62); stroke("#3D5A99", 44);
+      g.beginPath(); g.moveTo(sd * 95, 55); g.lineTo(sd * 165, 130); stroke(INK, 52); stroke("#F2B98F", 34);
+    }
+    K.roundRect(-112, 20, 224, 180, 70, "#FF6F61", INK, 10);
+    K.disc(0, -100, 148, "#F2B98F");
+    g.beginPath(); g.arc(0, -100, 150, PI * 1.02, PI * 1.98); g.quadraticCurveTo(30, -175, -148, -108); g.closePath(); g.fillStyle = "#6B3E2E"; g.fill();
+    g.beginPath(); g.arc(0, -100, 150, 0, TAU); stroke(INK, 9);
+    K.face(0, -78, 0.85, { mouth: "grin", blink });
+    g.restore();
+  }
+
+  // rising wavy heat lines
+  function heat(x, y, s, t, n, alpha = 1, color = "#FF7A3D") {
+    const g = K.g;
+    if (alpha <= 0.01) return;
+    g.save(); g.globalAlpha *= alpha;
+    for (let i = 0; i < n; i++) {
+      const px = x + (i - (n - 1) / 2) * 75 * s, off = ((t * 0.7 + i * 0.37) % 1);
+      g.beginPath();
+      for (let j = 0; j <= 14; j++) {
+        const q = j / 14, py = y - q * 110 * s - off * 25 * s;
+        const wx = px + sin(q * TAU * 1.4 + t * 5 + i) * 15 * s;
+        j ? g.lineTo(wx, py) : g.moveTo(wx, py);
+      }
+      stroke(INK, 24 * s); stroke(color, 14 * s);
+    }
+    g.restore();
+  }
+
+  function sunny(t, k = 1, mouth = "smile") {
+    const x = K.W * (K.P ? 0.17 : 0.13), y = K.H * (K.P ? 0.25 : 0.24);
+    K.sun(x, y, 85 * K.u, t, k, { mouth });
+    return [x, y];
+  }
+  function rays(t, x1, y1, alpha) {
+    if (alpha <= 0.01) return;
+    const [x, y] = [K.W * (K.P ? 0.17 : 0.13), K.H * (K.P ? 0.25 : 0.24)];
+    for (let i = -1; i <= 1; i++) {
+      const tx = x1 + i * 130 * K.u, ty = y1 + abs(i) * 30 * K.u;
+      K.flowLine([[lerp(x, tx, 0.2) + i * 20 * K.u, lerp(y, ty, 0.2)], [tx, ty]], t, "#FFE14A", alpha, 14);
+    }
+  }
+
+  // warmth meter (0..1) above the lizard
+  function meter(v, a = 1) {
+    if (a <= 0.01) return;
+    const g = K.g, s = K.u * K.S, w = 400 * s, h = 62 * s;
+    const x = K.cx - w / 2 + 40 * s, y = K.cy - 350 * s;
+    g.save(); g.globalAlpha *= a;
+    K.roundRect(x, y, w, h, h / 2, "#FFFFFF", INK, 9 * s);
+    const fw = Math.max(h - 18 * s, (w - 18 * s) * clamp(v));
+    K.roundRect(x + 9 * s, y + 9 * s, fw, h - 18 * s, (h - 18 * s) / 2, lerpColor("#4FB8F0", "#FF8A2A", clamp(v)));
+    // thermometer bulb
+    K.disc(x - 8 * s, y + h / 2, 52 * s, INK);
+    K.disc(x - 8 * s, y + h / 2, 42 * s, lerpColor("#4FB8F0", "#FF8A2A", clamp(v)));
+    K.disc(x - 22 * s, y + h / 2 - 14 * s, 10 * s, "rgba(255,255,255,0.7)");
+    g.restore();
+  }
+
+  function bug(x, y, s, t) {
+    const flap = 0.6 + 0.4 * abs(sin(t * 25));
+    K.ellipse(x - 12 * s, y - 30 * s, 18 * s, 30 * s * flap, "rgba(255,255,255,0.85)", -0.5);
+    K.ellipse(x + 14 * s, y - 30 * s, 18 * s, 30 * s * flap, "rgba(255,255,255,0.85)", 0.5);
+    K.ellipse(x, y, 34 * s, 26 * s, "#4A3A66");
+    for (const d of [-1, 1]) K.disc(x + d * 11 * s, y - 6 * s, 7 * s, "#FFFFFF");
+  }
+
+  function swirl(x, y, s, t, a) {
+    if (a <= 0.01) return;
+    const g = K.g;
+    g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(t * 4);
+    g.beginPath();
+    for (let i = 0; i <= 60; i++) { const q = i / 60, ang = q * TAU * 2, r = (8 + 52 * q) * s; i ? g.lineTo(cos(ang) * r, sin(ang) * r) : g.moveTo(cos(ang) * r, sin(ang) * r); }
+    stroke(INK, 22 * s); stroke("#FFE14A", 12 * s);
+    g.restore();
+  }
+
+  function zzz(x, y, s, t) {
+    const g = K.g;
+    for (let i = 0; i < 3; i++) {
+      const q = (t * 0.45 + i / 3) % 1, k = (16 + 24 * q) * s;
+      const px = x + q * 90 * s, py = y - q * 170 * s;
+      g.save(); g.globalAlpha *= sin(PI * q);
+      g.beginPath(); g.moveTo(px - k, py - k); g.lineTo(px + k, py - k); g.lineTo(px - k, py + k); g.lineTo(px + k, py + k);
+      stroke(INK, 22 * s); stroke("#FFFFFF", 12 * s);
+      g.restore();
+    }
+  }
+
+  const blinkAt = (t, t0) => K.bump(t, t0, 0.2);
+
+  // ── scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1. hook
+    { start: 0, end: T.body, bg: sand, draw: (t) => {
+        const { x, y, s } = L();
+        sunny(t, 1, "grin");
+        const c = smoothstep(T.charge, T.body - 0.2, t);
+        K.glow(x, y, 560 * s, "#FFB13C", 0.65 * c);
+        rays(t, x, y - 180 * s, smoothstep(T.superpower - 0.3, T.superpower, t));
+        rock(x, y, s);
+        lizard(x, y - K.bump(t, T.superpower, 0.5) * 45 * s, s * (0.9 + 0.1 * K.pop(t, 0, 0.5)), t,
+          { mood: t > T.charge ? "grin" : "smile", color: lerpColor(GREEN, WARM, c), blink: blinkAt(t, 1.1) });
+        meter(0.15 + 0.8 * c, smoothstep(T.charge - 0.2, T.charge, t));
+        K.burst(x, y - 90 * s, t, T.charge, 300 * s);
+      }, ui: (t) => K.headline("SUN POWER!", t, T.superpower, T.body) },
+
+    // 2. your body makes lots of heat, a lizard only a little
+    { start: T.body, end: T.night, bg: (t) => K.skyBackground(t, { ground: ground() + 0.04 }), draw: (t) => {
+        const s = K.u * K.S;
+        const lx = K.cx + (K.P ? 205 : 330) * s, kx = K.cx - (K.P ? 265 : 330) * s;
+        const y = K.cy + 30 * s;
+        const k = K.pop(t, T.body, 0.5);
+        K.glow(kx, y - 40 * s, 360 * s, "#FF8A3D", 0.6);
+        kid(kx, y - 100 * s + sin(t * 3) * 5 * s, s * 0.95 * k, t, blinkAt(t, T.body + 1.1));
+        heat(kx, y - 370 * s, s, t, 3, smoothstep(at("makes") - 0.2, at("makes") + 0.3, t));
+        const a = K.pop(t, T.little, 0.5);
+        if (a > 0.01) {
+          lizard(lx, y + 90 * s, s * 0.52 * a, t, { mood: "smile", color: GREEN, blink: blinkAt(t, T.only + 0.5), look: -1 });
+          heat(lx + 80 * s, y - 80 * s, s * 0.6, t, 1, smoothstep(T.only - 0.1, T.only + 0.3, t));
+        }
+      }, ui: (t) => {
+        const s = K.u * K.S, y = K.cy + 30 * s + 265 * s;
+        K.label("LOTS OF HEAT", K.cx - (K.P ? 265 : 330) * s, y, t, at("lots"), T.night, { size: 54 });
+        K.label("A LITTLE", K.cx + (K.P ? 230 : 350) * s, y, t, T.only, T.night, { size: 54, color: C.LEMON });
+      } },
+
+    // 3. cool night → slow and sleepy
+    { start: T.night, end: T.crawl, bg: (t) => dusk(t, 0.45 * smoothstep(T.slow, T.crawl, t)), draw: (t) => {
+        const { x, y, s } = L();
+        const k = smoothstep(T.slow, T.crawl, t);
+        K.moon(K.W * (K.P ? 0.18 : 0.14), K.H * (K.P ? 0.25 : 0.24) + 60 * k * K.u, 80 * K.u, 1, { mouth: "smile" });
+        for (let i = 0; i < 9; i++) K.sparkle(((i * 0.37 + 0.1) % 1) * K.W, (0.07 + ((i * 0.23) % 0.3)) * K.H, 15 * K.u * (0.6 + 0.4 * sin(t * 3 + i)) * (1 - k));
+        rock(x, y, s, "#8C7C92");
+        lizard(x, y + 8 * s, s, t * 0.25, { mood: "sleep", color: COOL });
+        meter(0.12);
+        zzz(x + 330 * s, y - 220 * s, s, t);
+      }, ui: (t) => K.headline("SLEEPY…", t, T.slow, T.crawl, "#BDE6FF") },
+
+    // 4 + 5. crawl onto rock, soak up sunshine, warm up
+    { start: T.crawl, end: T.zoom, bg: sand, draw: (t) => {
+        const { x, y, s } = L();
+        const c = clamp((t - T.crawl) / (T.soaks - T.crawl));
+        const warm = smoothstep(T.soaks, T.ready, t);
+        const ready = t >= T.ready;
+        sunny(t, 1, "grin");
+        K.glow(x, y, 560 * s, "#FFB13C", 0.65 * warm);
+        rock(x, y, s);
+        rays(t, x, y - 180 * s, smoothstep(T.soaks - 0.2, T.soaks + 0.2, t));
+        const lx = x - 520 * s * (1 - K.Easing.easeOutCubic(c));
+        const hop = K.bump(t, T.ready, 0.5) * 70 * s;
+        lizard(lx, y - hop, s, c < 0.95 ? t * 0.45 : t, {
+          walk: c < 0.95 ? 0.7 : 0, color: lerpColor(COOL, WARM, warm),
+          mood: ready ? "grin" : t > T.soaks ? "bask" : "flat" });
+        const v = 0.12 + 0.18 * warm + 0.25 * smoothstep(T.warm1, T.warm1 + 0.3, t) + 0.25 * smoothstep(T.warm2, T.warm2 + 0.3, t) + 0.2 * smoothstep(T.ready, T.ready + 0.2, t);
+        meter(v, 1);
+        K.burst(x, y - 100 * s, t, T.ready, 330 * s);
+      }, ui: (t) => {
+        K.headline("SOAK IT UP", t, T.soaks, T.ready);
+        K.headline("READY!", t, T.ready, T.zoom, "#FFF27A", K.P ? 110 : 90);
+      } },
+
+    // 6a. zoom
+    { start: T.zoom, end: T.snap - 0.35, bg: sand, draw: (t) => {
+        const { x, y, s } = L();
+        sunny(t);
+        const q = smoothstep(T.zoom, T.zoomW, t);
+        const lx = x + lerp(-260, 40, q) * s + sin(t * 9) * 12 * s;
+        for (let i = 0; i < 6; i++) {
+          const yy = y + (-150 + i * 55) * s, off = ((t * 2.2 + i * 0.31) % 1);
+          const x0 = lx - (380 + 260 * off) * s;
+          K.flowLine([[x0, yy], [x0 + 170 * s, yy]], t * 4, "#FFFFFF", sin(PI * off), 12);
+        }
+        K.ellipse(lx, y + 150 * s, 330 * s, 26 * s, "rgba(80,40,20,0.2)");
+        lizard(lx, y, s * 0.95, t, { walk: 1, color: WARM, mood: "grin" });
+      }, ui: (t) => K.headline("ZOOM!", t, T.zoomW, T.snap - 0.35) },
+
+    // 6b. snap up a bug
+    { start: T.snap - 0.35, end: T.tummy, cut: false, bg: sand, draw: (t) => {
+        const { x, y, s } = L();
+        sunny(t);
+        K.ellipse(x, y + 150 * s, 330 * s, 26 * s, "rgba(80,40,20,0.2)");
+        const hit = T.snap + 0.3;
+        const ext = smoothstep(hit - 0.2, hit, t), ret = smoothstep(hit + 0.08, hit + 0.38, t);
+        const lx = x - 80 * s;
+        const bx = 440, by = -215; // lizard-local bug position
+        const reach = ext * (1 - ret);
+        const tip = [lerp(220, bx, reach), lerp(-27, by, reach)];
+        lizard(lx, y, s * 0.95, t, { color: WARM, mood: t > hit + 0.4 ? "grin" : "wow", look: 1, tongue: t > hit - 0.2 && t < hit + 0.38 ? tip : null });
+        if (t < hit + 0.38) {
+          const hov = t < hit ? sin(t * 8) * 10 : 0;
+          const px = t < hit + 0.08 ? bx : tip[0], py = t < hit + 0.08 ? by + hov : tip[1];
+          bug(lx + px * s * 0.95, y + py * s * 0.95, s * (1 - 0.6 * ret), t);
+        }
+        K.burst(lx + 210 * s, y - 60 * s, t, hit + 0.38, 190 * s);
+      }, ui: (t) => K.headline("SNAP!", t, T.snap, T.tummy) },
+
+    // 6c. digest lunch
+    { start: T.tummy, end: T.hot, cut: false, bg: sand, draw: (t) => {
+        const { x, y, s } = L();
+        sunny(t);
+        K.ellipse(x, y + 150 * s, 330 * s, 26 * s, "rgba(80,40,20,0.2)");
+        const lx = lerp(x - 80 * s, x, smoothstep(T.tummy, T.tummy + 0.5, t));
+        lizard(lx, y, s * 1.02, t, { color: WARM, mood: "bask" });
+        const a = smoothstep(T.digest - 0.4, T.digest, t);
+        K.glow(lx - 20 * s, y + 10 * s, 190 * s, "#FFF27A", 0.8 * a);
+        swirl(lx - 20 * s, y + 10 * s, s, t, a);
+      }, ui: (t) => K.headline("YUM, LUNCH", t, T.tummy + 0.2, T.hot) },
+
+    // 7. too hot → shade
+    { start: T.hot, end: T.sci, bg: sand, draw: (t) => {
+        const { x, y, s } = L();
+        const g = K.g;
+        const m = smoothstep(T.scoot, T.shade, t);
+        sunny(t, 1.1);
+        // leafy bush that makes the shade
+        const bx = x + 190 * s;
+        K.ellipse(bx - 20 * s, y + 148 * s, 340 * s, 45 * s, "rgba(50,30,70,0.38)");
+        g.beginPath(); g.moveTo(bx + 230 * s, y + 140 * s); g.quadraticCurveTo(bx + 260 * s, y - 140 * s, bx + 90 * s, y - 300 * s);
+        stroke("#7A5038", 40 * s);
+        const lx = lerp(x - 170 * s, x + 70 * s, m);
+        lizard(lx, y, s * 0.82, t, { walk: t > T.scoot && m < 1 ? 0.8 : 0, color: lerpColor(HOT, GREEN, smoothstep(T.shade - 0.3, T.shade + 0.6, t)), mood: t < T.shade ? "worry" : "grin" });
+        heat(lx - 60 * s, y - 150 * s, s * 0.8, t, 3, 1 - m, "#FF5A3D");
+        for (const [dx, dy, r] of [[-170, -300, 105], [-40, -370, 140], [120, -350, 135], [240, -260, 100], [40, -280, 120]]) {
+          g.beginPath(); g.ellipse(bx + dx * s, y + dy * s, r * s, r * 0.72 * s, 0, 0, TAU); g.fillStyle = "#3FAE5C"; g.fill(); stroke("#23703A", 8 * s);
+        }
+        for (const [dx, dy] of [[-150, -320], [-20, -400], [140, -370], [40, -290], [230, -270]]) K.ellipse(bx + dx * s, y + dy * s, 45 * s, 20 * s, "#6FD07A", -0.5);
+      }, ui: (t) => {
+        K.headline("TOO HOT!", t, T.hot, T.shade, "#FFD0A0");
+        K.headline("SHADE!", t, T.shade, T.sci, "#C9F7C0");
+      } },
+
+    // 8. ectotherms
+    { start: T.sci, end: T.end, bg: sand, draw: (t) => {
+        const { x, y, s } = L();
+        const h = smoothstep(T.heat - 0.2, T.heat + 0.2, t);
+        sunny(t, 1 + 0.15 * K.bump(t, T.outside, 0.5), "grin");
+        K.glow(x, y, 560 * s, "#FFB13C", 0.55);
+        rock(x, y, s);
+        lizard(x, y - K.bump(t, T.ecto, 0.45) * 40 * s, s, t, { color: WARM, mood: t < T.heat ? "grin" : "bask" });
+        rays(t, x, y - 180 * s, h);
+        K.burst(x, y - 100 * s, t, T.ecto, 330 * s);
+      }, ui: (t) => {
+        K.headline("ECTOTHERM", t, T.ecto, T.end);
+        const { y, s } = L();
+        K.label("HEAT FROM OUTSIDE", K.cx, y + 285 * s, t, T.heat, T.end, { size: 58 });
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

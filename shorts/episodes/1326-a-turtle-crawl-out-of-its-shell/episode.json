@@ -1,0 +1,15 @@
+{
+  "id": "1326-a-turtle-crawl-out-of-its-shell",
+  "question": "Can a turtle crawl out of its shell?",
+  "gist": "No, a turtle's shell is part of its skeleton, fused to its backbone and ribs, so it cannot crawl out of it.",
+  "age": "4-6",
+  "category": "animals",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 29.064
+}

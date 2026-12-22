@@ -1,0 +1,15 @@
+{
+  "id": "1319-pandas-eat-so-much-bamboo",
+  "question": "Why do pandas eat so much bamboo?",
+  "gist": "Bamboo gives little energy per bite and pandas digest it poorly, so they must eat 10 kilograms or more a day and spend most of their time eating.",
+  "age": "6-8",
+  "category": "animals",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 29.136
+}

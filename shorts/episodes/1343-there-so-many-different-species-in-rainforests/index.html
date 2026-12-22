@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why are there so many different species in rainforests? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const C = K.C;
+  const { sin, cos, PI, max, min, abs } = Math;
+  const INK = C.INK;
+
+  const B = {
+    meet: at("meet") - 0.15, grow: at("so", 2) - 0.15, layers: at("the", 2) - 0.15, monkeys: at("monkeys") - 0.15,
+    each: at("each") - 0.15, time: at("they") - 0.15, more: at("more") - 0.15,
+  };
+
+  const st = K.createEpisode({ id: "1343-there-so-many-different-species-in-rainforests",
+    title: "Why are there so many different species in rainforests?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("food"), "pop"], [at("places"), "pop"],
+      [B.meet, "whoosh"], [at("tiko"), "pop"], [at("warm"), "pop"], [at("wet"), "pop"],
+      [B.grow, "whoosh"], [at("growing"), "pop"], [at("food", 2), "pop"],
+      [B.layers, "whoosh"], [at("layers"), "chime"],
+      [at("monkeys"), "pop"], [at("frogs"), "pop"], [at("beetles"), "pop"],
+      [B.each, "whoosh"], [at("eat"), "pop"], [at("niche"), "chime"],
+      [B.time, "whoosh"], [at("steady"), "pop"], [at("long"), "pop"], [at("helped"), "pop"],
+      [B.more, "riser"], [at("neighbors"), "chime"]] });
+
+  const k = () => K.u * K.S * (K.P ? 1 : 1.15);
+  const X = (dx) => K.cx + dx * k();
+  const Y = (dy) => K.cy + dy * k();
+  const blinkAt = (t) => max(K.bump(t, 1.9, 0.18), K.bump(t % 4.1, 3.3, 0.18));
+
+  function stroke(color, w) { const g = K.g; g.strokeStyle = color; g.lineWidth = w; g.stroke(); }
+  function oval(x, y, rx, ry, fill, rim, lw, rot = 0) {
+    K.ellipse(x, y, rx, ry, fill, rot);
+    if (rim) stroke(rim, lw);
+  }
+  function line(pts, color, w) {
+    const g = K.g;
+    g.beginPath();
+    g.moveTo(pts[0], pts[1]);
+    if (pts.length === 6) g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]);
+    else g.lineTo(pts[2], pts[3]);
+    stroke(color, w);
+  }
+
+  function leaf(x, y, len, wid, rot, color = "#3FB463", rim = "#1F6B3A") {
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.bezierCurveTo(len * 0.25, -wid, len * 0.75, -wid * 0.8, len, 0);
+    g.bezierCurveTo(len * 0.75, wid * 0.8, len * 0.25, wid, 0, 0);
+    g.closePath();
+    g.fillStyle = color;
+    g.fill();
+    stroke(rim, max(2, wid * 0.1));
+    line([len * 0.05, 0, len * 0.85, 0], "rgba(200,255,180,0.45)", max(2, wid * 0.09));
+    g.restore();
+  }
+
+  // ── Critters. (x, y) = head/body middle, s = scale (1 ≈ 300 design px wide) ──
+  function frog(x, y, s, o = {}) {
+    if (!(s > 0.01)) return;
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, color = "#6FE06A", rim = "#2A8A48", foot = C.ORANGE } = o;
+    const q = s * k();
+    const lw = 8 * q;
+    for (const side of [-1, 1]) {
+      oval(x + side * 132 * q, y + 78 * q, 64 * q, 48 * q, color, rim, lw, side * -0.5);
+      for (let i = -1; i <= 1; i++) oval(x + side * 148 * q + i * 30 * q, y + 126 * q + (i ? 0 : 7 * q), 18 * q, 14 * q, foot, rim, 5 * q);
+    }
+    for (const side of [-1, 1]) oval(x + side * 66 * q, y - 52 * q, 58 * q, 60 * q, color, rim, lw);
+    oval(x, y + 28 * q, 150 * q, 108 * q, color, rim, lw);
+    for (const side of [-1, 1]) K.disc(x + side * 66 * q, y - 48 * q, 51 * q, color);
+    K.ellipse(x, y + 94 * q, 84 * q, 34 * q, "#EFFFC4");
+    for (const side of [-1, 1]) oval(x + side * 44 * q, y + 128 * q, 30 * q, 16 * q, foot, rim, 5 * q);
+    K.face(x, y - 30 * q, q * 1.02, { mouth, blink, look, lookY });
+  }
+
+  function monkey(x, y, s, t, o = {}) {
+    if (!(s > 0.01)) return;
+    const { mouth = "grin", vine = true } = o;
+    const q = s * k(), g = K.g;
+    const F = "#A9693F", D = "#6B3E24", SKIN = "#F6D3A6";
+    const sway = sin(t * 3) * 0.12;
+    g.save();
+    g.translate(x, y - 250 * q);
+    g.rotate(sway);
+    g.translate(0, 250 * q);
+    if (vine) line([0, -330 * q, 30 * q, -230 * q, 70 * q, -175 * q], "#2F8F4A", 16 * q);
+    line([50 * q, 120 * q, 210 * q, 150 * q, 165 * q, 40 * q], D, 30 * q);
+    line([50 * q, 40 * q, 120 * q, -60 * q, 70 * q, -175 * q], D, 46 * q);
+    line([50 * q, 40 * q, 120 * q, -60 * q, 70 * q, -175 * q], F, 28 * q);
+    K.disc(70 * q, -175 * q, 26 * q, SKIN);
+    oval(0, 110 * q, 70 * q, 80 * q, F, D, 8 * q);
+    K.ellipse(0, 122 * q, 40 * q, 50 * q, SKIN);
+    for (const side of [-1, 1]) oval(side * 45 * q, 185 * q, 36 * q, 24 * q, SKIN, D, 6 * q);
+    for (const side of [-1, 1]) { oval(side * 118 * q, -10 * q, 42 * q, 44 * q, F, D, 8 * q); K.disc(side * 118 * q, -10 * q, 22 * q, SKIN); }
+    oval(0, -10 * q, 115 * q, 105 * q, F, D, 8 * q);
+    K.ellipse(-40 * q, -24 * q, 55 * q, 56 * q, SKIN);
+    K.ellipse(40 * q, -24 * q, 55 * q, 56 * q, SKIN);
+    K.ellipse(0, 30 * q, 88 * q, 60 * q, SKIN);
+    K.face(0, -8 * q, q * 0.86, { mouth, blink: blinkAt(t + 1.3) });
+    g.restore();
+  }
+
+  function beetle(x, y, s, t, o = {}) {
+    if (!(s > 0.01)) return;
+    const { color = "#3D7BE0", rim = "#1D3F87", mouth = "smile" } = o;
+    const q = s * k();
+    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+      const step = sin(t * 9 + i * 2 + side) * 9 * q;
+      line([x + side * 80 * q, y + (i * 45 - 20) * q, x + side * 150 * q, y + (i * 55 - 40) * q + step, x + side * 160 * q, y + (i * 55) * q + step], INK, 15 * q);
+    }
+    for (const side of [-1, 1]) {
+      line([x + side * 30 * q, y - 110 * q, x + side * 40 * q, y - 175 * q, x + side * 95 * q, y - 180 * q], INK, 11 * q);
+      K.disc(x + side * 95 * q, y - 180 * q, 15 * q, INK);
+    }
+    oval(x, y + 30 * q, 110 * q, 115 * q, color, rim, 9 * q);
+    line([x, y + 20 * q, x, y + 142 * q], rim, 8 * q);
+    K.ellipse(x - 55 * q, y + 75 * q, 18 * q, 34 * q, "rgba(255,255,255,0.35)", 0.5);
+    oval(x, y - 50 * q, 100 * q, 78 * q, "#8FE3D0", rim, 9 * q);
+    K.face(x, y - 50 * q, q * 0.78, { mouth, blink: blinkAt(t + 2.2) });
+  }
+
+  function toucan(x, y, s, t) {
+    if (!(s > 0.01)) return;
+    const q = s * k(), g = K.g;
+    for (const side of [-1, 1]) line([x + side * 30 * q, y + 90 * q, x + side * 30 * q, y + 140 * q], "#3D7BE0", 16 * q);
+    oval(x, y + 10 * q, 105 * q, 120 * q, "#2B2550", INK, 8 * q);
+    K.ellipse(x, y + 50 * q, 68 * q, 62 * q, "#FFF3C4");
+    oval(x - 100 * q, y + 30 * q, 28 * q, 66 * q, "#2B2550", INK, 6 * q, 0.35 + sin(t * 5) * 0.12);
+    K.face(x - 14 * q, y - 38 * q, q * 0.62, { mouth: "flat", cheeks: false, blink: blinkAt(t + 0.7) });
+    g.beginPath();
+    g.moveTo(x + 20 * q, y - 30 * q);
+    g.quadraticCurveTo(x + 190 * q, y - 50 * q, x + 200 * q, y + 46 * q);
+    g.quadraticCurveTo(x + 120 * q, y + 20 * q, x + 20 * q, y + 22 * q);
+    g.closePath();
+    g.fillStyle = C.ORANGE;
+    g.fill();
+    stroke(INK, 8 * q);
+    line([x + 28 * q, y - 3 * q, x + 188 * q, y + 24 * q], C.CORAL, 12 * q);
+  }
+
+  function butterfly(x, y, s, t, color = C.PINK) {
+    if (!(s > 0.01)) return;
+    const q = s * k();
+    const f = 0.65 + 0.35 * abs(sin(t * 7));
+    for (const side of [-1, 1]) {
+      oval(x + side * 75 * q * f, y - 40 * q, 78 * q * f, 68 * q, color, INK, 7 * q, side * -0.35);
+      oval(x + side * 56 * q * f, y + 55 * q, 55 * q * f, 48 * q, color, INK, 7 * q, side * 0.35);
+      K.disc(x + side * 85 * q * f, y - 45 * q, 20 * q * f, C.LEMON);
+    }
+    oval(x, y + 10 * q, 30 * q, 95 * q, "#4A3F6B", INK, 6 * q);
+    for (const side of [-1, 1]) line([x, y - 70 * q, x + side * 10 * q, y - 125 * q, x + side * 45 * q, y - 130 * q], INK, 7 * q);
+    K.face(x, y - 35 * q, q * 0.3, { mouth: "smile", cheeks: false });
+  }
+
+  function fruit(x, y, r, color = C.CORAL) {
+    if (!(r > 0.5)) return;
+    oval(x, y, r, r, color, INK, max(2, r * 0.16));
+    K.disc(x - r * 0.3, y - r * 0.32, r * 0.24, "rgba(255,255,255,0.6)");
+    leaf(x, y - r * 0.9, r * 1.1, r * 0.45, -0.6, "#5CD67A");
+  }
+
+  function flower(x, y, r, color = C.PINK) {
+    if (!(r > 0.5)) return;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * K.TAU;
+      oval(x + cos(a) * r * 0.75, y + sin(a) * r * 0.75, r * 0.55, r * 0.55, color, INK, max(2, r * 0.1));
+    }
+    K.disc(x, y, r * 0.5, C.LEMON);
+  }
+
+  // ── Jungle backdrop ──
+  const rng = K.createRng("rainforest-1343");
+  const FRINGE = Array.from({ length: 46 }, (_, i) => [rng(), rng(), rng(), i]);
+  function jungle(t) {
+    const g = K.g, u = K.u;
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, "#1C8C80");
+    grd.addColorStop(0.55, "#146457");
+    grd.addColorStop(1, "#0B3638");
+    g.fillStyle = grd;
+    g.fillRect(0, 0, K.W, K.H);
+    K.glow(K.W * 0.5, K.H * 0.3, max(K.W, K.H) * 0.45, "#C9FFB0", 0.28);
+    for (let i = 0; i < 6; i++) {
+      const x = ((i + 0.5) / 6) * K.W;
+      line([x, 0, x + (i % 2 ? 60 : -50) * u, K.H * 0.55, x + (i % 2 ? -20 : 30) * u, K.H], "rgba(8,45,42,0.45)", (44 + (i % 3) * 18) * u);
+    }
+    for (const [a, b, c, i] of FRINGE) {
+      const top = i % 2 === 0;
+      const x = a * K.W, y = top ? b * 110 * u - 40 * u : K.H - b * (K.P ? 190 : 70) * u + (K.P ? 40 : 70) * u;
+      const rot = (top ? PI / 2 : -PI / 2) + (c - 0.5) * 1.8 + sin(t * 0.8 + i) * 0.05;
+      leaf(x, y, (150 + 130 * c) * u, (55 + 30 * b) * u, rot, ["#2FA25A", "#3FB463", "#23854C"][i % 3], "#135233");
+    }
+  }
+
+  function branch(dy, x0 = -420, x1 = 420) {
+    const q = k();
+    line([X(x0), Y(dy + 10), X(0), Y(dy - 14), X(x1), Y(dy + 6)], "#6B4128", 46 * q);
+    line([X(x0), Y(dy + 4), X(0), Y(dy - 20), X(x1), Y(dy)], "#9A6239", 22 * q);
+    for (let i = 0; i < 4; i++) leaf(X(i % 2 ? x1 - 30 - i * 20 : x0 + 40 + i * 30), Y(dy), 130 * q, 48 * q, (i % 2 ? -0.5 : PI + 0.5) + (i > 1 ? (i % 2 ? 1 : -1) * 0.9 : 0));
+  }
+
+  // ── Scenes ──
+  function hook(t) {
+    const q = k();
+    const found = t > at("it");
+    branch(-175, -460, -40);
+    branch(210, -440, 440);
+    const p = (t0) => K.pop(t, t0, 0.4);
+    toucan(X(-270), Y(-270), 0.66 * p(0.15), t);
+    monkey(X(265), Y(-190), 0.72 * p(0.6), t);
+    butterfly(X(20), Y(-260 + sin(t * 2.4) * 18), 0.5 * p(at("many")), t);
+    beetle(X(-300), Y(330), 0.55 * p(at("kinds")), t, { color: C.CORAL, rim: "#8E2440" });
+    butterfly(X(310), Y(60 + sin(t * 3) * 16), 0.42 * p(at("life")), t + 1, C.ORANGE);
+    frog(X(0), Y(60 - 26 * K.bump(t, at("it"), 0.4)), 1.0, { mouth: found ? "grin" : "wow", blink: blinkAt(t), look: found ? 0 : sin(t * 2.2) * 0.8 });
+    fruit(X(230), Y(330), 46 * q * p(at("food")));
+    fruit(X(310), Y(345), 36 * q * p(at("food") + 0.1), C.ORANGE);
+    leaf(X(10), Y(350), 150 * q * p(at("places")), 62 * q * p(at("places")), -0.2, "#7BE37E");
+    K.burst(X(0), Y(40), t, at("it"), 190 * q);
+  }
+
+  function meet(t) {
+    const q = k();
+    const warm = at("warm"), wet = at("wet"), year = at("year");
+    if (t >= warm - 0.2) K.sun(X(-290), Y(-190), 82 * q, t, K.pop(t, warm - 0.2));
+    const r = K.pop(t, wet - 0.2);
+    if (r > 0.01) {
+      for (let i = 0; i < 26; i++) {
+        const fx = ((i * 0.618) % 1), fy = ((i * 0.37 + t * 0.9) % 1);
+        const x = X(-440 + 880 * fx), y = Y(-240 + 600 * fy);
+        oval(x, y, 9 * q * r, 17 * q * r, "rgba(170,230,255,0.85)");
+      }
+      K.cloud(X(280), Y(-220 + sin(t * 2) * 6), 68 * q * r, "#E8F7FF");
+      K.face(X(280), Y(-212), 0.42 * q * r, { mouth: "smile" });
+    }
+    branch(250, -420, 420);
+    frog(X(0), Y(100 + sin(t * 2.6) * 6), 1.2 * K.pop(t, B.meet, 0.5), { mouth: t > warm ? "grin" : "smile", blink: blinkAt(t) });
+    // twelve months, all filled: warm and wet every month of the year
+    if (t >= year - 0.3) {
+      for (let i = 0; i < 12; i++) {
+        const p = K.pop(t, year - 0.3 + i * 0.05, 0.25);
+        oval(X(-385 + i * 70), Y(350), 27 * q * p, 27 * q * p, i % 2 ? "#56FFE8" : C.GOLD, INK, 6 * q);
+      }
+    }
+  }
+
+  function plant(x, y, h, t, i) {
+    const q = k();
+    line([x, y, x + 30 * q * (i % 2 ? 1 : -1), y - h * 0.5, x, y - h], "#4FBF5C", 20 * q);
+    for (let j = 1; j <= 3; j++) {
+      const ly = y - h * (j / 4), s = min(1, h / (200 * q));
+      leaf(x, ly, 120 * q * s, 46 * q * s, j % 2 ? -0.5 : PI + 0.5, j % 2 ? "#5CD67A" : "#3FB463");
+    }
+  }
+  function grow(t) {
+    const q = k(), g = K.g;
+    g.fillStyle = "#5B3A2A";
+    g.beginPath();
+    g.ellipse(X(0), Y(400), 760 * q, 90 * q, 0, 0, K.TAU);
+    g.fill();
+    const gr = K.Easing.easeOutCubic(K.clamp((t - B.grow) / 1.9));
+    const food = at("food", 2);
+    const H = [430, 330, 300, 470];
+    [-340, -190, 200, 345].forEach((dx, i) => {
+      const h = (80 + (H[i] - 80) * gr) * q;
+      plant(X(dx), Y(345), h, t, i);
+      const p = K.pop(t, at("making") - 0.1 + i * 0.14);
+      if (i % 2) flower(X(dx), Y(345) - h, 52 * q * p, i === 1 ? C.PINK : C.ORANGE);
+      else fruit(X(dx), Y(345) - h, 56 * q * p, i ? C.ORANGE : C.CORAL);
+    });
+    frog(X(0), Y(235), 0.8, { mouth: t > food ? "grin" : "smile", blink: blinkAt(t), lookY: -0.8 });
+    butterfly(X(-120 + 60 * sin(t * 1.7)), Y(-120 + 30 * cos(t * 2.3)), 0.4 * K.pop(t, food), t);
+    butterfly(X(140 + 40 * cos(t * 1.9)), Y(-200 + 30 * sin(t * 2.1)), 0.34 * K.pop(t, food + 0.15), t + 1, C.CYAN);
+  }
+
+  // Forest cross-section: three bands across the whole frame.
+  const BANDS = [
+    { y0: -330, y1: -90, col: "#2E9E62", name: "CANOPY" },
+    { y0: -90, y1: 160, col: "#1F7354", name: "UNDERSTORY" },
+    { y0: 160, y1: 390, col: "#5B3F31", name: "FOREST FLOOR" },
+  ];
+  function layersDraw(t) {
+    const g = K.g, q = k();
+    BANDS.forEach((b, i) => {
+      const t0 = B.layers + 0.15 + i * 0.42;
+      const p = K.Easing.easeOutCubic(K.clamp((t - t0) / 0.4));
+      if (p <= 0.01) return;
+      g.save();
+      g.translate((1 - p) * (i % 2 ? 1 : -1) * K.W, 0);
+      g.fillStyle = b.col;
+      g.fillRect(-80, Y(b.y0), K.W + 160, (b.y1 - b.y0) * q);
+      line([-80, Y(b.y0), K.W + 80, Y(b.y0)], INK, 10 * q);
+      if (i === 0) for (let j = -5; j <= 5; j++) oval(X(j * 135), Y(b.y0 + 5), 100 * q, 46 * q, j % 2 ? "#45C272" : "#38B066");
+      if (i === 1) for (let j = -4; j <= 4; j++) { leaf(X(j * 190 + 40), Y(130), 150 * q, 55 * q, -0.7, "#2F9A5C"); leaf(X(j * 190 + 40), Y(130), 150 * q, 55 * q, PI + 0.7, "#2A8C55"); }
+      if (i === 2) for (let j = -8; j <= 8; j++) leaf(X(j * 110), Y(340 + (j % 3) * 14), 110 * q, 40 * q, (j % 4) * 0.7, j % 2 ? "#B9772F" : "#8F5A2B", "#4A2C18");
+      g.restore();
+    });
+    // the trunk that ties the layers together
+    const tp = K.Easing.easeOutCubic(K.clamp((t - B.layers) / 0.7));
+    g.fillStyle = "#8A5434";
+    g.fillRect(X(-58), Y(390 - 700 * tp), 116 * q, 700 * tp * q);
+    line([X(-58), Y(390 - 700 * tp), X(-58), Y(390)], INK, 8 * q);
+    line([X(58), Y(390 - 700 * tp), X(58), Y(390)], INK, 8 * q);
+    if (tp > 0.95) {
+      line([X(40), Y(-190), X(200), Y(-195), X(330), Y(-230)], "#8A5434", 34 * q);
+      line([X(-40), Y(70), X(-180), Y(95), X(-310), Y(85)], "#8A5434", 36 * q);
+    }
+    monkey(X(255), Y(-195), 0.68 * K.pop(t, at("monkeys")), t);
+    const hop = abs(sin(max(0, t - at("hop")) * 6)) * 34 * (t < at("and", 3) ? 1 : 0);
+    frog(X(-240), Y(22 - hop), 0.68 * K.pop(t, at("frogs")), { mouth: "grin", blink: blinkAt(t) });
+    const crawl = K.clamp((t - at("beetles")) / 1.4);
+    beetle(X(170 + 100 * crawl), Y(265), 0.62 * K.pop(t, at("beetles")), t);
+  }
+  function layersUi(t) {
+    const spots = [[-235, -205], [245, 25], [-235, 262]];
+    BANDS.forEach((b, i) => K.label(b.name, X(spots[i][0]), Y(spots[i][1]), t, B.layers + 0.35 + i * 0.42, B.each, { size: 50 }));
+  }
+
+  // Three round windows, one "job" each.
+  const spot = (i) => (K.P ? [[-205, -200], [205, 30], [-205, 260]][i] : [[-580, 40], [0, 40], [580, 40]][i]);
+  function bubble(i, t, t0, col, inner) {
+    const g = K.g, q = k(), [dx, dy] = spot(i);
+    const p = K.pop(t, t0, 0.4);
+    if (p <= 0.01) return;
+    const x = X(dx), y = Y(dy), R = 170 * q;
+    g.save();
+    g.translate(x, y);
+    g.scale(p * (K.P ? 1.08 : 1.35), p * (K.P ? 1.08 : 1.35));
+    g.translate(-x, -y);
+    K.disc(x, y, R, col);
+    g.save();
+    g.beginPath();
+    g.arc(x, y, R, 0, K.TAU);
+    g.clip();
+    inner(x, y, q);
+    g.restore();
+    g.beginPath();
+    g.arc(x, y, R, 0, K.TAU);
+    stroke(C.WHITE, 12 * q);
+    g.restore();
+  }
+  function niches(t) {
+    const eat = at("own", 2);
+    const chomp = (ph) => (sin(t * 8 + ph) > 0 ? "grin" : "wow");
+    bubble(0, t, B.each, "#3BAA6B", (x, y, q) => {
+      monkey(x - 40 * q, y - 5 * q, 0.55, t, { vine: false, mouth: t > eat ? chomp(0) : "grin" });
+      fruit(x + 88 * q, y + 55 * q - 10 * q * abs(sin(t * 4)), 40 * q, C.ORANGE);
+    });
+    bubble(1, t, at("spot") - 0.1, "#24806A", (x, y, q) => {
+      leaf(x - 170 * q, y + 110 * q, 340 * q, 90 * q, 0, "#57C46B");
+      frog(x - 25 * q, y + 25 * q, 0.56, { mouth: t > eat ? "wow" : "smile", blink: blinkAt(t), look: 0.8, lookY: -0.6 });
+      const reach = t > eat ? abs(sin((t - eat) * 3)) : 0;
+      const fx = x + 100 * q, fy = y - 90 * q;
+      if (reach > 0.02) line([x - 25 * q, y + 30 * q, x - 25 * q + (fx - x + 25 * q) * reach, y + 30 * q + (fy - y - 30 * q) * reach], C.CORAL, 14 * q);
+      const flap = sin(t * 30) * 0.3;
+      oval(fx - 14 * q, fy - 16 * q, 18 * q, 10 * q, "#FFFFFF", INK, 3 * q, 0.6 + flap);
+      oval(fx + 14 * q, fy - 16 * q, 18 * q, 10 * q, "#FFFFFF", INK, 3 * q, -0.6 - flap);
+      oval(fx, fy, 20 * q, 16 * q, "#4A3F6B", INK, 4 * q);
+    });
+    bubble(2, t, at("way") - 0.15, "#6B4A38", (x, y, q) => {
+      beetle(x - 35 * q, y + 5 * q, 0.56, t, { mouth: t > eat ? chomp(2) : "smile" });
+      leaf(x + 10 * q, y + 95 * q, 170 * q, 70 * q, -0.45, "#C9822F", "#5A3416");
+    });
+  }
+
+  // Long, fairly steady climate: more and more kinds appear along a timeline.
+  const KINDS = [
+    [-300, -190, (s, t) => frog(s[0], s[1], 0.6 * s[2], { blink: blinkAt(t) })],
+    [0, -190, (s, t) => beetle(s[0], s[1], 0.6 * s[2], t)],
+    [300, -190, (s, t) => butterfly(s[0], s[1], 0.66 * s[2], t)],
+    [-300, 30, (s, t) => toucan(s[0] - 20 * k(), s[1], 0.66 * s[2], t)],
+    [0, 30, (s, t) => frog(s[0], s[1], 0.6 * s[2], { color: "#5AB8FF", rim: "#1F5FA8", foot: C.LEMON, blink: blinkAt(t + 1) })],
+    [300, 30, (s, t) => monkey(s[0], s[1], 0.55 * s[2], t, { vine: false })],
+  ];
+  function timeline(t) {
+    const q = k(), g = K.g;
+    const t0 = at("fairly"), t1 = at("times");
+    KINDS.forEach(([dx, dy, draw], i) => {
+      const s = K.pop(t, t0 + (i * (t1 - t0)) / (KINDS.length - 1), 0.4);
+      if (s > 0.01) draw([X(dx), Y(dy), s], t);
+    });
+    const p = K.clamp((t - B.time) / (at("too") - B.time));
+    K.arrow(X(-420), Y(250), X(-300 + 720 * p), Y(250), 30 * q, C.GOLD);
+    for (let i = 0; i < 6; i++) if (-420 + i * 135 < -340 + 720 * p) oval(X(-400 + i * 135), Y(250), 15 * q, 15 * q, C.WHITE, INK, 6 * q);
+  }
+
+  function everyone(t) {
+    const q = k(), n = at("neighbors");
+    branch(-160, -460, -30);
+    branch(215, -440, 440);
+    toucan(X(-270), Y(-260), 0.66, t);
+    monkey(X(265), Y(-180), 0.72, t);
+    butterfly(X(10), Y(-250 + sin(t * 2.4) * 18), 0.52, t);
+    frog(X(-300), Y(110), 0.5, { color: "#5AB8FF", rim: "#1F5FA8", foot: C.LEMON, blink: blinkAt(t + 1) });
+    beetle(X(300), Y(115), 0.55, t);
+    butterfly(X(-290), Y(330 + sin(t * 3) * 12), 0.36, t + 1, C.ORANGE);
+    beetle(X(290), Y(340), 0.4, t + 1, { color: C.CORAL, rim: "#8E2440" });
+    frog(X(0), Y(80 - 30 * K.bump(t, n, 0.45)), 1.0, { mouth: "grin", blink: blinkAt(t) });
+    fruit(X(-40), Y(340), 42 * q);
+    fruit(X(50), Y(355), 34 * q, C.ORANGE);
+    K.burst(X(0), Y(50), t, n, 260 * q, C.LEMON);
+  }
+
+  const end = st.meta.duration;
+  const SCENES = [
+    { start: 0, end: B.meet, draw: hook, ui: (t) => {
+      K.headline("SO MANY KINDS!", t, 0.15, at("it"));
+      K.headline("WHY HERE?", t, at("it"), B.meet);
+      K.label("FOOD", X(265), Y(245), t, at("food"), B.meet, { size: 58 });
+      K.label("HOMES", X(-110), Y(355), t, at("places"), B.meet, { size: 58 });
+    } },
+    { start: B.meet, end: B.grow, draw: meet, ui: (t) => {
+      K.headline("WARM + WET", t, at("warm"), at("all"));
+      K.headline("ALL YEAR!", t, at("all"), B.grow);
+      K.label("TIKO", X(0), Y(-90), t, at("tiko"), at("warm") - 0.2, { size: 70, color: C.LEMON });
+    } },
+    { start: B.grow, end: B.layers, draw: grow, ui: (t) => K.headline("PLENTY OF FOOD", t, at("growing"), B.layers) },
+    { start: B.layers, end: B.monkeys, draw: layersDraw, ui: (t) => { K.headline("FOREST LAYERS", t, at("stacks"), B.monkeys); layersUi(t); } },
+    { start: B.monkeys, end: B.each, cut: false, draw: layersDraw, ui: (t) => { K.headline("ROOM FOR ALL", t, B.monkeys, B.each); layersUi(t); } },
+    { start: B.each, end: B.time, draw: niches, ui: (t) => {
+      K.headline("OWN SPOT, OWN FOOD", t, B.each + 0.1, at("niche") - 0.1);
+      K.headline("A NICHE!", t, at("niche") - 0.1, B.time);
+    } },
+    { start: B.time, end: B.more, draw: timeline, ui: (t) => {
+      K.headline("LONG, LONG TIME", t, at("long"), B.more);
+      K.label("STEADY CLIMATE", X(0), Y(340), t, at("steady"), B.more, { size: 60, color: C.CYAN });
+    } },
+    { start: B.more, end, draw: everyone, ui: (t) => K.headline("MORE NEIGHBORS!", t, B.more + 0.2, end + 1) },
+  ];
+  K.run(st, SCENES, { background: jungle });
+</script></body></html>

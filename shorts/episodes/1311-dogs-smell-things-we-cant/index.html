@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why can dogs smell things we can't? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min } = Math;
+  const TAU = PI * 2;
+
+  const T = {
+    far: at("you"), sniff: at("watch"), inn: at("air"), out: at("when"), stay: at("so"),
+    brain: at("then"), faint: at("that's"), bonus: at("bonus"),
+  };
+  const st = K.createEpisode({ id: "1311-dogs-smell-things-we-cant", title: "Why can dogs smell things we can't?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("hundreds"), "pop"], [T.far, "whoosh"], [at("fewer"), "pop"], [T.sniff, "whoosh"],
+      [at("sniff"), "riser"], [T.inn, "whoosh"], [at("pocket"), "pop"], [T.out, "whoosh"], [at("slits"), "pop"], [T.stay, "whoosh"],
+      [at("stay"), "chime"], [T.brain, "pop"], [at("figures"), "data_tick"], [T.faint, "whoosh"], [at("scents"), "chime"],
+      [T.bonus, "whoosh"], [at("find"), "radar_ping"], [at("follow"), "pop"]] });
+  T.end = st.meta.duration;
+
+  const FUR = "#E9A35B", FUR_D = "#B86D35", FUR_L = "#FFE4BD", NOSE = "#2B2040", SCENT = "#B56CFF", SCENT2 = "#FF5770";
+  const INK = K.C.INK;
+  const rng = K.createRng("sniff-dots");
+  const DOTS = Array.from({ length: 170 }, () => [rng(), rng(), rng()]);
+
+  // local coordinates around the hero point
+  const local = (fn) => { const g = K.g, k = K.u * K.S; g.save(); g.translate(K.cx, K.cy); g.scale(k, k); fn(g); g.restore(); };
+  const X = (x) => K.cx + x * K.u * K.S, Y = (y) => K.cy + y * K.u * K.S;
+  const bg = (t) => K.skyBackground(t, { ground: K.P ? 0.6 : 0.72 });
+
+  function shape(fill, stroke, lw, path) {
+    const g = K.g; g.beginPath(); path(g); g.closePath(); g.fillStyle = fill; g.fill();
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+  }
+  const oval = (x, y, rx, ry, fill, stroke = null, lw = 0, rot = 0) => shape(fill, stroke, lw, (g) => g.ellipse(x, y, max(0.1, rx), max(0.1, ry), rot, 0, TAU));
+  function curve(points, color, width) {
+    const g = K.g; g.beginPath(); g.moveTo(...points[0]);
+    for (let i = 1; i < points.length - 1; i++) {
+      const [ax, ay] = points[i], [bx, by] = points[i + 1];
+      g.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
+    }
+    g.lineTo(...points[points.length - 1]);
+    g.strokeStyle = color; g.lineWidth = width; g.lineCap = "round"; g.lineJoin = "round"; g.stroke();
+  }
+  // point at fraction f along a polyline
+  function along(pts, f) {
+    const L = []; let total = 0;
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(d); total += d; }
+    let d = f * total;
+    for (let i = 0; i < L.length; i++) {
+      if (d <= L[i] || i === L.length - 1) { const k = d / L[i]; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k]; }
+      d -= L[i];
+    }
+  }
+  // scent dots travelling along a path
+  function stream(pts, t, { n = 10, speed = 0.55, r = 13, color = SCENT, wob = 14, alpha = 1 } = {}) {
+    const g = K.g; g.save(); g.globalAlpha *= alpha;
+    for (let i = 0; i < n; i++) {
+      const f = (t * speed + i / n) % 1;
+      const [x, y] = along(pts, f);
+      const fade = min(1, f * 6, (1 - f) * 6);
+      oval(x + sin(t * 5 + i * 2.1) * wob * 0.5, y + cos(t * 4 + i * 1.3) * wob, r * fade, r * fade, color, "#FFFFFF", 3 * fade);
+    }
+    g.restore();
+  }
+
+  // ── original cartoon dog, front view. Head radius ~230 at s=1 ──
+  function dog(x, y, s, t, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, sniff = 0 } = o;
+    const g = K.g; g.save(); g.translate(x, y); g.scale(s, s);
+    const flap = sin(t * 3) * 0.04;
+    for (const d of [-1, 1]) oval(d * 228, -35, 82, 180, FUR_D, "#7C4420", 9, -d * (0.3 + flap));
+    oval(0, 0, 232, 218, FUR, FUR_D, 9);
+    oval(0, -150, 46, 68, FUR_L);
+    oval(0, 82, 152, 120, FUR_L);
+    for (const d of [-1, 1]) {
+      const open = 1 - 0.9 * blink;
+      oval(d * 90, -66, 36, 44 * open, "#FFFFFF", INK, 5);
+      if (open > 0.3) { oval(d * 90 + look * 14, -60, 22, 24 * open, INK); oval(d * 90 + look * 14 + 8, -70, 8, 8, "#FFFFFF"); }
+      oval(d * 158, 24, 26, 16, "rgba(255,87,112,0.45)");
+      curve([[d * 60, -128], [d * 92, -144], [d * 124, -126]], FUR_D, 11);
+    }
+    // nose
+    const w = 1 + 0.12 * sniff * (0.5 + 0.5 * sin(t * 22));
+    oval(0, 38, 74 * w, 52 * w, NOSE);
+    oval(-18, 14, 26, 11, "rgba(255,255,255,0.35)");
+    for (const d of [-1, 1]) { oval(d * 30 * w, 46, 14 * w, 17 * w, "#0C0720"); curve([[d * 36 * w, 52], [d * 54 * w, 54], [d * 62 * w, 40]], "#0C0720", 9); }
+    curve([[0, 90], [0, 118]], INK, 8);
+    if (mouth === "grin") {
+      shape(INK, null, 0, (c) => { c.moveTo(-70, 116); c.quadraticCurveTo(0, 130, 70, 116); c.quadraticCurveTo(50, 196, 0, 196); c.quadraticCurveTo(-50, 196, -70, 116); });
+      oval(0, 180, 32, 32, "#FF7D95", "#D9546E", 5);
+    } else if (mouth === "wow") {
+      oval(0, 150, 30, 32, INK); oval(0, 166, 18, 11, "#FF7D95");
+    } else {
+      curve([[-58, 116], [-30, 138], [0, 118]], INK, 9); curve([[0, 118], [30, 138], [58, 116]], INK, 9);
+    }
+    g.restore();
+  }
+
+  function kid(x, y, s) {
+    const g = K.g; g.save(); g.translate(x, y); g.scale(s, s);
+    oval(0, 0, 190, 200, "#F2C29B", "#B9805A", 9);
+    shape("#5A3A2A", null, 0, (c) => { c.moveTo(-196, -20); c.bezierCurveTo(-220, -260, 220, -260, 196, -20); c.quadraticCurveTo(150, -110, 60, -112); c.quadraticCurveTo(-60, -90, -196, -20); });
+    for (const d of [-1, 1]) {
+      oval(d * 68, -20, 30, 36, "#FFFFFF"); oval(d * 68, -14, 18, 20, INK); oval(d * 68 + 6, -22, 6, 6, "#FFFFFF");
+      oval(d * 116, 40, 24, 14, "rgba(255,87,112,0.5)");
+    }
+    oval(0, 36, 22, 17, "#E5A57B");
+    curve([[-44, 90], [0, 122], [44, 90]], INK, 11);
+    g.restore();
+  }
+
+  function bone(x, y, s, rot = 0) {
+    const g = K.g; g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+    const parts = [[-70, -24], [-70, 24], [70, -24], [70, 24]];
+    for (const [px, py] of parts) oval(px, py, 36, 34, "#FFF8E6", "#C9B48A", 14);
+    g.fillStyle = "#FFF8E6"; g.fillRect(-72, -22, 144, 44);
+    for (const [px, py] of parts) oval(px, py, 30, 28, "#FFF8E6");
+    g.restore();
+  }
+
+  // ── Side cutaway, dog facing left ──
+  const IN = [[-505, 70], [-385, 40], [-250, 30], [-130, 10]];
+  const TOPOCKET = [[-385, 40], [-250, 30], [-130, 0], [-60, -55], [20, -75]];
+  const LOWER = [[-385, 40], [-250, 35], [-110, 55], [40, 120], [150, 210], [190, 300]];
+  const OUT = [[190, 300], [150, 210], [40, 120], [-110, 55], [-250, 45], [-360, 55], [-370, 120], [-300, 175], [-210, 190]];
+  function cutaway(t, { pocket = 0, brain = 0, look = 0, mouth = "smile" } = {}) {
+    // ear behind, skull, snout
+    shape(FUR, FUR_D, 12, (c) => {
+      c.moveTo(-390, -50); c.quadraticCurveTo(-240, -80, -170, -110);
+      c.bezierCurveTo(-90, -340, 290, -350, 350, -90);
+      c.bezierCurveTo(390, 90, 300, 200, 270, 330);
+      c.lineTo(60, 330); c.bezierCurveTo(30, 210, -60, 160, -190, 145);
+      c.quadraticCurveTo(-330, 140, -390, 105);
+    });
+    // airway
+    curve(LOWER, "#FFD9DE", 74);
+    curve([[-385, 40], [-250, 30], [-130, 0], [-60, -55], [0, -75]], "#FFD9DE", 70);
+    if (pocket > 0.01) K.glow(0, -75, 210, "#FFF6A0", 0.9 * pocket);
+    oval(5, -78, 122, 72, "#FFB8C6", pocket > 0.3 ? "#FFD349" : "#D9546E", 8 + 6 * pocket, -0.15);
+    for (let i = 0; i < 4; i++) curve([[-70 + i * 40, -120 + i * 2], [-45 + i * 40, -80], [-66 + i * 40, -42]], "#E9788F", 9);
+    // brain + smell center
+    for (const [bx, by, r] of [[165, -175, 66], [235, -160, 70], [270, -95, 55], [205, -110, 75], [140, -125, 58]]) oval(bx, by, r, r * 0.88, "#F59BB5", "#C9648A", 7);
+    curve([[150, -185], [190, -150], [235, -175]], "#C9648A", 7); curve([[180, -100], [230, -120], [275, -95]], "#C9648A", 7);
+    if (brain > 0.01) K.glow(100, -150, 150, "#FFF6A0", brain);
+    oval(96, -150, 58, 44, brain > 0.3 ? "#FFD349" : "#F59BB5", "#C9648A", 8, -0.3);
+    // nose tip
+    oval(-405, 20, 58, 76, NOSE, null, 0, 0.1);
+    oval(-418, -18, 18, 11, "rgba(255,255,255,0.35)");
+    oval(-432, 30, 15, 22, "#0C0720"); curve([[-425, 42], [-396, 56], [-376, 42]], "#0C0720", 10);
+    // mouth, eye, ear
+    curve([[-375, 105], [-270, 128], [-180, 105]], INK, 10);
+    oval(-112, -165, 30, 34, "#FFFFFF", INK, 5); oval(-120 + look * 8, -160, 18, 20, INK); oval(-114, -168, 6, 6, "#FFFFFF");
+    oval(345, 30, 68, 185, FUR_D, "#7C4420", 9, -0.22 + sin(t * 3) * 0.03);
+  }
+
+  // zoom bubble full of smell sensors
+  function sensorDots(x, y, w, h, n, t, r = 11) {
+    for (let i = 0; i < n; i++) {
+      const [a, b, c] = DOTS[i];
+      const px = x + (a - 0.5) * w, py = y + (b - 0.5) * h;
+      oval(px, py, r * (1 + 0.25 * sin(t * 5 + c * 9)), r * (1 + 0.25 * sin(t * 5 + c * 9)), i % 3 ? SCENT : "#FF7AC6", "#FFFFFF", 3);
+    }
+  }
+  // sensors spread on a jittered grid so a "few" stays readable and "many" fills the card
+  function card(x, y, cols, rows, t, shown) {
+    const w = 390, h = 250;
+    K.roundRect(x - w / 2, y - h / 2, w, h, 40, "#FFF4F8", INK, 9);
+    const n = cols * rows;
+    for (let i = 0; i < n * shown; i++) {
+      const [a, b, c] = DOTS[i];
+      const px = x - w / 2 + (i % cols + 0.5 + (a - 0.5) * 0.6) * (w / cols), py = y - h / 2 + (Math.floor(i / cols) + 0.5 + (b - 0.5) * 0.6) * (h / rows);
+      const r = 10 + 2 * sin(t * 5 + c * 9);
+      oval(px, py, r, r, i % 3 ? SCENT : "#FF7AC6");
+    }
+  }
+
+  const blinkAt = (t, ...ts) => max(...ts.map((b) => K.bump(t, b, 0.18)));
+
+  const SCENES = [
+    // 1. hook: the nose and its sensors
+    { start: 0, end: T.far, draw: (t) => local((g) => {
+        const k = K.pop(t, at("hundreds") - 0.15, 0.5);
+        dog(0, 110, 1.12, t, { mouth: t > at("millions") ? "grin" : "smile", blink: blinkAt(t, 1.2), sniff: t < 1.6 ? 1 : 0, look: k * 0.6 });
+        if (k > 0.01) {
+          g.save(); g.translate(225, -215); g.scale(k, k);
+          curve([[-120, 90], [-180, 290]], "#FFFFFF", 12);
+          oval(0, 0, 165, 165, "#FFF4F8", INK, 12);
+          sensorDots(0, 0, 215, 215, 75, t, 9);
+          g.restore();
+        }
+        for (let i = 0; i < 5; i++) K.sparkle([-360, -300, 370, 330, -250][i], [-160, 90, 40, 250, -260][i], 26 + 10 * sin(t * 4 + i), "#FFFFFF");
+      }),
+      ui: (t) => { K.headline("SUPER SNIFFER!", t, 0.15, T.far); K.label("smell sensors", X(150), Y(-350), t, at("smell"), T.far, { size: 56 }); } },
+
+    // 2. dog vs you
+    { start: T.far, end: T.sniff, draw: (t) => local(() => {
+        const k = K.pop(t, T.far, 0.4);
+        dog(-228, -155, 0.66 * k, t, { mouth: "grin", blink: blinkAt(t, T.far + 0.7) });
+        kid(228, -155, 0.72 * K.pop(t, T.far + 0.15, 0.4));
+        card(-228, 165, 11, 7, t, K.clamp((t - T.far) / 0.6));
+        card(228, 165, 3, 2, t, K.clamp((t - at("fewer") + 0.2) / 0.3));
+      }),
+      ui: (t) => { K.headline("WAY MORE!", t, T.far, T.sniff); K.label("DOG", X(-228), Y(345), t, T.far + 0.2, T.sniff, { size: 64 }); K.label("YOU", X(228), Y(345), t, T.far + 0.35, T.sniff, { size: 64 }); } },
+
+    // 3. sniff!
+    { start: T.sniff, end: T.inn, draw: (t) => local(() => {
+        const s = at("sniff"), on = t >= s;
+        bone(-290, 285 + sin(t * 2) * 6, 1.1, -0.25);
+        dog(110, -40 + (on ? sin(t * 22) * 4 : 0), 1.02, t, { mouth: on ? "wow" : "smile", look: -0.8, sniff: on ? 1 : 0 });
+        stream([[-290, 240], [-330, 80], [-180, 20], [-60, 60], [75, 8]], t, { n: 11, speed: on ? 0.9 : 0.35, r: 17 });
+        K.burst(110, 0, t, s, 170);
+      }),
+      ui: (t) => { K.headline("SNIFF!", t, at("sniff"), T.inn); K.label("smells", X(-330), Y(-40), t, T.sniff + 0.25, T.inn, { size: 58 }); } },
+
+    // 4. air in, some goes to the pocket
+    { start: T.inn, end: T.out, draw: (t) => local(() => {
+        cutaway(t, { pocket: 0.6 * K.smoothstep(at("pocket") - 0.2, at("pocket") + 0.3, t) });
+        stream([...IN, [-20, 70], [100, 165], [185, 290]], t, { n: 9, speed: 0.6, color: "#3BC8F5", wob: 8 });
+        if (t > at("some")) stream([[-505, 70], ...TOPOCKET, [70, -90]], t - at("some"), { n: 10, speed: 0.5, wob: 10, alpha: K.smoothstep(at("some"), at("some") + 0.4, t) });
+      }),
+      ui: (t) => { K.headline("AIR GOES IN", t, T.inn, T.out); K.label("smell pocket", X(20), Y(-385), t, at("pocket") - 0.2, T.out, { size: 60 }); K.label("to lungs", X(-90), Y(280), t, T.inn + 0.3, T.out, { size: 52 }); } },
+
+    // 5. breathing out: the side slits
+    { start: T.out, end: T.stay, draw: (t) => local(() => {
+        oval(0, 40, 450, 330, FUR_L, FUR_D, 12);
+        oval(0, 0, 295, 215, NOSE);
+        oval(-70, -130, 90, 32, "rgba(255,255,255,0.3)");
+        curve([[0, 110], [0, 215], [0, 300]], INK, 14);
+        const gl = K.smoothstep(at("side") - 0.2, at("side") + 0.2, t);
+        for (const d of [-1, 1]) {
+          oval(d * 108, 10, 55, 68, "#0C0720");
+          if (gl > 0.01) curve([[d * 140, 45], [d * 215, 55], [d * 255, -20]], K.lerpColor("#0C0720", "#FFD349", gl), 46);
+          curve([[d * 140, 45], [d * 215, 55], [d * 255, -20]], "#0C0720", 30);
+          if (t > at("breathes")) stream([[d * 120, 20], [d * 215, 50], [d * 300, 30], [d * 390, 110], [d * 430, 230]], t, { n: 7, speed: 0.7, color: "#3BC8F5", r: 22, wob: 8 });
+          const a = K.smoothstep(at("leaves") - 0.15, at("leaves") + 0.2, t);
+          K.arrow(d * 300, -30, d * (420 + 14 * sin(t * 8)), 50, 30, "#56FFE8", a);
+        }
+      }),
+      ui: (t) => { K.headline("BREATHE OUT", t, T.out, T.stay); K.label("side slits", X(0), Y(-300), t, at("side") - 0.2, T.stay, { size: 66 }); } },
+
+    // 6. the smells stay
+    { start: T.stay, end: T.brain, draw: (t) => local(() => {
+        cutaway(t, { pocket: 0.75 + 0.25 * sin(t * 6), mouth: "smile" });
+        stream(OUT, t, { n: 12, speed: 0.55, color: "#3BC8F5", wob: 5 });
+        for (let i = 0; i < 8; i++) oval(5 + cos(t * 2 + i * 0.8) * (40 + 8 * i), -78 + sin(t * 2.6 + i * 1.9) * 40, 14, 14, SCENT, "#FFFFFF", 3);
+        K.burst(5, -75, t, at("stay"), 130);
+      }),
+      ui: (t) => { K.headline("SMELLS STAY!", t, T.stay, T.brain); K.label("air out", X(-175), Y(280), t, T.stay + 0.2, T.brain, { size: 54 }); } },
+
+    // 7. brain smell center (same shot continues)
+    { start: T.brain, end: T.faint, cut: false, draw: (t) => local(() => {
+        const b = K.smoothstep(at("smell", 2) - 0.2, at("smell", 2) + 0.2, t);
+        cutaway(t, { pocket: 0.4, brain: b * (0.8 + 0.2 * sin(t * 9)), look: 0.8 });
+        for (let i = 0; i < 8; i++) oval(5 + cos(t * 2 + i * 0.8) * (40 + 8 * i), -78 + sin(t * 2.6 + i * 1.9) * 40, 12, 12, SCENT, "#FFFFFF", 3);
+        stream([[20, -95], [60, -130], [96, -150]], t, { n: 4, speed: 1.1, color: "#FFD349", r: 14, wob: 4, alpha: b });
+        K.burst(96, -150, t, at("figures"), 100);
+        if (b > 0.01) K.arrow(-110, -290, 45, -180, 16, "#FFD349", b);
+        if (t > at("figures")) { const k = K.pop(t, at("figures"), 0.45); K.g.save(); K.g.translate(300, -370); K.g.scale(k, k); curve([[-135, 140], [-70, 60]], "#FFFFFF", 10); oval(0, 0, 112, 90, "#FFFFFF", INK, 9); bone(0, 0, 0.72, -0.35); K.g.restore(); }
+      }),
+      ui: (t) => { K.headline("BRAIN POWER", t, T.brain, T.faint); K.label("smell center", X(-190), Y(-330), t, at("smell", 2) - 0.1, T.faint, { size: 60 }); } },
+
+    // 8. super faint scents
+    { start: T.faint, end: T.bonus, draw: (t) => local(() => {
+        const found = t > at("faint");
+        dog(190, 0, 0.9, t, { mouth: found ? "grin" : "smile", look: -0.9, sniff: found ? 0 : 1, blink: blinkAt(t, at("scents") + 0.1) });
+        stream([[-290, 215], [-370, 40], [-200, -60], [-60, 100], [130, 40]], t, { n: 6, speed: 0.4, r: 9, wob: 16, alpha: 0.85 });
+        bone(-290, 235, 0.55, 0.3);
+        for (let i = 0; i < 11; i++) {
+          const [a, b, c] = DOTS[i + 100];
+          oval(-390 + i * 20, 285 - sin((i / 10) * PI) * 45 + (b - 0.5) * 20, 52, 26, ["#3FB463", "#E9A531", "#D9713A"][i % 3], "#6B5330", 5, (a - 0.5) * 2 + sin(t * 2 + c * 6) * 0.05);
+        }
+        K.burst(190, 40, t, at("scents"), 230);
+      }),
+      ui: (t) => { K.headline("FAINT SCENTS", t, T.faint, T.bonus); K.label("hidden treat", X(-270), Y(360), t, T.faint + 0.3, T.bonus, { size: 56 }); } },
+
+    // 9. bonus: two nostrils
+    { start: T.bonus, end: T.end, draw: (t) => local(() => {
+        const f = at("follow"), go = t >= f, find = K.smoothstep(at("find") - 0.2, at("find") + 0.3, t);
+        const hop = go ? -Math.abs(sin((t - f) * 7)) * 35 * max(0, 1 - (t - f) / 1.6) : 0;
+        dog(60, -20 + hop, 1.1, t, { mouth: go ? "grin" : "smile", look: go ? 0 : -find, blink: blinkAt(t, T.bonus + 0.9), sniff: go ? 0 : 0.7 });
+        if (!go) {
+          // one sniff zone per nostril: the side nearer the treat catches more smell
+          for (const [d, col] of [[-1, "rgba(181,108,255,0.30)"], [1, "rgba(255,255,255,0.45)"]])
+            shape(col, "#FFFFFF", 6, (c) => { c.moveTo(60 + d * 33, 30); c.lineTo(60 + d * 390, 70); c.quadraticCurveTo(60 + d * 430, 200, 60 + d * 300, 290); });
+          bone(-385, 285, 0.8, -0.3);
+          stream([[-350, 245], [-330, 165], [-190, 100], [27, 30]], t, { n: 11, speed: 0.6, color: SCENT, r: 18 });
+          stream([[390, 200], [270, 140], [93, 30]], t, { n: 3, speed: 0.4, color: SCENT, r: 12 });
+          K.arrow(-190, -260, -360 - 12 * sin(t * 7), -260, 34, "#FFD349", find);
+        }
+        K.burst(60, -20, t, f, 260);
+      }),
+      ui: (t) => {
+        K.headline("TWO SNIFFERS", t, T.bonus, at("follow"));
+        K.headline("FOLLOW IT!", t, at("follow"), T.end);
+        K.label("that way!", X(-280), Y(-330), t, at("find"), at("follow"), { size: 58 });
+        K.label("more smell", X(-270), Y(370), t, T.bonus + 0.5, at("follow"), { size: 52 });
+        K.label("less smell", X(300), Y(370), t, T.bonus + 0.7, at("follow"), { size: 52 });
+      } },
+  ];
+  K.run(st, SCENES, { background: bg });
+</script></body></html>

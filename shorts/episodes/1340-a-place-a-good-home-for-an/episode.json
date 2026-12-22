@@ -1,0 +1,15 @@
+{
+  "id": "1340-a-place-a-good-home-for-an",
+  "question": "What makes a place a good home for an animal?",
+  "gist": "A good animal home has food, water, shelter and a safe place to raise young, with the right temperature for that animal.",
+  "age": "4-6",
+  "category": "animals",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.72
+}

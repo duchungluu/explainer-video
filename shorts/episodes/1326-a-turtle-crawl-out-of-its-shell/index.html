@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Can a turtle crawl out of its shell? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const st = K.createEpisode({
+    id: "1326-a-turtle-crawl-out-of-its-shell", title: "Can a turtle crawl out of its shell?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [at("toes"), "pop"], [at("Peekaboo"), "pop"], [at("So"), "whoosh"],
+      [at("Here's") - 0.3, "riser"], [at("part"), "chime"], [at("Inside", 2), "whoosh"], [at("backbone"), "pop"], [at("ribs"), "pop"],
+      [at("Can", 2), "whoosh"], [at("built"), "pop"], [at("So", 2), "whoosh"], [at("grows"), "pop"],
+      [at("Big"), "whoosh"], [at("carapace"), "chime"], [at("Turtle", 2), "pop"],
+    ],
+  });
+  const T = {
+    peek: at("Peekaboo"), ask: at("So") - 0.1, sur: at("Here's") - 0.15, xray: at("Inside", 2) - 0.1,
+    you: at("Can", 2) - 0.15, go: at("So", 2) - 0.1, big: at("Big") - 0.1, end: st.meta.duration,
+  };
+
+  const SKIN = "#8FD65C", SKIN_RIM = "#3F8F3A", SHELL = "#A8793F", SHELL_RIM = "#5C3D22", SCUTE = "#C99A55", BELLY = "#FFE2A0", BONE = "#FFF8E6";
+  const { sin, cos, PI, max, min } = Math;
+
+  // Layout for the current frame.
+  const R0 = () => (K.P ? 320 : 355) * K.u * K.S;
+  const groundY = () => (K.P ? K.H * 0.565 : K.H * 0.67);
+  const meadow = (t) => K.skyBackground(t, { ground: K.P ? 0.515 : 0.59 });
+  const xrayBg = (t) => {
+    const g = K.g, grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, "#1C2A66"); grd.addColorStop(1, "#2B5A8C");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    K.glow(K.cx, K.cy, K.W * 0.7, K.C.CYAN, 0.18);
+    K.stars(t, 0.25);
+  };
+
+  function blob(x, y, rx, ry, fill, rim, rot = 0) {
+    const g = K.g;
+    K.ellipse(x, y, rx, ry, fill, rot);
+    g.strokeStyle = rim; g.lineWidth = max(3, 7 * K.u); g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, K.TAU); g.stroke();
+  }
+  function domePath(x, y, R, h) {
+    const g = K.g;
+    g.beginPath();
+    g.moveTo(x - R, y);
+    g.bezierCurveTo(x - R, y - h * 1.3, x + R, y - h * 1.3, x + R, y);
+    g.quadraticCurveTo(x, y + R * 0.14, x - R, y);
+    g.closePath();
+  }
+
+  // Side view, facing right. (x, y) = middle of the shell's lower edge. out: 0 = head tucked, 1 = head out.
+  function turtle(x, y, R, o = {}) {
+    const { out = 1, eyes = 1, mouth = "smile", blink = 0, look = 0.3, lookY = 0, walk = null, wiggle = 0, xray = 0 } = o;
+    const g = K.g, h = R * 0.78;
+    const legY = y + R * 0.15;
+    const hx = x + K.lerp(R * 0.4, R * 1.27, out), hy = y - K.lerp(R * 0.14, R * 0.34, out);
+    const hr = K.lerp(R * 0.24, R * 0.37, out);
+    K.ellipse(x + R * 0.1, y + R * 0.34, R * 1.25, R * 0.1, "rgba(20,40,20,0.22)");
+    // tail
+    g.fillStyle = SKIN; g.strokeStyle = SKIN_RIM; g.lineWidth = max(3, 6 * K.u);
+    g.beginPath(); g.moveTo(x - R * 0.85, y - R * 0.04); g.lineTo(x - R * 1.24, y + R * 0.1); g.lineTo(x - R * 0.8, y + R * 0.13); g.closePath(); g.fill(); g.stroke();
+    // legs with little toes
+    [-0.62, 0.56].forEach((lx, i) => {
+      const step = walk === null ? 0 : sin(walk * 7 + i * PI);
+      const px = x + R * lx + step * R * 0.07, py = legY - max(0, step) * R * 0.07 + K.lerp(-R * 0.03, R * 0.04, out);
+      blob(px, py, R * 0.2, R * 0.19, SKIN, SKIN_RIM);
+      for (let j = 0; j < 3; j++) {
+        const tx = px + (j - 0.7) * R * 0.11, ty = py + R * 0.17 + sin(wiggle * 14 + j * 1.6 + i) * R * 0.028 * (wiggle ? 1 : 0);
+        blob(tx, ty, R * 0.05, R * 0.045, "#FFF3CF", SKIN_RIM);
+      }
+    });
+    // neck + head (behind the shell, so tucking slides it under)
+    if (out > 0.02) {
+      g.lineCap = "round";
+      g.strokeStyle = SKIN_RIM; g.lineWidth = R * 0.34; g.beginPath(); g.moveTo(x + R * 0.55, y - R * 0.1); g.lineTo(hx, hy + hr * 0.3); g.stroke();
+      g.strokeStyle = SKIN; g.lineWidth = R * 0.34 - 12 * K.u; g.stroke();
+      blob(hx, hy, hr * 1.08, hr, SKIN, SKIN_RIM);
+      K.face(hx + hr * 0.06, hy, hr / 132, { mouth, blink, look, lookY });
+    }
+    // belly plate
+    g.fillStyle = BELLY; g.strokeStyle = SHELL_RIM; g.lineWidth = max(3, 7 * K.u);
+    g.beginPath(); g.roundRect(x - R * 0.93, y - R * 0.02, R * 1.86, R * 0.2, R * 0.1); g.fill(); g.stroke();
+    // shell dome
+    g.save();
+    g.globalAlpha *= 1 - 0.82 * xray;
+    domePath(x, y, R, h); g.fillStyle = SHELL; g.fill();
+    g.save(); g.clip();
+    const scute = (sx, sy, r) => {
+      g.beginPath();
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * K.TAU; g.lineTo(x + sx * R + cos(a) * r * R, y + sy * R + sin(a) * r * R * 0.82); }
+      g.closePath(); g.fillStyle = SCUTE; g.fill(); g.strokeStyle = SHELL_RIM; g.lineWidth = 7 * K.u; g.stroke();
+    };
+    scute(0, -0.55, 0.25); scute(-0.47, -0.39, 0.2); scute(0.47, -0.39, 0.2);
+    scute(-0.72, -0.11, 0.16); scute(-0.26, -0.15, 0.2); scute(0.26, -0.15, 0.2); scute(0.72, -0.11, 0.16);
+    K.glow(x - R * 0.35, y - h * 0.8, R * 0.6, "#FFFFFF", 0.3);
+    g.restore();
+    g.restore();
+    domePath(x, y, R, h); g.strokeStyle = xray > 0.5 ? K.C.CYAN : SHELL_RIM; g.lineWidth = max(4, R * 0.035); g.stroke();
+    // little eyes peeking out of the shell opening while tucked
+    if (out < 0.35 && eyes > 0.02) {
+      const a = eyes * (1 - out / 0.35);
+      g.save(); g.globalAlpha *= a;
+      blob(x + R * 0.7, y - R * 0.13, R * 0.23, R * 0.14, "#2A1A10", SHELL_RIM);
+      for (const s of [-1, 1]) {
+        K.ellipse(x + R * 0.7 + s * R * 0.09, y - R * 0.14, R * 0.065, R * 0.075 * (1 - 0.9 * blink), K.C.WHITE);
+        K.disc(x + R * 0.71 + s * R * 0.09, y - R * 0.13, R * 0.035 * (1 - blink), K.C.INK);
+      }
+      g.restore();
+    }
+    return { hx, hy, hr, h };
+  }
+
+  // Gentle X-ray picture: soft rounded bones, ribs hugging the inside of the shell.
+  function bones(x, y, R, o = {}) {
+    const { spine = 0, ribs = 0, neck = 0, glowK = 0 } = o;
+    const g = K.g, h = R * 0.78;
+    const spineY = (u) => y - h * 0.86 * (1 - 0.55 * u * u); // u in [-1, 1]
+    const line = (pts, w) => {
+      g.lineCap = "round"; g.lineJoin = "round";
+      for (const [col, lw] of [[K.C.INK, w + 10 * K.u], [BONE, w]]) {
+        g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
+        pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke();
+      }
+    };
+    if (glowK > 0) K.glow(x, y - R * 0.4, R * 1.2, K.C.LEMON, 0.35 * glowK);
+    if (ribs > 0) {
+      for (let i = 0; i < 6; i++) {
+        const u = -0.68 + i * 0.27;
+        const k = K.clamp(ribs * 1.6 - i * 0.1);
+        if (k <= 0) continue;
+        const x0 = x + u * R * 0.84, y0 = spineY(u), x1 = x + u * R * 1.02, y1 = y - R * 0.07;
+        const pts = [];
+        for (let j = 0; j <= 10; j++) { const q = (j / 10) * k; pts.push([K.lerp(x0, x1, q) + sin(q * PI) * u * R * 0.06, K.lerp(y0, y1, q)]); }
+        line(pts, R * 0.05);
+      }
+    }
+    const dot = (px, py, r) => { K.disc(px, py, r + 5 * K.u, K.C.INK); K.disc(px, py, r, BONE); };
+    if (neck > 0) {
+      for (let i = 0; i <= 4; i++) {
+        const q = i / 4;
+        if (q > neck) break;
+        dot(x + K.lerp(R * 0.8, R * 1.02, q), K.lerp(spineY(0.84), y - R * 0.27, q), R * 0.045);
+      }
+      for (let i = 0; i < 3; i++) if (i / 3 < neck) dot(x - R * (0.84 + i * 0.1), K.lerp(spineY(-0.84), y + R * 0.07, (i + 1) / 3), R * (0.042 - i * 0.007));
+    }
+    const n = 13;
+    for (let i = 0; i < n; i++) {
+      const u = -0.84 + (i / (n - 1)) * 1.68;
+      if (i / n < spine) dot(x + u * R * 0.84, spineY(u), R * 0.065);
+    }
+    return { spineY };
+  }
+
+  // A simple cartoon kid (original), tickling their own ribs.
+  function kid(x, y, s, t, o = {}) {
+    const { ribs = 0, mouth = "smile" } = o; // (x, y) = feet
+    const g = K.g, wig = sin(t * 9) * 9 * s;
+    const limb = (x0, y0, x1, y1, w, col) => {
+      g.lineCap = "round";
+      g.strokeStyle = K.C.INK; g.lineWidth = w + 12 * K.u; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      g.strokeStyle = col; g.lineWidth = w; g.stroke();
+    };
+    K.ellipse(x, y + 8 * s, 130 * s, 22 * s, "rgba(20,40,20,0.22)");
+    for (const d of [-1, 1]) limb(x + d * 40 * s, y - 130 * s, x + d * 48 * s, y - 20 * s, 48 * s, "#4A68C9");
+    g.fillStyle = K.C.CORAL; g.strokeStyle = K.C.INK; g.lineWidth = 7 * K.u;
+    g.beginPath(); g.roundRect(x - 90 * s, y - 330 * s, 180 * s, 215 * s, 60 * s); g.fill(); g.stroke();
+    if (ribs > 0) {
+      g.save(); g.globalAlpha *= ribs; g.strokeStyle = BONE; g.lineWidth = 12 * s; g.lineCap = "round";
+      g.beginPath(); g.moveTo(x, y - 285 * s); g.lineTo(x, y - 160 * s); g.stroke();
+      for (let i = 0; i < 4; i++) for (const d of [-1, 1]) {
+        const ry = y - (270 - i * 30) * s;
+        g.beginPath(); g.moveTo(x + d * 6 * s, ry); g.quadraticCurveTo(x + d * 62 * s, ry - 8 * s, x + d * 64 * s, ry + 22 * s); g.stroke();
+      }
+      g.restore();
+    }
+    for (const d of [-1, 1]) {
+      limb(x + d * 82 * s, y - 290 * s, x + d * 140 * s, y - 225 * s, 40 * s, "#F2B48A");
+      limb(x + d * 140 * s, y - 225 * s, x + d * 88 * s, y - 200 * s + d * wig, 40 * s, "#F2B48A");
+    }
+    const hy = y - 440 * s;
+    blob(x, hy, 122 * s, 118 * s, "#F2B48A", "#9A5E42");
+    g.fillStyle = "#4B2C1E";
+    g.beginPath(); g.ellipse(x, hy - 38 * s, 130 * s, 100 * s, 0, PI, K.TAU); g.quadraticCurveTo(x + 30 * s, hy - 100 * s, x - 130 * s, hy - 38 * s); g.fill();
+    K.face(x, hy + 14 * s, 0.72 * s, { mouth, blink: K.bump(t, T.you + 1.2, 0.18) });
+  }
+
+  const blinkAt = (t, ...ts) => ts.reduce((a, t0) => a + K.bump(t, t0, 0.18), 0);
+  const tuft = (x, y, s) => {
+    const g = K.g; g.strokeStyle = "#2F9A50"; g.lineWidth = 9 * K.u; g.lineCap = "round";
+    for (const d of [-1, 0, 1]) { g.beginPath(); g.moveTo(x + d * 10 * s, y); g.quadraticCurveTo(x + d * 18 * s, y - 30 * s, x + d * 34 * s, y - 46 * s); g.stroke(); }
+  };
+  const flower = (x, y, col) => {
+    for (let i = 0; i < 5; i++) K.disc(x + cos(i * 1.257) * 15 * K.u, y + sin(i * 1.257) * 15 * K.u, 11 * K.u, col);
+    K.disc(x, y, 10 * K.u, K.C.GOLD);
+  };
+  const decor = (scroll = 0) => {
+    const y = groundY() + R0() * 0.34;
+    for (let i = 0; i < 6; i++) {
+      const x = ((((i * 0.19 + 0.04) * K.W - scroll) % (K.W * 1.14)) + K.W * 1.14) % (K.W * 1.14) - K.W * 0.07;
+      if (i % 2) flower(x, y + (i % 3) * 30 * K.u + 20 * K.u, i % 3 ? K.C.WHITE : "#FF9AC0");
+      else tuft(x, y + 10 * K.u + (i % 3) * 16 * K.u, K.u * 1.1);
+    }
+  };
+  const heroX = () => K.cx - R0() * 0.17;
+
+  const SCENES = [
+    // 1 — a bumpy "rock" with toes, then peekaboo
+    { start: 0, end: T.ask, bg: meadow,
+      draw: (t) => {
+        const R = R0(), x = heroX(), y = groundY();
+        decor();
+        const out = K.smoothstep(T.peek + 0.1, T.peek + 0.7, t);
+        const eyes = K.smoothstep(at("What"), at("What") + 0.3, t);
+        const bounce = -K.bump(t, at("toes"), 0.35) * R * 0.08;
+        turtle(x, y + bounce, R, { out, eyes: eyes * (t < T.peek + 0.1 ? 1 : 1), wiggle: t > 0.3 && t < T.peek ? t : 0, mouth: t < at("tucked") ? "grin" : "smile", blink: blinkAt(t, at("could"), at("inside")) });
+        K.burst(x + R * 1.2, y - R * 0.35, t, T.peek + 0.3, R * 0.5);
+      },
+      ui: (t) => {
+        K.headline("A ROCK WITH TOES?", t, 0.15, T.peek);
+        K.headline("PEEKABOO!", t, T.peek, T.ask);
+      } },
+    // 2 — can she crawl out?
+    { start: T.ask, end: T.sur, bg: meadow,
+      draw: (t) => {
+        const R = R0(), x = heroX() + K.lerp(-R * 0.16, R * 0.04, K.clamp((t - T.ask) / (T.sur - T.ask))), y = groundY();
+        decor();
+        const m = turtle(x, y, R, { walk: t, mouth: "flat", look: -0.9, lookY: 0.3, blink: blinkAt(t, T.ask + 1.1) });
+        [0, 1, 2].forEach((i) => {
+          const k = K.pop(t, T.ask + 0.25 + i * 0.35);
+          if (k <= 0.01) return;
+          K.g.save(); K.g.translate(x - R * 0.55 + i * R * 0.55, y - R * (1.15 + (i === 1 ? 0.2 : 0)) + sin(t * 3 + i) * 10 * K.u); K.g.scale(k, k);
+          K.disc(0, 0, R * 0.17, K.C.WHITE);
+          K.g.strokeStyle = K.C.PURPLE; K.g.lineWidth = R * 0.045; K.g.lineCap = "round";
+          K.g.beginPath(); K.g.arc(0, -R * 0.04, R * 0.055, PI, PI * 2.4); K.g.lineTo(0, R * 0.045); K.g.stroke();
+          K.disc(0, R * 0.105, R * 0.025, K.C.PURPLE);
+          K.g.restore();
+        });
+      },
+      ui: (t) => K.headline("CRAWL OUT?", t, T.ask, T.sur) },
+    // 3 — surprise: the shell is part of her
+    { start: T.sur, end: T.xray, bg: meadow,
+      draw: (t) => {
+        const R = R0(), x = heroX(), y = groundY();
+        decor();
+        const p = at("part");
+        K.glow(x, y - R * 0.4, R * 1.7 * K.pop(t, p, 0.5), K.C.LEMON, 0.8);
+        turtle(x, y - K.bump(t, p, 0.45) * R * 0.12, R, { mouth: t < p ? "wow" : "grin", blink: blinkAt(t, at("body")) });
+        K.burst(x, y - R * 0.4, t, p, R * 1.05);
+        for (let i = 0; i < 4; i++) {
+          const k = K.pop(t, p + 0.15 * i);
+          if (k > 0.01) K.sparkle(x + [-1.05, -0.5, 0.45, 0.95][i] * R, y - [0.55, 1.0, 1.05, 0.9][i] * R, R * 0.1 * k * (1 + 0.2 * sin(t * 6 + i)), "#FFFFFF");
+        }
+      },
+      ui: (t) => {
+        K.headline("SURPRISE!", t, T.sur, at("her", 2));
+        K.headline("PART OF HER!", t, at("her", 2), T.xray);
+      } },
+    // 4 — X-ray picture: bones joined to the shell
+    { start: T.xray, end: T.you, bg: xrayBg,
+      draw: (t) => {
+        const R = R0(), x = heroX(), y = K.cy + R * 0.3;
+        const xr = K.smoothstep(T.xray, at("bone") + 0.1, t);
+        turtle(x, y, R, { xray: xr, mouth: "smile", blink: blinkAt(t, at("backbone") + 0.6) });
+        const sp = K.clamp((t - at("made")) / (at("backbone") - at("made") + 0.4));
+        const rb = K.clamp((t - at("ribs")) / 0.8);
+        bones(x, y, R, { spine: sp, neck: sp, ribs: rb, glowK: K.bump(t, at("joined"), 1.0) });
+        K.burst(x, y - R * 0.45, t, at("joined"), R * 0.95);
+      },
+      ui: (t) => {
+        const R = R0(), x = heroX(), y = K.cy + R * 0.3;
+        K.headline("BONE INSIDE!", t, T.xray, T.you);
+        const ly = y - R * 1.12;
+        K.label("backbone", x - R * 0.45, ly, t, at("backbone"), T.you, { size: 56, color: K.C.CYAN });
+        K.label("ribs", x + R * 0.6, y + R * 0.55, t, at("ribs"), T.you, { size: 60, color: K.C.CYAN });
+        if (t > at("backbone") + 0.1) K.arrow(x - R * 0.42, ly + 45 * K.u, x - R * 0.28, y - R * 0.74, 12 * K.u);
+        if (t > at("ribs") + 0.1) K.arrow(x + R * 0.54, y + R * 0.43, x + R * 0.38, y - R * 0.18, 12 * K.u);
+      } },
+    // 5 — your ribs, her ribs
+    { start: T.you, end: T.go, bg: xrayBg,
+      draw: (t) => {
+        const R = R0() * (K.P ? 0.64 : 0.82);
+        const floor = K.P ? K.H * 0.6 : K.H * 0.73;
+        const kx = K.P ? K.W * 0.22 : K.W * 0.27, tx = K.P ? K.W * 0.66 : K.W * 0.66;
+        const ks = (K.P ? 1.05 : 0.95) * K.u;
+        kid(kx, floor, ks, t, { ribs: K.smoothstep(at("ribs", 2) - 0.2, at("ribs", 2) + 0.3, t), mouth: t < at("Hers") ? "grin" : "wow" });
+        const ty = floor - R * 0.34;
+        const xr = K.smoothstep(at("Hers") - 0.2, at("Hers") + 0.3, t);
+        K.glow(tx, ty - R * 0.4, R * 1.5 * K.pop(t, at("built"), 0.5), K.C.LEMON, 0.45);
+        turtle(tx - R * 0.1, ty, R, { xray: xr, mouth: "grin", look: -0.7, blink: blinkAt(t, at("into")) });
+        if (xr > 0) bones(tx - R * 0.1, ty, R, { spine: xr, neck: xr, ribs: xr });
+      },
+      ui: (t) => {
+        const kx = K.P ? K.W * 0.22 : K.W * 0.27, tx = K.W * 0.66;
+        const ly = K.P ? K.H * 0.63 : K.H * 0.8;
+        K.headline("FEEL YOUR RIBS!", t, T.you, at("Hers"));
+        K.headline("HERS: IN THE SHELL", t, at("Hers"), T.go);
+        K.label("you", kx, ly, t, T.you + 0.3, T.go, { size: 56 });
+        K.label("turtle", tx, ly, t, at("Hers"), T.go, { size: 56 });
+      } },
+    // 6 — shell goes with her and grows with her
+    { start: T.go, end: T.big, bg: meadow,
+      draw: (t) => {
+        const R = R0(), y = groundY();
+        const gr = at("grows");
+        const walkT = min(t, gr);
+        decor((walkT - T.go) * 190 * K.u);
+        const k = Easing(K.clamp((t - gr) / 1.3));
+        const size = R * K.lerp(0.55, 1.08, k);
+        const x = K.cx - size * 0.17 + (t < gr ? sin((t - T.go) * 1.4) * R * 0.12 : sin((gr - T.go) * 1.4) * R * 0.12 * (1 - k));
+        turtle(x, y, size, { walk: t < gr ? t : null, mouth: "grin", blink: blinkAt(t, T.go + 0.8, gr + 1.0) });
+        if (t > gr) {
+          K.g.save(); K.g.setLineDash([18 * K.u, 14 * K.u]); K.g.strokeStyle = K.C.WHITE; K.g.lineWidth = 7 * K.u;
+          domePath(K.cx - R * 0.55 * 0.17, y, R * 0.55, R * 0.55 * 0.78); K.g.stroke(); K.g.restore();
+          K.arrow(x - size * 0.75, y - size * 0.68, x - size * 0.97, y - size * 0.95, 16 * K.u, K.C.GOLD, k);
+          K.arrow(x + size * 0.45, y - size * 0.72, x + size * 0.66, y - size * 1.02, 16 * K.u, K.C.GOLD, k);
+        }
+        K.burst(x, y - size * 0.4, t, at("grows", 2), size * 1.05);
+      },
+      ui: (t) => {
+        K.headline("IT GOES WITH HER", t, T.go, at("grows"));
+        K.headline("IT GROWS TOO!", t, at("grows"), T.big);
+      } },
+    // 7 — carapace + takeaway
+    { start: T.big, end: T.end, bg: meadow,
+      draw: (t) => {
+        const R = R0(), x = heroX(), y = groundY();
+        decor();
+        const c = at("carapace"), one = at("Turtle", 2);
+        K.glow(x, y - R * 0.5, R * 1.5 * K.pop(t, c, 0.5), K.C.LEMON, 0.7);
+        turtle(x, y - K.bump(t, one, 0.45) * R * 0.14, R, { mouth: t < c ? "smile" : "grin", blink: blinkAt(t, T.big + 0.7, one + 0.9), look: 0.1 });
+        K.burst(x, y - R * 0.5, t, c, R * 1.0);
+        if (t > c) K.arrow(x - R * 0.05, y - R * 1.13, x - R * 0.02, y - R * 0.86 + sin(t * 5) * 8 * K.u, 18 * K.u, K.C.CORAL);
+        for (let i = 0; i < 5; i++) {
+          const q = K.clamp((t - one - i * 0.12) / 1.4);
+          if (q <= 0 || q >= 1) continue;
+          heart(x + [-1.15, -0.85, 0.75, 1.05, 1.3][i] * R, y - R * (0.7 + 0.7 * q), R * 0.09 * (1 - q * 0.4), 1 - q);
+        }
+      },
+      ui: (t) => {
+        const R = R0(), x = heroX(), y = groundY(), c = at("carapace"), one = at("Turtle", 2);
+        K.headline("BIG WORD!", t, T.big, one);
+        K.headline("ONE TURTLE!", t, one, T.end + 1);
+        K.label("CARAPACE", x, y - R * 1.3, t, c, T.end + 1, { size: 84, color: K.C.CYAN });
+      } },
+  ];
+  function Easing(q) { return K.Easing.easeOutBack(q); }
+  function heart(x, y, r, a) {
+    const g = K.g; g.save(); g.globalAlpha *= a; g.fillStyle = K.C.CORAL;
+    g.beginPath(); g.moveTo(x, y + r);
+    g.bezierCurveTo(x - r * 1.8, y - r * 0.2, x - r * 0.7, y - r * 1.4, x, y - r * 0.4);
+    g.bezierCurveTo(x + r * 0.7, y - r * 1.4, x + r * 1.8, y - r * 0.2, x, y + r);
+    g.fill(); g.restore();
+  }
+  K.run(st, SCENES);
+</script></body></html>

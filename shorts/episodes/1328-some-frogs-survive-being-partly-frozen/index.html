@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How can some frogs survive being partly frozen? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, min, max } = Math;
+  const C = K.C, TAU = K.TAU;
+
+  const st = K.createEpisode({ id: "1328-some-frogs-survive-being-partly-frozen", title: "How can some frogs survive being partly frozen?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("secret"), "pop"], [at("wake"), "chime"], [at("Meet"), "whoosh"], [at("few"), "pop"],
+      [at("When"), "whoosh"], [at("ice"), "pop"], [at("liver"), "pop"], [at("glucose"), "chime"], [at("its", 3), "whoosh"],
+      [at("pumps"), "pop"], [at("cells"), "pop"], [at("The", 2), "whoosh"], [at("antifreeze"), "chime"], [at("around"), "pop"],
+      [at("Then"), "whoosh"], [at("waits"), "pop"], [at("In"), "whoosh"], [at("thaws") - 0.3, "riser"], [at("starts"), "pop"],
+      [at("hops"), "chime"], [at("Scientists"), "whoosh"], [at("cryoprotectant"), "stamp"], [at("Sweet"), "chime"]] });
+  const g = st.ctx;
+
+  const T = { meet: at("Meet") - 0.15, skin: at("When") - 0.15, pump: at("its", 3) - 0.15, cells: at("The", 2) - 0.15,
+    stop: at("Then") - 0.15, spring: at("In") - 0.15, sci: at("Scientists") - 0.15, end: st.meta.duration };
+
+  const rng = K.createRng("frozen-frog");
+  const FLAKES = Array.from({ length: 70 }, () => [rng(), rng(), rng()]);
+
+  // ── drawing helpers ───────────────────────────────────────────────
+  const SKIN = "#C98E5A", RIM = "#6E4226", BELLY = "#F6E0B5", MASK = "#5A341F";
+  function stroke(color, w) { g.strokeStyle = color; g.lineWidth = w; g.stroke(); }
+  function oval(x, y, rx, ry, fill, rim, lw = 9, rot = 0) {
+    g.beginPath(); g.ellipse(x, y, max(0.1, rx), max(0.1, ry), rot, 0, TAU);
+    g.fillStyle = fill; g.fill(); if (rim) stroke(rim, lw);
+  }
+  function flake(x, y, r, color = "#FFFFFF", rot = 0) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.strokeStyle = color; g.lineWidth = max(2, r * 0.18); g.lineCap = "round";
+    g.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = i * TAU / 6, c = cos(a), s = sin(a);
+      g.moveTo(0, 0); g.lineTo(c * r, s * r);
+      for (const d of [-0.7, 0.7]) { g.moveTo(c * r * 0.55, s * r * 0.55); g.lineTo(c * r * 0.55 + cos(a + d) * r * 0.32, s * r * 0.55 + sin(a + d) * r * 0.32); }
+    }
+    g.stroke(); g.restore();
+  }
+  function crystal(x, y, r, rot = 0, alpha = 1) {
+    if (r <= 1) return;
+    g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.rotate(rot);
+    g.beginPath(); g.moveTo(0, -r); g.lineTo(r * 0.55, -r * 0.2); g.lineTo(r * 0.4, r * 0.7); g.lineTo(-r * 0.4, r * 0.7); g.lineTo(-r * 0.55, -r * 0.2); g.closePath();
+    g.fillStyle = "#CFF3FF"; g.fill(); g.lineJoin = "round"; stroke("#5BA8D6", max(2, r * 0.1));
+    g.beginPath(); g.moveTo(0, -r * 0.8); g.lineTo(0, r * 0.55); stroke("#FFFFFF", max(2, r * 0.1));
+    g.restore();
+  }
+  // glucose: a little hexagon (optionally with a face)
+  function sugar(x, y, r, rot = 0, faceOn = false, mouth = "smile") {
+    if (r <= 1) return;
+    g.save(); g.translate(x, y); g.rotate(rot);
+    g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; i ? g.lineTo(cos(a) * r, sin(a) * r) : g.moveTo(r, 0); } g.closePath();
+    g.fillStyle = C.GOLD; g.fill(); g.lineJoin = "round"; stroke("#C9741A", max(3, r * 0.12));
+    K.disc(-r * 0.32, -r * 0.4, r * 0.14, "#FFF6C8");
+    if (faceOn) K.face(0, r * 0.08, r / 170, { mouth });
+    g.restore();
+  }
+
+  // The hero. (x, y) = body centre, k = scale (body ≈ 340k wide).
+  function frog(x, y, k, o = {}) {
+    const { mouth = "smile", blink = 0, asleep = false, frost = 0, legs = 0, look = 0, squash = 0 } = o;
+    if (k <= 0.02) return;
+    g.save(); g.translate(x, y); g.scale(k * (1 + squash), k * (1 - squash)); g.lineJoin = "round";
+    // back legs (legs=1 → stretched out mid-hop)
+    for (const s of [-1, 1]) {
+      const fx = s * (150 + 40 * legs), fy = 130 + 110 * legs;
+      if (legs > 0.02) { // stretched leg joins the hip to the foot
+        g.lineCap = "round"; g.beginPath(); g.moveTo(s * 110, 60); g.quadraticCurveTo(s * (190 - 30 * legs), 110 + 30 * legs, fx + s * 8, fy + 6);
+        stroke(RIM, 56); stroke(SKIN, 40);
+      }
+      oval(s * (140 - 5 * legs), 70 + 40 * legs, 62, 82 - 20 * legs, SKIN, RIM, 9, -s * (0.55 - 0.3 * legs));
+      oval(fx + s * 18, fy + 8, 62, 22, SKIN, RIM, 8, s * legs * 0.5);
+      for (let i = 0; i < 3; i++) oval(fx + s * (52 + i * 2), fy - 8 + i * 16, 13, 11, SKIN, RIM, 6);
+    }
+    // body + head
+    oval(0, 45, 155, 120, SKIN, RIM);
+    oval(-66, -70, 56, 56, SKIN, RIM); oval(66, -70, 56, 56, SKIN, RIM);
+    oval(0, -18, 160, 92, SKIN, RIM);
+    K.disc(-66, -72, 49, SKIN); K.disc(66, -72, 49, SKIN);
+    oval(0, 90, 98, 66, BELLY);
+    // dark wood-frog mask, a fold line and freckles
+    for (const s of [-1, 1]) {
+      oval(s * 108, -52, 52, 24, MASK, null, 0, s * 0.42);
+      g.beginPath(); g.moveTo(s * 112, -18); g.quadraticCurveTo(s * 138, 40, s * 108, 92); g.strokeStyle = "#E7B980"; g.lineWidth = 11; g.lineCap = "round"; g.stroke();
+      K.disc(s * 34, -112, 7, MASK); K.disc(s * 126, 22, 9, MASK);
+    }
+    // front feet
+    for (const s of [-1, 1]) {
+      const fx = s * (58 + 22 * legs), fy = 150 - 30 * legs;
+      oval(fx, fy - 26, 24, 44, SKIN, RIM, 8, -s * (0.2 + 0.7 * legs));
+      for (let i = -1; i <= 1; i++) oval(fx + i * 22 + s * 8 * legs, fy + 16, 13, 11, SKIN, RIM, 6);
+    }
+    if (asleep) {
+      g.strokeStyle = C.INK; g.lineWidth = 9; g.lineCap = "round";
+      for (const s of [-1, 1]) {
+        K.disc(s * 66, -72, 33, "#D9A876");
+        g.beginPath(); g.arc(s * 66, -82, 24, 0.18 * PI, 0.82 * PI); g.stroke();
+        K.ellipse(s * 102, -18, 22, 13, K.withAlpha(C.CORAL, 0.45));
+      }
+      g.beginPath(); g.arc(0, -36, 30, 0.22 * PI, 0.78 * PI); g.stroke();
+    } else K.face(0, -52, 1.04, { mouth, blink, look });
+    // frost on the skin
+    if (frost > 0.01) {
+      g.save(); g.globalAlpha *= frost;
+      oval(0, 45, 155, 120, "rgba(196,236,255,0.34)"); oval(0, -18, 160, 92, "rgba(196,236,255,0.24)");
+      const spots = [[-128, 30], [128, 44], [-96, -96], [102, -104], [0, -110], [-60, 130], [72, 126], [-148, 100], [150, 104], [0, 62]];
+      spots.forEach(([px, py], i) => flake(px, py, (17 + (i % 3) * 7) * min(1, frost * 1.3), "#FFFFFF", i));
+      g.restore();
+    }
+    g.restore();
+  }
+
+  function heart(x, y, r, color = C.CORAL) {
+    if (r <= 1) return;
+    g.save(); g.translate(x, y); g.lineJoin = "round";
+    g.beginPath(); g.moveTo(0, r * 0.9);
+    g.bezierCurveTo(-r * 1.5, -r * 0.05, -r * 0.85, -r * 1.25, 0, -r * 0.45);
+    g.bezierCurveTo(r * 0.85, -r * 1.25, r * 1.5, -r * 0.05, 0, r * 0.9);
+    g.closePath(); g.fillStyle = color; g.fill(); stroke(C.INK, max(4, r * 0.1));
+    K.ellipse(-r * 0.45, -r * 0.45, r * 0.18, r * 0.12, "rgba(255,255,255,0.7)", -0.6);
+    g.restore();
+  }
+  // a round body cell with a face
+  function cell(x, y, R, o = {}) {
+    K.body(x, y, R, { fill: "#FF9DB4", rim: "#B8406A", lump: 0.03, seed: o.seed ?? 2 });
+    for (const [dx, dy, ph] of o.sugars ?? []) sugar(x + dx * R, y + dy * R, R * 0.14 * o.sk, ph);
+    K.face(x, y - R * 0.02, R / 210, { mouth: o.mouth ?? "smile", blink: o.blink ?? 0 });
+  }
+
+  // ── backgrounds ───────────────────────────────────────────────────
+  function snowfall(t, alpha = 1) {
+    g.save(); g.globalAlpha *= alpha;
+    for (const [a, b, c] of FLAKES) {
+      const x = a * K.W + 26 * K.u * sin(t * 0.8 + a * 20), y = ((b + t * (0.025 + 0.035 * c)) % 1) * K.H;
+      K.disc(x, y, (3 + 6 * c) * K.u, "rgba(255,255,255,0.8)");
+    }
+    g.restore();
+  }
+  const groundY = () => K.cy + 200 * K.u * K.S;
+  function land(snow) {
+    const y = groundY() + (K.P ? 30 : 0) * K.u, W = K.W, H = K.H;
+    g.fillStyle = snow ? "#D7ECFA" : "#3FB463"; g.beginPath(); g.moveTo(-60, H + 60);
+    for (let i = -1; i <= 25; i++) g.lineTo((i / 24) * W, y + sin(i * 0.8) * 16 * K.u - 16 * K.u);
+    g.lineTo(W + 60, H + 60); g.closePath(); g.fill();
+    g.fillStyle = snow ? "#F4FBFF" : "#5CD67A"; g.fillRect(-60, y + 26 * K.u, W + 120, H);
+    // fallen leaves
+    for (let i = 0; i < 9; i++) {
+      const x = ((i * 0.137 + 0.05) % 1) * W, ly = y + (40 + (i * 37) % 120) * K.u;
+      K.ellipse(x, ly, 34 * K.u, 15 * K.u, i % 2 ? "#C9773A" : "#A85A34", (i % 5) * 0.5 - 1);
+    }
+  }
+  function winter(t) {
+    const grd = g.createLinearGradient(0, 0, 0, K.H); grd.addColorStop(0, "#26346E"); grd.addColorStop(1, "#7FA8D8");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    K.glow(K.W * 0.82, K.H * 0.16, K.W * 0.4, "#E6F4FF", 0.3);
+    land(true); snowfall(t);
+  }
+  function inside(t) {
+    const grd = g.createLinearGradient(0, 0, 0, K.H); grd.addColorStop(0, "#3A1E5C"); grd.addColorStop(1, "#7A2F62");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    K.glow(K.cx, K.cy, max(K.W, K.H) * 0.5, "#FF7FA8", 0.22);
+    for (let i = 0; i < 14; i++) K.disc(((i * 0.173 + t * 0.008) % 1) * K.W, ((i * 0.319) % 1) * K.H, (14 + (i % 4) * 9) * K.u, "rgba(255,255,255,0.06)");
+  }
+  const thawAt = () => at("thaws");
+  function springBg(t) {
+    K.skyBackground(t, { ground: 0.99 });
+    const k = K.smoothstep(T.spring, thawAt() + 0.5, t);
+    land(false);
+    if (k < 1) { g.save(); g.globalAlpha = 1 - k; winter(t); g.restore(); }
+    for (let i = 0; i < 7; i++) {
+      const x = ((i * 0.149 + 0.07) % 1) * K.W, y = groundY() + (70 + (i * 53) % 130) * K.u, f = K.pop(t, thawAt() + 0.15 * i, 0.5);
+      if (f <= 0) continue;
+      for (let j = 0; j < 5; j++) K.disc(x + cos(j * TAU / 5) * 16 * K.u * f, y + sin(j * TAU / 5) * 16 * K.u * f, 12 * K.u * f, i % 2 ? "#FFFFFF" : "#FF9BC4");
+      K.disc(x, y, 10 * K.u * f, C.GOLD);
+    }
+  }
+
+  const unit = () => K.u * K.S;
+  const fk = () => (K.P ? 1.55 : 1.45) * K.u;
+
+  // ── 1 · hook ──────────────────────────────────────────────────────
+  function s1(t) {
+    const u = unit(), k = fk() * (0.92 + 0.08 * K.pop(t, 0, 0.5));
+    const fr = K.smoothstep(at("partly") - 0.2, at("frozen") + 0.3, t) * 0.8 + 0.2 - 0.7 * K.smoothstep(at("wake"), at("up") + 0.3, t);
+    const sleeping = t > at("frozen") && t < at("wake");
+    const hop = K.bump(t, at("up"), 0.5) * 60 * u;
+    frog(K.cx, K.cy - hop, k, { asleep: sleeping, frost: max(0, fr), mouth: t > at("wake") ? "grin" : "smile",
+      blink: K.bump(t, at("secret"), 0.22), look: 0.5 * sin(t * 1.4) });
+    K.burst(K.cx, K.cy - 40 * u, t, at("wake"), 270 * u);
+  }
+  // ── 2 · meet ──────────────────────────────────────────────────────
+  function s2(t) {
+    const u = unit();
+    frog(K.cx, K.cy, fk() * K.pop(t, T.meet, 0.45), { mouth: "grin", blink: K.bump(t, at("frog", 2) + 0.4, 0.18), squash: 0.05 * K.bump(t, at("wood"), 0.4) });
+    const f = at("few");
+    K.sparkle(K.cx - 320 * u, K.cy - 180 * u, 34 * u * K.pop(t, f, 0.4));
+    K.sparkle(K.cx + 330 * u, K.cy - 130 * u, 46 * u * K.pop(t, f + 0.2, 0.4));
+    K.sparkle(K.cx + 270 * u, K.cy - 270 * u, 26 * u * K.pop(t, f + 0.4, 0.4));
+  }
+  // ── 3 · skin → liver → glucose ────────────────────────────────────
+  function s3(t) {
+    const u = unit(), k = fk();
+    const tIce = at("ice"), tL = at("liver"), tS = at("sugar"), tG = at("glucose");
+    const window_ = K.pop(t, tL - 0.25, 0.4);
+    frog(K.cx, K.cy, k, { mouth: t < tL ? "wow" : "smile", frost: 0.55 * K.smoothstep(tIce, tIce + 0.9, t), look: t < tL ? 0.8 : 0 });
+    // the ice crystal drifting in to touch the skin
+    const a = K.Easing.easeInOutCubic(K.clamp((t - T.skin) / (tIce + 0.2 - T.skin)));
+    const ix = K.lerp(K.cx + 480 * u, K.cx + 120 * k, a), iy = K.lerp(K.cy - 320 * u, K.cy - 40 * k, a);
+    if (t < tL) crystal(ix, iy, 70 * u, 0.3 * sin(t * 3));
+    K.burst(K.cx + 120 * k, K.cy - 40 * k, t, at("skin"), 70 * u, "#CFF3FF");
+    if (window_ > 0.01) {
+      const lx = K.cx, ly = K.cy + 74 * k, R = 66 * k * window_;
+      K.disc(lx, ly, R, "#FFE9EC"); g.beginPath(); g.arc(lx, ly, R, 0, TAU); stroke(C.INK, 8 * u);
+      // liver
+      g.save(); g.translate(lx, ly); g.scale(window_ * k / 1.5 * (1 + 0.07 * K.bump(t, tS, 0.4) + 0.07 * K.bump(t, tG, 0.4)), window_ * k / 1.5 * (1 + 0.07 * K.bump(t, tS, 0.4)));
+      g.beginPath(); g.moveTo(-75, -12); g.bezierCurveTo(-60, -58, 40, -52, 80, -22); g.bezierCurveTo(68, 8, 20, 6, 4, 22); g.bezierCurveTo(-24, 58, -82, 34, -75, -12); g.closePath();
+      g.fillStyle = "#A9463F"; g.fill(); stroke("#5E1F22", 8);
+      g.restore();
+    }
+    for (let i = 0; i < 8; i++) {
+      const t0 = tS + i * 0.14, q = K.Easing.easeOutCubic(K.clamp((t - t0) / 0.9));
+      if (q <= 0) continue;
+      const side = i % 2 ? 1 : -1, j = Math.floor(i / 2);
+      const x = K.lerp(K.cx, K.cx + side * (K.P ? 300 + 60 * (j % 2) : 340 + 90 * (j % 2)) * u, q);
+      const y = K.lerp(K.cy + 74 * k, K.cy + (-230 + j * 135) * u, q) + 8 * u * sin(t * 3 + i);
+      sugar(x, y, 38 * u * min(1, q * 2), t * 0.8 + i);
+    }
+  }
+  function ui3(t) {
+    const u = unit();
+    K.headline("SUGAR TIME!", t, at("sugar"), T.pump);
+    K.label("liver", K.cx, K.cy + (K.P ? 345 : 355) * u, t, at("liver"), T.pump, { size: 62, color: "#FFC2B8" });
+    K.label("glucose", K.cx + (K.P ? 270 : 350) * u, K.cy - 325 * u, t, at("glucose"), T.pump, { size: 62, color: C.GOLD });
+  }
+  // ── 4 · heart pumps sugar into cells ──────────────────────────────
+  function geo4() {
+    const u = unit();
+    if (K.P) return { h: [K.cx, K.cy - 250 * u], c: [[K.cx - 280 * u, K.cy + 170 * u], [K.cx, K.cy + 290 * u], [K.cx + 280 * u, K.cy + 170 * u]], R: 125 * u };
+    return { h: [K.cx - 500 * u, K.cy + 20 * u], c: [[K.cx + 90 * u, K.cy - 170 * u], [K.cx + 510 * u, K.cy + 30 * u], [K.cx + 90 * u, K.cy + 225 * u]], R: 170 * u };
+  }
+  function s4(t) {
+    const u = unit(), G = geo4(), [hx, hy] = G.h, tp = at("pumps"), tc = at("into");
+    const beat = 1 + 0.14 * max(0, sin((t - tp) * 7)) ** 3;
+    for (const [x, y] of G.c) {
+      g.lineCap = "round"; g.beginPath(); g.moveTo(hx, hy); g.lineTo(x, y); g.strokeStyle = "#D9536F"; g.lineWidth = 54 * u; g.stroke();
+      g.strokeStyle = "#F58CA0"; g.lineWidth = 36 * u; g.stroke();
+    }
+    G.c.forEach(([x, y], ci) => {
+      for (let i = 0; i < 3; i++) {
+        const t0 = tp + i * 0.32 + ci * 0.08, q = K.clamp((t - t0) / 0.95);
+        if (q > 0 && q < 1) sugar(K.lerp(hx, x, q), K.lerp(hy, y, q), 28 * u, t * 3 + i);
+      }
+    });
+    heart(hx, hy, 135 * u * beat * K.pop(t, T.pump, 0.4));
+    G.c.forEach(([x, y], ci) => {
+      const got = [[-0.56, -0.5, 0], [0.56, -0.44, 1], [0, 0.66, 2]].slice(0, K.clamp(Math.floor((t - (tc - 0.15) - ci * 0.1) / 0.22) + 1, 0, 3));
+      cell(x, y, G.R * K.pop(t, T.pump + 0.1 * ci, 0.4) * (1 + 0.07 * K.bump(t, at("cells"), 0.4)), { sugars: got, sk: 1, seed: ci + 2, mouth: t > at("cells") ? "grin" : "smile" });
+    });
+  }
+  function ui4(t) {
+    const G = geo4(), u = unit();
+    K.label("heart", G.h[0], G.h[1] - 185 * u, t, at("heart"), T.cells, { size: 58 });
+    K.label("cells", K.P ? K.cx : G.c[1][0], K.P ? G.c[1][1] + G.R + 55 * u : G.c[1][1] + G.R + 55 * u, t, at("cells"), T.cells, { size: 58 });
+  }
+  // ── 5 · ice around, not inside ────────────────────────────────────
+  function geo5() {
+    const u = unit();
+    return { c: [[K.cx - 215 * u, K.cy - 130 * u], [K.cx + 215 * u, K.cy + 130 * u]], R: 170 * u };
+  }
+  function s5(t) {
+    const u = unit(), G = geo5(), tI = at("ice", 2);
+    // crystals growing in the spaces between and around the cells
+    const spots = [[195, -175, 95], [-195, 160, 95], [-5, 0, 70], [390, -90, 70], [-415, 40, 62], [30, -330, 68], [-20, 325, 72], [330, -285, 52], [-330, 310, 52], [-415, -260, 55], [410, 320, 50], [90, -45, 34], [-85, 55, 34]];
+    spots.forEach(([dx, dy, r], i) => crystal(K.cx + dx * u, K.cy + dy * u, r * u * K.pop(t, tI + i * 0.11, 0.6), (i % 5) * 0.5 - 1));
+    G.c.forEach(([x, y], ci) => {
+      const glowK = K.smoothstep(at("antifreeze") - 0.2, at("antifreeze") + 0.3, t);
+      K.glow(x, y, G.R * 1.55, C.GOLD, 0.6 * glowK);
+      cell(x, y, G.R * K.pop(t, T.cells + 0.1 * ci, 0.4), { seed: ci + 3, sk: 1 + 0.25 * K.bump(t, at("sugar", 3), 0.4),
+        sugars: [[-0.55, -0.5, 0 + t], [0.55, -0.5, 1 - t], [-0.6, 0.45, 2 + t], [0.6, 0.45, 3 - t], [0, 0.7, t]],
+        mouth: t > at("not") ? "grin" : "smile", blink: K.bump(t, at("inside") + 0.2, 0.18) });
+    });
+  }
+  function ui5(t) {
+    const u = unit(), G = geo5();
+    K.headline("SUGAR ANTIFREEZE", t, at("antifreeze"), T.stop, C.GOLD, K.P ? 84 : 76);
+    const lx = K.P ? K.cx + 230 * u : K.cx + 640 * u, ly = K.P ? K.cy - 270 * u : K.cy - 120 * u;
+    K.label("ice outside", lx, ly, t, at("around"), T.stop, { size: 58, color: "#CFF3FF" });
+    K.label("no ice inside", K.P ? K.cx - 230 * u : K.cx - 640 * u, K.P ? K.cy + 350 * u : K.cy + 120 * u, t, at("not"), T.stop, { size: 58, color: "#FFD0DC" });
+  }
+  // ── 6 · heart pauses ──────────────────────────────────────────────
+  function s6(t) {
+    const u = unit(), k = fk(), tS = at("stops");
+    frog(K.cx, K.cy, k, { asleep: t > tS - 0.2, frost: 0.35 + 0.55 * K.smoothstep(T.stop, at("still") + 0.3, t), mouth: "smile" });
+    const hx = K.cx, hy = K.cy + 76 * k;
+    const beat = t < tS ? 1 + 0.16 * K.bump(t, T.stop + 0.1, 0.3) + 0.1 * K.bump(t, T.stop + 0.5, 0.35) : 1;
+    heart(hx, hy, 44 * k * beat, K.lerpColor("#FF5770", "#A9A3D6", K.smoothstep(tS - 0.1, tS + 0.4, t)));
+    const p = K.pop(t, tS + 0.1, 0.35);
+    if (p > 0.01) for (const s of [-1, 1]) K.roundRect(hx + s * 12 * k - 6 * k * p, hy - 18 * k * p, 12 * k * p, 34 * k * p, 4 * k, C.WHITE, C.INK, 4 * u);
+  }
+  function ui6(t) {
+    K.headline("HEART PAUSES", t, at("stops"), T.spring, "#CFF3FF");
+  }
+  // ── 7 · spring ────────────────────────────────────────────────────
+  function s7(t) {
+    const u = unit(), k = fk(), th = at("thaws"), hb = at("starts"), hp = at("off");
+    const frost = 1 - K.smoothstep(th - 0.3, th + 0.6, t);
+    const q = K.clamp((t - hp) / 0.95);
+    const hop = sin(PI * q), dx = (K.P ? 190 : 460) * u * K.Easing.easeInOutCubic(q);
+    const x0 = K.cx - (K.P ? 90 : 230) * u;
+    K.ellipse(x0 + dx, K.cy + 190 * k, 170 * k * (1 - 0.4 * hop), 24 * k * (1 - 0.4 * hop), "rgba(20,30,60,0.22)");
+    const y = K.cy - hop * (K.P ? 280 : 180) * u;
+    frog(x0 + dx, y, k * (K.P ? 0.9 : 0.95), { asleep: t < hb, frost, legs: K.smoothstep(0, 0.2, q) * (1 - K.smoothstep(0.75, 1, q)),
+      mouth: t > hp ? "grin" : "smile", squash: 0.1 * K.bump(t, hp - 0.22, 0.3) + 0.09 * K.bump(t, hp + 0.93, 0.3) });
+    // water drops while thawing
+    for (let i = 0; i < 6; i++) {
+      const p = K.clamp((t - th - i * 0.1) / 0.8);
+      if (p <= 0 || p >= 1) continue;
+      const wx = x0 + (i - 2.5) * 62 * k, wy = K.cy + (-30 + 200 * p * p + (i % 2) * 30) * k;
+      K.ellipse(wx, wy, 11 * u, 17 * u, "#6FD0FF");
+    }
+    if (t > hb && t < hp) {
+      const b = 1 + 0.25 * K.bump(t, hb, 0.25) + 0.25 * K.bump(t, hb + 0.32, 0.25);
+      heart(x0, K.cy + 76 * k * 0.9, 40 * k * b * K.pop(t, hb, 0.3));
+    }
+    K.burst(x0 + dx, y, t, at("hops"), 260 * u);
+  }
+  function ui7(t) {
+    K.headline("SPRING THAW!", t, at("thaws"), T.sci);
+  }
+  // ── 8 · cryoprotectant ────────────────────────────────────────────
+  function s8(t) {
+    const u = unit();
+    const fx = K.P ? K.cx : K.cx - 280 * u, fy = K.P ? K.cy + 100 * u : K.cy + 20 * u;
+    const sx = K.P ? K.cx : K.cx + 320 * u, sy = K.P ? K.cy - 260 * u : K.cy;
+    frog(fx, fy, fk() * 0.95, { mouth: "grin", blink: K.bump(t, at("Sweet") + 0.35, 0.18), squash: 0.07 * K.bump(t, at("Sweet"), 0.4) });
+    const R = 135 * u * K.pop(t, T.sci + 0.1, 0.5) * (1 + 0.1 * K.bump(t, at("cryoprotectant"), 0.5));
+    K.glow(sx, sy, R * 2, C.GOLD, 0.55);
+    sugar(sx, sy, R, 0.08 * sin(t * 2), true, t > at("cryoprotectant") ? "grin" : "smile");
+    K.burst(sx, sy, t, at("cryoprotectant"), R * 1.1);
+    K.burst(fx, fy, t, at("Sweet"), 270 * u);
+  }
+  function ui8(t) {
+    const u = unit();
+    K.label("cryoprotectant", K.cx, K.topY(), t, at("cryoprotectant"), T.end, { size: K.P ? 100 : 86, color: C.GOLD });
+    K.label("= cell protector", K.cx, K.topY() + (K.P ? 105 : 92), t, at("cryoprotectant") + 0.3, T.end, { size: 62 });
+  }
+
+  const SCENES = [
+    { start: 0, end: T.meet, bg: winter, draw: s1, ui: (t) => K.headline("A CHILLY SECRET", t, 0.15, T.meet, "#CFF3FF", K.P ? 90 : 80) },
+    { start: T.meet, end: T.skin, bg: winter, draw: s2, ui: (t) => K.headline("WOOD FROG", t, at("wood"), T.skin) },
+    { start: T.skin, end: T.pump, bg: winter, draw: s3, ui: ui3 },
+    { start: T.pump, end: T.cells, bg: inside, draw: s4, ui: ui4 },
+    { start: T.cells, end: T.stop, bg: inside, draw: s5, ui: ui5 },
+    { start: T.stop, end: T.spring, bg: winter, draw: s6, ui: ui6 },
+    { start: T.spring, end: T.sci, bg: springBg, draw: s7, ui: ui7 },
+    { start: T.sci, end: T.end, bg: springBg, draw: s8, ui: ui8 },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

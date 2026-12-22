@@ -1,0 +1,15 @@
+{
+  "id": "1315-giraffes-tongues-so-dark",
+  "question": "Why are giraffes' tongues so dark?",
+  "gist": "Giraffe tongues are dark purple-black; scientists think the dark colour may protect them from sunburn while they reach out to eat in strong sun, but this isn't fully proven.",
+  "age": "6-8",
+  "category": "animals",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.232
+}

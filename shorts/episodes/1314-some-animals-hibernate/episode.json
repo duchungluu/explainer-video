@@ -1,0 +1,15 @@
+{
+  "id": "1314-some-animals-hibernate",
+  "question": "Why do some animals hibernate?",
+  "gist": "In winter food is scarce, so some animals sleep deeply with a slowed heartbeat and low body temperature, using stored fat to save energy until spring.",
+  "age": "6-8",
+  "category": "animals",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 34.416
+}

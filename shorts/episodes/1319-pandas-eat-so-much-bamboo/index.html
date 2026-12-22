@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do pandas eat so much bamboo? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, lerp, clamp, smoothstep, Easing } = K;
+  const { sin, cos, PI, abs, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1319-pandas-eat-so-much-bamboo", title: "Why do pandas eat so much bamboo?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("half"), "data_tick"], [at("eating"), "chime"],
+      [at("Meet"), "whoosh"], [at("Bao"), "pop"], [at("crunchy"), "click"], [at("bamboo"), "click"],
+      [at("But"), "whoosh"], [at("bite"), "click"], [at("little"), "data_tick"],
+      [at("And"), "whoosh"], [at("tummy"), "pop"], [at("comes"), "pop"], [at("poop"), "pop"],
+      [at("So", 2), "whoosh"], [at("munches"), "click"], [at("bite", 2), "click"], [at("bite", 3), "click"], [at("twenty"), "chime"],
+      [at("Then"), "whoosh"], [at("save"), "pop"],
+      [at("Bonus"), "riser", 0.6], [at("wrist"), "radar_ping"], [at("grip"), "pop"], [at("false"), "chime"],
+      [at("Little", 2), "whoosh"], [at("munching"), "chime"]] });
+
+  const T = { meet: at("Meet"), but: at("But"), tum: at("And"), many: at("So", 2), rest: at("Then"), bonus: at("Bonus"), last: at("Little", 2), end: st.meta.duration };
+
+  const U = () => K.u * K.S;
+  const X = (dx) => K.cx + dx * U() * (K.P ? 1 : 1.5);
+  const G = () => (K.P ? K.H * 0.66 : K.H * 0.765); // ground
+  const blinkAt = (t, ...ts) => ts.reduce((a, t0) => a + K.bump(t, t0, 0.18), 0);
+
+  const FUR = "#FFFDF6", BLK = "#2B2740", PAD = "#8E86A8", STEM = "#8CCB45", STEM_D = "#3F7A28", LEAF = "#4FB85A";
+
+  function line(x0, y0, x1, y1, w, col) { const g = K.g; g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  function oval(x, y, rx, ry, fill, stroke = C.INK, w = 8, rot = 0) {
+    K.ellipse(x, y, rx, ry, fill, rot);
+    if (stroke) { const g = K.g; g.beginPath(); g.ellipse(x, y, max(0.1, rx), max(0.1, ry), rot, 0, TAU); g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); }
+  }
+  function leaf(x, y, r, rot, col = LEAF) {
+    if (!(r > 1)) return;
+    const g = K.g; g.save(); g.translate(x, y); g.rotate(rot);
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(r, -r * 0.55, r * 2.2, 0); g.quadraticCurveTo(r, r * 0.55, 0, 0);
+    g.fillStyle = col; g.fill(); g.strokeStyle = "#2A6B33"; g.lineWidth = max(2, r * 0.1); g.stroke();
+    line(r * 0.15, 0, r * 1.7, 0, max(1.5, r * 0.07), "#2A6B33");
+    g.restore();
+  }
+  // bamboo cane from (x0,y0) up to (x1,y1), thickness w
+  function cane(x0, y0, x1, y1, w, leaves = true, t = 0) {
+    const d = Math.hypot(x1 - x0, y1 - y0); if (d < 2) return;
+    line(x0, y0, x1, y1, w + 10, STEM_D); line(x0, y0, x1, y1, w, STEM);
+    const nx = -(y1 - y0) / d, ny = (x1 - x0) / d, n = max(1, Math.round(d / (w * 3.2)));
+    for (let i = 1; i <= n; i++) { const q = i / (n + 0.4), x = lerp(x0, x1, q), y = lerp(y0, y1, q); line(x - nx * w * 0.65, y - ny * w * 0.65, x + nx * w * 0.65, y + ny * w * 0.65, w * 0.32, STEM_D); }
+    line(x0 + nx * w * 0.22, y0 + ny * w * 0.22, x1 + nx * w * 0.22, y1 + ny * w * 0.22, w * 0.14, "rgba(255,255,255,0.45)");
+    if (leaves) { const s = sin(t * 2 + x0) * 0.1; leaf(x1, y1, w * 1.5, -0.5 + s); leaf(x1, y1, w * 1.4, -2.5 - s); leaf(x1, y1, w * 1.2, -1.5 + s); }
+  }
+
+  // ── the hero: Bao. (x, y) = ground under her ──
+  function bao(x, y, s, t, o = {}) {
+    if (!(s > 0.01)) return;
+    const g = K.g;
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, tilt = 0, chew = 0, stalk = 1, arms = "hold" } = o;
+    g.save(); g.translate(x, y); g.rotate(tilt); g.scale(s, s);
+    K.ellipse(0, 0, 250, 34, "rgba(20,50,20,0.2)");
+    oval(0, -185, 178, 182, FUR);
+    g.save(); g.beginPath(); g.ellipse(0, -185, 174, 178, 0, 0, TAU); g.clip(); K.ellipse(0, -310, 220, 100, BLK); g.restore();
+    for (const side of [-1, 1]) { oval(side * 145, -55, 100, 70, BLK, C.INK, 8, side * 0.25); oval(side * 165, -45, 42, 38, PAD, null); for (let i = -1; i <= 1; i++) K.disc(side * 165 + i * 32, -95, 14, PAD); }
+    // head (bobs while chewing)
+    g.save(); g.translate(0, chew * 9);
+    for (const side of [-1, 1]) oval(side * 138, -535, 64, 64, BLK);
+    oval(0, -405, 188 + chew * 4, 158 - chew * 4, FUR);
+    for (const side of [-1, 1]) K.ellipse(side * 66, -425, 55, 68, BLK, side * 0.45);
+    K.face(0, -405, 1, { mouth, blink, look, lookY });
+    oval(0, -393, 25, 16, BLK, null); K.ellipse(-8, -398, 8, 4, "rgba(255,255,255,0.6)");
+    g.restore();
+    // arms + cane
+    if (arms === "hold") {
+      if (stalk > 0.05) cane(95, -105, lerp(95, 250, stalk) , lerp(-105, -480, stalk), 30, true, t);
+      oval(-105, -235, 62, 112, BLK, C.INK, 8, -0.75);
+      oval(108, -215, 62, 108, BLK, C.INK, 8, 0.55);
+      K.disc(122, -168, 40, BLK);
+    } else {
+      oval(-150, -215, 58, 112, BLK, C.INK, 8, 0.3);
+      oval(150, -215, 58, 112, BLK, C.INK, 8, -0.3);
+    }
+    g.restore();
+  }
+  function crumbs(x, y, t, t0, s) {
+    const q = (t - t0) / 0.55; if (q <= 0 || q >= 1) return;
+    for (let i = 0; i < 6; i++) { const a = -PI * (0.05 + 0.9 * (i / 5)), d = (40 + 140 * q) * s; K.roundRect(x + cos(a) * d, y + sin(a) * d * 0.7 + 200 * q * q * s, 24 * s * (1 - q * 0.6), 13 * s, 4, STEM, STEM_D, 3); }
+  }
+  const chewAt = (t, times) => times.reduce((a, b) => a + K.bump(t, b, 0.4), 0);
+
+  // ── bamboo forest backdrop ──
+  const rng = K.createRng("bao-panda");
+  const CANES = Array.from({ length: 16 }, (_, i) => [(i + rng() * 0.6) / 16, rng(), rng()]);
+  function forest(t) {
+    const g = K.g, W = K.W, H = K.H, u = K.u, y = G();
+    const grd = g.createLinearGradient(0, 0, 0, y); grd.addColorStop(0, "#7FDCF5"); grd.addColorStop(1, "#E6FBE0");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2; i++) K.cloud(((i * 0.5 + 0.2 + t * 0.012) % 1.3 - 0.15) * W, H * (0.1 + 0.08 * i), (50 + 14 * i) * u);
+    K.ellipse(W * 0.15, y, W * 0.5, 190 * u, "#B5E8A0"); K.ellipse(W * 0.9, y, W * 0.55, 230 * u, "#A2E093");
+    for (const [a, b, c] of CANES) {
+      if (abs(a - 0.5) < 0.24) continue;
+      const x = a * W, sway = sin(t * 0.8 + b * 9) * 10 * u;
+      g.save(); g.globalAlpha = 0.55;
+      cane(x, y + 30 * u, x + sway + (b - 0.5) * 60 * u, H * (0.14 + 0.3 * c), (16 + 12 * b) * u, true, t);
+      g.restore();
+    }
+    g.fillStyle = "#5CC96B"; g.fillRect(-90, y - 12 * u, W + 180, H);
+    g.fillStyle = "#4AB35C"; g.fillRect(-90, y + 120 * u, W + 180, H);
+    for (const [a, b, c] of CANES) leaf(a * W, y + 30 * u + b * (H - y), (10 + 10 * c) * u, -0.3 - c, "#8BD96A");
+  }
+
+  // 1 · hook: more than half the day
+  function dayDial(t, x, y, r) {
+    const g = K.g, k = K.pop(t, 0.6, 0.45); if (k <= 0.01) return;
+    const f = 0.58 * Easing.easeInOutCubic(clamp((t - 0.9) / (at("eating") - 0.9 + 0.2)));
+    g.save(); g.translate(x, y); g.scale(k, k);
+    oval(0, 0, r, r, "#FFF4DE", C.INK, 14 * U());
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * 0.84, -PI / 2, -PI / 2 + TAU * f); g.closePath(); g.fillStyle = LEAF; g.fill();
+    g.strokeStyle = C.INK; g.lineWidth = 6 * U(); g.stroke();
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; line(cos(a) * r * 0.86, sin(a) * r * 0.86, cos(a) * r * 0.94, sin(a) * r * 0.94, 6 * U(), C.INK); }
+    const a = -PI / 2 + TAU * f;
+    line(0, 0, cos(a) * r * 0.7, sin(a) * r * 0.7, 14 * U(), C.CORAL); K.disc(0, 0, 18 * U(), C.INK);
+    g.restore();
+  }
+  const dialPos = () => (K.P ? [K.cx, 540, 145] : [X(320), K.H * 0.47, 165]);
+  function hook(t) {
+    const s = U() * (K.P ? 0.92 : 0.95), x = K.P ? K.cx : X(-190);
+    const bites = [0.5, 1.4, at("half"), at("day"), at("eating")];
+    const c = chewAt(t, bites);
+    const enter = Easing.easeOutBack(clamp(t / 0.5));
+    bao(x, G() + 20 * U(), s * lerp(0.7, 1, enter), t, { mouth: c > 0.35 ? "wow" : "grin", chew: c, blink: blinkAt(t, 2.0), lookY: t > at("half") ? -0.6 : 0 });
+    for (const b of bites) crumbs(x + 70 * s, G() - 340 * s, t, b, s);
+    const [dx, dy, r] = dialPos();
+    dayDial(t, dx, dy, r * U());
+    K.burst(dx, dy, t, at("eating"), r * U(), C.GOLD);
+  }
+
+  // 2 · meet Bao
+  function meet(t) {
+    const s = U() * (K.P ? 1.05 : 0.95), cr = at("crunchy"), bm = at("bamboo");
+    const c = chewAt(t, [cr, cr + 0.45, bm, bm + 0.4]);
+    const y = G() + 20 * U();
+    for (const [dx, h, d] of [[-390, 640, 0], [390, 700, 0.15], [-300, 450, 0.3], [315, 420, 0.4]]) {
+      const k = Easing.easeOutBack(clamp((t - at("loves") + 0.2 - d) / 0.5));
+      if (k > 0) cane(X(dx), y, X(dx) + dx * 0.08 * U(), y - h * U() * k * (K.P ? 1 : 0.85), 34 * U(), true, t);
+    }
+    const hop = K.bump(t, at("Bao"), 0.45);
+    bao(K.cx, y - hop * 60 * U(), s, t, { mouth: c > 0.3 ? "wow" : t > at("hungry") ? "grin" : "smile", chew: c, blink: blinkAt(t, at("panda", 2)), tilt: sin(t * 3) * 0.02 });
+    for (const b of [cr, bm]) crumbs(K.cx + 80 * s, y - 340 * s, t, b, s);
+    K.burst(K.cx, y - 400 * s, t, at("Bao"), 250 * s, C.GOLD);
+  }
+
+  // 3 · only a little energy
+  function battery(x, y, w, h, f, t) {
+    K.roundRect(x - w / 2, y - h / 2, w, h, h * 0.22, "#FFF4DE", C.INK, 12 * U());
+    K.roundRect(x + w / 2 + 6 * U(), y - h * 0.22, 28 * U(), h * 0.44, 8 * U(), C.INK);
+    const p = 18 * U();
+    if (f > 0.001) K.roundRect(x - w / 2 + p, y - h / 2 + p, (w - 2 * p) * f, h - 2 * p, 12 * U(), C.ORANGE);
+    for (let i = 1; i < 5; i++) line(x - w / 2 + (w / 5) * i, y - h / 2 + p, x - w / 2 + (w / 5) * i, y + h / 2 - p, 5 * U(), "rgba(22,18,58,0.25)");
+  }
+  function energy(t) {
+    const s = U() * (K.P ? 0.96 : 0.85), bt = at("bite"), lt = at("little"), y = G() + 20 * U();
+    const c = chewAt(t, [bt, bt + 0.45]);
+    const bx = K.cx, by = K.P ? 600 : K.H * 0.32, w = 480 * U(), h = 120 * U();
+    bao(K.cx, y, s, t, { mouth: c > 0.3 ? "wow" : t > at("gives") ? "worry" : "grin", chew: c, lookY: t > at("gives") ? -0.9 : 0, blink: blinkAt(t, at("energy") + 0.5) });
+    crumbs(K.cx + 70 * s, y - 340 * s, t, bt, s);
+    const k = K.pop(t, T.but + 0.05, 0.4);
+    const f = 0.11 * smoothstep(lt - 0.1, lt + 0.4, t);
+    const g = K.g; g.save(); g.translate(bx, by); g.scale(k, k); battery(0, 0, w, h, f, t); g.restore();
+    // one spark travels from the bite to the battery
+    const q = clamp((t - at("gives")) / (lt - at("gives") + 0.05));
+    if (q > 0 && q < 1) { const px = lerp(K.cx + 60 * s, bx - w / 2 + 40 * U(), q), py = lerp(y - 360 * s, by, q) - sin(q * PI) * 90 * U(); K.glow(px, py, 70 * U(), C.LEMON, 0.8); K.sparkle(px, py, 34 * U(), C.GOLD); }
+    K.burst(bx - w / 2 + 40 * U(), by, t, lt + 0.05, 60 * U(), C.GOLD);
+  }
+
+  // 4 · tummy does a poor job
+  function bit(x, y, s, rot) {
+    const g = K.g; g.save(); g.translate(x, y); g.rotate(rot);
+    K.roundRect(-30 * s, -13 * s, 60 * s, 26 * s, 8 * s, STEM, STEM_D, 5 * s); line(2 * s, -13 * s, 2 * s, 13 * s, 5 * s, STEM_D); g.restore();
+  }
+  function poop(x, y, s, rot = 0) {
+    if (!(s > 0.01)) return;
+    const g = K.g; g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+    oval(0, 0, 70, 42, "#8E9A3E", "#4A521E", 8);
+    for (const [a, b, r] of [[-32, -10, 0.4], [8, 8, -0.5], [30, -14, 0.8], [-6, -20, 0.1], [-25, 16, -0.2]]) { g.save(); g.translate(a, b); g.rotate(r); line(-12, 0, 12, 0, 8, "#C8D66A"); g.restore(); }
+    g.restore();
+  }
+  function tummy(t) {
+    const s = U() * (K.P ? 0.9 : 0.9), tm = at("tummy"), br = at("breaking"), cm = at("comes"), pp = at("poop"), y = G() + 20 * U();
+    const x = K.P ? K.cx - 60 * U() : X(-190);
+    const laugh = t > pp;
+    bao(x, y, s, t, { mouth: laugh ? "grin" : t > at("isn't") ? "worry" : "smile", lookY: laugh ? 0 : -0.5, look: t > cm ? 0.8 : 0.4, stalk: 0.6, blink: blinkAt(t, pp + 0.35) });
+    // magnifier on the gut: the bits go round and stay whole
+    const mx = K.P ? K.cx : X(230), my = K.P ? 565 : K.H * 0.45, R = (K.P ? 165 : 210) * U();
+    const k = K.pop(t, tm - 0.1, 0.45);
+    if (k > 0.01) {
+      const g = K.g;
+      if (!K.P) line(x + 90 * s, y - 250 * s, mx - R * 0.5, my + R * 0.75, 10 * U(), K.withAlpha(C.INK, 0.45 * min(1, k)));
+      g.save(); g.translate(mx, my); g.scale(k, k);
+      oval(0, 0, R, R, "#FFD9D2", C.INK, 14 * U());
+      g.save(); g.beginPath(); g.arc(0, 0, R - 8 * U(), 0, TAU); g.clip();
+      const path = () => { g.beginPath(); for (let i = 0; i <= 60; i++) { const q = i / 60, px = lerp(-R * 1.1, R * 1.1, q), py = sin(q * TAU * 1.5) * R * 0.42; i ? g.lineTo(px, py) : g.moveTo(px, py); } };
+      g.lineCap = "round"; g.lineJoin = "round";
+      path(); g.strokeStyle = "#C9576B"; g.lineWidth = R * 0.46; g.stroke();
+      path(); g.strokeStyle = "#FF9FAE"; g.lineWidth = R * 0.36; g.stroke();
+      for (let i = 0; i < 6; i++) { const q = (i / 6 + (t - tm) * 0.22 + 1) % 1; bit(lerp(-R * 1.1, R * 1.1, q), sin(q * TAU * 1.5) * R * 0.42, R / 150, sin(t * 3 + i) * 0.7); }
+      g.restore(); g.restore();
+    }
+    // poop plops out behind her, still full of bamboo bits
+    const base = y - 20 * U();
+    const spots = K.P ? [[285, 0], [350, -10], [310, -60]] : [[-20, 0], [50, -5], [15, -58]];
+    spots.forEach(([dx, dy], i) => {
+      const t0 = cm + i * 0.25, q = clamp((t - t0) / 0.35); if (q <= 0) return;
+      const px = K.P ? K.cx + dx * U() : x + (330 + dx) * s, py = base + dy * U();
+      poop(px, py - (1 - q * q) * 150 * U(), U() * 0.95 * (1 + 0.2 * K.bump(t, t0 + 0.33, 0.25)), (i - 1) * 0.3);
+    });
+    K.burst(K.P ? K.cx + 310 * U() : x + 345 * s, base - 40 * U(), t, pp, 100 * U(), C.LEMON);
+  }
+
+  // 5 · bite after bite, over twenty pounds
+  const PILE = Array.from({ length: 40 }, (_, i) => [rng(), rng(), rng()]);
+  function pile(x, y, n, s, t) {
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i / 8), col = i % 8, [a, b] = PILE[i];
+      const cx = x + (col - 3.5) * 34 * s + (a - 0.5) * 30 * s, cy = y - row * 34 * s - 12 * s, ang = (b - 0.5) * 0.7;
+      cane(cx - cos(ang) * 62 * s, cy - sin(ang) * 62 * s, cx + cos(ang) * 62 * s, cy + sin(ang) * 62 * s, 22 * s, i % 5 === 0, t);
+    }
+  }
+  function many(t) {
+    const s = U() * (K.P ? 0.95 : 0.95), y = G() + 20 * U(), mu = at("munches"), tw = at("twenty"), dy = at("day", 2);
+    const bites = [mu, at("bite", 2), at("after"), at("bite", 3), at("over"), tw, at("pounds"), dy];
+    const c = chewAt(t, bites);
+    const x = K.P ? X(-140) : X(-190);
+    const eaten = bites.reduce((a, b) => a + smoothstep(b, b + 0.2, t), 0) / bites.length;
+    const phase = (t - mu) % 0.9;
+    bao(x, y, s, t, { mouth: c > 0.3 ? "wow" : "grin", chew: c, stalk: t < mu ? 1 : lerp(1, 0.45, clamp(phase / 0.9)), blink: blinkAt(t, at("after") + 0.2) });
+    for (const b of bites) crumbs(x + 70 * s, y - 340 * s, t, b, s);
+    const px = K.P ? X(280) : X(230);
+    const n = Math.round(lerp(4, 40, smoothstep(T.many, tw + 0.3, t)));
+    pile(px, y, n, U() * (K.P ? 0.8 : 1.15), t);
+    K.burst(px, y - 130 * U(), t, tw, 140 * U(), C.GOLD);
+  }
+
+  // 6 · rest and save energy
+  function zed(x, y, r, a) {
+    if (a <= 0.01) return;
+    const g = K.g; g.save(); g.globalAlpha *= a;
+    for (const [w, col] of [[r * 0.55, C.INK], [r * 0.3, C.WHITE]]) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y - r); g.lineTo(x - r, y + r); g.lineTo(x + r, y + r); g.stroke(); }
+    g.restore();
+  }
+  function rest(t) {
+    const g = K.g, s = U() * (K.P ? 0.9 : 0.85), y = G() + 20 * U(), sv = at("save");
+    const k = smoothstep(T.rest, at("rests") + 0.3, t);
+    g.fillStyle = K.withAlpha("#4B3A8C", 0.2 * k); g.fillRect(-90, -90, K.W + 180, K.H + 180);
+    const breathe = 1 + 0.015 * sin(t * 2.6);
+    cane(K.cx - 330 * s, y - 20 * s, K.cx + 250 * s, y - 5 * s, 26 * s, true, t);
+    g.save(); g.translate(K.cx, y); g.scale(1, breathe); g.translate(-K.cx, -y);
+    bao(K.cx, y, s, t, { arms: "rest", mouth: "smile", blink: smoothstep(at("rests"), at("rests") + 0.25, t), tilt: -0.1 * k });
+    g.restore();
+    for (let i = 0; i < 3; i++) { const q = (t * 0.55 + i / 3) % 1; zed(K.cx + (200 + 90 * q) * s, y - (520 + 200 * q) * s, (20 + 22 * q) * s, k * sin(PI * q)); }
+    const by = K.P ? 500 : K.H * 0.3, bx = K.P ? K.cx - 30 * U() : X(-300);
+    const bk = K.pop(t, sv - 0.2, 0.4);
+    if (bk > 0.01) { g.save(); g.translate(bx, by); g.scale(bk, bk); battery(0, 0, 330 * U(), 96 * U(), 0.35, t); g.restore(); K.burst(bx, by, t, sv + 0.1, 150 * U(), C.GOLD); }
+  }
+
+  // 7 · the false thumb (close-up paw)
+  function capsule(x0, y0, x1, y1, w, fill) { line(x0, y0, x1, y1, w + 16, C.INK); line(x0, y0, x1, y1, w, fill); }
+  function paw(t) {
+    const g = K.g, s = U() * (K.P ? 1.02 : 0.98);
+    const x = K.P ? K.cx + 20 * U() : K.cx, y = K.P ? K.H * 0.47 : K.H * 0.55;
+    const wr = at("wrist"), gr = at("grip"), fa = at("false");
+    const grip = Easing.easeInOutCubic(clamp((t - gr + 0.15) / 0.45));
+    const k = K.pop(t, T.bonus, 0.45);
+    g.save(); g.translate(x, y); g.scale(s * k, s * k);
+    K.glow(0, 0, 480, "#FFFFFF", 0.55);
+    capsule(140, 1200, 30, 130, 230, BLK);          // arm
+    oval(10, 40, 215, 190, BLK);                   // palm
+    K.ellipse(30, 115, 112, 72, PAD);
+    const sy = lerp(-10, 15, grip);
+    cane(-340, sy + 45, 330, sy - 40, 70, true, t);  // bamboo stalk
+    // five fingers curl over the stalk
+    [-150, -72, 8, 88, 165].forEach((fx, i) => {
+      const tipY = lerp(-240 + abs(i - 2) * 22, sy - 20 + abs(i - 2) * 6 - (fx * 0.11), grip);
+      capsule(fx * 0.95 + 10, -95 + abs(i - 2) * 12, fx * 1.08 + 10, tipY, 70, BLK);
+      K.ellipse(fx * 1.08 + 10, tipY + 4, 22, 27, PAD);
+    });
+    // the false thumb: a wrist bone under the pad
+    const tx = lerp(-290, -185, grip), ty = lerp(95, sy + 70, grip);
+    const gk = smoothstep(wr - 0.1, wr + 0.3, t);
+    if (gk > 0) K.glow((tx - 110) / 2, (ty + 165) / 2, 200 + 14 * sin(t * 6), C.GOLD, 0.95 * gk);
+    capsule(-105, 160, tx, ty, 100, BLK);
+    K.ellipse(tx, ty, 34, 34, PAD);
+    if (gk > 0) {
+      g.save(); g.globalAlpha *= gk;
+      line(-85, 172, lerp(-85, tx, 0.82), lerp(172, ty, 0.82), 40, "#FFF4DE");
+      K.disc(-92, 164, 28, "#FFF4DE"); K.disc(-72, 185, 26, "#FFF4DE"); K.disc(lerp(-85, tx, 0.82), lerp(172, ty, 0.82), 26, "#FFF4DE");
+      g.restore();
+    }
+    g.restore();
+    const at_ = (dx, dy) => [x + dx * s, y + dy * s];
+    if (t > fa) { const [ax, ay] = at_(-300, 290), [bx, by] = at_(tx - 25, ty + 62); K.arrow(ax, ay, bx, by, 22 * U(), C.GOLD, smoothstep(fa, fa + 0.25, t)); }
+    K.burst(...at_(tx, ty), t, fa, 130 * U(), C.GOLD);
+    // Bao peeks in
+    const hk = K.pop(t, T.bonus + 0.2, 0.4) * (K.P ? 0.6 : 0.7) * U();
+    const hx = K.P ? K.cx + 310 * U() : X(360), hy = K.P ? 500 : K.H * 0.5;
+    if (hk > 0.005) {
+      g.save(); g.translate(hx, hy); g.scale(hk, hk); g.rotate(-0.12);
+      for (const side of [-1, 1]) oval(side * 138, -130, 64, 64, BLK);
+      oval(0, 0, 188, 158, FUR);
+      for (const side of [-1, 1]) K.ellipse(side * 66, -20, 55, 68, BLK, side * 0.45);
+      K.face(0, 0, 1, { mouth: t > fa ? "grin" : "smile", look: -0.8, lookY: 0.4, blink: blinkAt(t, gr + 0.3) });
+      oval(0, 12, 25, 16, BLK, null);
+      g.restore();
+    }
+  }
+
+  // 8 · takeaway
+  function takeaway(t) {
+    const s = U() * (K.P ? 0.92 : 0.95), y = G() + 20 * U(), mu = at("munching"), lo = at("lots", 2);
+    const bites = [T.last + 0.35, lo, mu, mu + 0.5, mu + 1.2, mu + 1.9];
+    const c = chewAt(t, bites);
+    pile(X(K.P ? -330 : -300), y, 20, U() * (K.P ? 0.7 : 1), t);
+    pile(X(K.P ? 330 : 300), y, 24, U() * (K.P ? 0.7 : 1), t);
+    const hop = K.bump(t, mu, 0.45);
+    bao(K.cx, y - hop * 60 * U(), s, t, { mouth: c > 0.3 ? "wow" : "grin", chew: c, blink: blinkAt(t, mu + 0.85), tilt: sin(t * 3) * 0.02 });
+    for (const b of bites) crumbs(K.cx + 80 * s, y - 340 * s, t, b, s);
+    K.burst(K.cx, y - 420 * s, t, mu, 260 * s, C.GOLD);
+  }
+
+  const SCENES = [
+    { start: 0, end: T.meet, draw: hook, ui: (t) => {
+      K.headline("EATING ALL DAY?", t, 0.05, at("more"));
+      K.headline("OVER HALF!", t, at("more"), T.meet, C.LEMON);
+    } },
+    { start: T.meet, end: T.but, draw: meet, ui: (t) => {
+      K.headline("MEET BAO!", t, T.meet + 0.02, at("loves"));
+      K.headline("CRUNCH!", t, at("crunchy"), T.but, C.LEMON);
+      K.label("bamboo", X(K.P ? -300 : -330), K.P ? 480 : 290, t, at("bamboo"), T.but, { size: 66 });
+    } },
+    { start: T.but, end: T.tum, draw: energy, ui: (t) => {
+      K.headline("ONE BITE", t, T.but + 0.05, at("little"));
+      K.headline("LITTLE ENERGY", t, at("little"), T.tum, C.LEMON);
+      K.label("energy", K.cx, K.P ? 455 : K.H * 0.32 - 118 * U(), t, T.but + 0.3, at("little"), { size: 58 });
+    } },
+    { start: T.tum, end: T.many, draw: tummy, ui: (t) => {
+      K.headline("BAO'S TUMMY", t, T.tum, at("breaking"));
+      K.headline("HARD TO DIGEST", t, at("breaking"), at("comes"), C.LEMON);
+      K.headline("POOP!", t, at("comes"), T.many);
+    } },
+    { start: T.many, end: T.rest, draw: many, ui: (t) => {
+      K.headline("MUNCH MUNCH", t, at("munches"), at("twenty"));
+      K.headline("20+ POUNDS", t, at("twenty"), T.rest, C.LEMON);
+      K.label("every day", K.P ? X(280) : X(230), K.P ? 850 : K.H * 0.43, t, at("day", 2) - 0.2, T.rest, { size: 76 });
+    } },
+    { start: T.rest, end: T.bonus, draw: rest, ui: (t) => {
+      K.headline("NAP TIME", t, T.rest + 0.05, at("save"));
+      K.headline("SAVE ENERGY", t, at("save"), T.bonus, C.LEMON);
+    } },
+    { start: T.bonus, end: T.last, draw: paw, ui: (t) => {
+      K.headline("BONUS!", t, T.bonus, at("wrist"));
+      K.headline("WRIST BONE", t, at("wrist"), at("false"), C.LEMON);
+      K.headline("FALSE THUMB", t, at("false"), T.last);
+      K.label("5 fingers + 1", K.P ? K.cx - 150 * U() : X(-320), K.P ? 480 : K.H * 0.3, t, at("Scientists"), T.last, { size: 70 });
+    } },
+    { start: T.last, end: T.end + 1, draw: takeaway, ui: (t) => {
+      K.headline("LITTLE ENERGY", t, T.last, at("lots", 2));
+      K.headline("LOTS OF MUNCHING!", t, at("lots", 2), T.end + 1, C.LEMON, K.P ? 76 : 76);
+    } },
+  ];
+  K.run(st, SCENES, { background: forest });
+</script></body></html>

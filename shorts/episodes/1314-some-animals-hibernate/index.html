@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do some animals hibernate? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, lerp, clamp, smoothstep, Easing } = K;
+  const { sin, cos, PI, abs, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1314-some-animals-hibernate", title: "Why do some animals hibernate?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("superpower"), "chime"], [at("Meet"), "pop"],
+      [at("In"), "whoosh"], [at("bugs"), "pop"], [at("hard"), "click"],
+      [at("So"), "whoosh"], [at("eats"), "pop"], [at("lots"), "pop"], [at("body"), "chime"],
+      [at("Then"), "whoosh"], [at("cozy"), "pop"],
+      [at("Her"), "whoosh"], [at("slows"), "click"], [at("Her", 2), "pop"],
+      [at("Now"), "whoosh"], [at("slowly"), "data_tick"],
+      [at("Scientists"), "riser", 0.6], [at("torpor"), "chime"], [at("wakes"), "pop"],
+      [at("When"), "whoosh"], [at("bugs", 2), "pop"], [at("hungry"), "pop"],
+      [at("Sleep"), "pop"], [at("save"), "pop"], [at("spring", 2), "chime"]] });
+
+  const T = { food: at("In"), eat: at("So"), nest: at("Then"), heart: at("Her"), burn: at("Now"), sci: at("Scientists"), spring: at("When"), end: st.meta.duration };
+
+  // ── layout ──
+  const G = () => (K.P ? K.H * 0.575 : K.H * 0.73);          // ground line
+  const U = () => K.u * K.S;
+  const Z = () => 1.2;                                    // hero and nest size-up
+  const X = (dx) => K.cx + dx * U() * (K.P ? 1 : 1.6);
+
+  const rng = K.createRng("hazel-hedgehog");
+  const FLAKES = Array.from({ length: 90 }, () => [rng(), rng(), rng()]);
+  const LEAVES = Array.from({ length: 80 }, () => [rng(), rng(), rng(), rng()]);
+  const LEAF_COL = ["#E8892F", "#D9622B", "#F2B53A", "#B5562E", "#C98A2E"];
+
+  // ── backgrounds ──
+  const SEASON = {
+    autumn: { sky: ["#F7B267", "#FFE9C2"], hill: ["#D98E45", "#C9793A"], ground: ["#B98A3E", "#7A4E2C"] },
+    winter: { sky: ["#6E8FD6", "#CFE4FF"], hill: ["#E4F0FF", "#D3E5FB"], ground: ["#F4FAFF", "#B9CFF0"] },
+    spring: { sky: ["#56C8EF", "#D5F8FF"], hill: ["#8FDB86", "#7DD07C"], ground: ["#5CD67A", "#2F8F55"] },
+  };
+  function land(name, t, snow = name === "winter") {
+    const g = K.g, W = K.W, H = K.H, u = K.u, y = G(), c = SEASON[name];
+    const sky = g.createLinearGradient(0, 0, 0, y);
+    sky.addColorStop(0, c.sky[0]); sky.addColorStop(1, c.sky[1]);
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3; i++) K.cloud(((i * 0.37 + 0.12 + t * 0.01) % 1.3 - 0.15) * W, H * (0.09 + 0.08 * i), (48 + 14 * i) * u, "#FFFFFF", 0.8);
+    K.ellipse(W * 0.15, y, W * 0.42, 140 * u, c.hill[0]);
+    K.ellipse(W * 0.88, y, W * 0.5, 190 * u, c.hill[1]);
+    const gr = g.createLinearGradient(0, y - 30 * u, 0, H);
+    gr.addColorStop(0, c.ground[0]); gr.addColorStop(1, c.ground[1]);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(-60, H + 60);
+    for (let i = 0; i <= 24; i++) g.lineTo(-60 + (i / 24) * (W + 120), y - 26 * u + sin(i * 0.9) * 10 * u);
+    g.lineTo(W + 60, H + 60); g.closePath(); g.fill();
+    if (name === "autumn") {
+      for (const [a, b, d, e] of LEAVES.slice(0, 40)) leaf(a * W, y + b * (H - y) * 0.9, (18 + 12 * d) * u, e * TAU, LEAF_COL[(e * 5) | 0]);
+      for (const [a, b, d, e] of LEAVES.slice(40, 52)) leaf((a * W + sin(t * 1.5 + e * 9) * 40 * u), ((b + t * 0.07 * (0.6 + d)) % 1) * y, 20 * u, t * (1 + d) + e * 6, LEAF_COL[(e * 5) | 0]);
+    }
+    if (snow) snowfall(t);
+  }
+  function snowfall(t, alpha = 1) {
+    for (const [a, b, c] of FLAKES) K.disc(a * K.W + sin(t * 1.3 + b * 20) * 20 * K.u, ((b + t * 0.05 * (0.5 + c)) % 1) * K.H, (3 + 6 * c) * K.u, K.withAlpha("#FFFFFF", 0.85 * alpha));
+  }
+  const autumnBg = (t) => land("autumn", t);
+  const winterBg = (t) => land("winter", t);
+  const springBg = (t) => land("spring", t);
+  function denBg(t) { // cozy close-up: snowy night outside, warm-toned den
+    const g = K.g, W = K.W, H = K.H, u = K.u, y = G();
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#1C2459"); sky.addColorStop(1, "#3A4A8C");
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    K.stars(t, 0.7);
+    K.ellipse(K.cx, y + 40 * u, W * (K.P ? 0.68 : 0.44), (K.P ? 610 : 500) * u, "#DCEBFF");
+    K.ellipse(K.cx, y + 70 * u, W * (K.P ? 0.57 : 0.37), (K.P ? 530 : 430) * u, "#5A3B45");
+    const gr = g.createLinearGradient(0, y, 0, H);
+    gr.addColorStop(0, "#6B4232"); gr.addColorStop(1, "#2E1D2C");
+    g.fillStyle = gr; g.fillRect(-60, y + 20 * u, W + 120, H);
+    snowfall(t, 0.45);
+  }
+
+  // ── props ──
+  function leaf(x, y, r, rot, col) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot);
+    g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, -r * 0.85, r, 0); g.quadraticCurveTo(0, r * 0.85, -r, 0);
+    g.fillStyle = col; g.fill(); g.lineWidth = max(1.5, r * 0.09); g.strokeStyle = "rgba(70,30,20,0.6)"; g.stroke();
+    g.beginPath(); g.moveTo(-r * 0.8, 0); g.lineTo(r * 0.8, 0); g.stroke();
+    g.restore();
+  }
+  function nestBack(x, y, s, k = 1) {
+    if (k <= 0.01) return;
+    s *= Z();
+    K.ellipse(x, y - 30 * s, 290 * s * k, 95 * s * k, "#6E3F26");
+    for (let i = 0; i < 26; i++) { const [a, b, c] = LEAVES[i]; leaf(x + (a - 0.5) * 540 * s * k, y - 40 * s - b * 80 * s, (34 + 16 * c) * s * k, (a - 0.5) * 3, LEAF_COL[i % 5]); }
+  }
+  function nestFront(x, y, s, k = 1) {
+    if (k <= 0.01) return;
+    s *= Z();
+    for (let i = 0; i < 34; i++) {
+      const [a, b, c, d] = LEAVES[i + 26], q = i / 33 - 0.5;
+      leaf(x + q * 560 * s * k + (a - 0.5) * 40 * s, y - 6 * s + b * 45 * s - abs(q) * 70 * s, (40 + 20 * c) * s * k, (d - 0.5) * 1.6, LEAF_COL[(i + 2) % 5]);
+    }
+  }
+  function beetle(x, y, s, t, alpha = 1) {
+    if (!(s > 0.01) || alpha <= 0.01) return;
+    const g = K.g;
+    g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.scale(s, s);
+    g.strokeStyle = C.INK; g.lineWidth = 7;
+    for (let i = -1; i <= 1; i++) for (const side of [-1, 1]) { g.beginPath(); g.moveTo(i * 22, side * 16); g.lineTo(i * 34 + sin(t * 9 + i * 2) * 5, side * 52); g.stroke(); }
+    K.disc(46, 0, 22, C.INK); K.disc(52, -8, 6, C.WHITE);
+    K.ellipse(0, 0, 50, 36, "#3FB7A8"); g.beginPath(); g.ellipse(0, 0, 50, 36, 0, 0, TAU); g.stroke();
+    g.beginPath(); g.moveTo(-50, 0); g.lineTo(44, 0); g.stroke();
+    K.ellipse(-12, -17, 16, 7, "rgba(255,255,255,0.5)");
+    g.restore();
+  }
+  function worm(x, y, s, t, alpha = 1) {
+    if (!(s > 0.01) || alpha <= 0.01) return;
+    const g = K.g;
+    g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.scale(s, s);
+    for (let i = 0; i < 6; i++) {
+      const px = -60 + i * 24, py = sin(t * 6 + i) * 8;
+      K.disc(px, py, 22, "#2E7D32"); K.disc(px, py, 17, i % 2 ? "#8BD94F" : "#A6E86A");
+    }
+    K.disc(66, sin(t * 6 + 5) * 8 - 6, 6, C.INK);
+    g.restore();
+  }
+  function flower(x, y, s, k, col) {
+    if (k <= 0.01) return;
+    const g = K.g, u = s * k;
+    g.strokeStyle = "#2F8F45"; g.lineWidth = 10 * u; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 90 * u); g.stroke();
+    for (let i = 0; i < 6; i++) K.disc(x + cos(i / 6 * TAU) * 26 * u, y - 100 * u + sin(i / 6 * TAU) * 26 * u, 21 * u, col);
+    K.disc(x, y - 100 * u, 17 * u, C.GOLD);
+  }
+  function fatMeter(x, y, s, level, alpha = 1) { // a battery of stored fat
+    const g = K.g; if (!(s > 0.01) || alpha <= 0.01) return;
+    g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.scale(s, s);
+    K.roundRect(-30, -150, 60, 30, 8, C.INK);
+    K.roundRect(-70, -130, 140, 260, 28, "#FFF7E6", C.INK, 12);
+    const h = 232 * clamp(level);
+    if (h > 2) K.roundRect(-55, 116 - h, 110, h, min(16, h / 2), C.ORANGE);
+    K.ellipse(-30, 116 - h * 0.6, 8, h * 0.25, "rgba(255,255,255,0.45)");
+    g.restore();
+  }
+  function mark(text, x, y, size, color, k) {
+    if (k <= 0.01) return;
+    const g = K.g; g.save(); g.translate(x, y); g.scale(k, k);
+    g.font = `900 ${size * U()}px ${K.FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 14 * U(); g.strokeStyle = C.INK; g.strokeText(text, 0, 0); g.fillStyle = color; g.fillText(text, 0, 0);
+    g.restore();
+  }
+  function zzz(x, y, t, alpha = 1) {
+    for (let i = 0; i < 3; i++) {
+      const q = (t * 0.28 + i / 3) % 1;
+      mark("z", x + q * 110 * U() + sin(q * 7) * 16 * U(), y - q * 190 * U(), 56 + 46 * q, C.WHITE, alpha * min(1, q * 5) * (1 - smoothstep(0.75, 1, q)));
+    }
+  }
+
+  // ── the hero: Hazel. (x, y) = ground under her. ──
+  // eyes: open | closed | peek ; fat: 0..1 plumpness ; cape: superhero cape
+  function hazel(x, y, s, t, o = {}) {
+    if (!(s > 0.01)) return;
+    s *= Z();
+    const g = K.g;
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, eyes = "open", fat = 0.35, hop = 0, cape = false, cool = 0, breathe = 0, stretch = 0 } = o;
+    const SPINE = K.lerpColor("#7A4A32", "#56628F", cool), SPINE_D = K.lerpColor("#4A281F", "#2E3762", cool),
+      TIP = K.lerpColor("#B98560", "#9FB0DD", cool), SKIN = K.lerpColor("#FFE2BC", "#DCE4FF", cool), LINE = "#5A3424";
+    g.save(); g.translate(x, y);
+    K.ellipse(0, 0, 250 * s, 28 * s, "rgba(30,15,30,0.22)");
+    g.translate(0, -hop); g.scale(s * (1 - stretch * 0.08), s * (1 + stretch * 0.14 + breathe));
+    const rx = 195 + 45 * fat, ry = 170 + 22 * fat, by = -ry - 14;
+    if (cape) {
+      const w = sin(t * 7) * 22;
+      g.beginPath(); g.moveTo(-60, by - ry + 30); g.bezierCurveTo(-280, by - 180 + w, -360, by - 60 - w, -390, by + 60 + w);
+      g.quadraticCurveTo(-300, by + 40, -270, by + 130 - w); g.quadraticCurveTo(-200, by + 90, -110, by + 130); g.closePath();
+      g.fillStyle = C.CORAL; g.fill(); g.lineWidth = 9; g.strokeStyle = C.INK; g.stroke();
+    }
+    // spiny coat: two rings of soft spikes
+    const coat = (kx, ky, n, fill, off) => {
+      g.beginPath();
+      for (let i = 0; i <= n * 2; i++) {
+        const a = (i / (n * 2)) * TAU + off, r = i % 2 ? 1.14 : 0.95;
+        const px = cos(a) * kx * r, py = by + sin(a) * ky * r;
+        i ? g.lineTo(px, min(py, -12)) : g.moveTo(px, min(py, -12));
+      }
+      g.closePath(); g.fillStyle = fill; g.fill(); g.lineWidth = 8; g.strokeStyle = SPINE_D; g.stroke();
+    };
+    coat(rx, ry, 26, SPINE, 0);
+    coat(rx * 0.8, ry * 0.8, 20, TIP, 0.08);
+    coat(rx * 0.62, ry * 0.62, 16, SPINE, 0.2);
+    for (const side of [-1, 1]) K.ellipse(side * 95, -18, 56, 28, "#F2B38C");
+    // face
+    const fy = by + 45;
+    for (const side of [-1, 1]) { K.disc(side * 118, fy - 98, 42, LINE); K.disc(side * 118, fy - 98, 34, SKIN); K.disc(side * 118, fy - 96, 17, "#FFAE9C"); }
+    K.ellipse(0, fy, 155, 135, SKIN);
+    g.lineWidth = 8; g.strokeStyle = LINE; g.beginPath(); g.ellipse(0, fy, 155, 135, 0, 0, TAU); g.stroke();
+    if (eyes === "open") K.face(0, fy - 4, 0.9, { mouth, blink, look, lookY });
+    else {
+      g.strokeStyle = C.INK; g.lineWidth = 10; g.lineCap = "round";
+      for (const side of [-1, 1]) {
+        if (eyes === "peek" && side === 1) {
+          K.ellipse(58, fy - 20, 27, 32, C.WHITE); K.disc(58, fy - 15, 15, C.INK); K.disc(63, fy - 22, 5, C.WHITE);
+        } else { g.beginPath(); g.arc(side * 58, fy - 30, 25, 0.18 * PI, 0.82 * PI); g.stroke(); }
+        K.ellipse(side * 92, fy + 28, 20, 12, K.withAlpha(C.CORAL, 0.55));
+      }
+      if (mouth === "wow") { K.ellipse(0, fy + 52, 22, 28, C.INK); K.ellipse(0, fy + 64, 13, 10, C.CORAL); }
+      else { g.beginPath(); g.arc(0, fy + 28, 28, 0.2 * PI, 0.8 * PI); g.stroke(); }
+    }
+    K.ellipse(0, fy + 8, 21, 15, "#3A1F24"); K.ellipse(-6, fy + 3, 6, 4, "rgba(255,255,255,0.7)");
+    // paws
+    for (const side of [-1, 1]) K.ellipse(side * (64 + stretch * 90), -46 - stretch * 110, 28, 34, "#F2B38C", side * (0.5 + stretch));
+    g.restore();
+  }
+  const blinkAt = (t, ...ts) => ts.reduce((a, t0) => a + K.bump(t, t0, 0.18), 0);
+
+  // 1 · hook: Hazel the superhero with a fat battery
+  function hook(t) {
+    const y = G(), U_ = U(), sp = at("superpower");
+    K.glow(K.cx, y - 230 * U_, 520 * U_, C.LEMON, 0.35 + 0.4 * K.bump(t, sp, 1.0));
+    hazel(X(K.P ? 40 : 0), y, 1.0 * U_, t, { cape: true, mouth: t > sp ? "grin" : "smile", hop: (K.bump(t, sp, 0.5) + K.bump(t, at("Meet"), 0.4)) * 80 * U_, blink: blinkAt(t, 2.2, 4.6) });
+    K.burst(K.cx, y - 260 * U_, t, sp, 290 * U_, C.GOLD);
+    const k = K.pop(t, at("saving"), 0.4);
+    fatMeter(X(345), y - 610 * U_, 0.9 * U_ * max(0.001, k), 0.92);
+  }
+
+  // 2 · winter: food is hard to find
+  function food(t) {
+    const y = G(), U_ = U(), hard = at("hard");
+    const gone = smoothstep(hard - 0.2, hard + 0.8, t);
+    const k = K.pop(t, at("bugs"), 0.4);
+    beetle(X(-320) - gone * 260 * U_, y - 20 * U_, 1.1 * U_ * max(0.001, k), t, 1 - gone);
+    worm(X(320) + gone * 260 * U_, y - 20 * U_, 1.1 * U_ * max(0.001, K.pop(t, at("food"), 0.4)), t, 1 - gone);
+    // snow piles cover the spots
+    for (const dx of [-320, 320]) K.ellipse(X(dx), y + 6 * U_, 130 * U_ * gone, 70 * U_ * gone, "#FFFFFF");
+    hazel(K.cx, y, 0.85 * U_, t, { mouth: t > hard ? "worry" : "smile", look: t > hard ? sin((t - hard) * 4) : -0.8, lookY: 0.7, blink: blinkAt(t, 6.0) });
+    mark("?", X(-250), y - 440 * U_, 150, C.WHITE, K.pop(t, hard));
+    mark("?", X(260), y - 490 * U_, 120, C.WHITE, K.pop(t, at("find")));
+  }
+
+  // 3 · autumn: eat lots, store fat
+  const BITES = () => [at("eats"), at("lots"), at("stores"), at("extra"), at("body")];
+  function eat(t) {
+    const y = G(), U_ = U(), bites = BITES();
+    const n = bites.reduce((a, b) => a + smoothstep(b, b + 0.25, t), 0);
+    const fat = 0.15 + n * 0.22;
+    const chew = bites.reduce((a, b) => a + K.bump(t, b, 0.3), 0);
+    const hx = X(K.P ? -95 : -60);
+    hazel(hx, y, 0.9 * U_, t, { fat, mouth: chew > 0.25 ? "wow" : "grin", look: 1, breathe: chew * 0.04, hop: 0 });
+    bites.forEach((b, i) => {
+      const q = clamp((t - (b - 0.55)) / 0.55);
+      if (q <= 0 || q >= 1) return;
+      const fx = lerp(X(i % 2 ? 420 : -440), hx, q), fy = lerp(y - 20 * U_, y - 130 * U_, q) - sin(q * PI) * 240 * U_;
+      (i % 2 ? worm : beetle)(fx, fy, 0.9 * U_ * (1 - 0.5 * q * q), t);
+    });
+    fatMeter(X(325), y - 250 * U_, 1.05 * U_, 0.12 + n * 0.17);
+    K.burst(X(325), y - 250 * U_, t, at("fat"), 150 * U_, C.GOLD);
+  }
+
+  // 4 · cozy leaf nest
+  function nest(t) {
+    const y = G(), U_ = U(), cz = at("cozy"), lv = at("leaves");
+    const q = Easing.easeInOutCubic(clamp((t - at("snuggles")) / 1.1));
+    const k = K.pop(t, T.nest + 0.1, 0.5);
+    nestBack(K.cx, y, 1.05 * U_, k);
+    const sleepy = t > lv;
+    hazel(lerp(X(-360), K.cx, q), y - 14 * U_, 0.85 * U_, t, { fat: 1, hop: sin(PI * q) * 120 * U_, mouth: t > cz ? "grin" : "smile", eyes: sleepy ? "closed" : "open", look: 1 - q });
+    nestFront(K.cx, y, 1.05 * U_, k);
+    K.burst(K.cx, y - 200 * U_, t, cz, 280 * U_);
+    if (sleepy) zzz(X(170), y - 400 * U_, t, smoothstep(lv, lv + 0.4, t));
+  }
+
+  // 5 · slow heartbeat, cool body
+  const slows = at("slows");
+  const beatTimes = (() => { const out = []; let b = T.heart, gap = 0.34; while (b < T.burn + 1) { out.push(b); if (b > slows - 0.3) gap = min(1.25, gap * 1.45); b += gap; } return out; })();
+  function heartShape(x, y, r) {
+    const g = K.g;
+    g.beginPath(); g.moveTo(x, y + r * 0.85);
+    g.bezierCurveTo(x - r * 1.5, y - r * 0.2, x - r * 0.75, y - r * 1.25, x, y - r * 0.45);
+    g.bezierCurveTo(x + r * 0.75, y - r * 1.25, x + r * 1.5, y - r * 0.2, x, y + r * 0.85);
+    g.fillStyle = C.CORAL; g.fill(); g.lineWidth = r * 0.12; g.strokeStyle = C.INK; g.stroke();
+    K.ellipse(x - r * 0.55, y - r * 0.42, r * 0.2, r * 0.13, "rgba(255,255,255,0.6)", -0.6);
+  }
+  function thermo(x, y, s, level) {
+    const g = K.g; if (!(s > 0.01)) return;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.disc(0, 80, 56, C.INK); K.roundRect(-34, -150, 68, 230, 34, C.INK);
+    K.roundRect(-24, -140, 48, 220, 24, C.WHITE); K.disc(0, 80, 46, C.WHITE);
+    const col = K.lerpColor("#3E9BF0", "#FF5770", level);
+    K.disc(0, 80, 34, col); K.roundRect(-13, 75 - 190 * level, 26, 190 * level + 10, 13, col);
+    g.restore();
+  }
+  function heart(t) {
+    const y = G(), U_ = U(), cl = at("Her", 2), turns = at("turns");
+    const cool = smoothstep(turns - 0.2, turns + 1.0, t);
+    const beat = beatTimes.reduce((a, b) => a + K.bump(t, b, 0.26), 0);
+    nestBack(K.cx, y, 1.0 * U_);
+    hazel(K.cx, y - 14 * U_, 0.8 * U_, t, { fat: 1, eyes: "closed", cool, breathe: 0.018 * sin(t * 1.8) });
+    nestFront(K.cx, y, 1.0 * U_);
+    const hy = y - 560 * U_, left = t >= cl;
+    const hx = lerp(K.cx, X(-235), Easing.easeInOutCubic(clamp((t - cl) / 0.5)));
+    heartShape(hx, hy, 105 * U_ * (1 + 0.22 * beat) * max(0.001, K.pop(t, T.heart, 0.4)));
+    if (left) {
+      thermo(X(245), hy - 10 * U_, 1.05 * U_ * max(0.001, K.pop(t, cl, 0.4)), lerp(0.85, 0.22, cool));
+      if (cool > 0.3) for (let i = 0; i < 4; i++) K.sparkle(X(245) + cos(i * 1.7 + 0.5) * 120 * U_, hy + sin(i * 1.7 + 0.5) * 120 * U_, (20 + 6 * sin(t * 5 + i)) * U_, "#CFF4FF");
+    }
+  }
+
+  // 6 · burn fat very slowly all winter
+  function burn(t) {
+    const y = G(), U_ = U(), sl = at("slowly");
+    nestBack(K.cx, y, 1.0 * U_);
+    hazel(K.cx, y - 14 * U_, 0.8 * U_, t, { fat: 1 - 0.35 * clamp((t - T.burn) / 3.2), eyes: "closed", cool: 1, breathe: 0.018 * sin(t * 1.8) });
+    nestFront(K.cx, y, 1.0 * U_);
+    fatMeter(X(-300), y - 580 * U_, 0.95 * U_, 0.95 - 0.22 * clamp((t - T.burn) / 3.2));
+    // calendar pages turn as winter passes
+    const months = ["DEC", "JAN", "FEB"], flips = [T.burn, at("very"), sl];
+    let i = 0; flips.forEach((f, j) => { if (t >= f) i = j; });
+    const k = Easing.easeOutBack(clamp((t - flips[i]) / 0.35));
+    const g = K.g; g.save(); g.translate(X(285), y - 580 * U_); g.scale(U_, U_ * max(0.02, k));
+    K.roundRect(-115, -120, 230, 240, 28, C.WHITE, C.INK, 12);
+    K.roundRect(-109, -114, 218, 66, 20, C.CORAL);
+    for (const a of [-55, 55]) K.roundRect(a - 9, -142, 18, 50, 9, C.INK);
+    g.fillStyle = C.INK; g.font = `900 78px ${K.FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(months[i], 0, 38);
+    g.restore();
+    zzz(X(50), y - 440 * U_, t, 0.9);
+  }
+
+  // 7 · torpor, with short wake-ups
+  function torpor(t) {
+    const y = G(), U_ = U(), wk = at("wakes"), tp = at("torpor"), back = at("then", 2) + 0.15;
+    const awake = t >= wk && t < back;
+    K.glow(K.cx, y - 210 * U_, 480 * U_, "#8FB8FF", 0.3 + 0.35 * K.bump(t, tp, 1.0));
+    nestBack(K.cx, y, 1.15 * U_);
+    hazel(K.cx, y - 16 * U_, 0.95 * U_, t, { fat: 0.65, eyes: awake ? "peek" : "closed", mouth: awake && t < wk + 0.9 ? "wow" : "smile", cool: awake ? 0.35 : 1, stretch: K.bump(t, wk, 1.0) * 0.5, breathe: 0.018 * sin(t * 1.8) });
+    nestFront(K.cx, y, 1.15 * U_);
+    K.burst(K.cx, y - 250 * U_, t, tp, 300 * U_, "#CFF4FF");
+    if (!awake) zzz(X(180), y - 440 * U_, t);
+  }
+
+  // 8 · spring: bugs are back
+  function spring(t) {
+    const y = G(), U_ = U(), bk = at("bugs", 2), hg = at("hungry");
+    K.sun(X(K.P ? -390 : -400), K.P ? 690 : 250 * U_, 80 * U_, t, K.pop(t, T.spring, 0.6));
+    [[-430, C.CORAL], [-300, "#FFFFFF"], [300, C.PINK], [435, "#FFFFFF"], [215, C.CORAL]].forEach(([dx, col], i) => flower(X(dx), y + (i % 2 ? 40 : 6) * U_, U_, K.pop(t, at("spring") + i * 0.14), col));
+    const enter = Easing.easeOutBack(clamp((t - T.spring) / 0.6));
+    const fin = at("Sleep");
+    hazel(K.cx, y, 0.86 * U_ * lerp(0.9, 1, enter), t, { fat: 0.25, stretch: K.bump(t, at("wakes", 2), 0.9), mouth: t > hg ? "grin" : "wow", look: t > bk && t < hg ? sin((t - bk) * 5) : 0, lookY: t > bk && t < fin ? 0.6 : 0, hop: (K.bump(t, hg, 0.45) + K.bump(t, at("spring", 2), 0.5)) * 90 * U_, blink: blinkAt(t, 34.6) });
+    const k = K.pop(t, bk, 0.4);
+    beetle(X(-295) + sin(t * 1.4) * 40 * U_, y + 45 * U_, 0.95 * U_ * max(0.001, k), t);
+    worm(X(300) - sin(t * 1.2) * 35 * U_, y + 55 * U_, 0.95 * U_ * max(0.001, K.pop(t, bk + 0.2)), t);
+  }
+  // takeaway badges
+  function badges(t) {
+    const g = K.g, U_ = U(), y = K.P ? 370 : 190;
+    [["Sleep", 1, "SLEEP", -310], ["save", 1, "SAVE", 0], ["spring", 2, "SPRING!", 310]].forEach(([w, n, text, dx], i) => {
+      const t0 = at(w, n), k = K.pop(t, t0, 0.35), x = K.cx + dx * U_;
+      if (t < t0) return;
+      g.save(); g.translate(x, y); g.scale(max(0.01, k), max(0.01, k));
+      K.disc(0, 0, 100 * U_, C.INK); K.disc(0, 0, 88 * U_, ["#4652A8", "#2EA37A", "#56C8EF"][i]);
+      g.restore();
+      if (i === 0) { mark("z", x - 18 * U_, y + 16 * U_, 110, C.WHITE, k); mark("z", x + 40 * U_, y - 28 * U_, 68, C.WHITE, k); }
+      else if (i === 1) fatMeter(x, y + 4 * U_, 0.5 * U_ * k, 0.7);
+      else flower(x, y + 70 * U_, U_ * 1.1, k, C.CORAL);
+      K.label(text, x, y + 145 * U_, t, t0, T.end + 1, { size: K.P ? 58 : 48, color: C.GOLD });
+    });
+  }
+
+  const hl = (text, a, b, color) => (t) => K.headline(text, t, a, b, color);
+  const SCENES = [
+    { start: 0, end: T.food, bg: autumnBg, draw: hook, ui: (t) => {
+      K.headline("SUPERPOWER!", t, 0.05, at("Meet"));
+      K.headline("HAZEL", t, at("Hazel"), T.food, C.LEMON);
+    } },
+    { start: T.food, end: T.eat, bg: winterBg, draw: food, ui: hl("FOOD IS SCARCE", at("food"), T.eat) },
+    { start: T.eat, end: T.nest, bg: autumnBg, draw: eat, ui: (t) => {
+      K.headline("FILL UP!", t, at("eats"), T.nest);
+      K.label("body fat", X(325), G() - 40 * U(), t, at("body"), T.nest, { size: 56 });
+    } },
+    { start: T.nest, end: T.heart, bg: autumnBg, draw: nest, ui: hl("COZY NEST", at("cozy"), T.heart) },
+    { start: T.heart, end: T.burn, bg: denBg, draw: heart, ui: (t) => {
+      K.headline("SLOWING DOWN", t, at("slows"), at("Her", 2), C.CYAN);
+      K.label("slow heartbeat", X(-235), G() - 725 * U(), t, at("Her", 2), T.burn, { size: 56 });
+      K.label("cool body", X(245), G() - 770 * U(), t, at("cool"), T.burn, { size: 56 });
+    } },
+    { start: T.burn, end: T.sci, cut: false, bg: denBg, draw: burn, ui: (t) => {
+      K.headline("SLOW BURN", t, at("burns"), T.sci);
+      K.label("stored fat", X(-300), G() - 400 * U(), t, at("fat", 2), T.sci, { size: 56 });
+    } },
+    { start: T.sci, end: T.spring, bg: denBg, draw: torpor, ui: (t) => {
+      K.headline("TORPOR", t, at("deep"), at("She", 3), C.CYAN);
+      K.headline("QUICK WAKE-UP", t, at("wakes"), T.spring, C.LEMON);
+    } },
+    { start: T.spring, end: T.end + 1, bg: springBg, draw: spring, ui: (t) => {
+      K.headline("SPRING!", t, at("spring"), at("Sleep"), C.GOLD);
+      badges(t);
+    } },
+  ];
+  K.run(st, SCENES, { background: autumnBg });
+</script></body></html>

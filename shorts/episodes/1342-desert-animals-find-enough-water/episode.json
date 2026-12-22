@@ -1,0 +1,15 @@
+{
+  "id": "1342-desert-animals-find-enough-water",
+  "question": "How do desert animals find enough water?",
+  "gist": "Desert animals get water from food, drink dew, stay in burrows by day and come out at night, and some, like kangaroo rats, make very little pee to save water.",
+  "age": "8-10",
+  "category": "animals",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 29.568
+}

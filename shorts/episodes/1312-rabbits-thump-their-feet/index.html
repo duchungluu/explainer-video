@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do rabbits thump their feet? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { TAU, clamp, smoothstep, lerp } = K;
+  const { sin, cos, PI, max, min, abs } = Math;
+
+  const st = K.createEpisode({ id: "1312-rabbits-thump-their-feet", title: "Why do rabbits thump their feet?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("rabbit"), "pop"], [at("feet"), "stamp"], [at("Meet"), "whoosh"], [at("rustle"), "paper_flip"],
+      [at("Could"), "whoosh"], [at("fox"), "pop"], [at("Thump") - 0.55, "riser", 0.5], [at("Thump"), "stamp"], [at("Thump"), "sub_drop", 0.5],
+      [at("shake"), "whoosh"], [at("Down"), "whoosh"], [at("ears", 2), "pop"], [at("freeze"), "click"], [at("hop"), "pop"],
+      [at("Scientists"), "whoosh"], [at("seismic"), "chime"], [at("Thump", 2), "stamp"], [at("heads"), "chime"],
+    ] });
+
+  const T = {
+    meet: at("Meet") - 0.12, fox: at("Could") - 0.1, thump: at("Thump") - 0.4, ground: at("shake") - 0.3,
+    burrow: at("Down") - 0.1, act: at("Some") - 0.1, sci: at("Scientists") - 0.1, end: at("Thump", 2) - 0.12, dur: st.meta.duration,
+  };
+
+  const INK = K.C.INK;
+  const FUR = "#D9A77A", FUR_RIM = "#8A5A3C", BELLY = "#FFF1DE", EARIN = "#FF9DAE";
+  const PALS = [["#C9C3D6", "#77708F"], ["#F4E2C6", "#A88662"], ["#B98A68", "#714A33"]];
+
+  const L = (w, color, lw) => { const g = K.g; g.lineWidth = lw; g.strokeStyle = color; g.lineCap = "round"; g.stroke(); };
+  function blob(x, y, rx, ry, fill, rim, rot = 0) {
+    const g = K.g;
+    K.ellipse(x, y, rx, ry, fill, rot);
+    if (rim) { g.lineWidth = 8; g.strokeStyle = rim; g.stroke(); }
+  }
+  // ear: base at (x,y); ang = tilt from upright; perk 0..1 = droopy..tall
+  function ear(x, y, ang, perk, fur, rim) {
+    const g = K.g;
+    const len = lerp(90, 140, perk);
+    g.save(); g.translate(x, y); g.rotate(ang);
+    blob(0, -len * 0.85, 46, len, fur, rim);
+    blob(0, -len * 0.88, 22, len * 0.72, EARIN, null);
+    g.restore();
+  }
+  function whiskers() {
+    const g = K.g;
+    for (const s of [-1, 1]) for (const dy of [0, 26]) {
+      g.beginPath(); g.moveTo(s * 100, 36 + dy); g.lineTo(s * 190, 20 + dy * 1.6); L(0, "rgba(255,255,255,0.9)", 5);
+    }
+  }
+  function head(x, y, o, fur, rim) {
+    const g = K.g;
+    const { perk = 0.7, mouth = "smile", blink = 0, look = 0, lookY = 0, twitch = 0 } = o;
+    g.save(); g.translate(x, y);
+    ear(-62, -105, -0.2 - (1 - perk) * 0.9 + twitch, perk, fur, rim);
+    ear(62, -105, 0.2 + (1 - perk) * 0.9 - twitch * 0.5, perk, fur, rim);
+    blob(0, 0, 160, 142, fur, rim);
+    blob(0, 62, 82, 56, BELLY, null);
+    whiskers();
+    K.face(0, 0, 0.8, { mouth, blink, look, lookY });
+    blob(0, 16, 17, 12, "#E8607A", null);
+    g.restore();
+  }
+
+  // Side-on hero rabbit: (x,y) = ground point, k = scale. lift 0..1 raises the back foot, squash on impact.
+  function hero(x, y, k, o = {}) {
+    const g = K.g;
+    const { lift = 0, squash = 0, glowFoot = 0, bob = 0 } = o;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    K.ellipse(0, 6, 290, 34, "rgba(20,60,30,0.25)");
+    g.scale(1 + squash * 0.07, 1 - squash * 0.09);
+    // tail
+    blob(-232, -165 - lift * 30 + bob, 62, 62, "#FFFFFF", FUR_RIM);
+    // body
+    blob(-55, -170 - lift * 18 + bob, 195, 145, FUR, FUR_RIM, -0.12);
+    blob(25, -130 - lift * 12 + bob, 105, 85, BELLY, null);
+    // front paws
+    blob(75, -34, 40, 46, FUR, FUR_RIM); blob(160, -34, 40, 46, FUR, FUR_RIM);
+    // back leg: haunch + long foot, pivots at the hip
+    g.save(); g.translate(-105, -145 - lift * 14); g.rotate(lift * 0.62);
+    if (glowFoot > 0.01) K.glow(10, 115, 210, "#FFF6A0", 0.85 * glowFoot);
+    blob(0, 12, 112, 102, "#E6B88C", FUR_RIM, 0.3);
+    blob(22, 112, 142, 37, "#E6B88C", FUR_RIM);
+    for (const dx of [112, 134]) { g.beginPath(); g.moveTo(dx, 98); g.lineTo(dx + 8, 126); L(0, FUR_RIM, 7); }
+    g.restore();
+    head(105, -330 + bob - lift * 10, o, FUR, FUR_RIM);
+    g.restore();
+  }
+
+  // Front-facing sitting friend
+  function friend(x, y, k, i, o = {}) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    const [fur, rim] = PALS[i];
+    g.save(); g.translate(x, y); g.scale(k * (o.flip ? -1 : 1), k);
+    blob(0, -105, 135, 118, fur, rim);
+    blob(0, -85, 80, 80, BELLY, null);
+    for (const s of [-1, 1]) blob(s * 88, -8, 76, 30, fur, rim);
+    head(0, -260, o, fur, rim);
+    g.restore();
+  }
+
+  // foot lifts just before t0 and slams down at t0
+  const liftAt = (t, t0) => (t < t0 ? smoothstep(t0 - 0.42, t0 - 0.14, t) * (1 - smoothstep(t0 - 0.09, t0, t)) : 0);
+  const squashAt = (t, t0) => (t >= t0 ? K.bump(t, t0, 0.3) : 0);
+  const blinkAt = (t) => K.bump(t % 3.1, 2.4, 0.18);
+
+  function rings(x, y, t, t0, R, color = "#FFF6A0", n = 3, clipY = null) {
+    const g = K.g;
+    for (let i = 0; i < n; i++) {
+      const q = clamp((t - t0 - i * 0.18) / 1.1);
+      if (q <= 0 || q >= 1) continue;
+      g.save();
+      if (clipY != null) { g.beginPath(); g.rect(0, clipY, K.W, K.H); g.clip(); }
+      g.globalAlpha *= 1 - q;
+      g.beginPath();
+      g.ellipse(x, y, max(1, R * q), max(1, R * q * (clipY != null ? 1 : 0.28)), 0, 0, TAU);
+      g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = 22 * K.u; g.stroke();
+      g.strokeStyle = color; g.lineWidth = 12 * K.u; g.stroke();
+      g.restore();
+    }
+  }
+
+  // ── layout ──
+  const gy = () => K.H * (K.P ? 0.6 : 0.77);
+  const meadow = (t) => K.skyBackground(t, { ground: K.P ? 0.555 : 0.69 });
+  const hk = () => (K.P ? 1.25 : 0.92) * K.u;
+  const footX = (x, k) => x - 85 * k;
+
+  function tufts(y) {
+    const g = K.g;
+    for (let i = 0; i < 9; i++) {
+      const x = ((i * 0.117 + 0.04) % 1) * K.W, yy = y + (20 + (i * 37) % 60) * K.u;
+      for (const d of [-1, 0, 1]) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + d * 16 * K.u, yy - (34 - abs(d) * 10) * K.u); L(0, "#2F9B52", 7 * K.u); }
+    }
+  }
+  function bush(x, y, r, shake = 0) {
+    const g = K.g;
+    g.save(); g.translate(x + shake, y);
+    for (const [dx, dy, k] of [[-1, 0, 0.75], [0, -0.45, 1], [1, 0, 0.75], [0, 0.1, 0.9]]) {
+      K.disc(dx * r, dy * r, r * k, "#2E9E55");
+    }
+    for (const [dx, dy, k] of [[-1, -0.15, 0.45], [-0.1, -0.7, 0.6], [0.9, -0.2, 0.4]]) K.disc(dx * r, dy * r, r * k, "#45B96A");
+    g.restore();
+  }
+  function fox(x, y, r) {
+    const g = K.g;
+    g.save(); g.translate(x, y);
+    for (const s of [-1, 1]) {
+      g.beginPath(); g.moveTo(s * r * 0.95, -r * 0.1); g.lineTo(s * r * 0.8, -r * 1.35); g.lineTo(s * r * 0.18, -r * 0.7); g.closePath();
+      g.fillStyle = "#F4832F"; g.fill(); L(0, "#A84E17", r * 0.07);
+    }
+    blob(0, 0, r, r * 0.86, "#F4832F", "#A84E17");
+    blob(-r * 0.42, r * 0.34, r * 0.46, r * 0.34, "#FFF5E8", null);
+    blob(r * 0.42, r * 0.34, r * 0.46, r * 0.34, "#FFF5E8", null);
+    K.face(0, 0, r / 165, { mouth: "smile", look: -0.8, cheeks: false });
+    blob(0, r * 0.14, r * 0.13, r * 0.1, INK, null);
+    g.restore();
+  }
+
+  // ground cross-section with burrow
+  const surf = () => K.H * (K.P ? 0.39 : 0.43);
+  const room = () => ({ x: K.cx, y: K.H * (K.P ? 0.545 : 0.66), rx: K.P ? 500 * K.u : 640 * K.u, ry: K.P ? 230 * K.u : 180 * K.u });
+  function underground(t) {
+    const g = K.g, y = surf(), r = room();
+    K.skyBackground(t, { ground: 2 });
+    g.fillStyle = "#8B5A3C"; g.fillRect(0, y, K.W, K.H - y);
+    g.fillStyle = "#6F442E"; g.fillRect(0, y + (K.H - y) * 0.62, K.W, K.H);
+    g.fillStyle = "#5CD67A"; g.fillRect(0, y - 10 * K.u, K.W, 40 * K.u);
+    for (let i = 0; i < 46; i++) K.ellipse(((i * 0.618) % 1) * K.W, y + 55 * K.u + ((i * 0.377) % 1) * (K.H - y - 70 * K.u), (8 + i % 4 * 5) * K.u, (6 + i % 3 * 3) * K.u, "rgba(255,220,180,0.18)");
+    // tunnel up to the surface, then chamber
+    g.beginPath(); g.moveTo(r.x + r.rx * 0.95, y + 16 * K.u);
+    g.quadraticCurveTo(r.x + r.rx * 0.92, r.y - r.ry * 0.4, r.x + r.rx * 0.6, r.y);
+    g.lineCap = "round"; g.strokeStyle = "#3F2418"; g.lineWidth = 90 * K.u; g.stroke();
+    K.ellipse(r.x, r.y, r.rx, r.ry, "#3F2418");
+    K.ellipse(r.x, r.y + r.ry * 0.68, r.rx * 0.7, r.ry * 0.2, "#C9A15E");
+  }
+  const topRabbit = () => ({ x: K.cx - (K.P ? 150 : 200) * K.u, y: surf(), k: (K.P ? 0.54 : 0.42) * K.u });
+
+  // three friends inside the burrow
+  function pals(t, { perkT, act = false }) {
+    const r = room(), base = r.y + r.ry * 0.72, k = (K.P ? 0.56 : 0.46) * K.u;
+    const up = K.pop(t, perkT, 0.45);
+    const perk = clamp(up, 0, 1.08);
+    const surprised = t >= perkT;
+    const xs = [-0.6, 0, 0.6].map((v) => r.x + v * r.rx);
+    for (let i = 0; i < 3; i++) {
+      let x = xs[i], y = base, mouth = surprised ? "wow" : "smile", blink = surprised ? 0 : blinkAt(t + i), look = 0, lookY = surprised ? -0.8 : 0, pk = lerp(0.1, 1, perk);
+      if (act) {
+        const hopT = at("hop") - 0.1;
+        if (i < 2) { mouth = "flat"; lookY = -0.9; blink = 0; }
+        if (i === 2) {
+          const q = smoothstep(hopT, hopT + 1.2, t);
+          x += q * r.rx * 0.18; y -= abs(sin(q * PI * 3)) * 60 * K.u; mouth = "smile"; lookY = 0; look = t > hopT ? 0.8 : 0;
+        }
+      }
+      friend(x, y, k, i, { perk: pk, mouth, blink, look, lookY });
+    }
+    return xs;
+  }
+
+  const SCENES = [
+    { start: 0, end: T.meet, bg: meadow,
+      draw: (t) => {
+        const k = hk(), y = gy(), t0 = at("feet") + 0.12;
+        tufts(y);
+        const appear = 0.9 + 0.1 * K.pop(t, 0, 0.4);
+        rings(footX(K.cx, k), y, t, t0, 520 * K.u);
+        hero(K.cx, y, k * appear, { lift: liftAt(t, t0), squash: squashAt(t, t0), glowFoot: smoothstep(at("With"), at("With") + 0.3, t),
+          mouth: t > at("With") ? "grin" : "smile", blink: blinkAt(t + 1.6), perk: 0.85, look: 0.2 });
+      },
+      ui: (t) => {
+        K.headline("SECRET MESSAGE?", t, 0.15, at("With") - 0.05);
+        K.headline("FOOT TALK!", t, at("With"), T.meet);
+      } },
+    { start: T.meet, end: T.fox, bg: meadow,
+      draw: (t) => {
+        const k = hk() * 0.82, y = gy(), x = K.cx - 150 * K.u;
+        tufts(y);
+        const heard = at("rustle"), shake = t > heard ? sin(t * 38) * 9 * K.u : 0;
+        const bx = K.cx + 370 * K.u, by = y - 70 * K.u;
+        bush(bx, by, 110 * K.u, shake);
+        if (t > heard) for (let i = 0; i < 3; i++) {
+          const a = -2.5 + i * 0.45, d = (165 + 14 * sin(t * 12 + i)) * K.u;
+          K.arrow(bx + cos(a) * d, by - 60 * K.u + sin(a) * d, bx + cos(a) * (d + 62 * K.u), by - 60 * K.u + sin(a) * (d + 62 * K.u), 14 * K.u, "#FFFFFF");
+        }
+        const perk = lerp(0.35, 1, clamp(K.pop(t, at("ears"), 0.4), 0, 1.1));
+        hero(x, y, k, { perk, mouth: t > heard ? "wow" : "smile", look: t > heard ? 0.9 : 0, blink: t > heard ? 0 : blinkAt(t + 2), twitch: t > heard ? sin(t * 20) * 0.04 : 0 });
+      },
+      ui: (t) => {
+        K.headline("MEET CLOVER", t, T.meet, at("rustle") - 0.05);
+        K.headline("RUSTLE!", t, at("rustle"), T.fox);
+      } },
+    { start: T.fox, end: T.thump, bg: meadow,
+      draw: (t) => {
+        const k = hk() * 0.82, y = gy(), x = K.cx - 150 * K.u;
+        tufts(y);
+        const bx = K.cx + 340 * K.u, by = y - 80 * K.u;
+        const q = K.pop(t, at("fox") - 0.25, 0.5);
+        fox(bx, by - 60 * K.u - 155 * K.u * q, 105 * K.u);
+        bush(bx, by, 130 * K.u, sin(t * 30) * 5 * K.u);
+        hero(x, y, k, { perk: 1, mouth: "worry", look: 0.9 });
+      },
+      ui: (t) => K.headline("A FOX?", t, T.fox, T.thump, K.C.ORANGE) },
+    { start: T.thump, end: T.ground, bg: meadow,
+      draw: (t) => {
+        const k = hk() * 1.04, y = gy(), t0 = at("Thump");
+        tufts(y);
+        const x = K.cx + 20 * K.u, fx = footX(x, k);
+        rings(fx, y, t, t0, 640 * K.u);
+        const t1 = at("back");
+        rings(fx, y, t, t1 + 0.12, 560 * K.u);
+        const hit = t >= t0 ? t0 : t1;
+        const shk = K.bump(t, t0, 0.35) * sin(t * 70) * 16 * K.u;
+        hero(x + shk, y, k, { lift: max(liftAt(t, t0), liftAt(t, t1 + 0.12)), squash: max(squashAt(t, t0), squashAt(t, t1 + 0.12)),
+          glowFoot: smoothstep(at("strong"), at("strong") + 0.3, t), mouth: "grin", perk: 1 });
+        K.burst(fx, y - 30 * K.u, t, t0, 200 * K.u);
+      },
+      ui: (t) => {
+        K.headline("THUMP!", t, at("Thump"), T.ground, K.C.GOLD, K.P ? 130 : 100);
+        K.label("strong back foot", K.P ? K.cx - 210 * K.u : K.cx - 450 * K.u, K.P ? gy() + 85 * K.u : gy() - 70 * K.u, t, at("strong"), T.ground, { size: K.P ? 58 : 50 });
+      } },
+    { start: T.ground, end: T.burrow, bg: underground,
+      draw: (t) => {
+        const p = topRabbit(), t0 = at("shake"), fx = footX(p.x, p.k), r = room();
+        for (const d of [0, 0.55]) rings(fx, p.y + 14 * K.u, t, t0 + d, K.P ? 760 * K.u : 700 * K.u, "#FFF6A0", 3, p.y + 20 * K.u);
+        hero(p.x, p.y, p.k, { lift: liftAt(t, t0), squash: squashAt(t, t0), mouth: "grin", perk: 1 });
+        pals(t, { perkT: T.burrow + 9 });
+      },
+      ui: (t) => K.headline("THROUGH THE GROUND", t, T.ground, T.burrow, K.C.GOLD, K.P ? 76 : 70) },
+    { start: T.burrow, end: T.act, cut: false, bg: underground,
+      draw: (t) => {
+        const p = topRabbit(), fx = footX(p.x, p.k);
+        hero(p.x, p.y, p.k, { mouth: "smile", perk: 1, blink: blinkAt(t) });
+        for (const t0 of [at("her", 2), at("feel"), at("hear", 2)]) rings(fx, p.y + 14 * K.u, t, t0 - 0.2, 800 * K.u, "#FFF6A0", 2, p.y + 20 * K.u);
+        pals(t, { perkT: at("ears", 2) });
+        for (const t0 of [at("her", 2), at("feel"), at("hear", 2)]) rings(fx, p.y + 14 * K.u, t, t0 - 0.2, 800 * K.u, "rgba(255,246,160,0.45)", 1, p.y + 20 * K.u);
+      },
+      ui: (t) => {
+        K.headline("IN THE BURROW", t, T.burrow, at("ears", 2) - 0.05);
+        K.headline("EARS UP!", t, at("ears", 2), T.act);
+      } },
+    { start: T.act, end: T.sci, cut: false, bg: underground,
+      draw: (t) => {
+        const p = topRabbit();
+        hero(p.x, p.y, p.k, { mouth: "flat", perk: 1, look: 0.6 });
+        pals(t, { perkT: at("ears", 2), act: true });
+      },
+      ui: (t) => {
+        const r = room(), ly = r.y - r.ry - 30 * K.u;
+        K.label("freeze + listen", r.x - r.rx * 0.38, ly, t, at("freeze"), T.sci, { size: K.P ? 56 : 46 });
+        K.label("hop!", r.x + r.rx * 0.62, ly, t, at("hop"), T.sci, { size: K.P ? 68 : 56, color: K.C.LEMON });
+        K.headline("GET READY!", t, T.act, T.sci);
+      } },
+    { start: T.sci, end: T.end, bg: underground,
+      draw: (t) => {
+        const p = topRabbit(), fx = footX(p.x, p.k), r = room();
+        const beats = [at("seismic"), at("messages"), at("ground", 2)];
+        const t0 = beats[0];
+        hero(p.x, p.y, p.k, { lift: max(...beats.map((b) => liftAt(t, b))), squash: max(...beats.map((b) => squashAt(t, b))), mouth: "grin", perk: 1 });
+        for (const b of beats) rings(fx, p.y + 14 * K.u, t, b, 760 * K.u, "#FFF6A0", 3, p.y + 20 * K.u);
+        const fr = { x: r.x + r.rx * 0.3, y: r.y + r.ry * 0.74 };
+        friend(fr.x, fr.y, (K.P ? 0.62 : 0.5) * K.u, 1, { perk: 1, mouth: t > t0 ? "grin" : "smile", look: -0.7, lookY: -0.6, blink: blinkAt(t + 0.4) });
+        const x0 = fx, y0 = p.y + 45 * K.u, x1 = fr.x - 150 * K.u, y1 = r.y - 20 * K.u;
+        const pts = Array.from({ length: 41 }, (_, i) => {
+          const q = i / 40, w = sin(q * PI * 9 - t * 9) * 22 * K.u * sin(q * PI);
+          return [lerp(x0, x1, q) + w * 0.7, lerp(y0, y1, q) - w * 0.7];
+        });
+        K.flowLine(pts, t, K.C.CYAN, smoothstep(T.sci, T.sci + 0.4, t), 11);
+      },
+      ui: (t) => {
+        K.headline("SEISMIC", t, at("seismic"), T.end, K.C.CYAN, K.P ? 118 : 90);
+        K.label("communication", K.cx, K.topY() + (K.P ? 108 : 86), t, at("communication"), T.end, { size: K.P ? 72 : 60, color: K.C.CYAN });
+      } },
+    { start: T.end, end: T.dur, bg: meadow,
+      draw: (t) => {
+        const k = hk(), y = gy(), t0 = at("Thump", 2) + 0.05;
+        tufts(y);
+        K.glow(K.cx, y - 300 * K.u, 640 * K.u, "#FFF6A0", 0.55 * smoothstep(at("heads") - 0.2, at("heads") + 0.3, t));
+        rings(footX(K.cx, k), y, t, t0, 560 * K.u);
+        hero(K.cx, y, k, { lift: liftAt(t, t0), squash: squashAt(t, t0), mouth: "grin", perk: 1, blink: K.bump(t, at("up", 2) + 0.7, 0.2) });
+        K.burst(K.cx, y - 320 * K.u, t, at("heads"), 330 * K.u);
+      },
+      ui: (t) => {
+        K.headline("THUMP =", t, at("Thump", 2), at("heads") - 0.05);
+        K.headline("HEADS UP!", t, at("heads"), T.dur, K.C.GOLD, K.P ? 120 : 96);
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

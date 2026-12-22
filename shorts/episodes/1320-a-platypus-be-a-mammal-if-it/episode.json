@@ -1,0 +1,15 @@
+{
+  "id": "1320-a-platypus-be-a-mammal-if-it",
+  "question": "How can a platypus be a mammal if it lays eggs?",
+  "gist": "Mammals are defined by fur and feeding babies milk, not by how they give birth; the platypus has fur and makes milk, though it lays eggs, so it is a mammal.",
+  "age": "8-10",
+  "category": "animals",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.592
+}

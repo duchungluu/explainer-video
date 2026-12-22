@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do squirrels find the nuts they buried? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, lerp, clamp, smoothstep, Easing } = K;
+  const { sin, cos, PI, abs, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1313-squirrels-find-the-nuts-they-buried", title: "How do squirrels find the nuts they buried?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("squirrel"), "pop"], [at("hidden"), "chime"],
+      [at("Squirrels"), "whoosh"], [at("one"), "pop"], [at("one", 2), "pop"], [at("lots"), "pop"], [at("different"), "pop"], [at("spots"), "pop"],
+      [at("So"), "whoosh"], [at("First"), "riser", 0.6], [at("memory"), "chime"],
+      [at("A", 3), "whoosh"], [at("tall"), "pop"], [at("big", 2), "pop"], [at("Those"), "marker"],
+      [at("Then"), "whoosh"], [at("Sniff"), "click"], [at("sniff", 2), "click"], [at("nut"), "chime"],
+      [at("Some"), "whoosh"], [at("sprout"), "pop"],
+      [at("Scientists"), "whoosh"], [at("scatter"), "stamp", 0.7], [at("new", 2), "chime"]] });
+
+  const T = { bury: at("Squirrels"), ask: at("So"), marks: at("A", 3), nose: at("Then"), grow: at("Some"), sci: at("Scientists"), end: st.meta.duration };
+
+  // ── layout (read per frame) ──
+  const G = () => (K.P ? K.H * 0.535 : K.H * 0.64);   // ground line
+  const U = () => K.u * K.S;
+  const X = (dx) => K.cx + dx * U() * (K.P ? 1 : 1.55);  // horizontal spread
+
+  const rng = K.createRng("squirrel-soil");
+  const PEBBLES = Array.from({ length: 60 }, () => [rng(), rng(), rng()]);
+
+  // ── background: sky, grass and a soil cut-away ──
+  function meadow(t) {
+    const g = K.g, W = K.W, H = K.H, u = K.u, y = G();
+    const sky = g.createLinearGradient(0, 0, 0, y);
+    sky.addColorStop(0, "#56C8EF"); sky.addColorStop(1, "#C9F6FF");
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3; i++) K.cloud(((i * 0.37 + 0.12 + t * 0.01) % 1.3 - 0.15) * W, H * (0.09 + 0.08 * i), (48 + 14 * i) * u, "#FFFFFF", 0.85);
+    K.ellipse(W * 0.18, y, W * 0.42, 130 * u, "#8FDB86");
+    K.ellipse(W * 0.85, y, W * 0.5, 170 * u, "#7DD07C");
+    const soil = g.createLinearGradient(0, y, 0, H);
+    soil.addColorStop(0, "#9A6240"); soil.addColorStop(1, "#4E2E2C");
+    g.fillStyle = soil; g.fillRect(-60, y, W + 120, H - y + 60);
+    for (const [a, b, c] of PEBBLES) K.ellipse(a * W, y + 50 * u + b * (H - y), (6 + c * 14) * u, (4 + c * 9) * u, "rgba(255,220,180,0.13)");
+    g.fillStyle = "#4FBF62"; g.beginPath(); g.moveTo(-60, y + 34 * u);
+    for (let i = 0; i <= 60; i++) g.lineTo(-60 + (i / 60) * (W + 120), y - (i % 2 ? 20 : 4) * u);
+    g.lineTo(W + 60, y + 34 * u); g.closePath(); g.fill();
+  }
+
+  // ── props ──
+  function acorn(x, y, s, rot = 0, faceOpts = null) {
+    if (!(s > 0.01)) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+    g.lineWidth = 6; g.strokeStyle = C.INK;
+    g.beginPath(); g.moveTo(-42, -10); g.bezierCurveTo(-46, 40, -15, 58, 0, 66); g.bezierCurveTo(15, 58, 46, 40, 42, -10); g.closePath();
+    g.fillStyle = "#E9A548"; g.fill(); g.stroke();
+    K.ellipse(-20, 14, 8, 17, "rgba(255,255,255,0.45)", 0.3);
+    g.beginPath(); g.moveTo(-50, -8); g.bezierCurveTo(-52, -58, 52, -58, 50, -8); g.quadraticCurveTo(0, 8, -50, -8); g.closePath();
+    g.fillStyle = "#8A5330"; g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0, -45); g.quadraticCurveTo(2, -60, 13, -66); g.lineWidth = 9; g.stroke();
+    for (const [a, b] of [[-28, -22], [-4, -30], [22, -23], [8, -12], [-14, -10]]) K.disc(a, b, 4, "#6B3B22");
+    if (faceOpts) K.face(0, 20, 0.26, faceOpts);
+    g.restore();
+  }
+  function hole(x, y, k = 1) { // small dirt mound over a cache
+    if (k <= 0.01) return;
+    K.ellipse(x, y - 6 * U(), 62 * U() * k, 22 * U() * k, "#8A5536");
+    K.ellipse(x - 14 * U(), y - 14 * U(), 26 * U() * k, 9 * U() * k, "#AD7350");
+  }
+  function cache(x, s = 0.8, alpha = 1, depth = 100) { // buried nut seen through the cut-away
+    const g = K.g; if (alpha <= 0.01) return;
+    g.save(); g.globalAlpha *= alpha;
+    const y = G() + depth * U();
+    K.ellipse(x, y, 66 * U(), 62 * U(), "rgba(45,22,24,0.55)");
+    acorn(x, y - 4 * U(), s * U(), 0.25);
+    g.restore();
+  }
+  function tree(x, y, s, k = 1) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s * U() * k, s * U() * k);
+    g.lineWidth = 9; g.strokeStyle = "#5A3424"; g.fillStyle = "#9A6240";
+    g.beginPath(); g.moveTo(-72, 6); g.quadraticCurveTo(-34, -40, -36, -430); g.lineTo(36, -430); g.quadraticCurveTo(34, -40, 72, 6); g.closePath(); g.fill(); g.stroke();
+    const blobs = [[-105, -440, 110], [105, -450, 115], [0, -545, 140], [0, -420, 115]];
+    for (const [a, b, r] of blobs) K.disc(a, b, r + 9, "#1F6E45");
+    for (const [a, b, r] of blobs) K.disc(a, b, r, "#3FAE5A");
+    for (const [a, b, r] of blobs) K.disc(a - r * 0.25, b - r * 0.3, r * 0.45, "#62C96B");
+    g.restore();
+  }
+  function rock(x, y, s, k = 1) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s * U() * k, s * U() * k);
+    g.beginPath(); g.moveTo(-150, 8); g.lineTo(-125, -110); g.lineTo(-40, -185); g.lineTo(70, -165); g.lineTo(140, -80); g.lineTo(155, 8); g.closePath();
+    g.fillStyle = "#AEB4C8"; g.fill(); g.lineWidth = 9; g.strokeStyle = "#565C78"; g.stroke();
+    K.ellipse(-55, -125, 45, 24, "#CDD3E2", -0.5); K.ellipse(65, -55, 34, 18, "#8F96AE", 0.3);
+    g.restore();
+  }
+
+  // ── the hero: a squirrel. (x, y) = the ground between its feet; faces `dir` (1 = right) ──
+  function squirrel(x, y, s, t, o = {}) {
+    if (!(s > 0.01)) return;
+    const g = K.g;
+    const { dir = 1, mouth = "smile", blink = 0, look = 0, lookY = 0, hop = 0, nut = false, lean = 0, sniff = 0 } = o;
+    const FUR = "#D9793A", DARK = "#8E431F", CREAM = "#FFE7C4";
+    g.save(); g.translate(x, y);
+    K.ellipse(0, 0, 130 * s, 20 * s, "rgba(40,20,20,0.22)");
+    g.translate(0, -hop); g.scale(s * dir * 1.18, s * 1.18);
+    // tail
+    const w = sin(t * 3) * 10;
+    const tail = () => { g.beginPath(); g.moveTo(-55, -55); g.bezierCurveTo(-235, -40, -245 + w, -240, -150 + w, -325); g.bezierCurveTo(-110 + w, -365, -60 + w, -345, -70 + w, -300); };
+    g.lineCap = "round";
+    tail(); g.strokeStyle = DARK; g.lineWidth = 122; g.stroke();
+    tail(); g.strokeStyle = FUR; g.lineWidth = 104; g.stroke();
+    tail(); g.strokeStyle = "#F0A45C"; g.lineWidth = 40; g.stroke();
+    const oval = (a, b, rx, ry, fill, rot = 0) => { K.ellipse(a, b, rx, ry, fill, rot); g.lineWidth = 7; g.strokeStyle = DARK; g.beginPath(); g.ellipse(a, b, rx, ry, rot, 0, TAU); g.stroke(); };
+    oval(0, -108, 92, 108, FUR);
+    K.ellipse(14, -92, 54, 76, CREAM);
+    oval(-52, -20, 56, 25, FUR); oval(50, -16, 52, 23, FUR);
+    // head
+    g.save(); g.translate(18, -250 + sniff); g.rotate(lean);
+    for (const side of [-1, 1]) {
+      g.beginPath(); g.moveTo(side * 38, -82); g.quadraticCurveTo(side * 90, -175, side * 102, -150); g.quadraticCurveTo(side * 116, -95, side * 98, -45); g.closePath();
+      g.fillStyle = FUR; g.fill(); g.lineWidth = 7; g.strokeStyle = DARK; g.stroke();
+      K.ellipse(side * 83, -95, 14, 30, "#FFB4A0", side * 0.45);
+    }
+    oval(0, 0, 122, 108, FUR);
+    K.ellipse(0, 40, 88, 57, CREAM);
+    K.face(0, -2, 0.7, { mouth, blink, look: look * dir, lookY });
+    K.ellipse(0, 7, 15, 10, "#6B2C26");
+    g.restore();
+    if (nut) acorn(20, -112, 0.82, -0.1);
+    oval(-42, -128, 22, 34, FUR, -0.8); oval(80, -128, 22, 34, FUR, 0.8);
+    g.restore();
+  }
+
+  const blinkAt = (t, ...ts) => ts.reduce((a, t0) => a + K.bump(t, t0, 0.18), 0);
+  function mark(text, x, y, size, color, k) {
+    if (k <= 0.01) return;
+    const g = K.g; g.save(); g.translate(x, y); g.scale(k, k);
+    g.font = `900 ${size * U()}px ${K.FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 16 * U(); g.strokeStyle = C.INK; g.strokeText(text, 0, 0); g.fillStyle = color; g.fillText(text, 0, 0);
+    g.restore();
+  }
+
+  // 1 · hook: under the big tree, a hidden lunch
+  function hook(t) {
+    const y = G(), U_ = U();
+    tree(X(-350), y, 1.0);
+    const found = K.pop(t, at("hidden"), 0.5);
+    cache(X(300), 1.15 * max(0.001, found), clamp((t - at("hidden")) / 0.2), 115);
+    if (found > 0.5) { K.glow(X(300), y + 110 * U_, 150 * U_, C.LEMON, 0.45); K.burst(X(300), y + 110 * U_, t, at("hidden"), 90 * U_); }
+    hole(X(300), y);
+    const enter = Easing.easeOutCubic(clamp((t + 0.25) / 1.3));
+    squirrel(lerp(-300 * U_, X(20), enter), y, 0.86 * U_, t, {
+      dir: 1, look: t > at("hidden") ? 1 : 0, hop: abs(sin(enter * PI * 3)) * 90 * U_ * (1 - enter), mouth: t > at("there") ? "grin" : "smile",
+      lookY: t > at("hidden") ? 1 : 0, blink: blinkAt(t, 3.0),
+    });
+    if (t < at("hidden")) { // look down here!
+      const b = sin(t * 7) * 14 * U_;
+      K.arrow(X(300), y - 260 * U_ + b, X(300), y - 80 * U_ + b, 30 * U_, C.GOLD);
+    }
+  }
+
+  // 2 · one by one, many spots
+  const SPOTS = [-330, -165, 0, 165, 330];
+  const DROPS = [at("one"), at("one", 2), at("lots"), at("different"), at("spots")];
+  function bury(t) {
+    const y = G(), U_ = U();
+    tree(X(-370), y, 0.55); rock(X(370), y, 0.55);
+    SPOTS.forEach((dx, i) => {
+      const k = K.pop(t, DROPS[i], 0.35);
+      cache(X(dx * 0.92), 0.72 * max(0.001, k), clamp((t - DROPS[i]) / 0.15), i % 2 ? 175 : 85);
+      hole(X(dx * 0.92), y, k);
+      K.burst(X(dx * 0.92), y - 10 * U_, t, DROPS[i], 55 * U_);
+    });
+    // hop from spot to spot
+    const keys = [[T.bury, -330], ...DROPS.map((d, i) => [d, SPOTS[i] * 0.92])];
+    let pos = keys[0][1], hop = 0;
+    for (let i = 1; i < keys.length; i++) {
+      const t1 = keys[i][0], t0 = max(keys[i - 1][0], t1 - 0.42);
+      if (t >= t0) { const q = clamp((t - t0) / max(0.01, t1 - t0)); pos = lerp(keys[i - 1][1], keys[i][1], q); hop = sin(PI * q) * 110 * U_; }
+    }
+    squirrel(X(pos), y, 0.72 * U_, t, { nut: t < DROPS[4], hop, mouth: t > DROPS[4] ? "grin" : "smile", blink: blinkAt(t, 5.9) });
+  }
+
+  // 3 · how to find them? memory!
+  function ask(t) {
+    const y = G(), U_ = U(), aha = at("memory");
+    const got = t >= aha;
+    [-340, -200, 210, 345].forEach((dx, i) => {
+      hole(X(dx), y); cache(X(dx), 0.66, 1, i % 2 ? 175 : 85);
+      if (got) K.glow(X(dx), y + (i % 2 ? 175 : 85) * U_, 130 * U_, C.LEMON, 0.55 * K.pop(t, aha + i * 0.1));
+      // question marks are drawn after the squirrel
+    });
+    if (got) { K.glow(K.cx, y - 270 * U_, 390 * U_, C.LEMON, 0.75); K.burst(K.cx, y - 250 * U_, t, aha, 220 * U_, C.GOLD); }
+    squirrel(K.cx, y, 0.92 * U_, t, {
+      mouth: got ? "grin" : "worry", look: got ? 0 : sin(t * 3), lookY: got ? -0.5 : 0,
+      hop: K.bump(t, aha, 0.45) * 60 * U_, blink: blinkAt(t, 9.6),
+    });
+    if (!got) [-355, -250, 265, 360].forEach((dx, i) => mark("?", X(dx), y - ((i % 3 ? 250 : 130) + 18 * sin(t * 4 + i)) * U_, 120, C.WHITE, K.pop(t, at("find") + i * 0.14)));
+  }
+
+  // 4 · landmarks lead it close
+  function marks(t) {
+    const y = G(), U_ = U(), tk = at("tall"), rk = at("big", 2), lead = at("Those");
+    const tx = X(-285), rx = X(295), goal = X(20);
+    if (t > tk) K.glow(tx, y - 420 * U_, 330 * U_, C.LEMON, 0.6 * K.bump(t, tk, 1.0));
+    tree(tx, y, 0.92 * (1 + 0.07 * K.bump(t, tk, 0.45)));
+    if (t > rk) K.glow(rx, y - 90 * U_, 260 * U_, C.LEMON, 0.8 * K.bump(t, rk, 1.0));
+    rock(rx, y, 0.95 * (1 + 0.14 * K.bump(t, rk, 0.45)));
+    hole(goal + 60 * U_, y);
+    cache(goal + 60 * U_, 0.85, 1, 110);
+    const q = Easing.easeInOutCubic(clamp((t - at("clues")) / (T.nose - at("clues") - 0.2)));
+    const sx = lerp(X(-90), goal - 90 * U_, q);
+    squirrel(sx, y, 0.66 * U_, t, { hop: abs(sin(q * PI * 3)) * 55 * U_, mouth: t > lead ? "grin" : "smile", look: t < rk ? -1 : t < lead ? 1 : 0.5, lookY: t < lead ? -0.6 : 0.6, blink: blinkAt(t, 13.6) });
+    if (t > lead) {
+      const k = clamp((t - lead) / 0.6), end = [goal + 60 * U_, y - 30 * U_];
+      for (const from of [[tx + 90 * U_, y - 360 * U_], [rx - 60 * U_, y - 170 * U_]])
+        K.flowLine([from, [lerp(from[0], end[0], k), lerp(from[1], end[1], k)]], t, C.GOLD, 0.95, 12);
+      if (k >= 1) K.sparkle(end[0], end[1] - 14 * U_, (38 + 8 * sin(t * 9)) * U_, C.LEMON);
+    }
+  }
+
+  // 5 · the nose helps
+  function nose(t) {
+    const y = G(), U_ = U(), found = at("nut");
+    const got = t >= found;
+    const nx = X(185);
+    rock(X(-370), y, 0.55);
+    cache(nx, 0.95, got ? 0 : 1, 125);
+    hole(nx, y);
+    const sn = K.bump(t, at("Sniff"), 0.5) + K.bump(t, at("sniff", 2), 0.45);
+    const sq = X(-95);
+    squirrel(sq, y, 1.12 * U_, t, {
+      mouth: got ? "grin" : "smile", look: 1, lookY: got ? -0.3 : 1,
+      lean: got ? 0 : 0.16, sniff: got ? 0 : 26 + sin(t * 20) * 9 * min(1, sn), blink: blinkAt(t, at("Sniff"), at("sniff", 2)),
+    });
+    if (!got && t > at("nose")) { // scent drifting from the nut to the nose
+      for (let i = 0; i < 3; i++) {
+        const pts = [];
+        for (let j = 0; j <= 16; j++) {
+          const q = j / 16;
+          pts.push([lerp(nx, sq + 75 * U_, q) + sin(q * PI * 4 - t * 6 + i * 2) * 16 * U_, lerp(y - 20 * U_, y - (275 - i * 22) * U_, q) - sin(q * PI) * (40 + i * 35) * U_]);
+        }
+        K.flowLine(pts, t, i === 1 ? C.LEMON : C.WHITE, clamp((t - at("nose")) / 0.3), 10);
+      }
+      mark("sniff", X(250), y - 370 * U_, 76, C.WHITE, K.pop(t, at("Sniff")));
+      mark("sniff", X(320), y - 255 * U_, 62, C.WHITE, K.pop(t, at("sniff", 2)));
+    }
+    if (got) {
+      const q = Easing.easeOutBack(clamp((t - found) / 0.45));
+      const ny = lerp(y + 120 * U_, y - 190 * U_, q);
+      K.glow(nx, ny, 210 * U_, C.LEMON, 0.65);
+      acorn(nx, ny, 1.7 * U_, sin(t * 5) * 0.12, { mouth: "grin" });
+      K.burst(nx, ny, t, found, 130 * U_, C.GOLD);
+    }
+  }
+
+  // 6 · hidden nuts sprout into trees
+  function grow(t) {
+    const y = G(), U_ = U(), sp = at("sprout"), nt = at("trees") - 0.25;
+    const nx = K.cx, ny = y + 120 * U_;
+    K.sun(X(360), y - 580 * U_, 66 * U_, t);
+    K.ellipse(nx, ny, 115 * U_, 105 * U_, "rgba(45,22,24,0.55)");
+    const k = Easing.easeOutCubic(clamp((t - sp) / 0.7));
+    const tk = Easing.easeOutBack(clamp((t - nt) / 0.7));
+    const g = K.g;
+    const top = y - 170 * U_ * k;
+    if (k > 0) {
+      g.strokeStyle = "#7FDB4F"; g.lineWidth = 18 * U_; g.lineCap = "round";
+      g.beginPath(); g.moveTo(nx, ny - 40 * U_); g.quadraticCurveTo(nx - 30 * U_, y, nx, lerp(ny - 40 * U_, top, k)); g.stroke();
+      g.strokeStyle = "#E8C9A0"; g.lineWidth = 8 * U_; g.beginPath(); g.moveTo(nx, ny + 66 * U_); g.quadraticCurveTo(nx + 30 * U_, ny + 100 * U_, nx + 5 * U_, ny + (66 + 90 * k) * U_); g.stroke();
+      if (tk < 0.2) for (const side of [-1, 1]) K.ellipse(nx + side * 46 * U_ * k, top - 10 * U_, 52 * U_ * k, 26 * U_ * k, "#7FDB4F", side * -0.45);
+    }
+    acorn(nx, ny, 1.35 * U_, sin(t * 2) * 0.05, { mouth: t > sp ? "grin" : "smile", blink: t > sp ? 0 : 0.9 });
+    if (tk > 0.2) tree(nx, y, 0.85 * tk);
+    K.burst(nx, y - 450 * U_, t, nt, 230 * U_);
+    squirrel(X(-315), y, 0.6 * U_, t, { mouth: t > sp ? "wow" : "smile", look: 1, lookY: -0.5, blink: blinkAt(t, 22.9) });
+  }
+
+  // 7 · scatter hoarding, and the takeaway
+  function sci(t) {
+    const y = G(), U_ = U(), sc = at("scatter"), lost = at("Lost");
+    [-360, -210, 140, 260, 370].forEach((dx, i) => {
+      if (i === 3) return;
+      const k = K.pop(t, T.sci + 0.15 + i * 0.16);
+      hole(X(dx), y, k); cache(X(dx), 0.66 * max(0.001, k), clamp((t - T.sci - i * 0.16) / 0.2), i % 2 ? 175 : 85);
+    });
+    const tk = Easing.easeOutBack(clamp((t - at("new", 2) + 0.15) / 0.6));
+    hole(X(260), y);
+    if (tk <= 0.05) cache(X(260), 0.8, 1, 100);
+    tree(X(270), y, 0.8 * tk);
+    if (t > at("new", 2)) K.burst(X(270), y - 380 * U_, t, at("new", 2), 200 * U_, C.GOLD);
+    squirrel(X(-80), y, 1.0 * U_, t, {
+      mouth: t > lost ? "grin" : "smile", look: t > lost ? 1 : 0, hop: (K.bump(t, sc, 0.4) + K.bump(t, at("tree", 2), 0.4)) * 70 * U_,
+      nut: t < lost, blink: blinkAt(t, 26.2, 28.9),
+    });
+  }
+
+  const hl = (text, a, b, color) => (t) => K.headline(text, t, a, b, color);
+  const SCENES = [
+    { start: 0, end: T.bury, draw: hook, ui: hl("HIDDEN LUNCH!", at("hidden"), T.bury) },
+    { start: T.bury, end: T.ask, draw: bury, ui: hl("SO MANY SPOTS", at("lots"), T.ask) },
+    { start: T.ask, end: T.marks, draw: ask, ui: (t) => { K.headline("WHERE ARE THEY?", t, at("find"), at("First")); K.headline("MEMORY!", t, at("memory"), T.marks, C.LEMON); } },
+    { start: T.marks, end: T.nose, draw: marks, ui: (t) => {
+      K.headline("LANDMARKS", t, at("landmarks"), T.nose);
+      K.label("tall tree", X(-285), G() + 90 * U(), t, at("tall"), T.nose, { size: 58 });
+      K.label("big rock", X(295), G() + 90 * U(), t, at("big", 2), T.nose, { size: 58 });
+    } },
+    { start: T.nose, end: T.grow, draw: nose, ui: hl("NOSE POWER!", at("nose"), T.grow) },
+    { start: T.grow, end: T.sci, draw: grow, ui: (t) => {
+      K.headline("A NEW TREE!", t, at("sprout"), T.sci);
+      K.label("hidden nut", K.cx + 250 * U(), G() + 120 * U(), t, T.grow + 0.3, at("sprout") + 0.4, { size: 54 });
+    } },
+    { start: T.sci, end: T.end + 1, draw: sci, ui: (t) => {
+      K.headline("SCATTER HOARDING", t, at("scatter"), at("Lost"), C.GOLD, K.P ? 82 : 76);
+      K.headline("NEW TREE!", t, at("new", 2), T.end + 1, C.LEMON);
+    } },
+  ];
+  K.run(st, SCENES, { background: meadow });
+</script></body></html>

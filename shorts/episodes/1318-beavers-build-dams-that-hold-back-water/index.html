@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do beavers build dams that hold back water? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, lerp, clamp, smoothstep, Easing } = K;
+  const { sin, cos, PI, abs, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1318-beavers-build-dams-that-hold-back-water", title: "How do beavers build dams that hold back water?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("Meet"), "pop"], [at("job"), "chime"],
+      [at("Her"), "whoosh"], [at("deep"), "pop"],
+      [at("Chomp"), "click"], [at("chomp", 2), "click"], [at("iron"), "chime"], [at("tree"), "pop"],
+      [at("Maple", 2), "whoosh"], [at("logs"), "pop"], [at("sticks"), "pop"],
+      [at("Then"), "whoosh"], [at("mud"), "pop"], [at("leaves"), "pop"], [at("stones"), "pop"],
+      [at("Now"), "whoosh"], [at("slows"), "data_tick"], [at("backs"), "riser", 0.6], [at("pond", 2), "chime"],
+      [at("Deep", 2), "whoosh"], [at("safe"), "chime"],
+      [at("Scientists"), "whoosh"], [at("ecosystem"), "chime"], [at("frogs"), "pop"], [at("fish"), "pop"], [at("ducks"), "pop"],
+      [at("Little"), "pop"], [at("builder"), "chime"]] });
+
+  const T = { shallow: at("Her"), chomp: at("Chomp"), drag: at("Maple", 2), pack: at("Then"), hold: at("Now"), safe: at("Deep", 2), sci: at("Scientists"), end: st.meta.duration };
+
+  // ── layout ──
+  const U = () => K.u * K.S;
+  const Z = () => (K.P ? 1 : 1.55);
+  const X = (dx) => K.cx + dx * U() * Z();
+  const B = () => (K.P ? K.H * 0.64 : K.H * 0.775);          // stream bed
+  const DS = () => U() * (K.P ? 1.35 : 1.3);                // dam / hero size
+  const DAMX = () => X(150);
+
+  const rng = K.createRng("maple-beaver");
+  const PEBBLES = Array.from({ length: 70 }, () => [rng(), rng(), rng()]);
+
+  const FUR = "#9A5B34", FUR_D = "#5E321F", BELLY = "#E9B984", TOOTH = "#FF9B1F";
+
+  // ── generic props ──
+  function line(x0, y0, x1, y1, w, col) { const g = K.g; g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  function outline(col, w) { const g = K.g; g.strokeStyle = col; g.lineWidth = w; g.stroke(); }
+  function oval(x, y, rx, ry, fill, stroke = C.INK, w = 7, rot = 0) { K.ellipse(x, y, rx, ry, fill, rot); if (stroke) { const g = K.g; g.beginPath(); g.ellipse(x, y, max(0.1, rx), max(0.1, ry), rot, 0, TAU); outline(stroke, w); } }
+  // log seen from its cut end
+  function logEnd(x, y, r) {
+    if (!(r > 1)) return;
+    oval(x, y, r, r, "#8A5230", "#3E2114", r * 0.14);
+    oval(x, y, r * 0.72, r * 0.72, "#E8B97A", null);
+    const g = K.g;
+    for (const k of [0.48, 0.24]) { g.beginPath(); g.arc(x, y, r * k, 0, TAU); outline("#B9824C", r * 0.08); }
+  }
+  // log seen from the side
+  function logSide(x, y, len, r, rot = 0) {
+    if (!(r > 1)) return;
+    const g = K.g; g.save(); g.translate(x, y); g.rotate(rot);
+    K.roundRect(-len / 2, -r, len, r * 2, r * 0.5, "#8A5230", "#3E2114", r * 0.18);
+    line(-len * 0.3, -r * 0.3, len * 0.1, -r * 0.3, r * 0.14, "#6B3B22");
+    line(-len * 0.1, r * 0.35, len * 0.28, r * 0.35, r * 0.14, "#6B3B22");
+    oval(len / 2 - r * 0.3, 0, r * 0.55, r, "#E8B97A", "#3E2114", r * 0.15);
+    g.beginPath(); g.ellipse(len / 2 - r * 0.3, 0, r * 0.26, r * 0.5, 0, 0, TAU); outline("#B9824C", r * 0.1);
+    g.restore();
+  }
+  function stick(x, y, len, rot, w) {
+    const g = K.g; g.save(); g.translate(x, y); g.rotate(rot);
+    line(-len / 2, 0, len / 2, 0, w * 1.6, "#3E2114"); line(len * 0.05, 0, len * 0.3, -len * 0.18, w * 1.4, "#3E2114");
+    line(-len / 2, 0, len / 2, 0, w, "#A86C3C"); line(len * 0.05, 0, len * 0.3, -len * 0.18, w * 0.8, "#A86C3C");
+    g.restore();
+  }
+  function leaf(x, y, r, rot, col = "#4FB85A") {
+    if (!(r > 1)) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot);
+    g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, -r * 0.9, r, 0); g.quadraticCurveTo(0, r * 0.9, -r, 0);
+    g.fillStyle = col; g.fill(); outline("#1F5B33", r * 0.12);
+    line(-r * 0.75, 0, r * 0.75, 0, r * 0.1, "#1F5B33");
+    g.restore();
+  }
+  function stone(x, y, r) { if (!(r > 1)) return; oval(x, y, r * 1.15, r * 0.85, "#AEB4C4", "#4A5068", r * 0.16); K.ellipse(x - r * 0.35, y - r * 0.3, r * 0.3, r * 0.18, "rgba(255,255,255,0.55)"); }
+  function mud(x, y, r) { if (!(r > 1)) return; oval(x, y, r * 1.25, r * 0.8, "#6B4127", "#3E2114", r * 0.1); K.disc(x + r * 0.7, y + r * 0.3, r * 0.5, "#6B4127"); K.disc(x - r * 0.8, y + r * 0.25, r * 0.42, "#6B4127"); K.ellipse(x - r * 0.4, y - r * 0.3, r * 0.35, r * 0.15, "rgba(255,255,255,0.25)"); }
+
+  // ── the hero: Maple. (x, y) = ground under her ──
+  function maple(x, y, s, t, o = {}) {
+    if (!(s > 0.01)) return;
+    const g = K.g;
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, hat = false, chew = 0, tilt = 0, wave = 0, flip = 1 } = o;
+    g.save(); g.translate(x, y); g.rotate(tilt); g.scale(s, s);
+    // paddle tail
+    g.save(); g.translate(165 * flip, -55); g.rotate((-0.35 + sin(t * 4) * 0.07) * flip);
+    oval(30 * flip, 0, 125, 58, "#4B3540", C.INK, 8);
+    g.save(); g.beginPath(); g.ellipse(30 * flip, 0, 121, 54, 0, 0, TAU); g.clip();
+    for (let i = -8; i <= 8; i++) { line(i * 32, -70, i * 32 + 80, 70, 4, "#7A5F6B"); line(i * 32, 70, i * 32 + 80, -70, 4, "#7A5F6B"); }
+    g.restore(); g.restore();
+    oval(0, -135, 150, 140, FUR, C.INK, 8);
+    K.ellipse(0, -112, 98, 100, BELLY);
+    for (const side of [-1, 1]) oval(side * 88, -8, 58, 28, FUR_D, C.INK, 7);
+    // head
+    for (const side of [-1, 1]) { oval(side * 118, -408, 40, 40, FUR, C.INK, 8); K.disc(side * 118, -406, 20, "#E99A8C"); }
+    oval(0, -312, 160, 132, FUR, C.INK, 8);
+    K.ellipse(0, -258, 98, 66, BELLY);
+    const fy = -322;
+    K.face(0, fy, 0.95, { mouth, blink, look, lookY });
+    // teeth + nose
+    const ty = fy + (mouth === "wow" ? 62 : 58) + chew * 8;
+    for (const side of [-1, 1]) K.roundRect(side < 0 ? -26 : 2, ty, 24, 42, 7, TOOTH, C.INK, 6);
+    oval(0, fy + 24, 27, 17, "#2E1A22", null); K.ellipse(-8, fy + 19, 8, 5, "rgba(255,255,255,0.6)");
+    // whiskers
+    for (const side of [-1, 1]) for (const [a, b] of [[30, 20], [48, 52]]) line(side * 100, fy + a + 6, side * 178, fy + b - 6, 4, "rgba(46,26,34,0.6)");
+    if (hat) {
+      g.beginPath(); g.arc(0, -404, 90, PI, TAU); g.closePath(); g.fillStyle = C.GOLD; g.fill(); outline(C.INK, 9);
+      K.roundRect(-118, -413, 236, 28, 14, C.GOLD, C.INK, 9);
+      K.roundRect(-16, -492, 32, 80, 14, "#FFE68A", C.INK, 6);
+    }
+    // paws
+    oval(-88, -150 - wave * 110, 32, 40, FUR_D, C.INK, 7, -0.4 - wave);
+    oval(88, -150, 32, 40, FUR_D, C.INK, 7, 0.4);
+    g.restore();
+  }
+  const blinkAt = (t, ...ts) => ts.reduce((a, t0) => a + K.bump(t, t0, 0.18), 0);
+
+  // ── scenery ──
+  function banks(t) { // meadow + distant pines, used behind everything
+    const W = K.W, u = K.u, y = B() - 250 * DS(), g = K.g;
+    K.ellipse(W * 0.12, y + 60 * u, W * 0.46, 150 * u, "#8FDB86");
+    K.ellipse(W * 0.9, y + 70 * u, W * 0.5, 190 * u, "#7DD07C");
+    for (const [a, h] of [[0.06, 1], [0.17, 0.75], [0.83, 0.85], [0.95, 1.1]]) {
+      const x = a * W, s = h * U(), base = y - 10 * u;
+      K.roundRect(x - 12 * s, base - 40 * s, 24 * s, 60 * s, 6, "#7A4A2C");
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x - (80 - i * 18) * s, base - (30 + i * 55) * s); g.lineTo(x, base - (140 + i * 55) * s); g.lineTo(x + (80 - i * 18) * s, base - (30 + i * 55) * s); g.closePath(); g.fillStyle = ["#2E8B57", "#35995F", "#3FA868"][i]; g.fill(); }
+    }
+    g.fillStyle = "#5CD67A"; g.fillRect(-90, y + 40 * u, W + 180, K.H);
+  }
+  const sky = (t) => {
+    const g = K.g, grd = g.createLinearGradient(0, 0, 0, B());
+    grd.addColorStop(0, "#5FD3F5"); grd.addColorStop(1, "#D4F8FF");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    for (let i = 0; i < 3; i++) K.cloud(((i * 0.37 + 0.15 + t * 0.012) % 1.3 - 0.15) * K.W, K.H * (0.09 + 0.07 * i), (50 + 14 * i) * K.u);
+    banks(t);
+  };
+  function bed() { // soil under the stream
+    const g = K.g, y = B(), W = K.W, u = K.u;
+    const grd = g.createLinearGradient(0, y, 0, K.H);
+    grd.addColorStop(0, "#A9764A"); grd.addColorStop(1, "#4E3024");
+    g.fillStyle = grd; g.fillRect(-90, y, W + 180, K.H - y + 90);
+    line(-90, y, W + 90, y, 12 * u, "#6E4A30");
+    for (const [a, b, c] of PEBBLES) K.ellipse(a * W, y + 24 * u + b * (K.H - y), (7 + 12 * c) * u, (5 + 8 * c) * u, "rgba(255,225,190,0.28)");
+  }
+  function water(x0, x1, h, t, alpha = 0.86) { // from x0 to x1, h = height above bed
+    if (h < 2) return;
+    const g = K.g, y = B() - h, u = K.u;
+    const top = () => { for (let i = 0; i <= 30; i++) { const x = lerp(x0, x1, i / 30); g.lineTo(x, y + sin(x / (46 * u) - t * 3) * 6 * u); } };
+    g.save(); g.globalAlpha *= alpha;
+    g.beginPath(); g.moveTo(x0, B()); top(); g.lineTo(x1, B()); g.closePath();
+    const grd = g.createLinearGradient(0, y, 0, B());
+    grd.addColorStop(0, "#56C6F2"); grd.addColorStop(1, "#1F6FB8");
+    g.fillStyle = grd; g.fill();
+    g.beginPath(); top(); outline("#E8FBFF", 8 * u);
+    g.restore();
+  }
+  function ripples(x0, x1, h, t, speed) {
+    for (let i = 0; i < 4; i++) {
+      const q = (i / 4 + t * speed) % 1, x = lerp(x0, x1, q), y = B() - h * (0.3 + 0.13 * (i % 3));
+      line(x, y, x + 55 * U(), y, 7 * U(), K.withAlpha("#FFFFFF", 0.75 * sin(PI * q)));
+    }
+  }
+  // the dam, side cut: stacked log ends + sticks. [dx, dy, r] in dam units
+  const LOGS = [[-135, 45, 52], [-25, 47, 55], [90, 45, 52], [185, 36, 40], [-82, 135, 53], [32, 138, 55], [135, 122, 45], [-30, 228, 54], [78, 215, 46], [18, 312, 48]];
+  const STICKS = [[-150, 120, 190, -0.9], [120, 200, 210, 0.9], [-70, 250, 200, -0.7], [60, 320, 170, 0.45], [-10, 90, 240, 0.15], [-20, 345, 190, -0.2]];
+  const MUD = [[-80, 52, 30], [32, 50, 32], [140, 62, 28], [-135, 110, 30], [-28, 142, 30], [88, 140, 30], [-80, 215, 30], [27, 225, 30], [132, 195, 22], [-25, 300, 28], [68, 280, 24], [-188, 40, 26]];
+  const LEAF = [[-105, 95, -0.5], [5, 98, 0.4], [65, 180, -0.8], [-60, 180, 0.6], [110, 90, 0.2], [-10, 268, -0.3], [55, 345, 0.7], [-70, 285, -0.9]];
+  const STONE = [[-195, 24, 34], [-110, 18, 28], [155, 22, 32], [225, 18, 26], [-125, 180, 24], [105, 250, 24], [40, 95, 22], [-45, 90, 20]];
+  // k(i) = 0..1 arrival of each log; fill = {mud, leaves, stones} as 0..1
+  function dam(x, s, k = () => 1, fill = { mud: 1, leaves: 1, stones: 1 }) {
+    const y = B();
+    const P_ = (dx, dy) => [x + dx * s, y - dy * s];
+    STICKS.forEach(([dx, dy, len, rot], i) => { const a = k(i + 2); if (a <= 0) return; const [px, py] = P_(dx, dy); stick(px, py - (1 - a) * 280 * s, len * s, rot, 15 * s); });
+    LOGS.forEach(([dx, dy, r], i) => { const a = k(i); if (a <= 0) return; const [px, py] = P_(dx, dy); logEnd(px, py - (1 - a) * 380 * s, r * s); });
+    const each = (list, v, fn) => list.forEach((m, i) => { const a = clamp(v * list.length * 0.5 + 1 - i * 0.5) * (v > 0 ? 1 : 0); if (a <= 0) return; const [px, py] = P_(m[0], m[1]); fn(px, py, m[2], Easing.easeOutBack(a)); });
+    each(MUD, fill.mud, (px, py, r, a) => mud(px, py, r * s * a));
+    each(LEAF, fill.leaves, (px, py, r, a) => leaf(px, py, 38 * s * a, r));
+    each(STONE, fill.stones, (px, py, r, a) => stone(px, py, r * s * a));
+  }
+
+  function wading(x, wy, s, t, o) { // Maple floating: only the part above the waterline, plus a wake
+    const g = K.g;
+    g.save(); g.beginPath(); g.rect(-200, -200, K.W + 400, wy + 200); g.clip(); maple(x, o.feet, s, t, o); g.restore();
+    for (const k of [1, 1.3]) { g.beginPath(); g.ellipse(x, wy, 175 * s * k, 20 * s * k, 0, 0.05 * PI, 0.95 * PI); outline(K.withAlpha("#E8FBFF", 1.6 - k), 8 * s); }
+  }
+
+  // 1 · hook: Maple with a hard hat
+  function hook(t) {
+    const y = B() + 10 * U(), job = at("job");
+    bed();
+    const s = DS() * 1.15;
+    K.glow(K.cx, y - 250 * s, 440 * s, C.LEMON, 0.3 + 0.35 * K.bump(t, job, 0.9));
+    logSide(X(-300), y - 40 * s, 250 * s, 40 * s, -0.05);
+    logSide(X(330), y - 36 * s, 220 * s, 34 * s, 0.08);
+    stick(X(300), y - 90 * s, 210 * s, -0.25, 13 * s);
+    const hop = K.bump(t, at("Meet"), 0.45) + K.bump(t, job, 0.45);
+    maple(K.cx, y - hop * 70 * s, s, t, { hat: true, mouth: t > at("big") ? "grin" : "smile", blink: blinkAt(t, 1.6), wave: K.bump(t, at("Meet"), 1.0) });
+    K.burst(K.cx, y - 330 * s, t, job, 250 * s, C.GOLD);
+  }
+
+  // 2 · the stream is too shallow
+  function shallow(t) {
+    const s = DS(), h = 70 * s, dp = at("deep");
+    bed();
+    const x = X(-110);
+    maple(x, B() - 4 * s, 0.82 * s, t, { mouth: t < dp ? "worry" : "grin", look: t < dp ? 0 : 0.8, lookY: t < dp ? 0.7 : -0.8, blink: blinkAt(t, 4.4) });
+    water(-90, K.W + 90, h, t, 0.78);
+    ripples(-60, K.W + 60, h + 20 * s, t, 0.35);
+    const k = smoothstep(dp - 0.1, dp + 0.5, t);
+    if (k > 0) {
+      const y = B() - lerp(h, 330 * s, k);
+      K.flowLine([[-60, y], [K.W + 60, y]], t, "#1565C0", k, 11);
+      K.arrow(X(290), B() - h - 20 * s, X(290), y + 25 * s, 30 * K.u, C.GOLD, k);
+    }
+  }
+
+  // 3 · chomp
+  const chompTimes = () => [at("Chomp"), at("chomp", 2), at("orange"), at("teeth"), at("tough"), at("iron"), at("cut"), at("down")];
+  function chomp(t) {
+    const g = K.g, y = B(), s = DS(), times = chompTimes();
+    bed();
+    const bites = times.reduce((a, b) => a + smoothstep(b, b + 0.2, t), 0) / times.length;
+    const chew = times.reduce((a, b) => a + K.bump(t, b, 0.24), 0);
+    const tx = X(115), fall = clamp((t - at("small")) / (at("tree") - at("small") + 0.25)) ** 2;
+    const ny = 190 * s, nw = lerp(52, 9, bites) * s;
+    // stump
+    g.beginPath(); g.moveTo(tx - 55 * s, y); g.lineTo(tx - 50 * s, y - ny + 55 * s); g.lineTo(tx - nw, y - ny); g.lineTo(tx + nw, y - ny); g.lineTo(tx + 50 * s, y - ny + 55 * s); g.lineTo(tx + 55 * s, y); g.closePath();
+    g.fillStyle = "#8A5230"; g.fill(); outline("#3E2114", 9 * s);
+    g.beginPath(); g.moveTo(tx - nw, y - ny); g.lineTo(tx - 50 * s, y - ny + 55 * s); g.lineTo(tx + 50 * s, y - ny + 55 * s); g.lineTo(tx + nw, y - ny); g.closePath(); g.fillStyle = "#F2CE94"; g.fill();
+    // top part, falling away from Maple
+    g.save(); g.translate(tx + nw, y - ny); g.rotate(fall * 1.35); g.translate(-nw, 0);
+    g.beginPath(); g.moveTo(-nw, 0); g.lineTo(-50 * s, -55 * s); g.lineTo(-30 * s, -330 * s); g.lineTo(30 * s, -330 * s); g.lineTo(50 * s, -55 * s); g.lineTo(nw, 0); g.closePath();
+    g.fillStyle = "#8A5230"; g.fill(); outline("#3E2114", 9 * s);
+    g.beginPath(); g.moveTo(-nw, 0); g.lineTo(-50 * s, -55 * s); g.lineTo(50 * s, -55 * s); g.lineTo(nw, 0); g.closePath(); g.fillStyle = "#F2CE94"; g.fill();
+    for (const [dx, dy, r] of [[-90, -370, 100], [85, -380, 105], [0, -470, 120], [0, -360, 100]]) oval(dx * s, dy * s, r * s, r * s * 0.9, "#46B957", "#1F6B36", 8 * s);
+    g.restore();
+    // chips
+    for (const [j, b] of times.entries()) {
+      const q = (t - b) / 0.6; if (q <= 0 || q >= 1) continue;
+      for (let i = 0; i < 6; i++) { const a = -PI * (0.15 + 0.7 * ((i * 0.37 + j * 0.21) % 1)), d = (60 + 170 * q) * s; K.roundRect(tx + cos(a) * d - 12 * s, y - ny + sin(a) * d * 0.6 + 260 * q * q * s, 24 * s * (1 - q * 0.5), 14 * s, 4, "#F2CE94", "#8A5230", 3); }
+    }
+    maple(tx - 175 * s + chew * 14 * s, y, 0.74 * s, t, { mouth: chew > 0.2 ? "wow" : "grin", chew: sin(t * 28) * min(1, chew), look: 1, tilt: 0.07 + chew * 0.04 });
+  }
+  function toothBadge(t) { // zoom-in on the orange teeth
+    const g = K.g, U_ = U(), t0 = at("orange"), t1 = at("cut");
+    const k = K.pop(t, t0, 0.35) * (1 - smoothstep(t1, t1 + 0.3, t));
+    if (k <= 0.01) return;
+    const x = X(K.P ? -240 : -300), y = K.P ? 570 : 340;
+    g.save(); g.translate(x, y); g.scale(k * U_, k * U_);
+    oval(0, 0, 165, 165, "#FFF4DE", C.INK, 14);
+    K.ellipse(0, -55, 115, 52, "#7A3F45");
+    for (const side of [-1, 1]) { K.roundRect(side < 0 ? -70 : 4, -60, 66, 140, 20, TOOTH, C.INK, 9); line(side * 50, -35, side * 50, 25, 10, "rgba(255,255,255,0.6)"); }
+    g.restore();
+    const ir = at("iron");
+    if (t > ir) for (let i = 0; i < 4; i++) K.sparkle(x + cos(i * 1.6 + 0.4) * 130 * U_, y + sin(i * 1.6 + 0.4) * 130 * U_, (24 + 8 * sin(t * 7 + i)) * U_ * K.pop(t, ir), C.GOLD);
+  }
+
+  // 4 · drag logs and sticks
+  function drag(t) {
+    const s = DS(), h = 90 * s, lg = at("logs"), sk = at("sticks"), ac = at("across");
+    bed();
+    const times = [lg, lg + 0.25, lg + 0.5, lg + 0.75, sk, sk + 0.2, sk + 0.4, ac, ac + 0.25, ac + 0.5];
+    dam(DAMX(), 0.92 * s, (i) => clamp((t - times[i % times.length]) / 0.4) ** 2, { mud: 0, leaves: 0, stones: 0 });
+    const q = Easing.easeInOutCubic(clamp((t - T.drag) / (ac - T.drag)));
+    const x = lerp(X(-470), X(-220), q), y = B() - 10 * s + sin(t * 8) * 6 * s;
+    logSide(x - 90 * s, y - 135 * s, 290 * s, 36 * s, -0.12);
+    maple(x, y, 0.66 * s, t, { mouth: "grin", look: 1, flip: -1, tilt: 0.08 });
+    water(-90, K.W + 90, h, t, 0.62);
+    ripples(-60, K.W + 60, h, t, 0.3);
+  }
+
+  // 5 · pack the gaps (close-up)
+  function pack(t) {
+    const s = U() * (K.P ? 1.85 : 1.5), m = at("mud"), l = at("leaves"), sn = at("stones");
+    bed();
+    const x = X(K.P ? 0 : 80);
+    dam(x, s, () => 1, { mud: clamp((t - m + 0.15) / 0.8), leaves: clamp((t - l) / 0.7), stones: clamp((t - sn) / 0.7) });
+    const pat = [m, l, sn].reduce((a, b) => a + K.bump(t, b, 0.5), 0);
+    const mx = X(K.P ? -370 : -300), ms = U() * (K.P ? 0.55 : 0.68);
+    maple(mx, B() + 4 * U(), ms, t, { mouth: t > sn + 0.4 ? "grin" : "smile", look: 1, lookY: -0.5, wave: pat * 0.6, tilt: pat * 0.1 });
+    for (const [t0, fn] of [[m, (px, py) => mud(px, py, 38 * U())], [l, (px, py) => leaf(px, py, 48 * U(), t * 5)], [sn, (px, py) => stone(px, py, 38 * U())]]) {
+      const q = clamp((t - t0 + 0.25) / 0.45); if (q <= 0 || q >= 1) continue;
+      fn(lerp(mx + 60 * U(), x - 40 * U(), q), lerp(B() - 190 * U(), B() - 200 * s, q) - sin(q * PI) * 200 * U());
+    }
+  }
+
+  // 6 · water slows, backs up, makes a pond
+  function hold(t) {
+    const s = DS(), x = DAMX(), slow = at("slows"), bk = at("backs"), pd = at("pond", 2);
+    bed();
+    const fill = smoothstep(slow, pd + 0.2, t);
+    const hl = lerp(95, 335, fill) * s, hr = lerp(95, 45, fill) * s;
+    water(x, K.W + 90, hr, t);
+    water(-90, x, hl, t);
+    dam(x, s);
+    water(-90, x - 120 * s, hl, t, 0.25);
+    const speed = lerp(0.8, 0.12, smoothstep(slow - 0.2, slow + 0.8, t));
+    // flow phase integrates the slowdown so ripples never jump backwards
+    const d = clamp(t - (slow - 0.2), 0, 1), phase = 0.8 * min(t, slow - 0.2) + 0.8 * d - 0.34 * d * d + 0.12 * max(0, t - (slow + 0.8));
+    for (let i = 0; i < 3; i++) {
+      const q = (i / 3 + phase * 0.7) % 1, ax = lerp(-40, x - 340 * s, q), ay = B() - hl * 0.45;
+      K.arrow(ax, ay, ax + (50 + 90 * speed) * U(), ay, 34 * U(), C.GOLD, sin(PI * q) * (1 - smoothstep(pd, pd + 0.4, t)));
+    }
+    ripples(x + 190 * s, K.W + 40, hr + 8 * s, t, 0.25);
+    const sq = smoothstep(at("squeezing") - 0.2, at("squeezing") + 0.3, t);
+    if (sq > 0) for (let i = 0; i < 3; i++) { const q = (t * 0.8 + i / 3) % 1; K.ellipse(x + (190 + 70 * q) * s, B() - (90 - 55 * q) * s, 9 * s, 13 * s, K.withAlpha("#8FE0FF", sq * sin(PI * q))); }
+    wading(X(-250), B() - hl, 0.6 * s, t, { feet: B() - hl + lerp(20, 130, fill) * s + sin(t * 2.5) * 7 * s, mouth: t > pd ? "grin" : t > bk ? "wow" : "smile", look: t > pd ? 0 : 0.8, blink: blinkAt(t, 21.2) });
+    K.burst(X(-200), B() - hl - 80 * s, t, pd, 230 * s, C.GOLD);
+  }
+
+  // 7 · deep water keeps her safe
+  function lodge(x, s) {
+    const g = K.g, y = B();
+    g.beginPath(); g.moveTo(x - 260 * s, y); g.bezierCurveTo(x - 230 * s, y - 610 * s, x + 230 * s, y - 610 * s, x + 260 * s, y); g.closePath();
+    g.fillStyle = "#8A5A34"; g.fill(); outline("#3E2114", 10 * s);
+    for (let i = 0; i < 30; i++) { const [a, b, c] = PEBBLES[i]; const py = 40 + b * 340, w = 210 * (1 - (py / 470) ** 2); stick(x + (a - 0.5) * 2 * w * s, y - py * s, (110 + 60 * c) * s, (a - 0.5) * 1.8, 11 * s); }
+    // cut-away: dry room above the waterline, tunnel down into the pond
+    K.roundRect(x - 50 * s, y - 250 * s, 100 * s, 250 * s, 30 * s, "#2C79A8", "#F2CE94", 9 * s);
+    oval(x, y - 335 * s, 150 * s, 100 * s, "#3A2016", "#F2CE94", 10 * s);
+    K.ellipse(x, y - 265 * s, 105 * s, 22 * s, "#C9954F");
+  }
+  function fox(x, y, s, t) {
+    const g = K.g; if (!(s > 0.01)) return;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    oval(70, -60, 95, 38, "#F0782E", C.INK, 8, -0.5); oval(132, -98, 30, 22, "#FFF4E0", null, 0, -0.5);
+    oval(0, -75, 68, 82, "#F0782E", C.INK, 8);
+    for (const side of [-1, 1]) { g.beginPath(); g.moveTo(side * 30, -238); g.lineTo(side * 92, -290); g.lineTo(side * 90, -186); g.closePath(); g.fillStyle = "#F0782E"; g.fill(); outline(C.INK, 8); }
+    oval(0, -180, 100, 82, "#F0782E", C.INK, 8);
+    K.ellipse(0, -148, 70, 44, "#FFF4E0");
+    K.face(0, -182, 0.62, { mouth: "smile", look: -1, lookY: 0.6, blink: blinkAt(t, 27.0) });
+    oval(0, -163, 15, 11, C.INK, null);
+    g.restore();
+  }
+  function safe(t) {
+    const s = DS(), sf = at("safe"), lx = X(-160), h = 250 * s;
+    // far bank for the fox
+    bed();
+    water(-90, K.W + 90, h, t, 0.86);
+    lodge(lx, 0.92 * s);
+    water(-90, K.W + 90, h, t, 0.18);
+    const bankX = X(225);
+    const g = K.g, top = B() - h - 50 * s;
+    g.beginPath(); g.moveTo(bankX - 80 * s, B()); g.quadraticCurveTo(bankX - 10 * s, top, bankX + 70 * s, top); g.lineTo(K.W + 120, top); g.lineTo(K.W + 120, B()); g.closePath();
+    g.fillStyle = "#8A5A34"; g.fill(); outline("#3E2114", 9 * s);
+    g.beginPath(); g.moveTo(bankX + 5 * s, top + 38 * s); g.quadraticCurveTo(bankX + 30 * s, top, bankX + 80 * s, top); g.lineTo(K.W + 120, top); outline("#1F6B36", 46 * s); outline("#5CD67A", 32 * s);
+    fox(X(355), B() - h - 50 * s, 0.68 * s * max(0.001, K.pop(t, at("helps"), 0.4)), t);
+    const q = Easing.easeInOutCubic(clamp((t - T.safe) / (sf - T.safe + 0.1)));
+    const mx = lerp(X(130), lx, q), my = lerp(B() - h + 190 * s, B() - 8 * s, q);
+    const inside = smoothstep(sf + 0.15, sf + 0.45, t);
+    if (inside < 1) { const g = K.g; g.save(); g.globalAlpha *= 1 - inside; maple(mx, my, 0.4 * s, t, { mouth: "grin", look: -1, tilt: -0.2 * sin(PI * q) }); g.restore(); }
+    if (inside > 0) maple(lx, B() - 246 * s, 0.34 * s * Easing.easeOutBack(inside), t, { mouth: "grin", blink: blinkAt(t, sf + 1.0) });
+    for (let i = 0; i < 4; i++) { const a = (t * 0.6 + i / 4) % 1; const g = K.g; g.beginPath(); g.arc(lx + (i - 1.5) * 34 * s, B() - 60 * s - a * 180 * s, (6 + 5 * a) * s, 0, TAU); outline(K.withAlpha("#FFFFFF", (1 - a) * (1 - inside)), 4 * s); }
+  }
+
+  // 8 · ecosystem engineers
+  function frog(x, y, s, t) {
+    const g = K.g; if (!(s > 0.01)) return;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    oval(0, 8, 115, 30, "#2E9E55", "#1F6B36", 8);
+    oval(0, -45, 80, 60, "#8BD94F", C.INK, 8);
+    for (const side of [-1, 1]) { oval(side * 48, -105, 32, 32, "#8BD94F", C.INK, 8); K.disc(side * 48, -105, 19, C.WHITE); K.disc(side * 48, -102, 11, C.INK); oval(side * 72, -6, 34, 15, "#6FBF3C", C.INK, 6); }
+    g.beginPath(); g.arc(0, -62, 36, 0.15 * PI, 0.85 * PI); outline(C.INK, 8);
+    g.restore();
+  }
+  function fish(x, y, s, t, dir = 1) {
+    const g = K.g; if (!(s > 0.01)) return;
+    g.save(); g.translate(x, y); g.scale(s * dir, s);
+    g.beginPath(); g.moveTo(-55, 0); g.lineTo(-125, -48 + sin(t * 8) * 14); g.lineTo(-125, 48 + sin(t * 8) * 14); g.closePath(); g.fillStyle = C.ORANGE; g.fill(); outline(C.INK, 8);
+    oval(0, 0, 85, 52, C.ORANGE, C.INK, 8);
+    K.disc(38, -10, 17, C.WHITE); K.disc(43, -9, 10, C.INK);
+    g.beginPath(); g.arc(52, 12, 17, 0.1 * PI, 0.8 * PI); outline(C.INK, 6);
+    g.restore();
+  }
+  function duck(x, y, s, t) {
+    const g = K.g; if (!(s > 0.01)) return;
+    g.save(); g.translate(x, y + sin(t * 3) * 6 * s); g.scale(s, s);
+    oval(0, -35, 100, 55, "#FFE45C", C.INK, 8);
+    oval(-58, -115, 54, 52, "#FFE45C", C.INK, 8);
+    oval(-118, -105, 34, 16, "#FF9B1F", C.INK, 7);
+    K.disc(-70, -128, 11, C.INK); K.disc(-73, -132, 4, C.WHITE);
+    oval(20, -42, 50, 28, "#F5C92E", C.INK, 6, -0.2);
+    g.restore();
+  }
+  function eco(t) {
+    const s = DS(), h = 300 * s, x = X(230), fr = at("frogs"), fi = at("fish"), du = at("ducks"), end = at("Little");
+    bed();
+    water(x, K.W + 90, 45 * s, t);
+    water(-90, x, h, t);
+    dam(x, s * 0.92);
+    const sw = sin(t * 1.3) * 40 * U();
+    fish(X(-190) + sw, B() - 105 * s, 0.85 * s * max(0.001, K.pop(t, fi)), t, cos(t * 1.3) > 0 ? 1 : -1);
+    frog(X(-375), B() - h, 0.8 * s * max(0.001, K.pop(t, fr)), t);
+    duck(X(65), B() - h + 10 * s, 0.85 * s * max(0.001, K.pop(t, du)), t);
+    const jump = K.bump(t, end, 0.45) + K.bump(t, at("builder"), 0.5);
+    const mx = X(-145);
+    wading(mx, B() - h, 0.55 * s, t, { feet: B() - h + (110 - jump * 60) * s, hat: true, mouth: "grin", blink: blinkAt(t, 32.0), wave: jump });
+    K.burst(mx, B() - h - 110 * s, t, at("builder"), 260 * s, C.GOLD);
+  }
+
+  const lab = (text, dx, y, t0, t1, size = 62) => (t) => K.label(text, X(dx), y, t, t0, t1, { size });
+  const SCENES = [
+    { start: 0, end: T.shallow, draw: hook, ui: (t) => {
+      K.headline("MEET MAPLE!", t, 0.05, at("big"));
+      K.headline("BIG JOB!", t, at("big"), T.shallow, C.LEMON);
+    } },
+    { start: T.shallow, end: T.chomp, draw: shallow, ui: (t) => {
+      K.headline("TOO SHALLOW", t, T.shallow + 0.05, at("wants"));
+      K.headline("DEEP POND!", t, at("deep"), T.chomp, C.LEMON);
+    } },
+    { start: T.chomp, end: T.drag, draw: chomp, ui: (t) => {
+      toothBadge(t);
+      K.headline("CHOMP!", t, T.chomp + 0.02, at("made"));
+      K.headline("TOUGH TEETH", t, at("made"), at("cut"), C.LEMON);
+      K.headline("TIMBER!", t, at("tree"), T.drag);
+      K.label("iron inside", X(K.P ? -240 : -300), K.P ? 780 : 495, t, at("iron"), at("cut") + 0.2, { size: 56 });
+    } },
+    { start: T.drag, end: T.pack, draw: drag, ui: (t) => {
+      K.headline("LOGS + STICKS", t, at("logs"), T.pack);
+    } },
+    { start: T.pack, end: T.hold, draw: pack, ui: (t) => {
+      K.headline("PACK THE GAPS", t, at("packs"), T.hold);
+      const y = K.P ? 450 : 225;
+      K.label("mud", X(-270), y, t, at("mud"), T.hold, { size: 66, color: "#FFD9B0" });
+      K.label("leaves", X(0), y, t, at("leaves"), T.hold, { size: 66, color: "#B9F5A0" });
+      K.label("stones", X(270), y, t, at("stones"), T.hold, { size: 66, color: "#E4E9F7" });
+    } },
+    { start: T.hold, end: T.safe, draw: hold, ui: (t) => {
+      K.headline("HARD TO PASS", t, at("hard"), at("slows"));
+      K.headline("SLOW DOWN", t, at("slows"), at("backs"), C.CYAN);
+      K.headline("IT BACKS UP", t, at("backs"), at("pond", 2));
+      K.headline("A POND!", t, at("pond", 2), T.safe, C.LEMON);
+      K.label("dam", DAMX(), B() - 470 * DS(), t, at("time"), at("pond", 2), { size: 66 });
+    } },
+    { start: T.safe, end: T.sci, draw: safe, ui: (t) => {
+      K.headline("SAFE & COZY", t, at("Deep", 2), T.sci);
+      K.label("lodge", X(-160), B() - 525 * DS(), t, at("water", 2), T.sci, { size: 62 });
+    } },
+    { start: T.sci, end: T.end + 1, draw: eco, ui: (t) => {
+      K.headline("SCIENTISTS SAY", t, T.sci + 0.05, at("ecosystem"));
+      K.headline("ECOSYSTEM", t, at("ecosystem"), at("because"), C.CYAN);
+      K.headline("NEW HOMES!", t, at("because"), at("Little"));
+      K.headline("BIG BUILDER!", t, at("Little"), T.end + 1, C.LEMON);
+      K.label("ecosystem engineers", K.cx, K.P ? 440 : 225, t, at("engineers"), at("Little"), { size: 62 });
+    } },
+  ];
+  K.run(st, SCENES, { background: sky });
+</script></body></html>

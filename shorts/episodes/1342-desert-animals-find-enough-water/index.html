@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do desert animals find enough water? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, abs, max, min } = Math;
+  const { TAU, lerp, clamp, smoothstep, Easing, withAlpha, createRng, C } = { ...K };
+
+  const st = K.createEpisode({ id: "1342-desert-animals-find-enough-water", title: "How do desert animals find enough water?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("drink"), "pop"], [at("Meet"), "whoosh"], [at("Kip"), "pop"],
+      [at("gets"), "whoosh"], [at("food"), "pop"], [at("tiny"), "pop"], [at("body"), "whoosh"], [at("breaks"), "chime"],
+      [at("By"), "whoosh"], [at("burrow"), "pop"], [at("At"), "whoosh"], [at("hops"), "pop"],
+      [at("also"), "whoosh"], [at("pee"), "pop"], [at("neighbors"), "whoosh"], [at("juicy"), "pop"], [at("dew"), "chime"],
+      [at("That"), "riser"], [at("metabolic"), "chime"], [at("Every"), "pop"]] });
+
+  const rng = createRng("kip-desert");
+  const STARS = Array.from({ length: 90 }, () => [rng(), rng(), rng()]);
+  const G = () => K.g;
+  const k = () => K.u * K.S;
+  const X = (x) => K.cx + x * k(), Y = (y) => K.cy + y * k();
+  // Draw in hero units: origin at (cx, cy), 1 unit = u*S px.
+  function local(fn) { const g = G(); g.save(); g.translate(K.cx, K.cy); g.scale(k(), k()); fn(g); g.restore(); }
+
+  // ── Backgrounds ──────────────────────────────────────────────────────────
+  function dunes(far, near, base) {
+    const g = G(), W = K.W, H = K.H;
+    for (const [col, off, amp, ph] of [[far, 40, 45, 0.5], [near, 215, 22, 2.4]]) {
+      g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
+      for (let i = 0; i <= 40; i++) g.lineTo((i / 40) * W, base + off * k() + sin((i / 40) * 7 + ph) * amp * k());
+      g.lineTo(W, H); g.closePath(); g.fill();
+    }
+  }
+  function cactus(x, y, s) {
+    const g = G();
+    g.save(); g.translate(x, y); g.scale(s, s);
+    const col = "#2F9E5B";
+    K.roundRect(-30, -220, 60, 240, 30, col, "#1F6E40", 7);
+    K.roundRect(-100, -150, 40, 90, 20, col, "#1F6E40", 7);
+    K.roundRect(-90, -100, 70, 40, 18, col);
+    K.roundRect(60, -185, 40, 100, 20, col, "#1F6E40", 7);
+    K.roundRect(20, -125, 70, 40, 18, col);
+    g.restore();
+  }
+  function daySky(top, bottom, sunny = true) {
+    return (t) => {
+      const g = G(), W = K.W, H = K.H;
+      const grd = g.createLinearGradient(0, 0, 0, Y(260));
+      grd.addColorStop(0, top); grd.addColorStop(1, bottom);
+      g.fillStyle = grd; g.fillRect(0, 0, W, H);
+      if (sunny) K.sun(K.P ? W * 0.83 : W * 0.86, K.P ? H * 0.235 : H * 0.25, 70 * K.u, t, 1, { mouth: "smile" });
+      dunes("#E9A95B", "#F3C473", Y(120));
+      cactus(K.P ? W * 0.11 : W * 0.13, Y(215), k() * 0.95);
+      cactus(K.P ? W * 0.93 : W * 0.89, Y(200), k() * 0.65);
+    };
+  }
+  const hotDay = daySky("#FF9E6B", "#FFE2A8");
+  const morning = daySky("#8FC8F0", "#FFE4D0");
+  function night(t) {
+    const g = G(), W = K.W, H = K.H;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#141040"); grd.addColorStop(1, "#4A3A80");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    for (const [a, b, c] of STARS) K.sparkle(a * W, b * H * 0.55, (4 + 9 * c) * K.u * (0.7 + 0.3 * sin(t * 3 + a * 30)));
+    K.moon(K.P ? W * 0.8 : W * 0.84, K.P ? H * 0.235 : H * 0.25, 75 * K.u, 1, { mouth: "smile" });
+    dunes("#6E528C", "#8A6796", Y(120));
+    cactus(K.P ? W * 0.11 : W * 0.13, Y(215), k() * 0.95);
+  }
+  // Cross-section: hot surface on top, cool soil below.
+  function underground(t) {
+    const g = G(), W = K.W, H = K.H;
+    const grd = g.createLinearGradient(0, 0, 0, Y(-150));
+    grd.addColorStop(0, "#FF9E6B"); grd.addColorStop(1, "#FFE2A8");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    K.sun(K.P ? W * 0.8 : W * 0.82, K.P ? H * 0.23 : H * 0.17, 75 * K.u, t, 1, { mouth: "grin" });
+    const gy = Y(-150);
+    const soil = g.createLinearGradient(0, gy, 0, H);
+    soil.addColorStop(0, "#C98A4B"); soil.addColorStop(0.3, "#8E5A3C"); soil.addColorStop(1, "#4E2F35");
+    g.fillStyle = soil; g.fillRect(0, gy, W, H - gy);
+    g.fillStyle = "#F3C473"; g.fillRect(0, gy, W, 22 * k());
+    for (const [a, b, c] of STARS.slice(0, 40)) K.ellipse(a * W, gy + (0.06 + b * 0.9) * (H - gy), (8 + 16 * c) * k(), (6 + 10 * c) * k(), "rgba(255,220,180,0.14)");
+    cactus(K.P ? W * 0.16 : W * 0.2, gy + 10 * k(), k() * 0.7);
+  }
+
+  // ── Kip the kangaroo rat (origin at his feet) ────────────────────────────
+  const FUR = "#D99A5B", RIM = "#8A5532", BELLY = "#FFF1DC";
+  function blob(x, y, rx, ry, fill, rot = 0, lw = 8) {
+    const g = G();
+    g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU);
+    g.fillStyle = fill; g.fill();
+    if (lw) { g.strokeStyle = RIM; g.lineWidth = lw; g.stroke(); }
+  }
+  function kip(x, y, s, t, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, flip = 1, hop = 0, tummy = null } = o;
+    const g = G();
+    K.ellipse(x, y + 6, 165 * s * (1 - hop / 400), 22 * s, "rgba(60,30,30,0.22)");
+    g.save(); g.translate(x, y - hop); g.scale(s * flip, s);
+    g.lineCap = "round";
+    // long tail with a fluffy tip
+    const w = sin(t * 3) * 14;
+    for (const [col, lw] of [[RIM, 42], [FUR, 28]]) {
+      g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
+      g.moveTo(-70, -50); g.bezierCurveTo(-230, -10, -300, -90, -250 + w, -250); g.stroke();
+    }
+    blob(-245 + w, -278, 36, 58, BELLY, 0.3);
+    blob(0, -135, 122, 132, FUR);
+    blob(8, -115, 78, 98, BELLY, 0, 0);
+    for (const d of [-1, 1]) {
+      blob(d * 108, -100, 46, 70, FUR, d * -0.35);
+      blob(d * 100, -10, 82, 27, "#F4C9A0", d * 0.08);
+    }
+    // ears
+    for (const d of [-1, 1]) {
+      blob(d * 90, -388, 46, 60, FUR, d * 0.45);
+      blob(d * 90, -386, 24, 36, "#FF9DA8", d * 0.45, 0);
+    }
+    blob(0, -285, 142, 122, FUR);
+    blob(0, -250, 82, 66, BELLY, 0, 0);
+    K.face(0, -294, 0.84, { mouth, blink, look, lookY });
+    K.ellipse(0, -274, 17, 12, "#7A3B46");
+    g.strokeStyle = "rgba(90,50,30,0.65)"; g.lineWidth = 4;
+    for (const d of [-1, 1]) for (const j of [-1, 0, 1]) {
+      g.beginPath(); g.moveTo(d * 112, -252 + j * 13); g.lineTo(d * 185, -256 + j * 30); g.stroke();
+    }
+    if (tummy) tummy(g);
+    // little hands
+    const armY = o.armY ?? -150;
+    for (const d of [-1, 1]) blob(d * 58, armY, 26, 36, FUR, d * 0.9, 7);
+    g.restore();
+  }
+  const blinks = (t, ...ts) => ts.reduce((a, t0) => a + K.bump(t, t0, 0.18), 0);
+
+  // A water drop with its point up, centred on the round part.
+  function drop(x, y, r, color = "#5FD0FF", faceOn = false) {
+    const g = G();
+    if (r <= 1) return;
+    g.save(); g.beginPath();
+    g.moveTo(x, y - r * 1.75);
+    g.bezierCurveTo(x + r * 0.35, y - r * 1.1, x + r, y - r * 0.6, x + r, y);
+    g.arc(x, y, r, 0, PI);
+    g.bezierCurveTo(x - r, y - r * 0.6, x - r * 0.35, y - r * 1.1, x, y - r * 1.75);
+    g.closePath();
+    g.fillStyle = color; g.fill();
+    g.strokeStyle = C.INK; g.lineWidth = max(3, r * 0.1); g.stroke();
+    K.ellipse(x - r * 0.45, y - r * 0.25, r * 0.16, r * 0.3, "rgba(255,255,255,0.75)", 0.5);
+    g.restore();
+    if (faceOn) K.face(x, y + r * 0.05, r / 150, { mouth: "grin", cheeks: false });
+  }
+  function seed(x, y, r, rot = 0) {
+    const g = G();
+    g.save(); g.translate(x, y); g.rotate(rot);
+    K.ellipse(0, 0, r, r * 0.66, "#7A4A28");
+    K.ellipse(0, 0, r * 0.82, r * 0.5, "#E8B96A");
+    K.ellipse(-r * 0.25, -r * 0.15, r * 0.3, r * 0.13, "#FFE2A8");
+    g.restore();
+  }
+
+  const T = { meet: at("Meet") - 0.1, food: at("gets") - 0.3, body: at("body") - 0.5, day: at("By") - 0.15,
+    night: at("At") - 0.15, pee: at("also") - 0.45, nb: at("neighbors") - 0.45, dew: at("or") - 0.05,
+    meta: at("That") - 0.15, end: st.meta.duration };
+
+  const SCENES = [
+    // 1 · hook: Kip and a water bowl he doesn't need
+    { start: 0, end: T.meet, bg: hotDay, draw: (t) => local(() => {
+        const enter = K.pop(t, 0.02, 0.5);
+        const wow = t > at("without");
+        const hop = 70 * K.bump(t, at("drink"), 0.45);
+        kip(-90, 300, 1.12 * lerp(0.7, 1, enter), t, { mouth: wow ? "grin" : "smile", look: 0.7, hop, blink: blinks(t, 1.0) });
+        // a water bowl, left untouched
+        const b = K.pop(t, at("taking") - 0.15, 0.4);
+        if (b > 0.01) {
+          const g = G(); g.save(); g.translate(285, 275); g.scale(b, b);
+          K.ellipse(0, 0, 125, 62, "#8A5532"); K.ellipse(0, -20, 112, 36, "#5FD0FF"); K.ellipse(-30, -26, 40, 9, "#CFF4FF");
+          g.restore();
+          drop(285, 120 + 12 * sin(t * 4), 40 * b);
+        }
+        K.burst(-90, -40, t, at("drink"), 270);
+      }),
+      ui: (t) => K.headline("NEVER DRINKS?!", t, 0.15, T.meet) },
+
+    // 2 · meet Kip, hopping across the hot desert
+    { start: T.meet, end: T.food, bg: hotDay, draw: (t) => local(() => {
+        const q = clamp((t - T.meet) / 2.4);
+        const ph = max(0, t - at("little")) * 1.7;
+        const hop = t > at("little") ? abs(sin(ph * PI)) * 95 : 0;
+        kip(lerp(-170, 40, Easing.easeInOutCubic(q)), 310, 1.1, t, { mouth: t > at("hot") ? "wow" : "grin", look: 0.5, hop, blink: blinks(t, at("Kip") + 0.5) });
+        // heat shimmer
+        const a = smoothstep(at("hot") - 0.2, at("hot") + 0.2, t);
+        for (const x of [-390, -300, 300, 390]) {
+          const pts = Array.from({ length: 14 }, (_, i) => [x + sin(i * 0.9 - t * 6) * 22, 20 - i * 22]);
+          K.flowLine(pts, -t, "#FF5770", a * 0.85, 10 / K.u);
+        }
+      }),
+      ui: (t) => {
+        K.label("MEET KIP!", K.cx, K.topY(), t, T.meet + 0.1, at("in") - 0.05, { size: K.P ? 92 : 80, color: C.GOLD });
+        K.headline("HOT, DRY DESERT", t, at("in"), T.food, C.WHITE, K.P ? 88 : 76);
+        K.label("kangaroo rat", K.cx, Y(390), t, at("little"), T.food, { size: K.P ? 60 : 50 });
+      } },
+
+    // 3 · water from dry seeds
+    { start: T.food, end: T.body, bg: hotDay, draw: (t) => local(() => {
+        const munch = t > at("food") ? 0.5 + 0.5 * sin(t * 14) : 0;
+        kip(-170, 310, 1.0, t, { mouth: munch > 0.5 ? "grin" : "smile", look: 0.9, lookY: 0.4, blink: blinks(t, at("Dry")) });
+        const pos = [[150, 250, 0.3], [285, 278, -0.4], [228, 185, 0.1]];
+        pos.forEach(([x, y, r], i) => {
+          const s = K.pop(t, at("gets") + i * 0.18, 0.4);
+          seed(x, y, 78 * s, r);
+        });
+        // each seed hides a tiny drop
+        pos.forEach(([x, y], i) => {
+          const s = K.pop(t, at("tiny") + i * 0.14, 0.4);
+          if (s <= 0.01) return;
+          const lift = Easing.easeOutCubic(clamp((t - at("tiny") - i * 0.14) / 0.7));
+          K.glow(x, y - 130 * lift, 80, "#CFF4FF", 0.8);
+          drop(x, y - 130 * lift + 6 * sin(t * 4 + i), 30 * s);
+        });
+        K.arrow(80, -30, -20, 25, 18, C.CYAN, smoothstep(at("tiny") + 0.45, at("tiny") + 0.75, t));
+      }),
+      ui: (t) => {
+        K.headline("WATER IN FOOD!", t, at("gets"), T.body, C.GOLD, K.P ? 88 : 76);
+        K.label("dry seeds", X(215), Y(375), t, at("Dry"), T.body, { size: K.P ? 58 : 50 });
+      } },
+
+    // 4 · his body makes water as it breaks food down
+    { start: T.body, end: T.day, bg: hotDay, draw: (t) => local(() => {
+        const made = clamp((t - at("makes")) / (at("down") - at("makes") + 0.3));
+        kip(0, 330, 1.3, t, { mouth: t > at("breaks") ? "wow" : "smile", lookY: 0.8, armY: -215, blink: blinks(t, at("body") + 0.2),
+          tummy: (g) => {
+            g.save(); g.beginPath(); g.arc(0, -108, 100, 0, TAU);
+            g.fillStyle = "#3B2460"; g.fill(); g.clip();
+            g.fillStyle = "#5FD0FF";
+            g.beginPath(); g.moveTo(-105, 5);
+            for (let i = 0; i <= 20; i++) g.lineTo(-105 + i * 10.5, -18 - made * 100 + sin(i * 0.8 + t * 6) * 6);
+            g.lineTo(105, 5); g.closePath(); g.fill();
+            const br = clamp((t - at("breaks")) / 0.9);
+            for (let i = 0; i < 3; i++) {
+              const a = i * 2.1 + t * 2;
+              seed(cos(a) * 45, -130 + sin(a) * 30, 28 * (1 - 0.7 * br), a);
+              drop(cos(a + 1) * 55, -90 + sin(a + 1) * 30, 17 * K.pop(t, at("breaks") + i * 0.15, 0.35), "#CFF4FF");
+            }
+            g.restore();
+            g.beginPath(); g.arc(0, -108, 100, 0, TAU); g.strokeStyle = C.GOLD; g.lineWidth = 9; g.stroke();
+          } });
+        // seeds going in
+        const q = clamp((t - T.body - 0.15) / 0.9);
+        if (q > 0 && q < 1) seed(lerp(330, 40, q), lerp(-200, -60, q) - 180 * sin(PI * q), 50 * (1 - 0.5 * q), q * 8);
+        K.burst(0, 190, t, at("breaks"), 160, "#CFF4FF");
+      }),
+      ui: (t) => K.headline("BODY MAKES WATER!", t, at("body"), T.day, C.GOLD, K.P ? 80 : 74) },
+
+    // 5 · cool burrow by day
+    { start: T.day, end: T.night, bg: underground, draw: (t) => local((g) => {
+        // tunnel and den
+        g.lineCap = "round"; g.strokeStyle = "#3A2036"; g.lineWidth = 130;
+        g.beginPath(); g.moveTo(-286, -95); g.quadraticCurveTo(-255, 70, -40, 140); g.stroke();
+        K.ellipse(30, 170, 310, 215, "#3A2036");
+        K.ellipse(-290, -145, 100, 30, "#3A2036");
+        K.glow(30, 170, 300, "#56D8FF", 0.4);
+        K.ellipse(40, 335, 210, 30, "#C98A4B");
+        const breathe = 1 + 0.015 * sin(t * 3);
+        kip(60, 335, 0.78 * breathe, t * 0.3, { mouth: "smile", blink: smoothstep(at("rests") - 0.2, at("rests") + 0.1, t) });
+        const z = smoothstep(at("rests"), at("rests") + 0.3, t);
+        for (let i = 0; i < 3; i++) {
+          const q = (t * 0.6 + i / 3) % 1;
+          g.save(); g.globalAlpha = z * sin(PI * q);
+          g.strokeStyle = "#CFF4FF"; g.lineWidth = 10; g.lineJoin = "round";
+          const x = 215 + q * 70 + sin(q * 6) * 10, y = 80 - q * 100, r = 14 + q * 12;
+          g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y - r); g.lineTo(x - r, y + r); g.lineTo(x + r, y + r); g.stroke();
+          g.restore();
+        }
+      }),
+      ui: (t) => {
+        K.headline("COOL BURROW", t, at("day"), T.night, C.WHITE);
+        K.label("hot up here", X(110), Y(-205), t, at("Kip", 3), T.night, { size: K.P ? 54 : 46, color: C.GOLD });
+        K.label("cool down here", X(20), Y(420), t, at("cool"), T.night, { size: K.P ? 58 : 48, color: C.CYAN });
+      } },
+
+    // 6 · out at night
+    { start: T.night, end: T.pee, bg: night, draw: (t) => local(() => {
+        const q = clamp((t - at("hops") + 0.15) / 0.75);
+        const g = G();
+        K.ellipse(-190, 300, 150, 45, "#3A2036");
+        g.save();
+        if (q < 0.5) { g.beginPath(); g.rect(-700, -700, 1400, 1000); g.clip(); }
+        const x = lerp(-190, 90, q), y = lerp(q < 0.01 ? 500 : 330, 330, q) + (q < 0.5 ? (1 - q * 2) * 150 : 0);
+        kip(x, y, 1.02, t, { mouth: q > 0.9 ? "grin" : "wow", look: 0.5, hop: 210 * sin(PI * q), blink: blinks(t, at("out") + 0.25) });
+        g.restore();
+      }),
+      ui: (t) => K.headline("OUT AT NIGHT", t, at("night"), T.pee, C.GOLD) },
+
+    // 7 · saves water: very little pee (shown as a tank that stays full + one tiny drop)
+    { start: T.pee, end: T.nb, bg: night, draw: (t) => local((g) => {
+        kip(-165, 300, 1.0, t, { mouth: "grin", look: 0.8, blink: blinks(t, at("water") + 0.3) });
+        const s = K.pop(t, at("saves") - 0.1, 0.45);
+        if (s > 0.01) {
+          g.save(); g.translate(245, 130); g.scale(s, s);
+          g.save(); g.beginPath(); g.roundRect(-110, -190, 220, 320, 46); g.fillStyle = "rgba(255,255,255,0.18)"; g.fill(); g.clip();
+          g.fillStyle = "#5FD0FF"; g.beginPath(); g.moveTo(-120, 140);
+          for (let i = 0; i <= 22; i++) g.lineTo(-115 + i * 10.5, -110 + sin(i * 0.7 + t * 4) * 8);
+          g.lineTo(120, 140); g.closePath(); g.fill(); g.restore();
+          g.beginPath(); g.roundRect(-110, -190, 220, 320, 46); g.strokeStyle = C.WHITE; g.lineWidth = 12; g.stroke();
+          K.face(0, -10, 0.65, { mouth: "grin" });
+          g.restore();
+        }
+        const p = K.pop(t, at("very"), 0.4);
+        if (p > 0.01) {
+          drop(245, 305 + 5 * sin(t * 5), 20 * p, "#FFE36B");
+          K.sparkle(295, 270, 24 * p); K.sparkle(195, 300, 16 * p);
+        }
+      }),
+      ui: (t) => {
+        K.headline("SAVES WATER", t, at("saves"), T.nb, C.CYAN);
+        K.label("tiny pee!", X(245), Y(390), t, at("little", 2), T.nb, { size: K.P ? 58 : 50, color: C.LEMON });
+      } },
+
+    // 8 · neighbor: a tortoise munching juicy cactus
+    { start: T.nb, end: T.dew, bg: morning, draw: (t) => local((g) => {
+        const bite = t > at("juicy") ? 0.5 + 0.5 * sin(t * 12) : 0;
+        const s = K.pop(t, T.nb + 0.05, 0.45);
+        g.save(); g.translate(-90, 290); g.scale(s, s);
+        const skin = "#A9C46C", rim = "#4F6B2E";
+        for (const x of [-190, -80, 40, 130]) K.roundRect(x, -70, 75, 85, 30, skin, rim, 8);
+        g.beginPath(); g.ellipse(-30, -70, 230, 190, 0, PI, TAU); g.closePath();
+        g.fillStyle = "#8A6A3A"; g.fill(); g.strokeStyle = "#4E3A20"; g.lineWidth = 10; g.stroke();
+        for (const [x, y, r] of [[-130, -140, 45], [-20, -190, 55], [90, -140, 45], [-30, -105, 40]]) K.disc(x, y, r, "#B08D4F");
+        K.roundRect(-270, -88, 480, 40, 20, "#D9B56A", "#4E3A20", 8);
+        g.beginPath(); g.ellipse(225, -140 + bite * 8, 112, 100, 0, 0, TAU);
+        g.fillStyle = skin; g.fill(); g.strokeStyle = rim; g.lineWidth = 9; g.stroke();
+        K.face(225, -148 + bite * 8, 0.68, { mouth: bite > 0.5 ? "grin" : "smile", look: 0.8, blink: blinks(t, at("munch") + 0.4) });
+        g.restore();
+        // juicy cactus pad with red fruit
+        const c = K.pop(t, at("juicy") - 0.2, 0.4);
+        if (c > 0.01) {
+          g.save(); g.translate(330, 290); g.scale(c, c);
+          K.ellipse(0, -80, 80, 110, "#3FB463"); K.ellipse(30, -190, 55, 70, "#4CC373", 0.5);
+          K.ellipse(-55, -185, 34, 46, "#FF5770", -0.4); K.ellipse(45, -268, 30, 40, "#FF5770", 0.4);
+          g.restore();
+          for (let i = 0; i < 3; i++) {
+            const q = (t * 1.3 + i / 3) % 1;
+            g.save(); g.globalAlpha = sin(PI * q) * c;
+            drop(280 - q * 85, 130 - 70 * sin(PI * q) + i * 14, 15);
+            g.restore();
+          }
+        }
+      }),
+      ui: (t) => K.headline("JUICY SNACKS", t, T.nb + 0.1, T.dew, C.WHITE) },
+
+    // 9 · neighbor: a lizard sipping morning dew
+    { start: T.dew, end: T.meta, bg: morning, draw: (t) => local((g) => {
+        // leaf
+        g.lineCap = "round"; g.strokeStyle = "#2F7D45"; g.lineWidth = 24;
+        g.beginPath(); g.moveTo(360, 360); g.quadraticCurveTo(330, 120, 200, 40); g.stroke();
+        K.ellipse(200, 20, 190, 75, "#4CC373", -0.2);
+        g.strokeStyle = "#2F9E5B"; g.lineWidth = 8; g.beginPath(); g.moveTo(40, 52); g.lineTo(360, -12); g.stroke();
+        const sip = clamp((t - at("dew")) / 0.7);
+        drop(75, 20, 40 * (1 - 0.6 * sip));
+        drop(195, -18, 28); drop(300, -35, 22);
+        K.sparkle(215, -75, 24 * abs(sin(t * 3))); K.sparkle(320, -80, 18 * abs(cos(t * 3)));
+        // lizard
+        const skin = "#FF9E5B", rim = "#A8522A";
+        const e = Easing.easeOutCubic(clamp((t - T.dew) / 0.4));
+        g.save(); g.translate(lerp(-520, -150, e), 280);
+        for (const [col, lw] of [[rim, 60], [skin, 44]]) {
+          g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(-120, -50); g.bezierCurveTo(-260, -20, -300, 60, -170, 62); g.stroke();
+        }
+        for (const x of [-95, 45]) blob(x, 8, 30, 48, skin, 0.25, 0);
+        g.beginPath(); g.ellipse(-30, -60, 130, 72, -0.35, 0, TAU); g.fillStyle = skin; g.fill(); g.strokeStyle = rim; g.lineWidth = 8; g.stroke();
+        for (const [x, y] of [[-90, -55], [-40, -85], [5, -55]]) K.disc(x, y, 16, "#FFC78A");
+        g.beginPath(); g.ellipse(85, -165, 118, 100, -0.2, 0, TAU); g.fillStyle = skin; g.fill(); g.strokeStyle = rim; g.stroke();
+        K.face(85, -172, 0.7, { mouth: sip > 0.9 ? "grin" : "tongue", look: 0.9, lookY: -0.2, blink: blinks(t, at("dew") + 0.15) });
+        g.restore();
+      }),
+      ui: (t) => K.headline("MORNING DEW", t, T.dew + 0.05, T.meta, C.GOLD) },
+
+    // 10 · bonus term and payoff
+    { start: T.meta, end: T.end, bg: hotDay, draw: (t) => local(() => {
+        const party = t > at("Every");
+        const hop = party ? abs(sin((t - at("Every")) * PI * 1.6)) * 55 : 0;
+        const glowA = 0.5 + 0.4 * sin(t * 5);
+        kip(0, 320, 1.15, t, { mouth: party ? "grin" : t > at("metabolic") ? "wow" : "smile", hop, armY: -190, blink: blinks(t, at("Scientists") + 0.4),
+          tummy: () => {
+            K.glow(0, -105, 150, "#CFF4FF", glowA);
+            drop(0, -92 + 4 * sin(t * 4), 56 * K.pop(t, T.meta + 0.1, 0.45), "#5FD0FF", true);
+          } });
+        if (party) for (let i = 0; i < 6; i++) {
+          const x = [-345, -285, -360, 345, 285, 360][i], y = [-120, 50, 200, -120, 50, 200][i];
+          drop(x, y + 14 * sin(t * 3 + i), 30 * K.pop(t, at("Every") + i * 0.09, 0.4));
+        }
+        K.burst(0, 0, t, at("metabolic"), 270);
+      }),
+      ui: (t) => {
+        K.headline("METABOLIC WATER", t, at("metabolic") - 0.1, at("Every") - 0.05, C.CYAN, K.P ? 84 : 76);
+        K.headline("EVERY DROP COUNTS!", t, at("Every"), T.end + 1, C.GOLD, K.P ? 78 : 72);
+        K.label("made inside Kip", K.cx, Y(390), t, at("body", 2), at("Every") - 0.05, { size: K.P ? 58 : 50 });
+      } },
+  ];
+  K.run(st, SCENES, { background: hotDay });
+</script></body></html>

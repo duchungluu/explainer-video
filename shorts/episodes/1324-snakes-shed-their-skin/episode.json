@@ -1,0 +1,15 @@
+{
+  "id": "1324-snakes-shed-their-skin",
+  "question": "Why do snakes shed their skin?",
+  "gist": "A snake's skin doesn't grow as the snake does, so it grows a new layer underneath and sheds the old one; young snakes shed more often, and shedding also removes parasites.",
+  "age": "6-8",
+  "category": "animals",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.96
+}

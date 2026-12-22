@@ -1,0 +1,15 @@
+{
+  "id": "1311-dogs-smell-things-we-cant",
+  "question": "Why can dogs smell things we can't?",
+  "gist": "Dogs have hundreds of millions of smell receptors (we have far fewer), a big brain area for smell, and a special nose design that holds scents, so they detect odours far too faint for us.",
+  "age": "6-8",
+  "category": "animals",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.192
+}

@@ -1,0 +1,15 @@
+{
+  "id": "1328-some-frogs-survive-being-partly-frozen",
+  "question": "How can some frogs survive being partly frozen?",
+  "gist": "Some wood frogs make a natural antifreeze from sugar in their blood, so ice forms only between cells while the heart stops until they thaw in spring; most frogs cannot survive freezing.",
+  "age": "10-14",
+  "category": "animals",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.688
+}

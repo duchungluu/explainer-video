@@ -1,0 +1,15 @@
+{
+  "id": "1312-rabbits-thump-their-feet",
+  "question": "Why do rabbits thump their feet?",
+  "gist": "Rabbits thump a back foot to warn other rabbits of danger; the thump travels through the ground and tells everyone to be alert or run.",
+  "age": "6-8",
+  "category": "animals",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.12
+}

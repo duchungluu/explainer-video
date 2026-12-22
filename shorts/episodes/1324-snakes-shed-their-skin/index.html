@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do snakes shed their skin? · DaddyWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, pow, min, max, abs, atan2 } = Math;
+  const { TAU, lerp, clamp, smoothstep, Easing, C } = K;
+
+  const st = K.createEpisode({ id: "1324-snakes-shed-their-skin", title: "Why do snakes shed their skin?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("grow"), "riser"], [at("tight"), "pop"], [at("A"), "whoosh"], [at("Meet"), "pop"],
+      [at("Sunny", 2), "whoosh"], [at("doesn't"), "marker"], [at("So"), "whoosh"], [at("fresh"), "chime"],
+      [at("Then"), "whoosh"], [at("rubs"), "click"], [at("wiggles"), "riser"], [at("out"), "pop"], [at("inside"), "pop"],
+      [at("pests"), "pop"], [at("Young"), "whoosh"], [at("shed"), "pop"], [at("Scientists"), "whoosh"],
+      [at("ecdysis"), "chime"], [at("room"), "chime"]] });
+  const g = st.ctx;
+
+  const T = { a: at("A"), grow: at("Sunny", 2), layer: at("So"), rub: at("Then"), inside: at("The"),
+    young: at("Young"), sci: at("Scientists"), end: st.meta.duration };
+
+  const ORANGE = "#FF8A3D", RIM = "#A8481C", SPOT = "#FFD349", SKIN = "#E9DFC3", SKINRIM = "#9C8C6A";
+  const rng = K.createRng("sunny-snake");
+  const FLOWERS = Array.from({ length: 46 }, () => [rng(), rng(), rng()]);
+  const blink = (t, ...ts) => ts.reduce((a, t0) => a + K.bump(t, t0, 0.18), 0);
+
+  const sf = () => K.u * (K.P ? 1 : 1.05);
+
+  // ── background: sunny meadow ──
+  const groundF = () => (K.P ? 0.47 : 0.56);
+  function meadow(t) {
+    K.skyBackground(t, { ground: groundF() });
+    const top = K.H * groundF() + 60 * K.u;
+    for (const [a, b, c] of FLOWERS) {
+      const x = a * K.W, y = top + b * (K.H - top);
+      for (let i = 0; i < 5; i++) K.disc(x + cos(i * TAU / 5) * 9 * K.u, y + sin(i * TAU / 5) * 9 * K.u, 6 * K.u, c > 0.5 ? "#FFFFFF" : "#FFB7C9");
+      K.disc(x, y, 5 * K.u, C.GOLD);
+    }
+  }
+
+  // ── snake drawing ── spine: points head → tail
+  function outline(pts, R) {
+    const N = pts.length - 1, L = [], Rt = [];
+    for (let i = 0; i <= N; i++) {
+      const a = pts[max(0, i - 1)], b = pts[min(N, i + 1)];
+      const ang = atan2(b[1] - a[1], b[0] - a[0]) + PI / 2;
+      const w = R * (1 - 0.82 * pow(i / N, 2.4));
+      L.push([pts[i][0] + cos(ang) * w, pts[i][1] + sin(ang) * w]);
+      Rt.push([pts[i][0] - cos(ang) * w, pts[i][1] - sin(ang) * w]);
+    }
+    g.beginPath();
+    L.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    const tip = pts[N];
+    g.quadraticCurveTo(tip[0] * 2 - pts[N - 2][0], tip[1] * 2 - pts[N - 2][1], Rt[N][0], Rt[N][1]);
+    for (let i = N - 1; i >= 0; i--) g.lineTo(Rt[i][0], Rt[i][1]);
+    g.closePath();
+  }
+  function tube(pts, R, { fill = ORANGE, rim = RIM, spot = SPOT, scales = false, alpha = 1 } = {}) {
+    g.save();
+    g.globalAlpha *= alpha;
+    g.lineJoin = "round";
+    outline(pts, R);
+    g.lineWidth = 12 * K.u;
+    g.strokeStyle = rim;
+    g.stroke();
+    g.fillStyle = fill;
+    g.fill();
+    g.save();
+    g.clip();
+    const N = pts.length - 1;
+    for (let i = 5; i < N - 2; i += 5) {
+      const w = R * (1 - 0.82 * pow(i / N, 2.4));
+      if (scales) {
+        g.strokeStyle = rim; g.lineWidth = 4 * K.u;
+        for (const d of [-0.5, 0.15, 0.8]) { g.beginPath(); g.arc(pts[i][0], pts[i][1] + d * w - w * 0.3, w * 0.4, 0.15 * PI, 0.85 * PI); g.stroke(); }
+      } else {
+        K.ellipse(pts[i][0], pts[i][1] - w * 0.25, w * 0.42, w * 0.5, spot);
+      }
+    }
+    g.restore();
+    g.restore();
+  }
+  function head(x, y, R, t, faceOpts = {}, bow = true) {
+    const hw = R * 1.75, hh = R * 1.5;
+    K.ellipse(x, y, hw + 6 * K.u, hh + 6 * K.u, RIM);
+    K.ellipse(x, y, hw, hh, ORANGE);
+    K.ellipse(x - hw * 0.3, y - hh * 0.55, hw * 0.3, hh * 0.18, "#FFB27A", -0.3);
+    K.face(x, y + R * 0.1, hw / 135, { mouth: "smile", ...faceOpts });
+    if (bow) {
+      const bx = x + hw * 0.45, by = y - hh * 0.92, r = R * 0.42;
+      K.ellipse(bx - r * 0.8, by, r, r * 0.65, C.PINK, 0.4);
+      K.ellipse(bx + r * 0.8, by, r, r * 0.65, C.PINK, -0.4);
+      K.disc(bx, by, r * 0.45, "#FF7BC0");
+    }
+  }
+  // Sunny resting: raised head on the right, wavy body trailing left.
+  function restPts(x, y, len, t, amp = 1) {
+    const pts = [], lift = len * 0.2;
+    for (let i = 0; i <= 80; i++) {
+      const s = i / 80;
+      const px = x - len * 0.92 * pow(s, 1.05);
+      const up = 1 - smoothstep(0, 0.28, s);
+      const wave = sin(s * TAU * 1.6 - t * 3) * len * 0.07 * smoothstep(0.1, 0.35, s) * amp;
+      pts.push([px, y - lift * up + wave]);
+    }
+    return pts;
+  }
+  function sunny(x, y, len, R, t, faceOpts, look = {}) {
+    const pts = restPts(x, y, len, t);
+    K.ellipse(x - len * 0.42, y + R * 1.7, len * 0.55, R * 0.45, "rgba(20,60,40,0.18)");
+    tube(pts, R, look);
+    head(pts[0][0], pts[0][1], R, t, faceOpts);
+    return pts;
+  }
+
+  // ── 1. socks ──
+  function sceneSock(t) {
+    const s = sf(), grow = Easing.easeInOutCubic(clamp((t - at("When")) / 2.4));
+    const x = K.cx - 230 * s, y = K.cy + 90 * s;
+    const sockL = 400 * s, footL = lerp(350 * s, 525 * s, grow), h = 190 * s;
+    const skin = "#F2B98F", skinRim = "#B87A55";
+    const bob = sin(t * 2.4) * 6 * s;
+    g.save(); g.translate(0, bob);
+    // leg
+    K.roundRect(x - 10 * s, y - 450 * s, 210 * s, 470 * s, 80 * s, skin, skinRim, 8 * s);
+    // bare toes poking out
+    if (footL > sockL - 40 * s) {
+      K.roundRect(x, y - h * 0.4, footL, h * 0.9, h * 0.45, skin, skinRim, 8 * s);
+      for (let i = 2; i >= 0; i--) K.ellipse(x + footL - 22 * s - i * 8 * s, y - h * 0.22 + i * 56 * s, 34 * s, 30 * s, "#F7C9A5");
+    }
+    // sock
+    g.beginPath();
+    g.moveTo(x - 22 * s, y - 270 * s);
+    g.lineTo(x + 212 * s, y - 270 * s);
+    g.lineTo(x + 212 * s, y - h * 0.55);
+    g.lineTo(x + sockL - 40 * s, y - h * 0.48);
+    g.quadraticCurveTo(x + sockL, y - h * 0.45, x + sockL - 6 * s, y);
+    g.quadraticCurveTo(x + sockL, y + h * 0.62, x + sockL - 70 * s, y + h * 0.58);
+    g.lineTo(x + 70 * s, y + h * 0.58);
+    g.quadraticCurveTo(x - 30 * s, y + h * 0.58, x - 22 * s, y - 30 * s);
+    g.closePath();
+    g.fillStyle = "#7B4FC9"; g.fill();
+    g.lineWidth = 9 * s; g.strokeStyle = C.INK; g.stroke();
+    g.save(); g.clip();
+    for (let i = 0; i < 3; i++) K.roundRect(x - 60 * s, y - 250 * s + i * 62 * s, 300 * s, 24 * s, 8 * s, C.GOLD);
+    g.restore();
+    K.face(x + 130 * s, y - 10 * s, 0.85 * s, { mouth: t > at("tight") - 0.6 ? "worry" : "smile", look: 0.7 * grow, blink: blink(t, 0.9) });
+    g.restore();
+    if (t > at("tight") - 0.2) for (let i = 0; i < 3; i++) {
+      const a = -0.7 + i * 0.5, r0 = 90 * s, r1 = (150 + 12 * sin(t * 16)) * s, ox = x + sockL - 10 * s, oy = y - 40 * s + bob;
+      K.arrow(ox + cos(a) * r0, oy + sin(a) * r0, ox + cos(a) * r1, oy + sin(a) * r1, 10 * s, C.CORAL);
+    }
+  }
+
+  // ── 2. meet Sunny ──
+  function sceneMeet(t) {
+    const s = sf(), k = Easing.easeOutCubic(clamp((t - T.a) / 0.9));
+    const len = 740 * s, R = 68 * s;
+    const x = lerp(K.cx - 200 * s, K.cx + 270 * s, k), y = K.cy + 140 * s;
+    const hop = K.bump(t, at("Meet"), 0.45) * 30 * s;
+    const happy = t > at("Meet");
+    sunny(x, y - hop, len, R, t, { mouth: happy ? "grin" : "smile", blink: blink(t, 5.3, 7.7), look: happy ? 0 : 0.4 });
+    K.burst(x, y - len * 0.2, t, at("Meet"), 130 * s);
+  }
+
+  // ── 3. she grows, the outer skin doesn't ──
+  function sceneGrow(t) {
+    const s = sf(), gk = Easing.easeInOutCubic(clamp((t - at("keeps")) / 1.6));
+    const len = lerp(540, 700, gk) * s, R = lerp(46, 68, gk) * s;
+    const x = K.cx + lerp(220, 290, gk) * s, y = K.cy + 160 * s;
+    const tight = smoothstep(at("outer") - 0.2, at("outer") + 0.4, t);
+    const pts = sunny(x, y, len, R, t, { mouth: tight > 0.5 ? "worry" : "grin", look: tight > 0.5 ? -0.8 : 0, blink: blink(t, 11.4) });
+    if (tight > 0) {
+      tube(pts, R, { fill: SKIN, rim: SKINRIM, scales: true, alpha: 0.72 * tight });
+      head(pts[0][0], pts[0][1], R, t, { mouth: "worry", look: -0.8, blink: blink(t, 11.4) });
+      // squeeze marks along the body
+      for (const i of [26, 44, 60]) {
+        const [px, py] = pts[i], j = 1 + 0.12 * sin(t * 14 + i);
+        for (const d of [-1, 1]) K.arrow(px, py + d * (R + 90 * s) * j, px, py + d * (R + 14 * s) * j, 11 * s, C.CORAL, tight);
+      }
+    } else {
+      const a = smoothstep(at("keeps"), at("keeps") + 0.3, t);
+      const ex = x - len * 0.45, ey = y + 160 * s;
+      K.arrow(ex - 20 * s, ey, ex - (110 + 150 * gk) * s, ey, 18 * s, C.GOLD, a);
+      K.arrow(ex + 20 * s, ey, ex + (110 + 150 * gk) * s, ey, 18 * s, C.GOLD, a);
+    }
+  }
+
+  // ── 4. a new layer underneath (magnified) ──
+  function layerGeo() {
+    const s = sf();
+    return K.P ? { lx: K.cx, ly: K.cy + 110 * s, r: 350 * s, sx: K.cx + 150 * s, sy: K.cy - 310 * s }
+      : { lx: K.cx + 230 * s, ly: K.cy + 40 * s, r: 320 * s, sx: K.cx - 250 * s, sy: K.cy + 80 * s };
+  }
+  function sceneLayer(t) {
+    const s = sf(), L = layerGeo();
+    sunny(L.sx, L.sy, 440 * s, 38 * s, t, { mouth: t > at("fresh") ? "grin" : "smile", lookY: K.P ? 0.8 : 0, look: K.P ? -0.3 : 0.9, blink: blink(t, 14) }, { fill: "#D9A57E", spot: "#D8C79A" });
+    const k = K.pop(t, T.layer + 0.1, 0.5);
+    if (k <= 0.01) return;
+    g.save();
+    g.translate(L.lx, L.ly); g.scale(k, k);
+    const r = L.r;
+    K.disc(0, 0, r + 22 * s, C.INK);
+    g.save();
+    g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip();
+    g.fillStyle = "#FFF3DA"; g.fillRect(-r, -r, 2 * r, 2 * r);
+    const made = Easing.easeOutCubic(clamp((t - at("underneath")) / 1.6));
+    const lift = smoothstep(at("fresh"), at("one") + 0.3, t) * 46 * s;
+    const band = (yTop, hgt, fill, rim, dy = 0) => {
+      g.beginPath();
+      for (let i = 0; i <= 30; i++) { const x = -r + (i / 30) * 2 * r; g.lineTo(x, yTop + dy + sin(i * 0.55) * 12 * s); }
+      for (let i = 30; i >= 0; i--) { const x = -r + (i / 30) * 2 * r; g.lineTo(x, yTop + hgt + dy + sin(i * 0.55) * 12 * s); }
+      g.closePath(); g.fillStyle = fill; g.fill(); g.lineWidth = 8 * s; g.strokeStyle = rim; g.stroke();
+    };
+    band(70 * s, r, "#F59AA8", "#C85F72");                       // body underneath
+    if (made > 0.02) {                                             // new skin grows in
+      band(70 * s - 90 * s * made, 90 * s * made, ORANGE, RIM);
+      for (let i = 0; i < 7; i++) K.ellipse(-r + (i + 0.5) * (2 * r / 7), 70 * s - 45 * s * made + sin((i + 0.5) * 30 / 7 * 0.55) * 12 * s, 24 * s, 22 * s * made, SPOT);
+    }
+    band(-110 * s, 90 * s, SKIN, SKINRIM, -lift);                  // old skin lifts away
+    for (let i = 0; i < 7; i++) { g.strokeStyle = SKINRIM; g.lineWidth = 5 * s; g.beginPath(); g.arc(-r + (i + 0.5) * (2 * r / 7), -84 * s - lift, 28 * s, 0.15 * PI, 0.85 * PI); g.stroke(); }
+    g.restore();
+    if (made > 0.95) { K.sparkle(-r * 0.55, 15 * s, 30 * s * K.bump(t, at("fresh") + 0.3, 1.2)); K.sparkle(r * 0.5, 30 * s, 26 * s * K.bump(t, at("new"), 1.0)); }
+    g.restore();
+  }
+
+  // ── 5 + 6. rub, wiggle out, leave the old skin inside out ──
+  function peelGeo() {
+    const s = sf();
+    const x0 = K.cx - 30 * s, y0 = K.cy + 130 * s, len = 440 * s, R = 50 * s;
+    const Y = (x) => y0 + sin((x - x0) / (68 * s)) * 34 * s;
+    const track = (hx) => Array.from({ length: 81 }, (_, i) => { const x = hx - (i / 80) * len; return [x, Y(x)]; });
+    return { s, x0, y0, len, R, Y, track };
+  }
+  const slide = (t) => 0.62 * Easing.easeInOutCubic(clamp((t - at("wiggles")) / 1.3)) + 0.38 * Easing.easeInOutCubic(clamp((t - T.inside) / 1.3));
+  function mite(x, y, r, t, i) {
+    for (let j = 0; j < 3; j++) for (const d of [-1, 1]) {
+      g.strokeStyle = C.INK; g.lineWidth = r * 0.18; g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + d * r * 1.55, y + (j - 1) * r * 0.75 + sin(t * 9 + j + i) * r * 0.2); g.stroke();
+    }
+    K.disc(x, y, r, "#6B4A86");
+    for (const d of [-1, 1]) { K.disc(x + d * r * 0.36, y - r * 0.2, r * 0.3, "#FFFFFF"); K.disc(x + d * r * 0.36, y - r * 0.17, r * 0.15, C.INK); }
+  }
+  function scenePeel(t) {
+    const P = peelGeo(), { s, x0, len, R, Y } = P;
+    const d = slide(t) * (len + 20 * s);
+    const rub = t > at("rubs") - 0.1 && t < at("wiggles") ? sin((t - at("rubs")) * 16) : 0;
+    const wig = K.bump(t, at("wiggles"), 1.4);
+    // rock
+    g.save();
+    K.ellipse(x0 + 70 * s, P.y0 + 135 * s, 150 * s, 26 * s, "rgba(20,60,40,0.2)");
+    K.rockPoly(x0 + 70 * s, P.y0 + 60 * s, 105 * s, [1, 0.86, 0.95, 0.8, 1, 0.9, 0.82, 0.95], 0.3, "#9C93A8");
+    g.restore();
+    const hx = x0 + d + rub * 16 * s;
+    const pts = P.track(hx).map(([x, y], i) => [x, y + sin(t * 22 - i * 0.25) * 7 * s * wig]);
+    tube(pts, R);
+    head(pts[0][0], pts[0][1] - 8 * s + rub * 6 * s, R, t, { mouth: t > at("out") ? "grin" : rub ? "flat" : "smile", blink: rub ? 1 : blink(t, 20.8, 22.6), look: 0.3 });
+    // the old skin covers whatever has not slid out yet
+    const split = smoothstep(at("rubs"), at("nose") + 0.4, t);
+    if (split > 0) {
+      const old = P.track(x0);
+      g.save();
+      g.beginPath(); g.rect(-K.W, 0, K.W + x0, K.H); g.clip();
+      tube(old, R * 1.08, { fill: SKIN, rim: SKINRIM, scales: true, alpha: split * lerp(0.82, 0.96, slide(t)) });
+      g.restore();
+      // rolled-back cuff: the skin turning inside out
+      K.ellipse(x0, Y(x0), 24 * s * split, R * 1.38 * split, SKINRIM);
+      K.ellipse(x0, Y(x0), 15 * s * split, R * 1.24 * split, "#FFF6DF");
+      if (d < 30 * s) head(hx, Y(hx) - 8 * s + rub * 6 * s, R, t, { mouth: "flat", blink: 1 });
+      else if (d < R * 1.75) head(pts[0][0], pts[0][1] - 8 * s, R, t, { mouth: "smile" });
+    }
+    if (rub) K.burst(x0 + 80 * s, P.y0 - 10 * s, t, at("rock"), 70 * s);
+    K.burst(x0, Y(x0), t, at("out"), 120 * s);
+    // tiny pests stay on the old skin
+    const tp = at("tiny") - 0.2;
+    for (let i = 0; i < 3; i++) {
+      const k = K.pop(t, tp + i * 0.18, 0.35), x = x0 - len * (0.14 + i * 0.22);
+      if (k <= 0.01) continue;
+      mite(x, Y(x) - 8 * s, 22 * s * k, t, i);
+    }
+  }
+
+  // ── 7. young snakes shed more often ──
+  function mini(x, y, w, t) {
+    const pts = Array.from({ length: 30 }, (_, i) => [x + w / 2 - (i / 29) * w, y + sin(i / 29 * TAU * 1.4) * w * 0.14]);
+    tube(pts, w * 0.11, { fill: SKIN, rim: SKINRIM, scales: true });
+  }
+  function ageGeo() {
+    const s = sf();
+    return K.P ? { a: [K.cx, K.cy - 190 * s], b: [K.cx, K.cy + 230 * s], s }
+      : { a: [K.cx - 420 * s, K.cy - 30 * s], b: [K.cx + 420 * s, K.cy - 30 * s], s };
+  }
+  function sceneAge(t) {
+    const { a, b, s } = ageGeo();
+    for (const [x, y] of [a, b]) { const hw = (K.P ? 440 : 395) * s; K.roundRect(x - hw, y - 165 * s, 2 * hw, 355 * s, 50 * s, "rgba(255,255,255,0.55)", C.INK, 7 * s); }
+    sunny(a[0] - 120 * s, a[1] + 10 * s, 240 * s, 30 * s, t, { mouth: "grin", blink: blink(t, 24.4) });
+    sunny(b[0] - 40 * s, b[1] + 10 * s, 370 * s, 46 * s, t * 0.6, { mouth: "smile", blink: blink(t, 25.6) });
+    for (let i = 0; i < 4; i++) {
+      const k = K.pop(t, at("Young") + 0.3 + i * 0.5, 0.35);
+      if (k > 0.01) mini(a[0] + (80 + (i % 2) * 200) * s, a[1] + (-50 + Math.floor(i / 2) * 105) * s, 165 * s * k, t);
+    }
+    const k = K.pop(t, at("so", 2), 0.35);
+    if (k > 0.01) mini(b[0] + 240 * s, b[1] + 20 * s, 200 * s * k, t);
+  }
+
+  // ── 8. ecdysis ──
+  function sceneEnd(t) {
+    const s = sf(), x = K.cx + 270 * s, y = K.cy + 150 * s;
+    const gk = smoothstep(at("room"), at("room") + 0.8, t);
+    const len = lerp(640, 690, gk) * s, R = lerp(62, 68, gk) * s;
+    K.glow(K.cx, y - 80 * s, 560 * s, "#FFF6C8", 0.75);
+    mini(K.cx - 230 * s, K.cy + 300 * s, 260 * s, t);
+    const hop = K.bump(t, at("room"), 0.5) * 40 * s;
+    sunny(x, y - hop, len, R, t, { mouth: "grin", blink: blink(t, 29.9) });
+    for (let i = 0; i < 6; i++) {
+      const q = (t * 0.7 + i / 6) % 1;
+      K.sparkle(K.cx + cos(i * 2.3) * 390 * s, y - 110 * s + sin(i * 1.7) * 210 * s, 30 * s * sin(PI * q), "#FFFFFF");
+    }
+    K.burst(K.cx, y - 100 * s, t, at("ecdysis"), 250 * s);
+  }
+
+  // ── scenes ──
+  const SCENES = [
+    { start: 0, end: T.a, draw: sceneSock, ui: (t) => K.headline("TOO TIGHT!", t, at("tight") - 0.1, T.a) },
+    { start: T.a, end: T.grow, draw: sceneMeet, ui: (t) => {
+      K.headline("SNAKES TOO!", t, T.a + 0.1, at("Meet"));
+      K.headline("MEET SUNNY", t, at("Meet"), T.grow);
+    } },
+    { start: T.grow, end: T.layer, draw: sceneGrow, ui: (t) => {
+      K.headline("SUNNY GROWS", t, T.grow + 0.1, at("but"));
+      K.headline("SKIN DOESN'T", t, at("but"), T.layer);
+    } },
+    { start: T.layer, end: T.rub, draw: sceneLayer, ui: (t) => {
+      const L = layerGeo(), s = sf();
+      K.label("OLD SKIN", L.lx, L.ly - 210 * s, t, T.layer + 0.5, T.rub, { size: 62 });
+      K.label("NEW SKIN", L.lx, L.ly + 150 * s, t, at("fresh"), T.rub, { size: 62, color: C.GOLD });
+    } },
+    { start: T.rub, end: T.inside, draw: scenePeel, ui: (t) => {
+      K.headline("RUB, RUB!", t, at("rubs"), at("wiggles"));
+      K.headline("WIGGLE OUT!", t, at("wiggles"), T.inside);
+    } },
+    { start: T.inside, end: T.young, cut: false, draw: scenePeel, ui: (t) => {
+      const P = peelGeo();
+      K.headline("INSIDE OUT!", t, at("peels"), at("taking"));
+      K.headline("BYE, PESTS!", t, at("taking"), T.young);
+      K.label("old skin", P.x0 - P.len * 0.5, P.y0 - 150 * P.s, t, at("skin", 2), T.young, { size: 56 });
+    } },
+    { start: T.young, end: T.sci, draw: sceneAge, ui: (t) => {
+      const { a, b, s } = ageGeo();
+      K.headline("WHO SHEDS MORE?", t, T.young + 0.1, at("so", 2), C.GOLD, K.P ? 80 : 72);
+      K.headline("YOUNG ONES!", t, at("so", 2), T.sci);
+      K.label("young", a[0] - 250 * s, a[1] + 138 * s, t, T.young + 0.2, T.sci, { size: 54 });
+      K.label("grown-up", b[0] - 225 * s, b[1] + 138 * s, t, T.young + 0.5, T.sci, { size: 54 });
+    } },
+    { start: T.sci, end: T.end, draw: sceneEnd, ui: (t) => {
+      K.headline("SHEDDING =", t, T.sci + 0.1, at("ecdysis"));
+      K.headline("ECDYSIS", t, at("ecdysis"), at("new", 2), C.GOLD, K.P ? 130 : 110);
+      K.headline("ROOM TO GROW!", t, at("new", 2), T.end + 1);
+    } },
+  ];
+  K.run(st, SCENES, { background: meadow });
+</script></body></html>

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How can a platypus be a mammal if it lays eggs? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { TAU, clamp, smoothstep, lerp } = K;
+  const { sin, cos, PI, max, min, abs } = Math;
+
+  const st = K.createEpisode({ id: "1320-a-platypus-be-a-mammal-if-it", title: "How can a platypus be a mammal if it lays eggs?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("eggs"), "pop"], [at("milk"), "pop"], [at("platypus") - 0.55, "riser", 0.5], [at("platypus"), "chime"],
+      [at("Meet"), "whoosh"], [at("Her"), "whoosh"], [at("hatch"), "pop"], [at("So"), "whoosh"], [at("clues"), "marker"],
+      [at("Clue"), "whoosh"], [at("fur"), "pop"], [at("waterproof"), "click"], [at("Clue", 2), "whoosh"], [at("seeps"), "pop"], [at("lap"), "click"],
+      [at("fur", 2), "whoosh"], [at("milk", 4), "pop"], [at("mammal", 2), "chime"], [at("Egglaying"), "whoosh"], [at("monotremes"), "chime"], [at("echidnas"), "pop"],
+    ] });
+
+  const T = {
+    meet: at("Meet") - 0.12, nest: at("Her") - 0.1, ask: at("So") - 0.12, fur: at("Clue") - 0.12, milk: at("Clue", 2) - 0.12,
+    yes: at("fur", 2) - 0.12, mono: at("Egglaying") - 0.12, dur: st.meta.duration,
+  };
+
+  const INK = K.C.INK;
+  const FUR = "#8E5E3F", RIM = "#54341F", BELLY = "#D9B58C", BILL = "#6B7285", BILLRIM = "#3B4050", FOOT = "#5A4A52";
+
+  function blob(x, y, rx, ry, fill, rim, rot = 0, lw = 8) {
+    const g = K.g;
+    K.ellipse(x, y, rx, ry, fill, rot);
+    if (rim) { g.lineWidth = lw; g.strokeStyle = rim; g.stroke(); }
+  }
+  const stroke = (color, lw) => { const g = K.g; g.strokeStyle = color; g.lineWidth = lw; g.lineCap = "round"; g.stroke(); };
+  const line = (x0, y0, x1, y1, color, lw) => { const g = K.g; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); stroke(color, lw); };
+  const blinkAt = (t) => K.bump(t % 3.1, 2.4, 0.18);
+
+  function drop(x, y, r, color = "#FFFFFF") {
+    const g = K.g;
+    if (r <= 0.5) return;
+    g.beginPath(); g.moveTo(x, y - r * 1.8);
+    g.bezierCurveTo(x + r * 0.5, y - r, x + r, y - r * 0.5, x + r, y);
+    g.arc(x, y, r, 0, PI);
+    g.bezierCurveTo(x - r, y - r * 0.5, x - r * 0.5, y - r, x, y - r * 1.8);
+    g.fillStyle = color; g.fill(); stroke("#7FA8C9", max(2, r * 0.14));
+  }
+  function egg(x, y, r, rot = 0) {
+    const g = K.g;
+    blob(x, y, r * 0.82, r, "#FFF3D6", "#B59A6A", rot, r * 0.1);
+    for (const [dx, dy] of [[-0.35, -0.3], [0.25, 0.1], [-0.1, 0.45]]) { g.beginPath(); g.arc(x + dx * r, y + dy * r, r * 0.16, 0.2, 2.2); stroke("#D5BC8A", r * 0.07); }
+  }
+  // head with a duck-like bill, centred on (x,y)
+  function head(x, y, o = {}) {
+    const g = K.g;
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0 } = o;
+    g.save(); g.translate(x, y);
+    blob(0, 0, 145, 128, FUR, RIM);
+    K.face(0, -18, 0.78, { mouth: "none", blink, look, lookY });
+    blob(0, 62, 142, 54, BILL, BILLRIM);
+    K.ellipse(-20, 33, 9, 6, BILLRIM); K.ellipse(20, 33, 9, 6, BILLRIM);
+    if (mouth === "wow") blob(0, 80, 28, 24, INK, null);
+    else if (mouth === "grin") {
+      g.beginPath(); g.moveTo(-70, 66); g.quadraticCurveTo(0, 128, 70, 66); g.closePath(); g.fillStyle = INK; g.fill();
+      K.ellipse(0, 89, 24, 8, K.C.CORAL);
+    } else { g.beginPath(); g.moveTo(-76, 66); g.quadraticCurveTo(0, 100, 76, 66); stroke(BILLRIM, 9); }
+    g.restore();
+  }
+  function foot(x, y, rot = 0) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot);
+    g.beginPath(); g.moveTo(-22, -40); g.lineTo(-58, 16); g.quadraticCurveTo(-30, 6, -8, 24); g.quadraticCurveTo(18, 6, 44, 22); g.quadraticCurveTo(48, 0, 70, 14); g.lineTo(28, -40); g.closePath();
+    g.fillStyle = FOOT; g.fill(); stroke("#2F242C", 7);
+    g.restore();
+  }
+  // side-on platypus, (x,y) = ground / water point
+  function penny(x, y, k, o = {}) {
+    if (k <= 0.001) return;
+    const g = K.g;
+    const { paddle = 0, wag = 0 } = o;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    g.save(); g.translate(-235, -105); g.rotate(-0.12 + wag);
+    blob(-95, 0, 135, 58, "#6C452E", RIM);
+    for (const d of [-22, 0, 22]) line(-180, d, -60, d * 0.8, "#54341F", 5);
+    g.restore();
+    foot(-165 + paddle * 24, -18, paddle * 0.4);
+    foot(55 - paddle * 24, -18, -paddle * 0.4);
+    blob(-70, -135, 215, 120, FUR, RIM, -0.04);
+    blob(-55, -86, 150, 58, BELLY, null);
+    for (let i = 0; i < 9; i++) { const fx = -230 + i * 34, fy = -185 - sin(i * 0.4) * 34 + (i % 2) * 14; line(fx, fy, fx - 22, fy + 10, "#B07C55", 7); }
+    head(110, -220, o);
+    g.restore();
+  }
+  function baby(x, y, k, o = {}) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    const { flip = false, lap = 0 } = o;
+    g.save(); g.translate(x, y); g.scale(k * (flip ? -1 : 1), k);
+    blob(-26, -40, 56, 40, "#E9A9A0", "#A8635E", -0.1, 6);
+    blob(-78, -30, 26, 13, "#E9A9A0", "#A8635E", 0.3, 5);
+    g.translate(24, -62 + lap * 12);
+    blob(0, 0, 46, 42, "#F0B7AC", "#A8635E", 0, 6);
+    for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 18 - 2, -8, 9, 0.1 * PI, 0.9 * PI); stroke(INK, 5); }
+    blob(8, 20, 34, 15, "#8C8FA3", "#555A6E", 0, 5);
+    if (lap > 0.4) K.ellipse(16, 38, 8, 11, K.C.CORAL);
+    g.restore();
+  }
+  function echidna(x, y, k, o = {}) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    for (let i = 0; i <= 14; i++) {
+      const a = PI * (0.88 + i / 14 * 1.24), c = cos(a), s = sin(a);
+      g.beginPath(); g.moveTo(c * 150 - s * 26 - 30, -125 + s * 118 + c * 26); g.lineTo(c * 250 - 30, -125 + s * 205); g.lineTo(c * 150 + s * 26 - 30, -125 + s * 118 - c * 26); g.closePath();
+      g.fillStyle = "#F0D9A8"; g.fill(); stroke("#6B4A2A", 6);
+    }
+    for (const fx of [-120, 60]) blob(fx, -18, 46, 24, "#4A3326", "#2E1F16");
+    blob(-30, -125, 180, 125, "#7A5436", "#4A3020");
+    for (let i = 0; i < 10; i++) { const px = -165 + i * 26, py = -150 - (i % 3) * 30; line(px, py, px - 30, py - 34, "#F0D9A8", 9); }
+    blob(95, -135, 100, 92, "#9A6E4A", "#4A3020");
+    K.face(88, -148, 0.55, { mouth: "none", blink: o.blink || 0, look: 0.3 });
+    g.save(); g.translate(165, -105); g.rotate(0.28);
+    blob(52, 0, 74, 19, "#5A4A52", "#2F242C");
+    g.restore();
+    g.beginPath(); g.arc(90, -105, 26, 0.2 * PI, 0.8 * PI); stroke(INK, 7);
+    g.restore();
+  }
+
+  // ── backgrounds ──
+  const wl = () => K.H * (K.P ? 0.565 : 0.7);
+  const hk = () => (K.P ? 1.3 : 1.0) * K.u;
+  function pond(t) {
+    const g = K.g, y = wl();
+    K.skyBackground(t, { ground: K.P ? 0.47 : 0.56 });
+    g.fillStyle = "#2FA8E8"; g.fillRect(0, y - 60 * K.u, K.W, K.H);
+    g.fillStyle = "#1D7FC4"; g.fillRect(0, y + 190 * K.u, K.W, K.H);
+  }
+  // water drawn over the hero's lower part
+  function water(t) {
+    const g = K.g, y = wl() - 62 * K.u;
+    g.beginPath(); g.moveTo(-60, K.H + 60);
+    for (let i = -1; i <= 33; i++) g.lineTo(i / 32 * K.W, y + sin(i * 0.8 + t * 3) * 9 * K.u);
+    g.lineTo(K.W + 60, K.H + 60); g.closePath();
+    g.fillStyle = "rgba(47,168,232,0.72)"; g.fill();
+    for (let i = 0; i < 8; i++) {
+      const x = ((i * 0.137 + t * 0.02) % 1) * K.W, yy = y + (35 + (i * 47) % 190) * K.u;
+      line(x, yy, x + 70 * K.u, yy, "rgba(255,255,255,0.55)", 7 * K.u);
+    }
+  }
+  function swimmer(t, o, x = K.cx, k = hk()) {
+    const bob = sin(t * 3) * 7 * K.u;
+    penny(x + 20 * k, wl() + bob, k, { paddle: sin(t * 7), wag: sin(t * 4) * 0.08, blink: blinkAt(t + 1.2), ...o });
+    water(t);
+  }
+  function meadow(t) { K.skyBackground(t, { ground: K.P ? 0.54 : 0.68 }); }
+  function soil(t) {
+    const g = K.g;
+    g.fillStyle = "#8B5A3C"; g.fillRect(0, 0, K.W, K.H);
+    g.fillStyle = "#6F442E"; g.fillRect(0, K.H * 0.66, K.W, K.H);
+    for (let i = 0; i < 60; i++) K.ellipse(((i * 0.618) % 1) * K.W, ((i * 0.377) % 1) * K.H, (8 + i % 4 * 5) * K.u, (6 + i % 3 * 3) * K.u, "rgba(255,220,180,0.18)");
+    const y = nestY();
+    K.ellipse(K.cx, y - (K.P ? 240 : 250) * K.u, (K.P ? 520 : 720) * K.u, (K.P ? 430 : 390) * K.u, "#43281A");
+    K.ellipse(K.cx, y + 10 * K.u, (K.P ? 470 : 620) * K.u, 70 * K.u, "#C9A15E");
+    for (let i = 0; i < 26; i++) {
+      const x = K.cx + (((i * 0.618) % 1) - 0.5) * (K.P ? 860 : 1100) * K.u, yy = y + ((i % 5) * 14 - 18) * K.u;
+      K.ellipse(x, yy, 34 * K.u, 11 * K.u, i % 2 ? "#7FBF5A" : "#B8A04A", (i % 7) * 0.45);
+    }
+  }
+  const nestY = () => K.H * (K.P ? 0.59 : 0.74);
+
+  // clue card: kind "fur" | "milk"
+  function card(x, y, k, kind, known, tick = 0) {
+    if (k <= 0.01) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k * K.u, k * K.u);
+    K.roundRect(-150, -150, 300, 300, 48, "#FFF8E6", INK, 12);
+    if (!known) {
+      g.beginPath(); g.arc(0, -35, 52, PI, TAU + 0.35 * PI); g.quadraticCurveTo(0, 25, 0, 50); stroke(K.C.PURPLE, 34);
+      K.disc(0, 105, 21, K.C.PURPLE);
+    } else if (kind === "fur") {
+      K.disc(0, 0, 105, "#B07C55");
+      for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; line(cos(a) * 80, sin(a) * 80, cos(a + 0.22) * 132, sin(a + 0.22) * 132, FUR, 17); }
+      for (let i = 0; i < 7; i++) line(-60 + i * 18, -20 + (i % 2) * 34, -40 + i * 18, 18 + (i % 2) * 34, FUR, 11);
+    } else drop(0, 30, 78, "#FFFFFF");
+    if (tick > 0.01) {
+      g.translate(110, 110); g.scale(tick, tick);
+      K.disc(0, 0, 58, "#37B85A"); g.beginPath(); g.moveTo(-28, 0); g.lineTo(-7, 22); g.lineTo(30, -22); stroke("#FFFFFF", 16);
+    }
+    g.restore();
+  }
+
+  // Penny lying belly-up in the nest, head on the left
+  function nursing(t) {
+    const g = K.g, k = (K.P ? 1.12 : 1.15) * K.u;
+    g.save(); g.translate(K.cx, nestY()); g.scale(k, k);
+    blob(350, -90, 120, 56, "#6C452E", RIM, 0.12);
+    foot(250, -30, -0.3);
+    blob(40, -125, 300, 135, FUR, RIM);
+    blob(55, -150, 245, 92, BELLY, null);
+    head(-275, -200, { mouth: "smile", blink: blinkAt(t + 0.3), look: 0.7, lookY: 0.4 });
+    const seep = smoothstep(at("seeps") - 0.15, at("seeps") + 0.5, t);
+    for (const px of [0, 185]) {
+      K.glow(px, -185, 110, "#FFFFFF", 0.5 * seep);
+      blob(px, -185, 66, 36, "#F2D9B8", null);
+      for (let i = 0; i < 9; i++) K.disc(px + ((i % 5) - 2) * 22, -198 + (i > 4 ? 22 : 0), 4, "#B98A68");
+      for (let i = 0; i < 5; i++) {
+        const q = K.pop(t, at("seeps") + i * 0.16, 0.35);
+        drop(px + (i - 2) * 24, -182 + (i % 2) * 14, 11 * max(0, q) * (1 + 0.12 * sin(t * 4 + i)));
+      }
+    }
+    const inK = K.pop(t, at("babies", 2) - 0.45, 0.45), lap = t > at("lap") - 0.2 ? max(0, sin(t * 11)) : 0;
+    baby(-75, -38, 1.15 * inK, { lap });
+    baby(260, -38, 1.15 * inK, { flip: true, lap: t > at("lap") - 0.2 ? max(0, sin(t * 11 + 2)) : 0 });
+    g.restore();
+  }
+
+  const SCENES = [
+    { start: 0, end: T.meet, bg: pond,
+      draw: (t) => {
+        const r = at("platypus"), k = hk();
+        const x = K.cx;
+        const show = t >= r;
+        swimmer(t, { mouth: show ? "grin" : "smile", look: show ? 0 : 0.5 }, x, k * (1 + 0.06 * K.bump(t, r, 0.4)));
+        const iy = K.H * (K.P ? 0.25 : 0.3), dx = (K.P ? 330 : 660) * K.u;
+        const e = K.pop(t, at("eggs") - 0.15, 0.4), m = K.pop(t, at("milk") - 0.15, 0.4);
+        if (e > 0.01) { K.glow(K.cx - dx, iy, 170 * K.u, "#FFFFFF", 0.7); egg(K.cx - dx, iy, 95 * K.u * e, sin(t * 3) * 0.12); }
+        if (m > 0.01) { K.glow(K.cx + dx, iy, 170 * K.u, "#FFFFFF", 0.7); drop(K.cx + dx, iy + 25 * K.u, 72 * K.u * m); }
+        K.burst(K.cx, wl() - 260 * K.u, t, r, 320 * K.u);
+      },
+      ui: (t) => {
+        K.headline("WHO AM I?", t, -0.4, at("platypus") - 0.05);
+        K.headline("PLATYPUS!", t, at("platypus"), T.meet, K.C.GOLD, K.P ? 120 : 96);
+      } },
+    { start: T.meet, end: T.nest, bg: pond,
+      draw: (t) => {
+        const q = smoothstep(T.meet, T.nest, t);
+        swimmer(t, { mouth: "grin", look: 0.4 }, K.cx + lerp(-60, 60, q) * K.u, hk() * 1.08);
+      },
+      ui: (t) => K.headline("MEET PENNY", t, T.meet, T.nest) },
+    { start: T.nest, end: T.ask, bg: soil,
+      draw: (t) => {
+        const y = nestY(), k = (K.P ? 0.84 : 0.95) * K.u;
+        const hatch = at("eggs", 2) + 0.2;
+        const px = K.cx - (K.P ? 150 : 280) * K.u;
+        penny(px, y - (K.P ? 45 : 20) * K.u, k, { mouth: t > hatch ? "grin" : "smile", look: 0.8, lookY: 0.6, blink: blinkAt(t + 0.7) });
+        const ex = [K.cx + (K.P ? 150 : 90) * K.u, K.cx + (K.P ? 360 : 360) * K.u];
+        ex.forEach((x, i) => {
+          const h = hatch + i * 0.45;
+          if (t < h) egg(x, y - 62 * K.u, 68 * K.u * K.pop(t, T.nest + 0.15 + i * 0.15, 0.4), t > at("hatch") ? sin(t * 34 + i) * 0.14 : 0);
+          else {
+            baby(x, y + 5 * K.u, 1.25 * K.u * K.pop(t, h, 0.45), { flip: true });
+            for (const s of [-1, 1]) K.ellipse(x + s * 82 * K.u, y - 6 * K.u, 36 * K.u, 22 * K.u, "#FFF3D6", s * 0.6);
+            K.burst(x, y - 70 * K.u, t, h, 110 * K.u);
+          }
+        });
+      },
+      ui: (t) => {
+        const y = nestY(), x = K.cx + (K.P ? 250 : 225) * K.u;
+        K.headline("SMALL EGGS", t, T.nest, at("eggs", 2) + 0.15);
+        K.headline("THEY HATCH!", t, at("eggs", 2) + 0.2, T.ask);
+        K.label("leathery eggs", x, y - 215 * K.u, t, at("leathery"), T.ask, { size: K.P ? 56 : 50 });
+        K.label("cozy burrow", K.cx, y - (K.P ? 560 : 510) * K.u, t, at("cozy"), T.ask, { size: K.P ? 64 : 54, color: K.C.LEMON });
+      } },
+    { start: T.ask, end: T.fur, bg: meadow,
+      draw: (t) => {
+        const k = hk() * 0.86, y = K.H * (K.P ? 0.64 : 0.84);
+        const c = at("clues") - 0.45;
+        penny(K.cx + 20 * K.u, y, k, { mouth: t > at("Scientists") ? "smile" : "wow", lookY: -0.7, blink: blinkAt(t) });
+        const cyy = K.H * (K.P ? 0.26 : 0.33), dx = (K.P ? 230 : 560) * K.u;
+        card(K.cx - dx, cyy + sin(t * 3) * 8 * K.u, K.pop(t, c, 0.4), "fur", false);
+        card(K.cx + dx, cyy + sin(t * 3 + 2) * 8 * K.u, K.pop(t, c + 0.25, 0.4), "milk", false);
+      },
+      ui: (t) => {
+        K.headline("A MAMMAL?", t, T.ask, at("Scientists") - 0.05);
+        K.headline("FIND CLUES!", t, at("Scientists"), T.fur);
+      } },
+    { start: T.fur, end: T.milk, bg: pond,
+      draw: (t) => {
+        const k = hk() * 1.08, x = K.cx;
+        swimmer(t, { mouth: t > at("waterproof") ? "grin" : "smile", look: -0.3 }, x, k);
+        const wp = at("waterproof");
+        if (t > wp - 0.2) for (let i = 0; i < 9; i++) {
+          const q = ((t - wp) * 1.1 + i * 0.137) % 1, sx = x + (-290 + i * 58) * k * 0.9;
+          const hit = wl() - (sx > x ? 385 - (i % 2) * 12 : 270 - (i % 3) * 20) * k;
+          if (q < 0.6) drop(sx, lerp(hit - 230 * K.u, hit, q / 0.6), 13 * K.u, "#BFEFFF");
+          else { const b = (q - 0.6) / 0.4; drop(sx + (i % 2 ? 1 : -1) * b * 90 * K.u, hit - sin(b * PI) * 60 * K.u, 9 * K.u * (1 - b), "#BFEFFF"); }
+        }
+        card(K.cx + (K.P ? 330 : 660) * K.u, K.H * (K.P ? 0.235 : 0.34), 0.72 * K.pop(t, at("fur"), 0.4), "fur", true);
+      },
+      ui: (t) => {
+        K.headline("CLUE 1: FUR", t, T.fur, T.milk);
+        K.label("waterproof coat", K.cx - (K.P ? 140 : 560) * K.u, K.P ? K.H * 0.245 : K.H * 0.33, t, at("waterproof"), T.milk, { size: K.P ? 58 : 52 });
+      } },
+    { start: T.milk, end: T.yes, bg: soil,
+      draw: (t) => nursing(t),
+      ui: (t) => {
+        const y = nestY();
+        K.headline("CLUE 2: MILK", t, T.milk, T.yes);
+        K.label("no nipples", K.cx, y - (K.P ? 540 : 490) * K.u, t, at("nipples") - 0.2, at("seeps") - 0.05, { size: K.P ? 64 : 54, color: K.C.LEMON });
+        K.label("milk patches", K.cx + 90 * K.u, y - (K.P ? 540 : 490) * K.u, t, at("patches") - 0.2, T.yes, { size: K.P ? 64 : 54, color: K.C.LEMON });
+        K.label("babies lap it up", K.cx, y + (K.P ? 115 : -410) * K.u, t, at("lap"), T.yes, { size: K.P ? 62 : 58 });
+      } },
+    { start: T.yes, end: T.mono, bg: meadow,
+      draw: (t) => {
+        const k = hk() * 0.9, y = K.H * (K.P ? 0.635 : 0.83), m = at("mammal", 2);
+        K.glow(K.cx, y - 250 * K.u, 620 * K.u, "#FFF6A0", 0.6 * smoothstep(m - 0.2, m + 0.2, t));
+        penny(K.cx + 20 * K.u, y - K.bump(t, m, 0.5) * 60 * K.u, k, { mouth: "grin", blink: blinkAt(t) });
+        const cyy = K.H * (K.P ? 0.265 : 0.34), dx = (K.P ? 230 : 580) * K.u;
+        card(K.cx - dx, cyy, K.pop(t, at("fur", 2), 0.4), "fur", true, K.pop(t, at("make"), 0.35));
+        card(K.cx + dx, cyy, K.pop(t, at("milk", 4), 0.4), "milk", true, K.pop(t, at("make") + 0.15, 0.35));
+        K.burst(K.cx, y - 230 * K.u, t, m, 380 * K.u);
+      },
+      ui: (t) => {
+        const dx = (K.P ? 230 : 580) * K.u, ly = K.H * (K.P ? 0.265 : 0.34) + 195 * K.u;
+        K.label("fur", K.cx - dx, ly, t, at("fur", 2), T.mono);
+        K.label("milk", K.cx + dx, ly, t, at("milk", 4), T.mono);
+        K.headline("MAMMAL!", t, at("mammal", 2), T.mono, K.C.GOLD, K.P ? 128 : 100);
+      } },
+    { start: T.mono, end: T.dur, bg: meadow,
+      draw: (t) => {
+        const e = at("echidnas") - 0.35;
+        const yp = K.H * (K.P ? 0.415 : 0.77), ye = K.H * (K.P ? 0.64 : 0.77);
+        const xp = K.cx + (K.P ? -80 : -420) * K.u, xe = K.cx + (K.P ? 40 : 420) * K.u;
+        const k = (K.P ? 0.85 : 0.9) * K.u;
+        if (K.P) K.ellipse(xp, yp + 4 * K.u, 310 * K.u, 36 * K.u, "#3FB463");
+        penny(xp, yp, k, { mouth: "grin", look: 0.5, blink: blinkAt(t) });
+        egg(xp + 310 * K.u, yp - 55 * K.u, 56 * K.u * K.pop(t, at("Egglaying"), 0.4));
+        const q = K.pop(t, e, 0.45);
+        echidna(xe, ye, (K.P ? 0.92 : 1.0) * K.u * q, { blink: blinkAt(t + 1) });
+        egg(xe - 320 * K.u, ye - 55 * K.u, 56 * K.u * K.pop(t, e + 0.3, 0.4));
+        K.burst(xe, ye - 160 * K.u, t, e + 0.1, 260 * K.u);
+      },
+      ui: (t) => {
+        K.headline("MONOTREMES", t, at("monotremes"), T.dur, K.C.GOLD, K.P ? 104 : 90);
+        K.headline("EGG LAYERS", t, T.mono, at("monotremes") - 0.05);
+        K.label("platypus", K.cx + (K.P ? 260 : -420) * K.u, K.P ? K.H * 0.265 : K.H * 0.31, t, T.mono + 0.2, T.dur, { size: K.P ? 60 : 56 });
+        K.label("echidna", K.cx + (K.P ? -290 : 420) * K.u, K.P ? K.H * 0.485 : K.H * 0.39, t, at("echidnas"), T.dur, { size: K.P ? 60 : 56 });
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

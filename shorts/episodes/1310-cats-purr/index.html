@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do cats purr? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { clamp, lerp, smoothstep, withAlpha, C } = K;
+  const { sin, cos, PI, abs, max } = Math;
+
+  const st = K.createEpisode({
+    id: "1310-cats-purr", title: "Why do cats purr?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [at("secret"), "pop"],
+      [at("mochi", 2), "whoosh"], [at("purr"), "pop"], [at("purr", 2), "pop"], [at("purr", 3), "pop"],
+      [at("where"), "whoosh"], [at("deep"), "whoosh"], [at("voice"), "radar_ping"], [at("larynx"), "pop"],
+      [at("tiny"), "whoosh"], [at("twitch"), "riser", 0.5], [at("twenty"), "pop"],
+      [at("open"), "click"], [at("gap"), "pop"],
+      [at("so"), "whoosh"], [at("buzzes"), "chime"],
+      [at("cats"), "whoosh"], [at("happy"), "chime", 0.7],
+      [at("they", 2), "whoosh"], [at("calm"), "chime", 0.6],
+      [at("scientists"), "whoosh"], [at("puzzle"), "pop"],
+      [at("bonus"), "whoosh"], [at("cheetahs"), "pop"], [at("too"), "chime"],
+    ],
+  });
+
+  const T = {
+    hook: 0, secret: at("secret"), lap: at("mochi", 2), p1: at("purr"), p2: at("purr", 2), p3: at("purr", 3),
+    where: at("where"), deep: at("deep"), voice: at("voice"), larynx: at("larynx"),
+    tiny: at("tiny"), twitch: at("twitch"), twenty: at("twenty"),
+    open: at("they"), gap: at("gap"),
+    so: at("so"), in: at("in", 2), out: at("out"), buzz: at("buzzes"),
+    happy0: at("cats"), happy: at("happy"), also: at("they", 2), worried: at("worried"), maybe: at("maybe"), calm: at("calm"),
+    sci: at("scientists"), puzzle: at("puzzle"), bonus: at("bonus"), chee: at("cheetahs"), too: at("too"),
+    end: st.meta.duration,
+  };
+
+  const g = () => K.st.ctx;
+  const INK = C.INK;
+  const MOCHI = { fill: "#B9BEDD", rim: "#4E5378", stripe: "#878DB5", belly: "#FFF6EA", pink: "#FF9EB0" };
+  const CHEETAH = { fill: "#FFC65C", rim: "#8A5414", stripe: "#8A5414", belly: "#FFF3D8", pink: "#FF9EB0", cheetah: true };
+  const blinkAt = (t, list) => list.reduce((m, b) => max(m, K.bump(t, b, 0.18)), 0);
+  const stroke = (col, w) => { const c = g(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.lineJoin = "round"; c.stroke(); };
+  // staging: draw in design units around the hero point
+  const k = () => K.u * K.S;
+  function staged(fn) { const c = g(); c.save(); c.translate(K.cx, K.cy); c.scale(k(), k()); fn(c); c.restore(); }
+  const X = (x) => K.cx + x * k();
+  const Y = (y) => K.cy + y * k();
+
+  // ── Mochi (drawn here) ──
+  function catHead(x, y, r, o = {}, P = MOCHI) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, happy = false, tilt = 0 } = o;
+    const c = g(), s = r / 170;
+    c.save(); c.translate(x, y); c.rotate(tilt);
+    for (const e of [-1, 1]) {
+      c.beginPath(); c.moveTo(e * r * 0.92, -r * 0.3); c.quadraticCurveTo(e * r * 0.9, -r * 1.25, e * r * 0.72, -r * 1.27); c.quadraticCurveTo(e * r * 0.4, -r * 1.12, e * r * 0.16, -r * 0.86); c.closePath();
+      c.fillStyle = P.fill; c.fill(); stroke(P.rim, 9);
+      c.beginPath(); c.moveTo(e * r * 0.75, -r * 0.6); c.lineTo(e * r * 0.72, -r * 1.08); c.lineTo(e * r * 0.36, -r * 0.82); c.closePath();
+      c.fillStyle = P.pink; c.fill();
+    }
+    K.ellipse(0, 0, r * 1.06 + 5, r * 0.96 + 5, P.rim);
+    K.ellipse(0, 0, r * 1.06, r * 0.96, P.fill);
+    if (P.cheetah) {
+      for (const [dx, dy, rr] of [[-0.45, -0.66, 0.07], [-0.15, -0.74, 0.055], [0.2, -0.72, 0.07], [0.48, -0.62, 0.055], [0, -0.52, 0.045], [-0.82, -0.2, 0.065], [0.82, -0.2, 0.065], [-0.84, 0.28, 0.05], [0.84, 0.28, 0.05]]) K.disc(dx * r, dy * r, rr * r, P.stripe);
+    } else {
+      for (const dx of [-0.24, 0, 0.24]) K.ellipse(dx * r, -r * 0.73, r * 0.065, r * (dx ? 0.14 : 0.19), P.stripe);
+    }
+    K.ellipse(0, r * 0.38, r * 0.54, r * 0.37, P.belly);
+    if (happy) {
+      for (const e of [-1, 1]) {
+        c.beginPath(); c.arc(e * 64 * s, -6 * s, 28 * s, PI * 1.1, PI * 1.9); stroke(INK, 11 * s);
+        K.ellipse(e * 102 * s, 34 * s, 22 * s, 13 * s, withAlpha(C.CORAL, 0.55));
+      }
+      c.beginPath(); c.arc(0, 22 * s, 38 * s, 0.18 * PI, 0.82 * PI); stroke(INK, 10 * s);
+    } else K.face(0, 0, s, { mouth, blink, look, lookY });
+    if (P.cheetah) for (const e of [-1, 1]) { c.beginPath(); c.moveTo(e * 38 * s, 6 * s); c.quadraticCurveTo(e * 38 * s, 34 * s, e * 62 * s, 52 * s); stroke("#4A2A10", 7 * s); }
+    c.fillStyle = P.pink; c.beginPath(); c.moveTo(-13 * s, 13 * s); c.lineTo(13 * s, 13 * s); c.lineTo(0, 28 * s); c.closePath(); c.fill(); stroke(P.rim, 3);
+    for (const e of [-1, 1]) for (const j of [-1, 0, 1]) { c.beginPath(); c.moveTo(e * r * 0.62, r * 0.3 + j * r * 0.08); c.lineTo(e * r * 1.3, r * 0.22 + j * r * 0.19); stroke("rgba(30,24,70,0.6)", 4); }
+    c.restore();
+  }
+  function tube(path, w, P) { path(); stroke(P.rim, w + 10); path(); stroke(P.fill, w); }
+  // sitting, front view. origin ≈ middle of the cat; head centre (0,-130); paws at y 285
+  function sitting(x, y, s, t, o = {}, P = MOCHI) {
+    const c = g();
+    const jit = (o.buzz || 0) * sin(t * 55) * 2.2;
+    c.save(); c.translate(x + jit, y); c.scale(s, s);
+    const w = 22 * sin(t * 2.6);
+    tube(() => { c.beginPath(); c.moveTo(110, 250); c.bezierCurveTo(260, 290, 280 + w, 130, 215 + w, 60); }, 46, P);
+    if (P.cheetah) K.disc(215 + w, 60, 23, "#4A2A10");
+    K.ellipse(0, 110, 163, 185, P.rim); K.ellipse(0, 110, 158, 180, P.fill);
+    K.ellipse(0, 130, 90, 135, P.belly);
+    if (P.cheetah) for (const e of [-1, 1]) for (const [dx, dy] of [[112, 40], [135, 100], [105, 130], [132, 175], [95, 215], [120, 0]]) K.disc(e * dx, dy, 12, P.stripe);
+    else for (const e of [-1, 1]) for (const dy of [60, 105, 150]) K.ellipse(e * 133, dy, 26, 9, P.stripe, e * -0.25);
+    for (const e of [-1, 1]) {
+      K.ellipse(e * 130, 238, 62, 55, P.rim); K.ellipse(e * 130, 238, 57, 50, P.fill);
+      K.ellipse(e * 56, 268, 54, 36, P.rim); K.ellipse(e * 56, 268, 49, 31, P.belly);
+      for (const dx of [-15, 15]) { c.beginPath(); c.moveTo(e * 56 + dx, 275); c.lineTo(e * 56 + dx, 294); stroke(P.rim, 5); }
+    }
+    catHead(0, -130, 148, o, P);
+    c.restore();
+  }
+  // curled up, resting
+  function curled(x, y, s, t, o = {}) {
+    const c = g(), P = MOCHI;
+    const jit = (o.buzz || 0) * sin(t * 55) * 2.2, br = 1 + 0.03 * sin(t * 2.8);
+    c.save(); c.translate(x + jit, y); c.scale(s, s);
+    K.ellipse(45, 20, 225, 140 * br, P.rim); K.ellipse(45, 20, 220, 135 * br, P.fill);
+    for (const [dx, dy] of [[40, -100], [105, -92], [165, -68]]) K.ellipse(dx, dy, 13, 34, P.stripe, (dx - 40) * 0.005);
+    tube(() => { c.beginPath(); c.moveTo(240, 30); c.bezierCurveTo(260, 165, 100, 165, -30, 135); }, 50, P);
+    catHead(-130, 20, 115, { happy: true, tilt: -0.14, ...o });
+    for (const px of [-35, 40]) { K.ellipse(px, 125, 46, 31, P.rim); K.ellipse(px, 125, 41, 26, P.belly); }
+    c.restore();
+  }
+  // little zig-zag vibration arcs on both sides
+  function buzzWaves(x, y, r, t, alpha, color = C.GOLD) {
+    if (alpha <= 0.01) return;
+    const c = g(); c.save();
+    for (let i = 0; i < 3; i++) {
+      const q = (t * 0.9 + i / 3) % 1, rr = r + q * 110;
+      c.globalAlpha = alpha * (1 - q);
+      for (const side of [0, PI]) {
+        c.beginPath();
+        for (let j = 0; j <= 14; j++) {
+          const a = side - 0.55 + (j / 14) * 1.1, z = rr + (j % 2 ? 11 : -11);
+          j ? c.lineTo(x + cos(a) * z, y + sin(a) * z) : c.moveTo(x + cos(a) * z, y + sin(a) * z);
+        }
+        stroke(color, 11);
+      }
+    }
+    c.restore();
+  }
+  function heart(x, y, r, color = C.CORAL) {
+    const c = g(); if (r <= 1) return;
+    c.save(); c.translate(x, y); c.scale(r / 50, r / 50);
+    c.beginPath(); c.moveTo(0, 40); c.bezierCurveTo(-60, 0, -40, -50, 0, -22); c.bezierCurveTo(40, -50, 60, 0, 0, 40); c.closePath();
+    c.fillStyle = color; c.fill(); stroke(INK, 7); c.restore();
+  }
+  function qmark(x, y, size, color, a = 1, rot = 0) {
+    const c = g(); if (a <= 0.01 || size <= 1) return;
+    c.save(); c.globalAlpha *= a; c.translate(x, y); c.rotate(rot); c.scale(size / 100, size / 100);
+    for (const [col, w] of [[INK, 34], [color, 18]]) {
+      c.beginPath(); c.arc(0, -26, 26, PI, PI * 2.45); c.quadraticCurveTo(0, 2, 0, 18); stroke(col, w);
+      c.beginPath(); c.moveTo(0, 47); c.lineTo(0, 48); stroke(col, w + 4);
+    }
+    c.restore();
+  }
+
+  // ── backgrounds ──
+  function wallBg(top, bottom, floor, line) {
+    const c = g(), W = K.W, H = K.H;
+    const grd = c.createLinearGradient(0, 0, 0, H * 0.66);
+    grd.addColorStop(0, top); grd.addColorStop(1, bottom);
+    c.fillStyle = grd; c.fillRect(0, 0, W, H);
+    c.fillStyle = floor; c.fillRect(0, H * 0.66, W, H);
+    c.fillStyle = line; for (let i = 0; i < 8; i++) c.fillRect(0, H * 0.66 + i * 62 * K.u, W, 5 * K.u);
+  }
+  function roomBg(t) {
+    wallBg("#FFE9CC", "#FFCFA0", "#C98B5A", "#B57A4C");
+    const u = K.u, wx = K.W * 0.07, wy = K.H * (K.P ? 0.22 : 0.2), ww = 230 * u, wh = 260 * u;
+    K.roundRect(wx, wy, ww, wh, 16 * u, "#9FE6FF", "#B9895A", 14 * u);
+    K.cloud(wx + ww * 0.45 + 12 * u * sin(t * 0.5), wy + wh * 0.3, 30 * u);
+    const c = g(); c.fillStyle = "#B9895A"; c.fillRect(wx + ww / 2 - 5 * u, wy, 10 * u, wh); c.fillRect(wx, wy + wh / 2 - 5 * u, ww, 10 * u);
+    K.ellipse(K.W / 2, K.H * 0.7, K.W * 0.4, 55 * u, "#7B4FC9");
+    K.ellipse(K.W / 2, K.H * 0.7, K.W * 0.32, 38 * u, "#9C77E0");
+  }
+  function insideBg(t) {
+    const c = g();
+    const grd = c.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, "#1C2F6E"); grd.addColorStop(1, "#0F1B48");
+    c.fillStyle = grd; c.fillRect(0, 0, K.W, K.H);
+    for (let i = 0; i < 26; i++) K.disc(((i * 0.381) % 1) * K.W, (((i * 0.617) - t * 0.02 + 10) % 1) * K.H, (4 + (i % 4) * 2) * K.u, "rgba(140,200,255,0.18)");
+  }
+  function clinicBg() {
+    wallBg("#D6F5EA", "#B5E8DA", "#7FB8B0", "#6AA59D");
+    const u = K.u, x = K.W * (K.P ? 0.17 : 0.2), y = K.H * (K.P ? 0.27 : 0.3);
+    K.roundRect(x - 90 * u, y - 100 * u, 180 * u, 200 * u, 18 * u, "#FFFFFF", "#4E8C86", 10 * u);
+    K.ellipse(x, y + 25 * u, 40 * u, 34 * u, "#4E8C86");
+    for (const [dx, dy] of [[-48, -22], [-18, -48], [18, -48], [48, -22]]) K.disc(x + dx * u, y + dy * u, 16 * u, "#4E8C86");
+  }
+
+  // voice box, cut open from the side: a pipe with two soft flaps and tiny muscles. open = 0 (shut) … 1 (wide)
+  function voiceBox(t, open, shake) {
+    const c = g();
+    K.glow(0, 0, 450, "#FF9EB0", 0.3);
+    K.roundRect(-175, -300, 350, 620, 90, "#FF9EB0", INK, 11);
+    K.roundRect(-115, -306, 230, 632, 40, "#3B2364");
+    // air moving up the pipe (squeezes through the gap)
+    for (let i = 0; i < 9; i++) {
+      const q = (t * 0.8 + i / 9) % 1, y = 300 - q * 590;
+      const room = lerp(8 + 80 * open, 85, clamp(abs(y) / 150));
+      K.disc(sin(i * 2.4) * room, y, 15 * sin(PI * q) * (0.35 + 0.65 * max(open, clamp(abs(y) / 150))), "#BDF6FF");
+    }
+    for (const e of [-1, 1]) {
+      const j = shake * sin(t * 48 + e) * 9;
+      const tip = e * (8 + 85 * open);
+      // muscle pulling the flap
+      c.beginPath(); c.ellipse(e * (232 + j), 0, 92 - j, 52 + j, 0, 0, K.TAU); c.fillStyle = "#FF4F6D"; c.fill(); stroke(INK, 9);
+      for (const dy of [-18, 14]) { c.beginPath(); c.moveTo(e * (185 + j), dy); c.quadraticCurveTo(e * (232 + j), dy - 10, e * (280 + j), dy); stroke("#B52A4C", 8); }
+      // flap (vocal fold)
+      c.beginPath(); c.moveTo(e * 118, -78); c.quadraticCurveTo(tip - e * 6, -40, tip, 0); c.quadraticCurveTo(tip - e * 6, 40, e * 118, 78); c.closePath();
+      c.fillStyle = "#FFD0DA"; c.fill(); stroke("#8E2848", 9);
+    }
+  }
+  const peek = (t, mouth, look) => catHead(-375, -255, 72, { mouth, look, lookY: 0.7, blink: blinkAt(t, [T.twenty + 0.4, T.gap + 0.3]) });
+  function person(x, y, s, t, o = {}) {
+    // friendly scientist, head + shoulders
+    const c = g();
+    c.save(); c.translate(x, y); c.scale(s, s);
+    K.roundRect(-130, 90, 260, 330, 80, "#FFFFFF", INK, 9);
+    c.beginPath(); c.moveTo(-50, 92); c.lineTo(0, 185); c.lineTo(50, 92); c.closePath(); c.fillStyle = "#56C7E8"; c.fill(); stroke(INK, 7);
+    K.disc(0, -30, 134, "#5A3420");
+    K.disc(88, -130, 52, "#5A3420");
+    K.disc(0, 0, 112, "#F2BC92");
+    c.beginPath(); c.arc(0, -8, 114, PI * 1.08, PI * 1.92); c.quadraticCurveTo(0, -70, -110, -40); c.fillStyle = "#5A3420"; c.fill();
+    K.face(0, 6, 0.55, o);
+    for (const e of [-1, 1]) { c.beginPath(); c.arc(e * 35, -4, 30, 0, K.TAU); stroke(INK, 7); }
+    c.beginPath(); c.moveTo(-6, -6); c.lineTo(6, -6); stroke(INK, 7);
+    c.restore();
+  }
+  function kid(t) {
+    // armchair + child sitting with a lap
+    const c = g();
+    K.roundRect(-360, -250, 720, 640, 130, "#4FB6A8", "#2B6F68", 12);
+    K.roundRect(-160, -150, 320, 350, 110, C.ORANGE, "#9C5A14", 10);
+    K.disc(0, -240, 118, "#3B2314"); K.disc(0, -218, 100, "#C98A5E");
+    c.beginPath(); c.arc(0, -226, 104, PI * 1.05, PI * 1.95); c.quadraticCurveTo(0, -290, -101, -246); c.fillStyle = "#3B2314"; c.fill();
+    K.face(0, -212, 0.5, { mouth: "grin", lookY: 1, blink: blinkAt(t, [T.lap + 1.3]) });
+    for (const e of [-1, 1]) {
+      K.roundRect(e * 200 - 100, 130, 200, 190, 90, "#4A6FD0", "#24397A", 10);
+      K.ellipse(e * 215, 385, 80, 42, "#FF5770");
+      K.roundRect(e * 390 - 65, 80, 130, 320, 60, "#62CABB", "#2B6F68", 10);
+    }
+    K.roundRect(-230, 130, 460, 130, 60, "#5C83E6", "#24397A", 10);
+  }
+
+  const SCENES = [
+    // 1 · meet Mochi
+    { start: 0, end: T.lap, bg: roomBg,
+      draw: (t) => staged(() => {
+        const pop = lerp(0.82, 1, K.pop(t, 0, 0.55));
+        const rum = smoothstep(T.secret - 0.4, T.secret, t);
+        buzzWaves(0, 70, 215, t, rum);
+        sitting(0, 40, 1.12 * pop, t, { mouth: t > T.secret ? "grin" : "smile", blink: blinkAt(t, [1.0, 2.3]), buzz: rum, happy: t > T.secret + 0.25 });
+        for (let i = 0; i < 5; i++) K.sparkle(cos(i * 1.3 + t) * 380, -200 + sin(i * 2.1 + t * 0.7) * 170, (18 + 7 * sin(t * 4 + i)), "#FFFFFF");
+      }),
+      ui: (t) => K.headline("MEET MOCHI!", t, 0.15, T.lap, C.CORAL) },
+
+    // 2 · curled on a lap, purr purr purr
+    { start: T.lap, end: T.where, bg: roomBg,
+      draw: (t) => staged(() => {
+        kid(t);
+        const settle = K.pop(t, T.lap, 0.6);
+        const on = smoothstep(T.p1 - 0.1, T.p1 + 0.1, t);
+        buzzWaves(0, 90, 290, t, on);
+        curled(0, 50 - 60 * (1 - clamp(settle)), 1.02, t, { buzz: on });
+        for (const [t0, x] of [[T.p1, -300], [T.p2, 300], [T.p3, 0]]) if (t > t0) {
+          const q = clamp((t - t0) / 1.2);
+          heart(x * 0.95, -120 - (x ? 0 : 0) - 90 * q, 34 * (1 - q));
+        }
+      }),
+      ui: (t) => {
+        K.label("purr", X(-300), Y(-250), t, T.p1, T.where, { size: 84, color: C.CORAL });
+        K.label("purr", X(300), Y(-290), t, T.p2, T.where, { size: 96, color: C.PINK });
+        K.label("PURR!", X(0), Y(-400), t, T.p3, T.where, { size: 112, color: C.GOLD });
+      } },
+
+    // 3 · where does it come from?
+    { start: T.where, end: T.deep,
+      draw: (t) => staged(() => {
+        buzzWaves(0, 70, 220, t, 0.8, C.CYAN);
+        sitting(0, 60, 1.15, t, { mouth: "wow", lookY: 0.8, look: 0.6 * sin((t - T.where) * 5), buzz: 1 });
+        for (const [x, y, d, sz] of [[-340, -200, 0, 150], [340, -230, 0.18, 180], [-370, 90, 0.36, 110]])
+          qmark(x, y + 10 * sin(t * 3 + x), sz * K.pop(t, T.where + d, 0.4), C.GOLD, 1, x * 0.0005);
+      }),
+      ui: (t) => K.headline("BUT HOW?", t, T.where, T.deep) },
+
+    // 4 · inside the throat: voice box
+    { start: T.deep, end: T.tiny, bg: insideBg,
+      draw: (t) => staged((c) => {
+        const z = smoothstep(T.deep, T.tiny, t);
+        c.translate(0, 40); c.scale(1 + 0.08 * z, 1 + 0.08 * z); c.translate(0, -40);
+        sitting(0, 20, 1.22, t, { mouth: "smile", blink: blinkAt(t, [T.larynx + 0.3]), lookY: 0.7, buzz: t > T.voice ? 0.6 : 0 });
+        const a = smoothstep(T.deep + 0.15, T.deep + 0.6, t);
+        c.save(); c.globalAlpha = a;
+        K.roundRect(-70, 45, 140, 190, 55, "#1C2F6E", C.CYAN, 8);
+        for (let i = 0; i < 3; i++) K.roundRect(-27, 150 + i * 28, 54, 20, 10, "#9FE6FF");
+        K.glow(0, 100, 110 + 15 * sin(t * 6), C.GOLD, 0.9);
+        K.roundRect(-46, 66, 92, 76, 30, "#FF7A95", INK, 7);
+        c.beginPath(); c.moveTo(0, 80); c.lineTo(0, 128); stroke("#5A1230", 10);
+        c.restore();
+        if (t > T.voice) buzzWaves(0, 105, 75, t, 0.9);
+        if (t > T.voice) K.arrow(-365, 155, -90, 110, 28, C.GOLD, clamp((t - T.voice) / 0.3));
+      }),
+      ui: (t) => {
+        K.headline("VOICE BOX", t, T.voice - 0.1, T.tiny);
+        K.label("LARYNX", X(-345), Y(230), t, T.larynx, T.tiny, { size: 76, color: C.CYAN });
+      } },
+
+    // 5 · tiny muscles twitch
+    { start: T.tiny, end: T.open, bg: insideBg,
+      draw: (t) => staged(() => {
+        const shake = smoothstep(T.twitch - 0.2, T.twitch + 0.1, t);
+        K.st.ctx.save(); K.st.ctx.scale(K.pop(t, T.tiny, 0.45), K.pop(t, T.tiny, 0.45));
+        voiceBox(t, 0.35 + 0.25 * shake * sin(t * 22), shake);
+        K.st.ctx.restore();
+        if (shake > 0) buzzWaves(0, 0, 335, t, shake * 0.85);
+        peek(t, t > T.twitch ? "wow" : "smile", 0.8);
+      }),
+      ui: (t) => {
+        K.headline("TINY MUSCLES", t, T.tiny, T.twitch - 0.05, C.CORAL);
+        K.headline("SUPER FAST TWITCH", t, T.twitch, T.open, C.GOLD, K.P ? 84 : 76);
+        K.label("20+ A SECOND", X(0), Y(385), t, T.twenty, T.open, { size: 80, color: C.CYAN });
+      } },
+
+    // 6 · the gap opens and closes (same shot)
+    { start: T.open, end: T.so, bg: insideBg, cut: false,
+      draw: (t) => staged(() => {
+        const open = 0.5 - 0.5 * cos((t - T.open) * 2 * PI * 1.5);
+        voiceBox(t, open, 0.35);
+        peek(t, "grin", 0.8);
+      }),
+      ui: (t) => {
+        K.headline("OPEN... CLOSE!", t, T.open, T.so, C.CYAN);
+        K.label("AIR GAP", X(0), Y(385), t, T.gap - 0.1, T.so, { size: 80, color: C.GOLD });
+      } },
+
+    // 7 · breathing in and out makes the buzz
+    { start: T.so, end: T.happy0,
+      draw: (t) => staged(() => {
+        const inK = K.fadeWindow(t, T.in - 0.35, T.out - 0.05, 0.15), outK = K.fadeWindow(t, T.out - 0.05, T.buzz, 0.15);
+        const chest = 1.1 + 0.05 * (smoothstep(T.in - 0.3, T.out - 0.1, t) - smoothstep(T.out - 0.05, T.buzz, t));
+        const bz = smoothstep(T.buzz - 0.15, T.buzz, t);
+        buzzWaves(0, 80, 200, t, bz);
+        sitting(0, 60, chest, t, { happy: t > T.buzz, mouth: "smile", blink: blinkAt(t, [T.so + 0.9]), buzz: 0.4 + bz });
+        const m = (t * 2) % 1;
+        for (const e of [-1, 1]) {
+          const d = 45 * m;
+          if (inK > 0.01) K.arrow(e * (450 - d), -200, e * (270 - d), -105, 30, C.CYAN, inK);
+          if (outK > 0.01) K.arrow(e * (230 + d), -90, e * (410 + d), -190, 30, C.PINK, outK);
+        }
+      }),
+      ui: (t) => {
+        K.headline("BREATHE IN", t, T.in - 0.3, T.out - 0.05, C.CYAN);
+        K.headline("AND OUT", t, T.out - 0.05, T.buzz - 0.1, C.PINK);
+        K.headline("BUZZ!", t, T.buzz - 0.05, T.happy0, C.GOLD);
+      } },
+
+    // 8 · happy purr
+    { start: T.happy0, end: T.also, bg: roomBg,
+      draw: (t) => staged((c) => {
+        buzzWaves(0, 70, 220, t, 0.9);
+        sitting(0, 60, 1.12, t, { happy: true, buzz: 1, tilt: 0.07 * sin(t * 3) });
+        // a gentle hand stroking the head
+        const hx = -20 + 70 * sin((t - T.happy0) * 3.2), hy = -285 + 0.0012 * hx * hx;
+        c.save(); c.translate(hx, hy - 20); c.rotate(-0.34);
+        K.roundRect(70, -88, 520, 122, 55, C.ORANGE, "#9C5A14", 9);
+        K.roundRect(-85, -82, 200, 104, 52, "#C98A5E", "#7A4A2C", 8);
+        for (let i = 0; i < 4; i++) K.roundRect(-100 + i * 36, -30 + i * 3, 40, 74, 20, "#C98A5E", "#7A4A2C", 6);
+        c.restore();
+        for (let i = 0; i < 4; i++) {
+          const q = ((t - T.happy0) * 0.55 + i / 4) % 1;
+          heart((i % 2 ? 1 : -1) * (300 + 40 * (i > 1)), 120 - q * 330, 46 * sin(PI * q), i % 2 ? C.PINK : C.CORAL);
+        }
+      }),
+      ui: (t) => K.headline("HAPPY PURR", t, T.happy0 + 0.1, T.also, C.CORAL) },
+
+    // 9 · worried or hurt: maybe to calm down
+    { start: T.also, end: T.sci, bg: clinicBg,
+      draw: (t) => staged((c) => {
+        const calm = smoothstep(T.maybe, T.calm + 0.5, t);
+        K.roundRect(-380, 370, 760, 50, 22, "#DCE6F2", "#54708C", 9);
+        K.glow(0, 40, 430, "#8FE8FF", 0.75 * calm);
+        buzzWaves(0, 80, 215, t, smoothstep(T.also, T.also + 0.4, t), calm > 0.5 ? "#2F8FE0" : C.GOLD);
+        sitting(0, 80, 1.03, t, { mouth: t > T.calm ? "smile" : "worry", happy: t > T.calm + 0.35, blink: blinkAt(t, [T.also + 0.7, T.worried + 0.8]), buzz: 0.8 });
+        // little bandage on one paw
+        c.save(); c.translate(58, 352); c.rotate(-0.2);
+        K.roundRect(-48, -20, 96, 40, 18, "#FFD9A8", "#A86A34", 6);
+        K.roundRect(-17, -14, 34, 28, 6, "#FFF1DC");
+        c.restore();
+      }),
+      ui: (t) => {
+        K.headline("WORRIED OR HURT?", t, T.worried - 0.15, T.maybe, C.PINK, K.P ? 84 : 76);
+        K.headline("MAYBE CALMING", t, T.maybe, T.sci, "#56FFE8");
+      } },
+
+    // 10 · scientists still solving it
+    { start: T.sci, end: T.bonus, bg: (t) => wallBg("#CFC6FF", "#A99BEF", "#6D5BC0", "#5C4AAE"),
+      draw: (t) => staged((c) => {
+        const enter = K.pop(t, T.sci, 0.45);
+        person(-240, -20, 1.0 * enter, t, { mouth: t > T.puzzle ? "grin" : "flat", look: 0.8, blink: blinkAt(t, [T.sci + 1.1]) });
+        K.roundRect(-430, 320, 860, 56, 20, "#C98B4F", "#6E4528", 9);
+        buzzWaves(185, 180, 130, t, 0.8, C.GOLD);
+        sitting(185, 135, 0.66, t, { mouth: "smile", look: -0.8, buzz: 1, blink: blinkAt(t, [T.puzzle]) });
+        // magnifying glass
+        const mx = -30 + 18 * sin(t * 2.3), my = 110 + 14 * cos(t * 1.9);
+        c.beginPath(); c.moveTo(mx - 60, my + 60); c.lineTo(mx - 135, my + 150); stroke(INK, 42); stroke("#FF9A3C", 26);
+        K.disc(mx, my, 82, "rgba(190,240,255,0.45)");
+        c.beginPath(); c.arc(mx, my, 82, 0, K.TAU); stroke(INK, 28); stroke("#FFD349", 15);
+        K.disc(-190, 140, 34, "#F2BC92");
+        for (const [x, y, d, sz] of [[10, -250, 0.2, 130], [190, -300, 0.45, 180], [360, -210, 0.7, 120]])
+          qmark(x, y + 9 * sin(t * 3 + x), sz * K.pop(t, T.sci + d, 0.4), C.GOLD);
+      }),
+      ui: (t) => K.headline("STILL A PUZZLE", t, T.sci + 0.2, T.bonus) },
+
+    // 11 · bonus: cheetahs purr too
+    { start: T.bonus, end: T.end + 1,
+      bg: (t) => K.skyBackground(t, { ground: 0.64, top: "#FFC978", bottom: "#FFEBB8", grass: "#E3B84E", grassDark: "#C69532" }),
+      draw: (t) => staged((c) => {
+        const slide = K.pop(t, T.chee - 0.45, 0.6);
+        const mx = lerp(0, -235, smoothstep(T.chee - 0.55, T.chee, t)), ms = lerp(1.05, 0.72, smoothstep(T.chee - 0.55, T.chee, t));
+        buzzWaves(mx, 150, 165 * ms / 0.72, t, 0.8, "#FFFFFF");
+        sitting(mx, lerp(60, 160, smoothstep(T.chee - 0.55, T.chee, t)), ms, t, { happy: t > T.too, mouth: t > T.chee ? "grin" : "wow", look: t > T.chee ? 0.8 : 0, buzz: 1 });
+        if (t > T.chee - 0.45) {
+          const chx = lerp(800, 200, slide);
+          buzzWaves(chx, 90, 215, t, smoothstep(T.chee, T.chee + 0.3, t), "#FFFFFF");
+          sitting(chx, 100, 0.92, t, { happy: t > T.too, mouth: "smile", look: -0.8, buzz: 1 }, CHEETAH);
+        }
+        K.burst(0, 0, t, T.too, 330);
+        if (t > T.too) heart(-30, -180 - 25 * sin((t - T.too) * 3), 62 * K.pop(t, T.too, 0.4));
+      }),
+      ui: (t) => {
+        K.headline("BONUS!", t, T.bonus, T.chee - 0.1, C.CORAL);
+        K.headline("CHEETAHS PURR TOO!", t, T.chee - 0.05, T.end + 1, C.PINK, K.P ? 76 : 72);
+        K.label("CHEETAH", X(200), Y(425), t, T.chee + 0.3, T.end + 1, { size: 62, color: C.GOLD });
+      } },
+  ];
+
+  K.run(st, SCENES, { background: roomBg });
+</script></body></html>

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why are giraffes' tongues so dark? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { TAU, clamp, lerp, smoothstep, lerpColor, withAlpha } = K;
+  const { sin, cos, PI } = Math;
+
+  const T = {
+    why: at("why"), meet: at("meet"), long: at("long"), curls: at("curls"), she: at("she"), too: at("too"),
+    sci: at("scientists"), may: at("may"), sunscreen: at("sunscreen"), idea: at("idea"), testing: at("testing"),
+    color: at("color", 2), skin: at("skin"), end: at("gigi's"),
+  };
+
+  const st = K.createEpisode({ id: "1315-giraffes-tongues-so-dark", title: "Why are giraffes' tongues so dark?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("pink"), "pop"], [at("black"), "pop"], [T.meet, "whoosh"], [T.curls, "pop"],
+      [T.she, "whoosh"], [T.too, "whoosh"], [T.sci, "riser"], [T.sunscreen, "chime"], [T.idea, "whoosh"], [T.testing, "pop"],
+      [T.color - 0.2, "whoosh"], [T.skin, "pop"], [T.end, "chime"]] });
+
+  const HIDE = "#E9A92F", FUR = "#FFCF55", SPOT = "#B9742E", MUZZLE = "#FFE3AC";
+  const PINK = "#F4859F", DARK = "#362049", LEAF = "#3FAE5A", LEAF_HI = "#79D879", WOOD = "#8A5A36";
+  const blinkAt = (t) => Math.max(K.bump(t, 2.6, 0.18), K.bump(t, T.long + 0.4, 0.18), K.bump(t, T.she + 1.6, 0.18),
+    K.bump(t, T.sci + 1.2, 0.18), K.bump(t, T.end + 1.1, 0.18));
+
+  const g = () => st.ctx;
+  function capsule(x0, y0, x1, y1, w, color) {
+    const c = g(); c.strokeStyle = color; c.lineWidth = w; c.lineCap = "round";
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+  }
+
+  // Tongue along a cubic bezier: pink at the mouth, dark purple toward the tip.
+  const bez = (p, q) => [0, 1].map((i) => (1 - q) ** 3 * p[0][i] + 3 * (1 - q) ** 2 * q * p[1][i] + 3 * (1 - q) * q * q * p[2][i] + q ** 3 * p[3][i]);
+  function tongue(pts, { r0 = 56, r1 = 30, grow = 1, from = 0, to = 1, darkAt = 0.42 } = {}) {
+    const N = 90, list = [];
+    for (let i = Math.round(from * N); i <= Math.round(N * to * grow); i++) {
+      const q = i / N, [x, y] = bez(pts, q);
+      list.push([x, y, lerp(r0, r1, q), q]);
+    }
+    for (const [x, y, r] of list) K.disc(x, y, r + 8, "#1F1030");
+    for (const [x, y, r, q] of list) K.disc(x, y, r, lerpColor(PINK, DARK, smoothstep(darkAt - 0.1, darkAt + 0.1, q)));
+    for (const [x, y, r, q] of list) if (q > 0.08 && q < 0.92) K.disc(x - r * 0.3, y - r * 0.2, r * 0.14, q < darkAt ? "#FFB3C4" : "#5B3A73");
+  }
+
+  // Giraffe: head centre at (0,0) in local units; the mouth is at (0, 215).
+  const MOUTH = [0, 212];
+  function giraffe(x, y, s, t, { mouth = "smile", look = 0, lookY = 0, tilt = 0, out = null, neck = true, brows = false, tOpts = {} } = {}) {
+    const c = g();
+    c.save(); c.translate(x, y); c.scale(s, s);
+    if (neck) {
+      c.fillStyle = FUR; c.strokeStyle = HIDE; c.lineWidth = 10;
+      c.beginPath(); c.moveTo(-112, 60); c.lineTo(-240, 2400); c.lineTo(240, 2400); c.lineTo(112, 60); c.closePath(); c.fill(); c.stroke();
+      for (const [dx, dy, r] of [[-95, 260, 46], [92, 340, 54], [-120, 480, 60], [70, 590, 48], [-60, 700, 58], [130, 790, 50], [-130, 900, 52], [40, 950, 62], [-90, 1140, 66], [110, 1270, 58], [-40, 1430, 64], [90, 1620, 60]])
+        K.body(dx, dy, r, { fill: SPOT, rim: SPOT, lump: 0.12, seed: dx + dy });
+      for (let i = 0; i < 22; i++) K.ellipse(-122 - i * 7.6, 130 + i * 92, 18, 44, SPOT, 0.1);
+    }
+    c.rotate(tilt + 0.015 * sin(t * 1.6));
+    for (const side of [-1, 1]) {
+      capsule(side * 70, -150, side * 92, -262, 34, HIDE);
+      K.disc(side * 95, -272, 34, SPOT);
+      K.ellipse(side * 225, -92 + 5 * sin(t * 3 + side), 92, 42, FUR, side * -0.35);
+      K.ellipse(side * 232, -92 + 5 * sin(t * 3 + side), 58, 22, "#F6A6A0", side * -0.35);
+    }
+    K.ellipse(0, -28, 180, 190, HIDE);
+    K.ellipse(0, -30, 171, 182, FUR);
+    for (const [dx, dy, r] of [[-60, -170, 30], [28, -148, 40], [-138, -78, 24], [142, -62, 28]]) K.body(dx, dy, r, { fill: SPOT, rim: SPOT, lump: 0.14, seed: dx });
+    K.face(0, -38, 1.18, { mouth: "none", blink: blinkAt(t), look, lookY, cheeks: false });
+    if (brows) for (const side of [-1, 1]) capsule(side * 35, -118, side * 108, -92, 15, "#7A4A28");
+    K.ellipse(0, 122, 168, 118, HIDE);
+    K.ellipse(0, 119, 160, 110, MUZZLE);
+    for (const side of [-1, 1]) {
+      K.ellipse(side * 62, 92, 18, 26, "#7A4A28", side * 0.5);
+      K.ellipse(side * 142, 60, 27, 17, withAlpha("#FF5770", 0.5));
+    }
+    c.strokeStyle = K.C.INK; c.lineWidth = 11; c.lineCap = "round";
+    if (out) {
+      K.ellipse(0, 195, 74, 34, "#5A1E33");
+      tongue(out, tOpts);
+      c.beginPath(); c.moveTo(-78, 184); c.quadraticCurveTo(0, 160, 78, 184); c.stroke();
+    } else if (mouth === "worry") {
+      c.beginPath();
+      for (let i = 0; i <= 12; i++) c.lineTo((i / 12 - 0.5) * 120, 188 + sin((i / 12) * TAU * 1.5) * 9);
+      c.stroke();
+    } else {
+      c.beginPath(); c.moveTo(-70, 170); c.quadraticCurveTo(0, 222, 70, 170); c.stroke();
+    }
+    c.restore();
+  }
+
+  function leaf(x, y, r, a) {
+    K.ellipse(x, y, r, r * 0.52, LEAF, a);
+    K.ellipse(x - 3, y - 4, r * 0.62, r * 0.24, LEAF_HI, a);
+  }
+  function foliage(x, y, s, t) {
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4, d = 20 + (i % 5) * 28;
+      leaf(x + cos(a) * d * s * 1.3, y + sin(a) * d * s * 0.8 + 5 * sin(t * 2 + i), (52 + (i % 3) * 8) * s, a * 0.7);
+    }
+  }
+  const unit = () => K.u * K.S;
+  const curlPts = (t, sw = 1) => [MOUTH, [MOUTH[0] - 6, 300], [40 + 12 * sin(t * 2.2) * sw, 415], [150 + 14 * sin(t * 2.2) * sw, 352]];
+
+  // 1 — mystery close-up
+  const hookPts = (t) => [MOUTH, [-10, 320], [30 + 10 * sin(t * 2.2), 445], [140 + 12 * sin(t * 2.2), 395]];
+  function hook(t) {
+    const k = unit();
+    giraffe(K.cx, K.cy - 85 * k, k * 1.18, t, { out: hookPts(t), lookY: t > T.why ? 0.2 : 0.8, tOpts: { r0: 60, r1: 36 } });
+    if (t > T.why) {
+      const q = K.pop(t, T.why, 0.35);
+      for (const [dx, dy] of [[-355, -200], [360, -225]]) {
+        const c = g(); c.save(); c.translate(K.cx + dx * k, K.cy + dy * k); c.scale(q * k, q * k);
+        K.sparkle(0, 0, 55, K.C.WHITE); c.restore();
+      }
+    }
+  }
+  function hookUi(t) {
+    const k = unit(), ox = K.cx, oy = K.cy - 85 * k, s = k * 1.18;
+    const end = T.meet;
+    if (t > at("pink")) {
+      K.arrow(ox - 215 * s, oy + 285 * s, ox - 68 * s, oy + 262 * s, 16 * k, K.C.PINK, clamp((t - at("pink")) / 0.2));
+      K.label("PINK", ox - 310 * s, oy + 295 * s, t, at("pink"), end, { size: 66, color: "#FFC1D0" });
+    }
+    if (t > at("black")) {
+      K.arrow(ox + 290 * s, oy + 320 * s, ox + 170 * s, oy + 385 * s, 16 * k, K.C.CYAN, clamp((t - at("black")) / 0.2));
+      K.label("DARK!", ox + 290 * s, oy + 265 * s, t, at("black"), end, { size: 66 });
+    }
+    K.headline("TWO COLORS?", t, at("pink"), end);
+  }
+
+  // 2 — meet Gigi: tongue reaches and curls around a leafy twig
+  function meet(t) {
+    const k = unit(), s = k * 0.88;
+    const gx = K.cx - 150 * k, gy = K.cy - 60 * k;
+    const tx = K.cx + 225 * k, ty = K.cy + 90 * k;
+    const c = g();
+    capsule(tx + 215 * k, ty - 150 * k, tx - 70 * k, ty + 10 * k, 30 * k, WOOD);
+    foliage(K.cx + 390 * k, ty - 210 * k, k * 1.25, t);
+    const reach = K.Easing.easeOutCubic(clamp((t - T.long) / 0.8));
+    const local = [(tx - gx) / s, (ty - gy) / s];
+    const end = [lerp(70, local[0] + 10, reach), lerp(360, local[1] - 12, reach)];
+    const pts = [MOUTH, [20, 380], [lerp(80, local[0] - 90, reach), lerp(400, local[1] + 190, reach)], end];
+    giraffe(gx, gy, s, t, { out: pts, look: t > T.long ? 0.9 : 0, lookY: t > T.curls ? 0.5 : 0, tOpts: { r0: 52, r1: 24 } });
+    const wrap = clamp((t - T.curls) / 0.55);
+    if (wrap > 0) {
+      const ex = gx + end[0] * s, ey = gy + end[1] * s;
+      tongue([[ex, ey], [ex + 95 * k, ey - 50 * k], [ex + 60 * k, ey + 115 * k], [ex - 25 * k, ey + 52 * k]], { r0: 24 * s, r1: 17 * s, grow: wrap, darkAt: -1 });
+    }
+    leaf(tx + 78 * k, ty - 48 * k, 62 * k, -0.6);
+    leaf(tx + 45 * k, ty + 108 * k, 52 * k, 0.8);
+    leaf(tx - 35 * k, ty - 68 * k, 48 * k, -2.0);
+    K.burst(tx, ty + 10 * k, t, T.curls + 0.45, 80 * k);
+  }
+  function meetUi(t) {
+    const k = unit();
+    K.headline("MEET GIGI!", t, T.meet, T.long);
+    K.headline("SUPER LONG!", t, T.long, T.she);
+    K.label("as long as your arm", K.cx + 130 * k, K.cy + 370 * k, t, at("arm") - 0.5, T.curls, { size: 66 });
+  }
+
+  // 3 — eating for hours in the sun
+  function hours(t) {
+    const k = unit();
+    const sx = K.cx + 345 * k, sy = K.cy - 275 * k;
+    const front = smoothstep(at("front") - 0.2, at("front") + 0.3, t);
+    K.sun(sx, sy, 92 * k, t, 1, { mouth: "smile" });
+    foliage(K.cx - 455 * k, K.cy - 40 * k, k * 1.1, t);
+    const s = k * 0.86, gx = K.cx - 30 * k, gy = K.cy - 55 * k;
+    const chew = sin(t * 7) * 14;
+    giraffe(gx, gy, s, t, { out: [MOUTH, [-20, 350 + chew], [-150, 420], [-300 + chew, 230]], look: -0.8, lookY: 0.4 });
+    leaf(gx - 345 * s, gy + 195 * s, 58 * s, -0.8);
+    leaf(gx - 318 * s, gy + 165 * s, 44 * s, -2.3);
+    for (let i = 0; i < 3; i++)
+      K.flowLine([[sx - (80 - 30 * i) * k, sy + (80 + 20 * i) * k], [gx + (-180 + 55 * i) * s, gy + (320 + 40 * i) * s]], t, K.C.SUN, front, 12);
+    // clock with racing hands
+    const cxx = K.cx - 340 * k, cyy = K.cy - 280 * k, q = K.pop(t, at("hours") - 0.2, 0.4);
+    if (q > 0.01) {
+      const r = 88 * k * q;
+      K.disc(cxx, cyy, r + 10 * k, K.C.INK); K.disc(cxx, cyy, r, K.C.WHITE);
+      const a = (t - at("hours")) * 5;
+      capsule(cxx, cyy, cxx + cos(a) * r * 0.72, cyy + sin(a) * r * 0.72, 9 * k, K.C.CORAL);
+      capsule(cxx, cyy, cxx + cos(a / 12 - 1.6) * r * 0.48, cyy + sin(a / 12 - 1.6) * r * 0.48, 13 * k, K.C.INK);
+    }
+  }
+  function hoursUi(t) {
+    K.headline("MUNCH, MUNCH!", t, T.she, at("front"));
+    K.headline("OUT IN SUN", t, at("front"), T.too);
+  }
+
+  // Gigi up in the corner with her tongue stretched far out into the sunshine.
+  function bigTongue(t, brows = false) {
+    const k = unit();
+    const sw = 14 * sin(t * 2);
+    giraffe(K.cx - 255 * k, K.cy - 150 * k, k * 0.62, t, {
+      out: [MOUTH, [10, 470 + sw], [330, 560], [740, 345 + sw]], look: 0.9, lookY: 0.7, brows,
+      tOpts: { r0: 66, r1: 100, darkAt: 0.36 },
+    });
+  }
+
+  // 4 — too much sun can burn
+  function burn(t) {
+    const k = unit();
+    const sx = K.cx + 270 * k, sy = K.cy - 270 * k;
+    K.sun(sx, sy, 130 * k, t, 1 + 0.12 * K.bump(t, at("much"), 0.5), { mouth: "flat" });
+    bigTongue(t, true);
+    for (let i = 0; i < 3; i++) {
+      const x1 = K.cx + (10 + 85 * i) * k, y1 = K.cy + (-30 + 20 * i) * k;
+      K.arrow(sx - (120 - 35 * i) * k, sy + (100 + 20 * i) * k, x1, y1, 20 * k, K.C.ORANGE, smoothstep(T.too + 0.15 * i, T.too + 0.15 * i + 0.3, t));
+    }
+    K.glow(K.cx + 150 * k, K.cy + 100 * k, 220 * k, "#FF5A36", 0.45 * smoothstep(at("burn") - 0.2, at("burn") + 0.2, t));
+  }
+
+  // 5 — the sunscreen idea: a shield bounces rays away
+  function shield(t) {
+    const k = unit(), c = g();
+    const sx = K.cx + 320 * k, sy = K.cy - 320 * k;
+    K.sun(sx, sy, 95 * k, t, 1, { mouth: "smile" });
+    bigTongue(t);
+    const q = K.pop(t, T.may, 0.5);
+    const hx = K.cx + 120 * k, hy = K.cy + 80 * k, R = 250 * k * q;
+    if (q > 0.01) {
+      K.glow(hx, hy, R * 1.3, K.C.CYAN, 0.35);
+      c.strokeStyle = K.C.CYAN; c.lineWidth = 18 * k;
+      c.beginPath(); c.arc(hx, hy, R, -PI * 0.82, PI * 0.08); c.stroke();
+      for (let i = 0; i < 3; i++) {
+        const a = -PI * (0.42 - 0.12 * i);
+        const px = hx + cos(a) * (R + 20 * k), py = hy + sin(a) * (R + 20 * k);
+        K.flowLine([[sx - (60 - 40 * i) * k, sy + (90 + 30 * i) * k], [px, py], [px + (130 + 20 * i) * k, py + (10 + 45 * i) * k]], t, K.C.SUN, 1, 12);
+        K.sparkle(px, py, 34 * k * (0.8 + 0.2 * sin(t * 9 + i)), K.C.WHITE);
+      }
+    }
+    K.burst(hx, hy, t, T.sunscreen, 240 * k);
+  }
+
+  // 6 — a hypothesis being tested
+  function testing(t) {
+    const k = unit(), c = g();
+    giraffe(K.cx - 40 * k, K.cy - 140 * k, k * 0.92, t, { out: curlPts(t), look: 0.6, lookY: 0.6 });
+    const mx = K.cx + (110 + 55 * sin((t - T.idea) * 2.2)) * k, my = K.cy + (170 + 30 * cos((t - T.idea) * 2.2)) * k, R = 130 * k;
+    capsule(mx + R * 0.7, my + R * 0.7, mx + R * 1.55, my + R * 1.55, 46 * k, K.C.INK);
+    capsule(mx + R * 0.72, my + R * 0.72, mx + R * 1.52, my + R * 1.52, 28 * k, K.C.CORAL);
+    K.disc(mx, my, R, "rgba(190,240,255,0.28)");
+    c.strokeStyle = K.C.INK; c.lineWidth = 30 * k; c.beginPath(); c.arc(mx, my, R, 0, TAU); c.stroke();
+    c.strokeStyle = "#D7DCEB"; c.lineWidth = 16 * k; c.stroke();
+    K.sparkle(mx - R * 0.45, my - R * 0.45, 30 * k, K.C.WHITE);
+    const q = K.pop(t, T.testing - 0.3, 0.4);
+    if (q > 0.01) {
+      // thought bubble with a light bulb (the idea)
+      c.save(); c.translate(K.cx + 340 * k, K.cy - 275 * k); c.scale(q * k, q * k);
+      K.disc(-95, 95, 18, K.C.WHITE); K.disc(-70, 68, 26, K.C.WHITE); K.disc(0, 0, 100, K.C.WHITE);
+      K.glow(0, -12, 90, K.C.SUN, 0.8);
+      K.disc(0, -14, 44, K.C.SUN); K.roundRect(-22, 24, 44, 38, 8, "#8D88AB");
+      c.restore();
+    }
+  }
+  function testingUi(t) {
+    K.headline("STILL TESTING", t, T.idea, T.color - 0.25);
+    const k = unit();
+    K.label("hypothesis", K.cx - 295 * k, K.cy - 300 * k, t, at("hypothesis"), T.color - 0.25, { size: 62, color: K.C.CYAN });
+  }
+
+  // 7 — melanin colours tongues and skin
+  function hand(x, y, s, col, a) {
+    const c = g(); c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+    const fingers = [[-48, -125], [-16, -150], [18, -145], [50, -118]];
+    for (const [fx, fy] of fingers) capsule(fx * 0.85, -20, fx, fy, 40, K.C.INK);
+    capsule(-45, 30, -108, -35, 46, K.C.INK);
+    K.roundRect(-76, -54, 152, 140, 52, K.C.INK);
+    for (const [fx, fy] of fingers) capsule(fx * 0.85, -20, fx, fy, 28, col);
+    capsule(-45, 30, -108, -35, 34, col);
+    K.roundRect(-70, -48, 140, 128, 48, col);
+    K.roundRect(-52, 70, 104, 80, 20, K.C.CYAN, K.C.INK, 8);
+    c.restore();
+  }
+  function melanin(t) {
+    const k = unit(), c = g();
+    const skinT = smoothstep(T.skin - 0.5, T.skin, t);
+    const mx = K.cx, my = K.cy - lerp(20, 130, skinT) * k, R = lerp(290, 200, skinT) * k * K.pop(t, T.color - 0.25, 0.4);
+    K.disc(mx, my, R + 16 * k, K.C.INK);
+    K.disc(mx, my, R, "#4A2C62");
+    const rng = K.createRng("melanin-dots");
+    const show = smoothstep(T.color - 0.25, at("melanin") + 0.3, t);
+    for (let i = 0; i < 46; i++) {
+      const a = rng() * TAU, d = Math.sqrt(rng()) * 0.86, r = 0.05 + 0.035 * rng();
+      const q = clamp(0.5 + show * 1.5 - i / 46);
+      K.disc(mx + cos(a) * d * R + 6 * sin(t * 2 + i) * k, my + sin(a) * d * R + 6 * cos(t * 2 + i) * k, r * R * q, "#1D0E29");
+    }
+    c.strokeStyle = K.C.WHITE; c.lineWidth = 9 * k; c.beginPath(); c.arc(mx, my, R, 0, TAU); c.stroke();
+    ["#F6CBA6", "#D9996B", "#A86B42", "#6E432B"].forEach((col, i) => {
+      const q = K.pop(t, T.skin - 0.35 + 0.12 * i, 0.4);
+      if (q > 0.01) hand(K.cx + (i - 1.5) * 225 * k, K.cy + (240 + 10 * sin(t * 5 + i)) * k, 0.88 * q * k, col, 0.12 * sin(t * 4 + i));
+    });
+  }
+  function melaninUi(t) {
+    K.headline("MELANIN!", t, T.color - 0.2, T.end);
+  }
+
+  // 8 — payoff
+  function payoff(t) {
+    const k = unit();
+    const sx = K.cx + 345 * k, sy = K.cy - 285 * k;
+    K.sun(sx, sy, 90 * k, t, 1, { mouth: "grin" });
+    foliage(K.cx - 410 * k, K.cy - 120 * k, k, t);
+    const hop = -26 * K.bump(t, at("ready"), 0.45) * k;
+    giraffe(K.cx - 30 * k, K.cy - 90 * k + hop, k * 0.98, t, { out: [MOUTH, [5, 340], [130 + 25 * sin(t * 5), 440], [185, 300]] });
+    K.burst(K.cx, K.cy, t, at("ready"), 320 * k);
+  }
+
+  const SCENES = [
+    { start: 0, end: T.meet, draw: hook, ui: hookUi },
+    { start: T.meet, end: T.she, draw: meet, ui: meetUi },
+    { start: T.she, end: T.too, draw: hours, ui: hoursUi },
+    { start: T.too, end: T.sci, draw: burn, ui: (t) => K.headline("TOO MUCH SUN?", t, T.too, T.sci) },
+    { start: T.sci, end: T.idea - 0.15, cut: false, draw: shield, ui: (t) => {
+      K.headline("SCIENTISTS THINK", t, T.sci, T.sunscreen);
+      K.headline("SUNSCREEN?", t, T.sunscreen, T.idea - 0.15);
+    } },
+    { start: T.idea - 0.15, end: T.color - 0.25, draw: testing, ui: testingUi },
+    { start: T.color - 0.25, end: T.end, draw: melanin, ui: melaninUi },
+    { start: T.end, end: st.meta.duration, draw: payoff, ui: (t) => K.headline("SUN READY!", t, T.end, st.meta.duration) },
+  ];
+  K.run(st, SCENES, { background: K.skyBackground });
+</script></body></html>

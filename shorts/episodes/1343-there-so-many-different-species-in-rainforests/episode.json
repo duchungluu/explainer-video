@@ -1,0 +1,15 @@
+{
+  "id": "1343-there-so-many-different-species-in-rainforests",
+  "question": "Why are there so many different species in rainforests?",
+  "gist": "Rainforests are warm and wet all year, giving lots of food, space and places to live at every level, so many species can fit in; scientists think stable climate over long times also helped.",
+  "age": "10-14",
+  "category": "animals",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "series": "Amazing Animals",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.784
+}
