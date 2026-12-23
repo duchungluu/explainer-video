@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How can I touch my nose with my eyes closed? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+import * as K from "/shorts/_kit/kidkit.js";
+import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+
+const at = (w, n) => K.wordAt(WORDS, w, n);
+const { TAU, clamp, lerp, smoothstep, withAlpha, C, Easing } = K;
+const { sin, cos, PI, max, min, hypot, atan2, acos } = Math;
+
+const st = K.createEpisode({
+  id: "1373-i-touch-my-nose-with-my-eyes", title: "How can I touch my nose with my eyes closed?",
+  WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+  events: [
+    [0.05, "whoosh"], [at("nose"), "pop"], [at("sure"), "chime"],
+    [at("sit") - 0.1, "whoosh"], [at("close"), "click"], [at("it"), "chime"],
+    [at("here's") - 0.1, "whoosh"], [at("sensors"), "pop"], [at("muscles"), "pop"], [at("joints"), "pop"],
+    [at("bends"), "click"], [at("stretch"), "pop"],
+    [at("zip") - 0.1, "whoosh"], [at("messages"), "radar_ping"], [at("brain"), "pop"],
+    [at("brain", 2) - 0.1, "whoosh"], [at("map"), "paper_flip"], [at("hand"), "pop"], [at("nose", 2), "pop"],
+    [at("then") - 0.1, "whoosh"], [at("steers"), "riser"], [at("there"), "chime"],
+    [at("scientists") - 0.1, "whoosh"], [at("proprioception"), "chime"],
+  ],
+});
+
+const T = {
+  s2: at("sit") - 0.1, s3: at("here's") - 0.1, s4: at("when") - 0.1, s5: at("zip") - 0.1,
+  s6: at("brain", 2) - 0.1, s7: at("then") - 0.1, s8: at("scientists") - 0.1, end: st.meta.duration,
+};
+
+const U = () => K.u * K.S;
+const X = (dx) => K.cx + dx * U();
+const Y = (dy) => K.cy + dy * U();
+const inWorld = (fn) => { const g = K.g; g.save(); g.translate(K.cx, K.cy); g.scale(U(), U()); fn(); g.restore(); };
+const blinkAt = (t) => min(1, K.bump(t, 1.2, 0.18) + K.bump(t, 9.6, 0.18) + K.bump(t, 17.4, 0.18) + K.bump(t, 21.6, 0.18));
+
+function path(fn, fill, stroke = C.INK, lw = 10) {
+  const g = K.g;
+  g.beginPath(); fn(g);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(); }
+}
+function line(pts, w, color) {
+  const g = K.g;
+  g.beginPath();
+  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.stroke();
+}
+function limb(pts, w, color, edge = C.INK) { line(pts, w + 16, edge); line(pts, w, color); }
+
+const SKIN = "#F5BC8E", SKIN_D = "#C9825A", HAIR = "#4A2B22", SHIRT = "#2FBF9B", PANTS = "#3D5BC4";
+
+// ── The kid ──
+const NOSE = [0, -100];
+const REST = { tip: [105, 290], dir: [-0.75, 0.66] };
+const TOUCH = { tip: [14, -92], dir: [-0.86, -0.5] };
+const CTRL = [390, 20];
+function tipAt(q) {
+  const a = (1 - q) * (1 - q), b = 2 * q * (1 - q), c = q * q;
+  return [a * REST.tip[0] + b * CTRL[0] + c * TOUCH.tip[0], a * REST.tip[1] + b * CTRL[1] + c * TOUCH.tip[1]];
+}
+const SH = [138, 115];
+function reachArm(q, t) {
+  const tip = tipAt(q);
+  const a0 = atan2(REST.dir[1], REST.dir[0]), a1 = atan2(TOUCH.dir[1], TOUCH.dir[0]) + TAU;
+  const a = lerp(a0, a1, q);
+  const d = [cos(a), sin(a)];
+  const wr = [tip[0] - d[0] * 112, tip[1] - d[1] * 112];
+  const L = 180;
+  const dx = wr[0] - SH[0], dy = wr[1] - SH[1], dist = clamp(hypot(dx, dy), 30, 2 * L - 1);
+  const base = atan2(dy, dx), off = acos(dist / (2 * L));
+  const el = [0, 0];
+  el[0] = SH[0] + L * cos(base - off); el[1] = SH[1] + L * sin(base - off);
+  if (el[0] < SH[0] + dx / 2) { el[0] = SH[0] + L * cos(base + off); el[1] = SH[1] + L * sin(base + off); }
+  limb([SH, el], 62, SHIRT);
+  limb([el, wr], 46, SKIN);
+  const n = [-d[1], d[0]];
+  const palm = [wr[0] + d[0] * 26, wr[1] + d[1] * 26];
+  // index finger, then fist over its base
+  limb([palm, tip.map((v, i) => v - d[i] * 12)], 24, SKIN);
+  K.disc(palm[0], palm[1], 44, C.INK);
+  K.disc(palm[0], palm[1], 36, SKIN);
+  for (let i = 0; i < 3; i++) {
+    const k = [palm[0] + d[0] * (26 - i * 18) + n[0] * 22, palm[1] + d[1] * (26 - i * 18) + n[1] * 22];
+    K.disc(k[0], k[1], 13, SKIN);
+    path((g) => g.arc(k[0], k[1], 13, a, a + PI), null, SKIN_D, 5);
+  }
+  return tip;
+}
+function kidHead({ closed = 0, mouth = "smile", look = 0, lookY = 0 } = {}, t = 0) {
+  const g = K.g, hx = 0, hy = -140;
+  // back hair and ears
+  K.disc(hx, hy - 14, 208, C.INK);
+  K.disc(hx, hy - 14, 200, HAIR);
+  for (const s of [-1, 1]) { K.disc(hx + s * 186, hy + 20, 42, C.INK); K.disc(hx + s * 186, hy + 20, 34, SKIN); }
+  path((g) => g.ellipse(hx, hy + 8, 182, 184, 0, 0, TAU), SKIN, C.INK, 9);
+  // fringe
+  path((g) => {
+    g.moveTo(-180, -168);
+    g.bezierCurveTo(-190, -385, 190, -385, 180, -168);
+    g.bezierCurveTo(150, -240, 100, -248, 62, -236);
+    g.bezierCurveTo(30, -282, -90, -270, -180, -168);
+    g.closePath();
+  }, HAIR, null);
+  // eyes
+  const shut = max(closed, 0);
+  for (const s of [-1, 1]) {
+    const ex = s * 76, ey = -160;
+    if (shut > 0.6) {
+      path((g) => g.arc(ex, ey - 16, 34, 0.18 * PI, 0.82 * PI), null, C.INK, 11);
+      for (const k of [0.25, 0.5, 0.75]) {
+        const a = k * PI;
+        line([[ex + 34 * cos(a), ey - 16 + 34 * sin(a)], [ex + 50 * cos(a), ey - 16 + 50 * sin(a)]], 6, C.INK);
+      }
+    } else {
+      const open = 1 - max(shut, blinkAt(t)) * 0.9;
+      K.ellipse(ex, ey, 34, 40 * open, C.WHITE);
+      if (open > 0.3) {
+        K.disc(ex + look * 11, ey + 5 + lookY * 10, 19, C.INK);
+        K.disc(ex + look * 11 + 7, ey - 2 + lookY * 10, 7, C.WHITE);
+      }
+    }
+    path((g) => { g.moveTo(ex - 28, -218); g.quadraticCurveTo(ex, -232, ex + 28, -218); }, null, HAIR, 9);
+    K.ellipse(s * 118, -84, 30, 17, withAlpha(C.CORAL, 0.5));
+  }
+  // nose
+  K.ellipse(NOSE[0], NOSE[1], 31, 26, "#EC9C72");
+  path((g) => g.arc(NOSE[0], NOSE[1], 29, 0.05 * PI, 0.95 * PI), null, SKIN_D, 8);
+  K.disc(NOSE[0] - 9, NOSE[1] - 8, 7, "rgba(255,255,255,0.7)");
+  // mouth
+  const my = -38;
+  if (mouth === "grin") {
+    path((g) => { g.arc(0, my - 8, 46, 0.06 * PI, 0.94 * PI); g.closePath(); }, C.INK, null);
+    K.ellipse(0, my + 24, 22, 11, C.CORAL);
+  } else if (mouth === "wow") {
+    K.ellipse(0, my + 10, 23, 28, C.INK); K.ellipse(0, my + 24, 13, 9, C.CORAL);
+  } else {
+    path((g) => g.arc(0, my - 16, 44, 0.2 * PI, 0.8 * PI), null, C.INK, 10);
+  }
+}
+function kid(t, { q = 0, closed = 0, mouth = "smile", look = 0, lookY = 0, behind = null } = {}) {
+  // cushion
+  K.ellipse(0, 385, 380, 72, C.INK);
+  K.ellipse(0, 385, 370, 62, "#FF8FA3");
+  K.ellipse(0, 370, 300, 34, "#FFB3C1");
+  // crossed legs
+  limb([[-40, 320], [-230, 350], [40, 378]], 78, PANTS);
+  limb([[40, 320], [230, 350], [-40, 378]], 78, PANTS);
+  for (const s of [-1, 1]) K.ellipse(s * 70, 378, 52, 34, "#FFD349");
+  // torso
+  path((g) => { g.moveTo(-150, 110); g.quadraticCurveTo(0, 20, 150, 110); g.lineTo(125, 335); g.quadraticCurveTo(0, 370, -125, 335); g.closePath(); }, SHIRT);
+  // other arm resting on lap
+  limb([[-138, 115], [-200, 240]], 62, SHIRT);
+  limb([[-200, 240], [-95, 308]], 46, SKIN);
+  K.disc(-90, 310, 36, SKIN);
+  K.sparkle(0, 215, 46, C.GOLD);
+  behind?.();
+  kidHead({ closed, mouth, look, lookY }, t);
+  return reachArm(q, t);
+}
+function pathDots(t, a) {
+  if (a <= 0.01) return;
+  K.flowLine(Array.from({ length: 30 }, (_, i) => tipAt(i / 29)), t, C.GOLD, a, 12);
+}
+
+// ── Brain character ──
+function brain(x, y, r, t, { mouth = "smile", look = 0, lookY = 0 } = {}) {
+  const lumps = [[-0.72, 0.05, 0.46], [-0.48, -0.42, 0.48], [0, -0.58, 0.52], [0.48, -0.42, 0.48], [0.72, 0.05, 0.46], [0.42, 0.38, 0.46], [-0.42, 0.38, 0.46], [0, 0.05, 0.72]];
+  for (const [a, b, c] of lumps) K.disc(x + a * r, y + b * r, c * r + 10, "#8E2E66");
+  for (const [a, b, c] of lumps) K.disc(x + a * r, y + b * r, c * r, "#FF9CC4");
+  for (const [a, b, c, s0] of [[-0.55, -0.42, 0.24, 0.9], [0, -0.66, 0.26, 1.05], [0.55, -0.42, 0.24, 1.1], [-0.76, 0.08, 0.2, 0.7], [0.76, 0.08, 0.2, 1.3]])
+    path((g) => g.arc(x + a * r, y + b * r, c * r, s0 * PI - 0.6 * PI, s0 * PI + 0.35 * PI), null, "#E0649C", r * 0.05);
+  K.face(x, y + r * 0.1, r / 165, { mouth, look, lookY, blink: blinkAt(t) });
+}
+
+// ── Sensors ──
+function sensor(x, y, k, t, { excited = 0, phase = 0 } = {}) {
+  if (k <= 0.01) return;
+  const r = 40 * k * (1 + 0.12 * excited * sin(t * 14 + phase));
+  if (excited > 0) {
+    K.glow(x, y, r * 2.6, C.GOLD, 0.8 * excited);
+    const q = (t * 1.6 + phase * 0.17) % 1;
+    path((g) => g.arc(x, y, r + 40 * q, 0, TAU), null, withAlpha(C.GOLD, excited * (1 - q)), 7);
+  }
+  K.disc(x, y, r + 8, C.INK);
+  K.disc(x, y, r, C.CYAN);
+  K.face(x, y + 3 * k, 0.27 * k, { mouth: excited > 0.5 ? "wow" : "smile", cheeks: false });
+}
+
+// ── Arm x-ray: th measured from straight down (bigger = more bent) ──
+const AS = [-170, -300], AE = [-170, 150];
+function xrayArm(t, th, { sens = 0, excited = 0, hiM = 0, hiJ = 0 } = {}) {
+  const d = [sin(th), cos(th)];
+  const P = (k) => [AE[0] + d[0] * k, AE[1] + d[1] * k];
+  const g = K.g;
+  path((g) => g.roundRect(-330, -390, 300, 150, 70), SHIRT);
+  limb([AS, AE], 210, SKIN);
+  limb([AE, P(350)], 130, SKIN);
+  const hp = P(400);
+  K.disc(hp[0], hp[1], 82, C.INK); K.disc(hp[0], hp[1], 73, SKIN);
+  limb([hp, P(520)], 34, SKIN);
+  K.disc(hp[0], hp[1], 72, SKIN);
+  // bones
+  line([AS, [AE[0], AE[1] - 25]], 40, "#FFF3DA");
+  line([P(35), P(360)], 30, "#FFF3DA");
+  K.disc(AE[0], AE[1], 32, "#FFF3DA");
+  // muscles: front (+x side) and back, the back one gets long as the elbow bends
+  const bend = clamp((th - 0.9) / 1.4);
+  if (hiM > 0) { K.glow(-105, -80, 170, C.GOLD, 0.7 * hiM); K.glow(-240, -60, 170, C.GOLD, 0.7 * hiM); }
+  const front = lerp(40, 58, bend), back = lerp(46, 30, bend);
+  path((g) => g.ellipse(-112, -75, front, lerp(155, 130, bend), 0, 0, TAU), "#FF6B81", "#8E2448", 8);
+  path((g) => g.ellipse(-228, lerp(-75, -55, bend), back, lerp(150, 185, bend), 0, 0, TAU), "#FF6B81", "#8E2448", 8);
+  if (hiJ > 0) {
+    K.glow(AE[0], AE[1], 150, C.GOLD, 0.6 * hiJ);
+    path((g) => g.arc(AE[0], AE[1], 74 + 8 * sin(t * 7), 0, TAU), null, withAlpha(C.GOLD, hiJ), 13);
+  }
+  sensor(-112, -110, sens, t, { excited, phase: 0 });
+  sensor(-228, -20, sens, t, { excited, phase: 2 });
+  sensor(AE[0], AE[1], sens, t, { excited, phase: 4 });
+  return { P };
+}
+
+// ── Backgrounds ──
+const roomBg = (t) => {
+  const g = K.g;
+  const grd = g.createLinearGradient(0, 0, 0, K.H);
+  grd.addColorStop(0, "#2B2C6E");
+  grd.addColorStop(1, "#5B3C8C");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, K.W, K.H);
+  K.glow(K.cx, K.cy, max(K.W, K.H) * 0.45, "#FFB13C", 0.28);
+  for (let i = 0; i < 22; i++) K.sparkle(((i * 0.618 + t * 0.006) % 1) * K.W, ((i * 0.377) % 1) * K.H, (7 + (i % 3) * 5) * K.u, "rgba(255,240,200,0.28)");
+};
+const insideBg = (t) => {
+  const g = K.g;
+  const grd = g.createLinearGradient(0, 0, 0, K.H);
+  grd.addColorStop(0, "#14486E");
+  grd.addColorStop(1, "#2B2C6E");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, K.W, K.H);
+  K.glow(K.cx, K.cy, max(K.W, K.H) * 0.45, C.CYAN, 0.2);
+  for (let i = 0; i < 20; i++) K.disc(((i * 0.618 + t * 0.01) % 1) * K.W, ((i * 0.377 + 0.02 * sin(t * 0.6 + i)) % 1) * K.H, (8 + (i % 4) * 7) * K.u, "rgba(190,235,255,0.1)");
+};
+
+const bez = (p, q) => {
+  const [a, b, c, d] = p, m = 1 - q;
+  return [0, 1].map((i) => m * m * m * a[i] + 3 * m * m * q * b[i] + 3 * m * q * q * c[i] + q * q * q * d[i]);
+};
+const NERVE = [[-245, 250], [150, 320], [-300, 20], [-10, -130]];
+
+// ── Scenes ──
+const SCENES = [
+  // 1 · quick guess
+  { start: 0, end: T.s2, bg: roomBg,
+    draw: (t) => inWorld(() => {
+      const c = at("closed"), yes = at("sure");
+      const q = 0.45 * smoothstep(at("find"), at("nose") + 0.4, t) + 0.55 * smoothstep(yes - 0.15, yes + 0.45, t);
+      kid(t, { q, closed: t > c ? 1 : 0, mouth: t > yes ? "grin" : t > c ? "wow" : "smile" });
+      K.burst(NOSE[0], NOSE[1], t, yes + 0.45, 150);
+    }),
+    ui: (t) => {
+      K.headline("QUICK GUESS!", t, 0.05, at("sure") - 0.05);
+      K.headline("YOU CAN!", t, at("sure"), T.s2);
+      K.label("?", X(-300), Y(-180), t, at("can"), at("sure"), { size: 190, color: C.CYAN });
+    } },
+  // 2 · try it, sitting still
+  { start: T.s2, end: T.s3, cut: false, bg: roomBg,
+    draw: (t) => inWorld(() => {
+      const cl = at("close"), g0 = at("gently"), it = at("it");
+      const q = 1 - smoothstep(T.s2, T.s2 + 0.6, t) + smoothstep(g0 - 0.1, it + 0.15, t);
+      kid(t, { q: clamp(q), closed: t > cl ? 1 : 0, mouth: t > it + 0.1 ? "grin" : "smile" });
+      K.burst(NOSE[0], NOSE[1], t, it + 0.15, 150);
+    }),
+    ui: (t) => {
+      K.headline("SIT STILL", t, at("sit"), at("close"));
+      K.headline("EYES CLOSED", t, at("close"), at("gently"));
+      K.headline("GENTLY!", t, at("gently"), T.s3);
+    } },
+  // 3 · tiny sensors
+  { start: T.s3, end: T.s4, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const s = at("sensors");
+      xrayArm(t, 1.15, { sens: K.pop(t, s, 0.45), hiM: smoothstep(at("muscles") - 0.1, at("muscles") + 0.1, t) * (1 - smoothstep(at("joints") - 0.15, at("joints"), t)), hiJ: smoothstep(at("joints") - 0.1, at("joints") + 0.1, t) });
+      if (t < s) K.sparkle(-170, -40, 60 + 15 * sin(t * 9), C.GOLD);
+    }),
+    ui: (t) => {
+      K.headline("THE SECRET!", t, at("here's"), at("sensors"));
+      K.headline("TINY SENSORS!", t, at("sensors"), T.s4);
+      K.label("MUSCLE", X(190), Y(-90), t, at("muscles"), T.s4, { size: 66, color: C.CORAL });
+      K.label("JOINT", X(-370), Y(230), t, at("joints"), T.s4, { size: 66, color: C.GOLD });
+    } },
+  // 4 · bend and stretch
+  { start: T.s4, end: T.s5, cut: false, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const b = at("bends"), sx = at("stretch");
+      const th = lerp(1.15, 2.25, smoothstep(at("arm"), b + 0.5, t));
+      const ex = smoothstep(at("feel") - 0.1, at("feel") + 0.2, t);
+      const { P } = xrayArm(t, th, { sens: 1, excited: ex });
+      if (t > at("arm")) K.flowLine(Array.from({ length: 16 }, (_, i) => { const a = lerp(1.15, th, i / 15); return [AE[0] + sin(a) * 570, AE[1] + cos(a) * 570]; }), t, C.CYAN, 0.9, 12);
+      const k = smoothstep(sx - 0.1, sx + 0.2, t);
+      K.arrow(-325, -100, -325, -260, 20, C.GOLD, k);
+      K.arrow(-325, -20, -325, 140, 20, C.GOLD, k);
+      const bb = smoothstep(at("bend") - 0.1, at("bend") + 0.15, t);
+      K.glow(AE[0], AE[1], 160, C.GOLD, 0.7 * bb);
+    }),
+    ui: (t) => {
+      K.headline("BEND IT!", t, T.s4 + 0.05, T.s5);
+      K.label("STRETCH", X(-350), Y(205), t, at("stretch"), T.s5, { size: 62, color: C.GOLD });
+      K.label("BEND", X(150), Y(250), t, at("bend"), T.s5, { size: 68, color: C.CYAN });
+    } },
+  // 5 · zip along the nerves
+  { start: T.s5, end: T.s6, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const z = at("zip"), m = at("messages"), br = at("brain");
+      // arm with muscle at the bottom
+      limb([[-430, 250], [-60, 300]], 150, SKIN);
+      path((g) => g.ellipse(-245, 270, 130, 48, 0.13, 0, TAU), "#FF6B81", "#8E2448", 8);
+      const pts = Array.from({ length: 50 }, (_, i) => bez(NERVE, i / 49));
+      line(pts, 34, C.INK); line(pts, 20, "#FFE88A");
+      sensor(-245, 255, 1.35, t, { excited: 1 });
+      // message dots zip up the nerve
+      for (let i = 0; i < 5; i++) {
+        const t0 = z + i * 0.14;
+        if (t < t0) continue;
+        const q = ((t - t0) * 0.85) % 1;
+        const p = bez(NERVE, q);
+        K.glow(p[0], p[1], 70, C.CYAN, 0.9);
+        K.sparkle(p[0], p[1], 34, "#FFFFFF");
+      }
+      const got = smoothstep(br - 0.15, br + 0.1, t);
+      if (got > 0) K.glow(0, -200, 330, C.GOLD, 0.5 * got);
+      brain(0, -200, 175 * (1 + 0.08 * K.bump(t, br, 0.4)), t, { mouth: t > br - 0.1 ? "grin" : "smile", lookY: 0.7, look: -0.3 });
+    }),
+    ui: (t) => {
+      K.headline("ZIP!", t, at("zip"), T.s6, C.CYAN);
+      K.label("NERVE", X(170), Y(130), t, at("nerves"), T.s6, { size: 68, color: C.LEMON });
+      K.label("BRAIN", X(330), Y(-270), t, at("brain"), T.s6, { size: 66, color: "#FFB9D8" });
+    } },
+  // 6 · the body map
+  { start: T.s6, end: T.s7, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const m = at("map"), h = at("hand"), n = at("nose", 2);
+      const k = max(0.01, K.pop(t, m - 0.2, 0.45));
+      brain(0, -250, 125, t, { mouth: t > n ? "grin" : "smile", lookY: 1 });
+      const g = K.g;
+      g.save();
+      g.translate(0, 160); g.scale(k, k); g.translate(0, -160);
+      path((g) => g.roundRect(-340, -100, 680, 530, 40), "#FFF3DA", "#8A6F4E", 14);
+      for (let i = 1; i < 6; i++) line([[-340 + i * 113, -86], [-340 + i * 113, 416]], 4, "rgba(138,111,78,0.22)");
+      for (let i = 1; i < 5; i++) line([[-326, -100 + i * 106], [326, -100 + i * 106]], 4, "rgba(138,111,78,0.22)");
+      // body outline
+      const col = "#7FC8F0";
+      limb([[0, 120], [0, 250]], 110, col, "#2A6E9A");
+      limb([[-35, 280], [-70, 380]], 46, col, "#2A6E9A");
+      limb([[35, 280], [70, 380]], 46, col, "#2A6E9A");
+      limb([[-55, 130], [-130, 200], [-160, 270]], 40, col, "#2A6E9A");
+      limb([[55, 130], [165, 170], [220, 80]], 40, col, "#2A6E9A");
+      K.disc(0, 20, 78, "#2A6E9A"); K.disc(0, 20, 70, col);
+      K.face(0, 14, 0.36, { mouth: "smile", cheeks: false });
+      g.restore();
+      for (const s of [-1, 1]) K.disc(s * 115, -112, 30, "#FF9CC4");
+      const pin = (x, y, t0, col) => {
+        const q = K.pop(t, t0, 0.4);
+        if (t < t0) return;
+        const r = 36 * max(0, q);
+        path((g) => g.arc(x, y, r + 16 + 8 * sin(t * 7), 0, TAU), null, col, 10);
+        K.disc(x, y, r * 0.7, col);
+      };
+      if (t > n + 0.25) K.flowLine([[220, 80], [120, 40], [8, 28]], t, C.PINK, smoothstep(n + 0.25, n + 0.5, t), 14);
+      pin(220, 80, h, "#F0507A");
+      pin(0, 30, n, "#FF9A1F");
+    }),
+    ui: (t) => {
+      K.headline("BODY MAP!", t, at("map") - 0.1, T.s7);
+      K.label("HAND", X(230), Y(-20), t, at("hand"), T.s7, { size: 66, color: C.CORAL });
+      K.label("NOSE", X(-200), Y(20), t, at("nose", 2), T.s7, { size: 66, color: C.ORANGE });
+    } },
+  // 7 · steer the finger
+  { start: T.s7, end: T.s8, bg: roomBg,
+    draw: (t) => inWorld(() => {
+      const sr = at("steers"), th = at("there");
+      const q = smoothstep(sr - 0.1, th + 0.2, t);
+      kid(t, { q, closed: 1, mouth: t > th + 0.15 ? "grin" : "smile", behind: () => pathDots(t, smoothstep(sr - 0.3, sr, t) * (1 - smoothstep(th, th + 0.3, t))) });
+      brain(-320, -300 + 8 * sin(t * 5), 100, t, { mouth: t > th ? "grin" : "smile", look: 1, lookY: 0.4 });
+      K.burst(NOSE[0], NOSE[1], t, th + 0.2, 150);
+    }),
+    ui: (t) => {
+      K.headline("STEER!", t, at("steers") - 0.2, T.s8);
+    } },
+  // 8 · the science word
+  { start: T.s8, end: T.end, cut: false, bg: roomBg,
+    draw: (t) => inWorld(() => {
+      const p = at("proprioception");
+      kid(t, { q: 1, closed: t > at("position") ? 0 : 1, mouth: "grin" });
+      brain(-320, -300 + 8 * sin(t * 5), 100, t, { mouth: "grin", look: 1, lookY: 0.4 });
+      K.burst(0, -140, t, p, 260);
+      K.burst(0, -140, t, at("sense"), 280);
+    }),
+    ui: (t) => {
+      K.headline("SCIENCE WORD!", t, at("scientists"), at("proprioception"));
+      K.headline("PROPRIOCEPTION", t, at("proprioception"), T.end + 1, C.CYAN, K.P ? 88 : 80);
+      K.label("POSITION SENSE", X(0), Y(440), t, at("position"), T.end + 1, { size: 68, color: C.GOLD });
+    } },
+];
+
+K.run(st, SCENES);
+</script></body></html>

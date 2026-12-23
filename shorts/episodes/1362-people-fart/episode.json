@@ -1,0 +1,15 @@
+{
+  "id": "1362-people-fart",
+  "question": "Why do people fart?",
+  "gist": "Gut bacteria break down food we can't digest and make gas, and we also swallow some air; the gas has to come out.",
+  "age": "4-6",
+  "category": "body",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.44
+}

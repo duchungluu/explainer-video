@@ -1,0 +1,15 @@
+{
+  "id": "1367-skin-hair-and-eyes-come-in-different",
+  "question": "Why do skin, hair and eyes come in different colours?",
+  "gist": "A pigment called melanin gives colour; how much and what type you make is set by your genes, so more melanin means darker colouring.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.496
+}

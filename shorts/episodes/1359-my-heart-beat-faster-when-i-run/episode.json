@@ -1,0 +1,15 @@
+{
+  "id": "1359-my-heart-beat-faster-when-i-run",
+  "question": "Why does my heart beat faster when I run?",
+  "gist": "Working muscles need more oxygen and energy, so the brain makes the heart pump faster to send more oxygen-rich blood around the body.",
+  "age": "4-6",
+  "category": "body",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 29.496
+}

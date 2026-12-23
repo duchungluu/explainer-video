@@ -1,0 +1,15 @@
+{
+  "id": "1361-my-food-go-after-i-swallow-it",
+  "question": "Where does my food go after I swallow it?",
+  "gist": "Muscles squeeze it down the food pipe to the stomach, where acid and churning break it up, then the intestines absorb nutrients and the leftovers leave.",
+  "age": "4-6",
+  "category": "body",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.848
+}

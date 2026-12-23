@@ -1,0 +1,15 @@
+{
+  "id": "1364-muscles-pull-my-bones-to-make-me",
+  "question": "How do muscles pull my bones to make me move?",
+  "gist": "Muscles contract and shorten, tugging on bones through tendons so bones act like levers around joints; muscles can only pull, so they work in opposing pairs.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "wow-fact",
+    "how": "Lead with one true, surprising fact supported by the gist (no invented numbers): \"A cat can flip itself over in mid-air!\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.08
+}

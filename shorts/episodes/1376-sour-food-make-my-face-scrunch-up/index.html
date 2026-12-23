@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does sour food make my face scrunch up? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const B = {
+    who: at("Who"), sour: at("Sour"), cells: at("Special"), react: at("Your", 4),
+    auto: at("You"), sci: at("Scientists"), baby: at("Even", 2), name: at("It's"),
+  };
+  const st = K.createEpisode({ id: "1376-sour-food-make-my-face-scrunch-up",
+    title: "Why does sour food make my face scrunch up?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("bite"), "pop"], [at("scrunches"), "chime"], [B.who, "pop"],
+      [B.sour, "whoosh"], [at("acid"), "pop"], [at("lots"), "pop"],
+      [B.cells, "whoosh"], [at("sense"), "pop"], [at("zip"), "riser"], [at("brain"), "chime"],
+      [B.react, "whoosh"], [at("eyes"), "pop"], [at("lips"), "pop"], [at("spit"), "pop"],
+      [B.auto, "whoosh"], [at("decide"), "chime"],
+      [B.sci, "whoosh"], [at("protect"), "chime"], [at("warning"), "pop"],
+      [B.baby, "whoosh"], [at("babies"), "pop"],
+      [at("gustofacial"), "chime"],
+    ] });
+  const T = { end: st.meta.duration };
+  const { sin, cos, PI, max, min, abs } = Math;
+  const C = K.C;
+  const SKIN = "#FFC79A", SKIN_RIM = "#C9805A", HAIR = "#6B3F2A", LIP = "#E2586F";
+  const LEMON = "#FFE23D", LEMON_RIM = "#C79A00", ACID = "#E9FF3D";
+
+  const SC = () => K.u * K.S;
+  const sm = (a, b, t) => K.smoothstep(a, b, t);
+  const blink = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  function path(fill, stroke, lw, fn) {
+    const g = K.g;
+    g.beginPath(); fn(g); g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+  }
+  function line(color, lw, fn) {
+    const g = K.g;
+    g.beginPath(); fn(g); g.strokeStyle = color; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke();
+  }
+  function put(x, y, s, fn, rot = 0) {
+    if (!(s > 0.01)) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); fn(g); g.restore();
+  }
+
+  // ── characters ────────────────────────────────────────────────────────────
+  // Front-view head, radius 250. sq = eyes squeeze, pk = lips pucker, mouth used while pk is small.
+  function head(x, y, s, t, o = {}) {
+    const { sq = 0, pk = 0, mouth = "smile", bl = 0, baby = false, look = 0 } = o;
+    const scr = max(sq, pk);
+    put(x + sin(t * 34) * 5 * K.u * scr, y, s, (g) => {
+      g.scale(1 + 0.04 * scr, 1 - 0.045 * scr);
+      for (const d of [-1, 1]) { K.disc(d * 248, 10, 52, SKIN); K.disc(d * 250, 10, 24, "#F2A97E"); }
+      K.disc(0, 0, 250, SKIN);
+      line(SKIN_RIM, 9, (q) => q.arc(0, 0, 250, 0, K.TAU));
+      if (baby) {
+        line(HAIR, 16, (q) => { q.moveTo(-10, -246); q.bezierCurveTo(-30, -320, 70, -330, 40, -285); q.bezierCurveTo(30, -268, 10, -280, 22, -295); });
+      } else {
+        path(HAIR, null, 0, (q) => {
+          q.arc(0, 0, 258, PI * 1.08, PI * 1.92);
+          q.bezierCurveTo(170, -120, 90, -175, 40, -150);
+          q.bezierCurveTo(-20, -110, -130, -150, -245, -64);
+        });
+      }
+      for (const d of [-1, 1]) {
+        const ex = d * 105, ey = -45;
+        if (sq < 0.45) {
+          const open = max(0.08, (1 - 0.92 * bl) * (1 - 1.5 * sq));
+          K.ellipse(ex, ey, 44, 52 * open, C.WHITE);
+          if (open > 0.3) { K.disc(ex + look * 14, ey + 6, 24, C.INK); K.disc(ex + look * 14 + 8, ey - 3, 8, C.WHITE); }
+        } else {
+          line(C.INK, 18, (q) => { q.moveTo(ex + d * 44, ey - 36); q.lineTo(ex - d * 34, ey + 2); q.lineTo(ex + d * 44, ey + 36); });
+          for (let i = 0; i < 2; i++) line(SKIN_RIM, 7, (q) => { q.moveTo(ex + d * 68, ey - 14 + i * 28); q.lineTo(ex + d * 98, ey - 28 + i * 56); });
+        }
+        // brows dive inward while scrunching
+        line(HAIR, 14, (q) => { q.moveTo(d * 62, -128 + 34 * scr); q.quadraticCurveTo(d * 108, -148 + 14 * scr, d * 156, -124 - 14 * scr); });
+        K.ellipse(d * 165, 55, 42, 25, K.withAlpha(C.CORAL, 0.45 + 0.25 * scr));
+      }
+      K.ellipse(0, 22 - 12 * scr, 30, 24, "#FFB184");
+      line(SKIN_RIM, 7, (q) => q.arc(0, 22 - 12 * scr, 30, 0.1 * PI, 0.9 * PI));
+      if (scr > 0.4) for (const d of [-1, 1]) line(SKIN_RIM, 7, (q) => { q.moveTo(d * 14, -52); q.lineTo(d * 34, -22); });
+      if (pk > 0.45) {
+        K.ellipse(0, 122, 46, 38, LIP);
+        line("#A8334C", 7, (q) => q.ellipse(0, 122, 46, 38, 0, 0, K.TAU));
+        K.ellipse(0, 122, 12, 10, "#7A2038");
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * K.TAU + 0.4; line("#A8334C", 6, (q) => { q.moveTo(cos(a) * 18, 122 + sin(a) * 15); q.lineTo(cos(a) * 36, 122 + sin(a) * 29); }); }
+        for (const d of [-1, 1]) line(SKIN_RIM, 7, (q) => { q.moveTo(d * 70, 100); q.quadraticCurveTo(d * 58, 125, d * 74, 152); });
+      } else if (mouth === "grin") {
+        path(C.INK, null, 0, (q) => q.arc(0, 100, 68, 0.02 * PI, 0.98 * PI));
+        K.ellipse(0, 150, 32, 15, C.CORAL);
+      } else if (mouth === "wow") {
+        K.ellipse(0, 130, 36, 44, C.INK); K.ellipse(0, 154, 22, 14, C.CORAL);
+      } else {
+        line(C.INK, 13, (q) => q.arc(0, 72, 72, 0.22 * PI, 0.78 * PI));
+      }
+    });
+  }
+
+  // Lemon wedge / whole lemon with a face.
+  function lemon(x, y, s, faceOpts, rot = 0) {
+    put(x, y, s, () => {
+      path(LEMON, LEMON_RIM, 10, (g) => {
+        g.moveTo(-190, 0);
+        g.bezierCurveTo(-170, -20, -150, -135, 0, -138);
+        g.bezierCurveTo(150, -135, 170, -20, 190, 0);
+        g.bezierCurveTo(170, 20, 150, 135, 0, 138);
+        g.bezierCurveTo(-150, 135, -170, 20, -190, 0);
+      });
+      K.ellipse(-70, -82, 46, 22, "rgba(255,255,255,0.6)", -0.4);
+      if (faceOpts) K.face(0, 6, 0.85, faceOpts);
+    }, rot);
+  }
+  function wedge(x, y, s, rot = 0) {
+    put(x, y, s, () => {
+      path(LEMON, LEMON_RIM, 10, (g) => g.arc(0, 0, 100, 0, PI));
+      path("#FFF7C2", null, 0, (g) => g.arc(0, 0, 82, 0, PI));
+      for (let i = 0; i < 4; i++) path("#FFE96B", null, 0, (g) => { g.moveTo(0, 6); g.arc(0, 0, 70, (i / 4) * PI + 0.09, ((i + 1) / 4) * PI - 0.09); });
+    }, rot);
+  }
+  function drop(x, y, r, color = ACID, rim = "#8C9A00", faceOn = false) {
+    if (!(r > 1)) return;
+    path(color, rim, r * 0.14, (g) => {
+      g.moveTo(x, y - r * 1.7);
+      g.bezierCurveTo(x + r * 0.5, y - r * 0.8, x + r, y - r * 0.5, x + r, y + r * 0.1);
+      g.arc(x, y + r * 0.1, r, 0, PI);
+      g.bezierCurveTo(x - r, y - r * 0.5, x - r * 0.5, y - r * 0.8, x, y - r * 1.7);
+    });
+    if (faceOn) K.face(x, y, r / 150, { mouth: "grin", cheeks: false });
+  }
+  function brain(x, y, s, faceOpts) {
+    put(x, y, s, () => {
+      const bumps = [[-110, 10, 70], [-70, -55, 75], [20, -75, 80], [95, -40, 72], [120, 25, 62], [55, 50, 75], [-45, 52, 76], [0, -5, 110]];
+      for (const [a, b, r] of bumps) K.disc(a, b, r + 9, "#B93A72");
+      for (const [a, b, r] of bumps) K.disc(a, b, r, "#FF9BC2");
+      line("#E36A9C", 9, (g) => { g.moveTo(-125, -25); g.quadraticCurveTo(-90, -50, -60, -30); });
+      line("#E36A9C", 9, (g) => { g.moveTo(10, -125); g.quadraticCurveTo(-10, -95, 25, -80); });
+      line("#E36A9C", 9, (g) => { g.moveTo(90, -60); g.quadraticCurveTo(115, -35, 150, -25); });
+      K.face(0, 25, 0.75, faceOpts);
+    });
+  }
+  function zigzags(x, y, R, t, alpha) {
+    if (alpha <= 0.01) return;
+    const g = K.g; g.save(); g.globalAlpha *= alpha;
+    for (const a of [-2.75, -2.35, -0.79, -0.39]) {
+      const r0 = R * (1.12 + 0.03 * sin(t * 9 + a * 3));
+      const pts = [0, 1, 2, 3].map((i) => {
+        const r = r0 + i * R * 0.09, o = (i % 2 ? 1 : -1) * R * 0.05;
+        return [x + cos(a) * r - sin(a) * o, y + sin(a) * r + cos(a) * o];
+      });
+      line(C.INK, 20 * K.u, (q) => pts.forEach(([px, py], i) => (i ? q.lineTo(px, py) : q.moveTo(px, py))));
+      line(ACID, 11 * K.u, (q) => pts.forEach(([px, py], i) => (i ? q.lineTo(px, py) : q.moveTo(px, py))));
+    }
+    g.restore();
+  }
+
+  // ── Scenes 1–2 · a bite of lemon, who told my face? ──────────────────────
+  function sHook(t) {
+    const k = SC();
+    const s0 = at("scrunches") - 0.05;
+    const scr = K.clamp(K.pop(t, s0, 0.35), 0, 1);
+    const x = K.cx, y = K.cy + 40 * k;
+    K.glow(x, y, 450 * k, scr > 0.5 ? ACID : C.PURPLE, 0.3);
+    head(x, y, k * 1.12, t, { sq: scr, pk: scr, mouth: t > at("bite") - 0.15 ? "wow" : "grin", bl: blink(t, 1.6), look: t < s0 ? 0.6 : 0 });
+    // the wedge flies in, touches the mouth, then moves aside
+    const fly = sm(0.15, at("bite") + 0.15, t), away = sm(at("lemon") + 0.25, s0 + 0.2, t);
+    const wx = K.lerp(K.lerp(x + 360 * k, x + 10 * k, fly), x + 300 * k, away);
+    const wy = K.lerp(K.lerp(y + 40 * k, y + 185 * k, fly), y + 310 * k, away);
+    wedge(wx, wy, k * 1.15, -0.35 + 0.35 * fly - 0.3 * away);
+    K.burst(x, y + 135 * k, t, at("bite") + 0.15, 90 * k, ACID);
+    zigzags(x, y, 290 * k, t, scr);
+    if (t >= B.who - 0.1) {
+      for (const [i, dx, dy, t0] of [[0, -350, -230, B.who], [1, 350, -260, at("told")], [2, 370, 40, at("do")]]) {
+        const p = K.pop(t, t0, 0.4);
+        put(x + dx * k, y + dy * k + sin(t * 4 + i * 2) * 10 * K.u, k * p, () => {
+          line(C.INK, 36, (g) => { g.arc(0, -30, 34, PI, PI * 2.45); g.quadraticCurveTo(0, 6, 0, 26); });
+          line(C.CYAN, 20, (g) => { g.arc(0, -30, 34, PI, PI * 2.45); g.quadraticCurveTo(0, 6, 0, 26); });
+          K.disc(0, 68, 18, C.INK); K.disc(0, 68, 11, C.CYAN);
+        }, (i - 1) * 0.25);
+      }
+    }
+  }
+  function uiHook(t) {
+    K.headline("ONE TINY BITE", t, 0.15, at("scrunches"));
+    K.headline("SCRUNCH!", t, at("scrunches"), B.who, C.LEMON, K.P ? 110 : 90);
+    K.headline("WHO DID THAT?", t, B.who, B.sour, C.CYAN);
+  }
+
+  // ── Scene 3 · sour = acid ────────────────────────────────────────────────
+  function sAcid(t) {
+    const k = SC();
+    const x = K.cx, y = K.cy + 40 * k + sin(t * 2.6) * 8 * K.u;
+    K.glow(x, y, 450 * k, LEMON, 0.35);
+    lemon(x, y, k * 1.25 * K.pop(t, B.sour, 0.45), { mouth: t > at("lots") ? "grin" : "smile", blink: blink(t, B.sour + 0.9) });
+    const spots = [[-330, -200], [300, -230], [-360, 110], [350, 100], [-200, 275], [200, 285], [0, -285]];
+    spots.forEach(([dx, dy], i) => {
+      const t0 = i < 2 ? at("acid") + i * 0.15 : at("lemon", 2) + (i - 2) * 0.22;
+      if (t < t0) return;
+      const p = K.pop(t, t0, 0.45), q = K.clamp((t - t0) / 0.45);
+      drop(x + dx * k * K.lerp(0.4, 1, q), y + dy * k * K.lerp(0.4, 1, q) + sin(t * 3 + i) * 10 * K.u, 44 * k * p, ACID, "#8C9A00", true);
+    });
+  }
+  function uiAcid(t) {
+    K.headline("SOUR = ACID", t, B.sour, at("lemon", 2), ACID);
+    K.headline("LOTS OF ACID!", t, at("lemon", 2), B.cells);
+    K.label("lemon juice", K.cx, K.cy + 390 * SC(), t, at("juice"), B.cells, { size: 58 });
+  }
+
+  // ── Scene 4 · sensor cells zip a message to the brain ────────────────────
+  function cell(x, y, s, lit, t, i) {
+    put(x, y, s, () => {
+      if (lit > 0) K.glow(0, 0, 170, ACID, 0.6 * lit);
+      for (const d of [-20, 0, 20]) line("#2C9C92", 10, (g) => { g.moveTo(d, -90); g.lineTo(d * 1.5, -128 + 5 * sin(t * 8 + d + i)); });
+      path(lit > 0.5 ? "#B8FFF2" : "#79D9CB", "#2C9C92", 9, (g) => g.ellipse(0, 0, 66, 104, 0, 0, K.TAU));
+      K.face(0, -2, 0.48, { mouth: lit > 0.5 ? "wow" : "smile", blink: blink(t, B.cells + 0.7 + i * 0.5) });
+    });
+  }
+  function sCells(t) {
+    const k = SC(), x = K.cx;
+    const cyc = K.cy + 165 * k, by = K.cy - 260 * k;
+    const lit = sm(at("acid", 2), at("acid", 2) + 0.25, t);
+    const p = K.pop(t, B.cells, 0.45);
+    // close-up of the tongue surface
+    put(x, cyc, k * p, () => {
+      path("#FF7E9C", "#B93A62", 10, (g) => { g.moveTo(-430, 40); g.bezierCurveTo(-300, -30, 300, -30, 430, 40); g.quadraticCurveTo(440, 180, 340, 190); g.lineTo(-340, 190); g.quadraticCurveTo(-440, 180, -430, 40); });
+      for (let i = 0; i < 14; i++) K.ellipse(-360 + i * 55, 120 + 30 * sin(i * 2.4), 14, 9, "#FFA6BC");
+    });
+    const zip = K.clamp((t - at("zip")) / (at("brain") - at("zip")));
+    // nerve wire
+    const wire = (q) => [x + sin(q * PI * 2) * 60 * k, K.lerp(cyc - 110 * k, by + 100 * k, q)];
+    line(C.INK, 30 * k, (g) => { for (let i = 0; i <= 24; i++) g.lineTo(...wire(i / 24)); });
+    line("#FFC26B", 16 * k, (g) => { for (let i = 0; i <= 24; i++) g.lineTo(...wire(i / 24)); });
+    [-190, 0, 190].forEach((dx, i) => cell(x + dx * k, cyc - 20 * k + (i === 1 ? -10 * k : 8 * k), k * K.pop(t, B.cells + 0.1 + i * 0.1, 0.45), lit, t, i));
+    // acid drops fall onto the cells
+    for (let i = 0; i < 3; i++) {
+      const t0 = at("sense") - 0.35 + i * 0.18;
+      const q = K.clamp((t - t0) / 0.55);
+      if (t < t0 || q >= 1) continue;
+      drop(x + (i - 1) * 190 * k, K.lerp(K.cy - 110 * k, cyc - 150 * k, q * q), 34 * k);
+    }
+    if (t > at("zip")) {
+      for (let i = 0; i < 3; i++) {
+        const q = zip - i * 0.12;
+        if (q <= 0 || zip >= 1) continue;
+        const [px, py] = wire(q);
+        K.glow(px, py, 70 * k, ACID, 0.8);
+        K.sparkle(px, py, (44 - i * 10) * k, "#FFFFFF");
+      }
+    }
+    const got = t > at("brain");
+    brain(x, by + sin(t * 3) * 6 * K.u, k * 0.95 * K.pop(t, B.cells + 0.25, 0.45) * (1 + 0.12 * K.bump(t, at("brain"), 0.4)), { mouth: got ? "wow" : "smile", lookY: got ? 0 : 0.6 });
+    K.burst(x, by, t, at("brain"), 170 * k);
+  }
+  function uiCells(t) {
+    const k = SC();
+    K.headline("TASTE CELLS", t, B.cells, at("zip"), C.CYAN);
+    K.headline("ZIP! MESSAGE!", t, at("zip"), B.react);
+    K.label("on your tongue", K.cx, K.cy + 408 * k, t, at("tongue"), B.react, { size: 54 });
+    K.label("brain", K.cx + 300 * k, K.cy - 260 * k, t, at("brain"), B.react, { size: 58, color: "#FF9BC2" });
+  }
+
+  // ── Scenes 5–6 · the brain reacts, no deciding needed ────────────────────
+  function sReact(t) {
+    const k = SC(), x = K.cx;
+    const by = K.cy - 300 * k, hy = K.cy + 110 * k;
+    const auto = t >= B.auto;
+    // in the "no deciding" beat the face relaxes, then snaps back into a scrunch
+    const again = sm(at("decide") - 0.2, at("decide"), t);
+    const sq = auto ? again : sm(at("eyes"), at("eyes") + 0.2, t);
+    const pk = auto ? again : sm(at("lips"), at("lips") + 0.2, t);
+    const zapT = auto ? at("decide") - 0.45 : null;
+    const zaps = auto ? [zapT] : [at("reacts"), at("eyes") - 0.2, at("lips") - 0.2, at("spit") - 0.2];
+    const zig = [[x, by + 110 * k], [x - 34 * k, by + 150 * k], [x + 26 * k, by + 165 * k], [x - 6 * k, hy - 248 * k]];
+    const active = zaps.some((z) => t >= z && t < z + 0.45);
+    line(C.INK, 24 * k, (g) => zig.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))));
+    line(active ? ACID : "#8D7FC0", 13 * k, (g) => zig.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))));
+    head(x, hy, k * 0.95, t, { sq, pk, mouth: auto ? "grin" : "wow", bl: blink(t, B.react + 0.5, B.auto + 0.4) });
+    zigzags(x, hy, 250 * k, t, sq);
+    brain(x, by + sin(t * 3) * 6 * K.u, k * 0.85 * (1 + 0.1 * max(0, ...zaps.map((z) => K.bump(t, z, 0.35)))), { mouth: auto ? "grin" : "wow", blink: blink(t, B.react + 1.2) });
+    if (active) K.burst(x, by, t, zaps.filter((z) => t >= z).pop(), 160 * k, ACID);
+    // inset: spit washing the acid away
+    const t0 = at("spit");
+    if (!auto && t > t0) {
+      const ix = x + (K.P ? 270 : 470) * k, iy = K.cy + (K.P ? 300 : 120) * k;
+      put(ix, iy, k * K.pop(t, t0, 0.4), (g) => {
+        K.disc(0, 0, 176, C.INK); K.disc(0, 0, 164, "#3B2F7A");
+        g.save(); g.beginPath(); g.arc(0, 0, 164, 0, K.TAU); g.clip();
+        path("#FF7E9C", "#B93A62", 8, (q) => { q.moveTo(-200, 40); q.quadraticCurveTo(0, -10, 200, 40); q.lineTo(200, 200); q.lineTo(-200, 200); });
+        const q = K.clamp((t - t0 - 0.2) / 1.9);
+        const front = K.lerp(-200, 210, q);
+        for (let i = 0; i < 4; i++) {
+          const dx = -70 + i * 50;
+          const px = max(dx, front + 25 + i * 6);
+          if (px < 200) drop(px, 12 - 8 * sin(i), 17);
+        }
+        path("rgba(120,220,255,0.85)", "#2A8FC8", 7, (w) => {
+          w.moveTo(-200, -10);
+          w.quadraticCurveTo(front - 90, -30 + 10 * sin(t * 9), front, 8);
+          w.quadraticCurveTo(front + 14, 40, front - 20, 48);
+          w.quadraticCurveTo(-60, 30, -200, 55);
+        });
+        g.restore();
+      });
+    }
+  }
+  function uiReact(t) {
+    K.headline("BRAIN REACTS!", t, B.react, at("eyes"), "#FF9BC2");
+    K.headline("EYES SQUEEZE", t, at("eyes"), at("lips"));
+    K.headline("LIPS PUCKER", t, at("lips"), at("spit"), C.CORAL);
+    K.headline("SPIT RINSES!", t, at("spit"), B.auto, C.CYAN);
+  }
+  function uiAuto(t) {
+    K.headline("NO DECIDING!", t, B.auto, B.sci);
+    K.label("automatic", K.cx, K.cy + 405 * SC(), t, at("decide"), B.sci, { size: 60, color: C.CYAN });
+  }
+
+  // ── Scene 7 · maybe a protective warning ─────────────────────────────────
+  function apple(x, y, s, t) {
+    put(x, y, s, () => {
+      line("#6B3F2A", 16, (g) => { g.moveTo(0, -80); g.quadraticCurveTo(4, -120, 26, -135); });
+      K.ellipse(52, -112, 36, 18, "#3FAE55", -0.4);
+      path("#A9E04A", "#5E9416", 9, (g) => {
+        g.moveTo(0, -78);
+        g.bezierCurveTo(130, -135, 160, 60, 55, 105);
+        g.quadraticCurveTo(0, 90, -55, 105);
+        g.bezierCurveTo(-160, 60, -130, -135, 0, -78);
+      });
+      K.face(0, 6, 0.6, { mouth: "smile", blink: blink(t, B.sci + 1.8) });
+    });
+  }
+  function sWarn(t) {
+    const k = SC(), x = K.cx, hy = K.cy + 70 * k;
+    const sh = K.pop(t, at("protect") - 0.1, 0.5);
+    const warn = sm(at("warning"), at("warning") + 0.25, t);
+    head(x, hy, k * 0.82, t, { sq: warn * 0.3, mouth: t > at("protect") ? "grin" : "smile", bl: blink(t, B.sci + 0.9, at("little")), look: -0.4 * warn });
+    if (t > at("protect") - 0.1) {
+      const g = K.g, R = 268 * k * sh * (1 + 0.015 * sin(t * 4));
+      K.disc(x, hy, R, "rgba(86,255,232,0.07)");
+      line(C.CYAN, 12 * k, (q) => q.arc(x, hy, max(0, R), 0, K.TAU));
+      line("rgba(255,255,255,0.7)", 12 * k, (q) => q.arc(x, hy, max(0, R - 30 * k), PI * 1.1, PI * 1.35));
+    }
+    const ap = K.pop(t, B.sci + 0.15, 0.45);
+    apple(x - 320 * k, K.cy + 300 * k + sin(t * 3) * 8 * K.u, k * 0.85 * ap, t);
+    // thinking bubble: a question mark for "scientists think ... may"
+    put(x - 320 * k, K.cy - 260 * k, k * K.pop(t, at("think"), 0.45), () => {
+      K.disc(0, 0, 92, C.INK); K.disc(0, 0, 82, C.WHITE);
+      line(C.PURPLE, 20, (g) => { g.arc(0, -20, 28, PI, PI * 2.45); g.quadraticCurveTo(0, 6, 0, 18); });
+      K.disc(0, 50, 12, C.PURPLE);
+    });
+    // yellow "slow down" sign with a snail
+    const sg = K.pop(t, at("warning"), 0.45);
+    put(x + 320 * k, K.cy - 250 * k, k * sg, () => {
+      path(C.GOLD, C.INK, 12, (g) => { g.moveTo(0, -130); g.lineTo(130, 0); g.lineTo(0, 130); g.lineTo(-130, 0); });
+      path("#A5D6BE", C.INK, 7, (g) => { g.moveTo(-75, 40); g.quadraticCurveTo(-20, 22, 40, 30); g.quadraticCurveTo(48, -10, 72, -8); g.quadraticCurveTo(88, 10, 66, 50); g.lineTo(-60, 52); });
+      K.disc(-14, -2, 44, C.ORANGE); line(C.INK, 7, (g) => g.arc(-14, -2, 44, 0, K.TAU));
+      line(C.INK, 7, (g) => { g.arc(-14, -2, 24, 0, PI * 1.6); g.arc(-12, -2, 9, PI * 1.6, PI * 2.6); });
+      line(C.INK, 6, (g) => { g.moveTo(68, -8); g.lineTo(78, -34); });
+      K.disc(78, -36, 8, C.INK); K.disc(64, 12, 5, C.INK);
+    }, sin(t * 2) * 0.05);
+  }
+  function uiWarn(t) {
+    const k = SC();
+    K.headline("SCIENTISTS THINK...", t, B.sci, at("protect"), C.CYAN, K.P ? 80 : 72);
+    K.headline("MAYBE A WARNING", t, at("protect"), B.baby, C.GOLD, K.P ? 80 : 72);
+    K.label("slow down", K.cx + 320 * k, K.cy - 80 * k, t, at("slow"), B.baby, { size: 52, color: C.GOLD });
+  }
+
+  // ── Scenes 8–9 · newborns do it too ──────────────────────────────────────
+  function sBaby(t) {
+    const k = SC(), x = K.cx, y = K.cy - 80 * k + sin(t * 2.2) * 8 * K.u;
+    const t0 = at("babies") + 0.1;
+    const scr = sm(t0, t0 + 0.2, t);
+    const p = K.pop(t, B.baby, 0.45);
+    K.glow(x, y + 60 * k, 480 * k, C.CYAN, 0.25);
+    // swaddle
+    put(x, y + 190 * k, k * p, () => {
+      path("#9FD8FF", "#3D7FB8", 10, (g) => { g.moveTo(-230, 10); g.quadraticCurveTo(0, -70, 230, 10); g.bezierCurveTo(250, 160, 130, 260, 0, 270); g.bezierCurveTo(-130, 260, -250, 160, -230, 10); });
+      line("#3D7FB8", 10, (g) => { g.moveTo(-190, 40); g.quadraticCurveTo(0, 130, 120, 225); });
+      line("#3D7FB8", 10, (g) => { g.moveTo(190, 40); g.quadraticCurveTo(90, 100, 20, 120); });
+    });
+    head(x, y, k * 0.85 * p, t, { sq: scr, pk: scr, baby: true, mouth: "smile", bl: blink(t, B.baby + 0.3) });
+    zigzags(x, y, 225 * k, t, scr);
+    K.burst(x, y, t, at("gustofacial"), 260 * k);
+    if (t >= B.name) {
+      lemon(x - 340 * k, K.cy + 310 * k, k * 0.5 * K.pop(t, B.name, 0.45), { mouth: "grin" }, -0.2 + 0.08 * sin(t * 4));
+      brain(x + 340 * k, K.cy + 310 * k, k * 0.55 * K.pop(t, B.name + 0.2, 0.45), { mouth: "grin", blink: blink(t, B.name + 1.2) });
+    }
+  }
+  function uiBaby(t) {
+    K.headline("BABIES TOO!", t, B.baby, B.name);
+  }
+  function uiName(t) {
+    const k = SC();
+    K.headline("GUSTOFACIAL REFLEX", t, B.name, T.end + 1, C.CYAN, K.P ? 80 : 72);
+    K.label("taste + face", K.cx, K.cy + 420 * k, t, at("gustofacial"), T.end + 1, { size: 60, color: C.GOLD });
+  }
+
+  const SCENES = [
+    { start: 0, end: B.sour, draw: sHook, ui: uiHook },
+    { start: B.sour, end: B.cells, draw: sAcid, ui: uiAcid },
+    { start: B.cells, end: B.react, draw: sCells, ui: uiCells },
+    { start: B.react, end: B.auto, draw: sReact, ui: uiReact },
+    { start: B.auto, end: B.sci, cut: false, draw: sReact, ui: uiAuto },
+    { start: B.sci, end: B.baby, draw: sWarn, ui: uiWarn },
+    { start: B.baby, end: B.name, draw: sBaby, ui: uiBaby },
+    { start: B.name, end: T.end, cut: false, draw: sBaby, ui: uiName },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

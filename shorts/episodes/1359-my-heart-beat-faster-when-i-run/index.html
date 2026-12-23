@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does my heart beat faster when I run? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+import * as K from "/shorts/_kit/kidkit.js";
+import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+
+const at = (w, n) => K.wordAt(WORDS, w, n);
+const { TAU, clamp, lerp, smoothstep, Easing, withAlpha, C } = K;
+const { sin, cos, PI, max, min, exp, abs } = Math;
+
+const st = K.createEpisode({
+  id: "1359-my-heart-beat-faster-when-i-run", title: "Why does my heart beat faster when I run?",
+  WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+  events: [
+    [0.05, "whoosh"], [at("superpower"), "chime"], [at("zoom"), "pop"],
+    [at("it's") - 0.15, "whoosh"], [at("fist"), "pop"],
+    [at("when", 2) - 0.1, "whoosh"], [at("leg"), "pop"],
+    [at("they") - 0.1, "whoosh"], [at("oxygen"), "pop"], [at("energy"), "pop"],
+    [at("your", 5) - 0.1, "whoosh"], [at("delivery"), "pop"],
+    [at("so") - 0.1, "whoosh"], [at("sends"), "radar_ping"], [at("speed"), "chime"],
+    [at("thump"), "pop"], [at("thump", 2), "pop"], [at("thump", 3), "pop"], [at("faster"), "riser"],
+    [at("after") - 0.1, "whoosh"], [at("wrist"), "click"], [at("pulse"), "chime"],
+    [at("go") - 0.1, "whoosh"], [at("go", 2), "chime"],
+  ],
+});
+
+const DUR = st.meta.duration;
+const T = {
+  s2: at("it's") - 0.15, s3: at("when", 2) - 0.1, s4: at("they") - 0.1, s5: at("your", 5) - 0.1,
+  s6: at("so") - 0.1, s7: at("thump") - 0.1, s8: at("after") - 0.1, s9: at("go") - 0.15, end: DUR,
+};
+
+// ── Heartbeat clock: phase is the integral of the beat rate, so it never jumps ──
+const rate = (t) => {
+  if (t < T.s3) return 1.25;
+  if (t < at("speed")) return 1.5;
+  if (t < T.s8) return lerp(1.5, 2.4, smoothstep(at("speed"), at("speed") + 1.2, t));
+  if (t < T.s9) return 2.0;
+  return 2.3;
+};
+const STEP = 0.01, PHASE = [0];
+for (let i = 1; i <= Math.ceil(DUR / STEP) + 2; i++) PHASE.push(PHASE[i - 1] + rate(i * STEP) * STEP);
+const phaseAt = (t) => PHASE[clamp(Math.round(t / STEP), 0, PHASE.length - 1)];
+const thumpShape = (ph) => { const f = ph - Math.floor(ph); return exp(-(((f - 0.14) / 0.08) ** 2)) + 0.55 * exp(-(((f - 0.42) / 0.08) ** 2)); };
+const beat = (t) => thumpShape(phaseAt(t));
+
+const U = () => K.u * K.S;
+const X = (dx) => K.cx + dx * U();
+const Y = (dy) => K.cy + dy * U();
+const inWorld = (fn) => { const g = K.g; g.save(); g.translate(K.cx, K.cy); g.scale(U(), U()); fn(); g.restore(); };
+const blinkAt = (t) => K.bump(t, 2.2, 0.18) + K.bump(t, 9.0, 0.18) + K.bump(t, 16.4, 0.18) + K.bump(t, 24.6, 0.18);
+
+// ── Local drawing ──
+function path(fn, fill, stroke = C.INK, lw = 10) {
+  const g = K.g;
+  g.beginPath(); fn(g);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(); }
+}
+// Thick outlined limb through points.
+function limb(pts, w, color, edge = C.INK) {
+  const g = K.g;
+  for (const [col, lw] of [[edge, w + 14], [color, w]]) {
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke();
+  }
+}
+
+// The hero: a heart with a face (and sometimes a superhero cape). r ≈ half width.
+function heart(x, y, r, t, { mouth = "smile", cape = 0, k = 1, amp = 0.11, look = 0 } = {}) {
+  if (k <= 0.01) return;
+  const g = K.g, b = beat(t);
+  g.save();
+  g.translate(x, y);
+  g.scale(k * (1 + amp * b), k * (1 + amp * b));
+  if (cape > 0) {
+    const w = sin(t * 7) * r * 0.1;
+    path((g) => {
+      g.moveTo(-r * 0.55, -r * 0.45);
+      g.quadraticCurveTo(-r * 1.5, -r * 0.1 + w, -r * 1.45, r * 0.95 + w);
+      g.quadraticCurveTo(-r * 0.8, r * 0.7 - w, -r * 0.3, r * 1.15 + w * 0.5);
+      g.quadraticCurveTo(0, r * 0.4, r * 0.55, -r * 0.45);
+      g.closePath();
+    }, "#4C6FFF", C.INK, r * 0.05);
+  }
+  const shape = (g) => {
+    g.moveTo(0, r * 1.0);
+    g.bezierCurveTo(-r * 0.35, r * 0.72, -r * 1.12, r * 0.22, -r * 1.08, -r * 0.3);
+    g.bezierCurveTo(-r * 1.05, -r * 0.98, -r * 0.24, -r * 1.02, 0, -r * 0.52);
+    g.bezierCurveTo(r * 0.24, -r * 1.02, r * 1.05, -r * 0.98, r * 1.08, -r * 0.3);
+    g.bezierCurveTo(r * 1.12, r * 0.22, r * 0.35, r * 0.72, 0, r * 1.0);
+    g.closePath();
+  };
+  path(shape, "#FF4D6A", "#9E1B45", r * 0.06);
+  K.ellipse(-r * 0.62, -r * 0.45, r * 0.24, r * 0.14, "rgba(255,255,255,0.45)", -0.6);
+  K.face(0, -r * 0.02, r / 175, { mouth, blink: blinkAt(t), look });
+  g.restore();
+}
+
+// A running (or standing) kid, origin at the hips. Faces right.
+function kid(x, y, s, t, { run = 1, mouth = "grin", legGlow = 0, showHeart = true } = {}) {
+  const g = K.g;
+  const ph = t * TAU * 1.5 * (run ? 1 : 0);
+  g.save();
+  g.translate(x, y - abs(sin(ph)) * 22 * run * s);
+  g.scale(s, s);
+  const leg = (off) => {
+    const a = sin(ph + off) * 0.85 * run + (run ? 0.05 : off ? -0.14 : 0.14);
+    const bend = run * (0.35 + 0.75 * max(0, -cos(ph + off)));
+    const knee = [sin(a) * 105, cos(a) * 105];
+    const foot = [knee[0] + sin(a - bend) * 100, knee[1] + cos(a - bend) * 100];
+    return { knee, foot };
+  };
+  const drawLeg = (off, shade) => {
+    const { knee, foot } = leg(off);
+    if (legGlow > 0) limb([[0, 0], knee, foot], 96, withAlpha(C.GOLD, legGlow * (0.75 + 0.2 * sin(t * 9))), "rgba(255,255,255,0)");
+    limb([[0, 0], knee, foot], 44, shade ? "#D99A72" : "#F2B58A");
+    limb([[0, 0], [knee[0] * 0.55, knee[1] * 0.55]], 56, "#3454C9");
+    limb([foot, [foot[0] + 34, foot[1] + 4]], 34, C.GOLD);
+  };
+  const arm = (off, shade) => {
+    const a = sin(ph + off) * 0.9 * run + (run ? 0 : off ? 0.35 : -0.35);
+    const el = [sin(a) * 78, -150 + cos(a) * 78];
+    const hand = [el[0] + sin(a + (run ? 1.5 : 0.1)) * 68, el[1] + cos(a + (run ? 1.5 : 0.1)) * 68];
+    limb([[0, -150], el, hand], 32, shade ? "#D99A72" : "#F2B58A");
+    limb([[0, -150], [el[0] * 0.5, -150 + (el[1] + 150) * 0.5]], 44, "#2FBF9B");
+  };
+  arm(0, true);
+  drawLeg(PI, true);
+  drawLeg(0, false);
+  path((g) => g.roundRect(-70, -185, 140, 205, 62), "#2FBF9B");
+  if (showHeart) {
+    K.glow(8, -100, 75, "#FFFFFF", 0.7);
+    heart(8, -100, 36, t, { amp: 0.25, mouth: "smile" });
+  }
+  arm(PI, false);
+  // head
+  K.disc(8, -285, 108, C.INK);
+  K.disc(8, -285, 100, "#F2B58A");
+  path((g) => { g.moveTo(-92, -285); g.arc(8, -285, 100, PI, TAU * 0.94); g.quadraticCurveTo(20, -345, -55, -315); g.closePath(); }, "#5A3525", C.INK, 7);
+  K.face(20, -268, 0.56, { mouth, blink: blinkAt(t), look: 0.6 });
+  g.restore();
+}
+
+// A muscle character: spindle with tendon ends.
+function muscle(x, y, w, h, t, { mouth = "smile", squeeze = 0, rot = 0, lookY = 0 } = {}) {
+  const g = K.g;
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.scale(1 - 0.06 * squeeze, 1 + 0.12 * squeeze);
+  limb([[-w * 1.18, 0], [-w * 0.8, 0]], h * 0.3, "#F4E3CF");
+  limb([[w * 0.8, 0], [w * 1.18, 0]], h * 0.3, "#F4E3CF");
+  path((g) => {
+    g.moveTo(-w, 0);
+    g.bezierCurveTo(-w * 0.55, -h * 1.3, w * 0.55, -h * 1.3, w, 0);
+    g.bezierCurveTo(w * 0.55, h * 1.3, -w * 0.55, h * 1.3, -w, 0);
+    g.closePath();
+  }, "#E8737F", "#8E2A48", 11);
+  for (const k of [-0.62, 0.62]) path((g) => { g.moveTo(-w * 0.72, k * h * 0.3); g.quadraticCurveTo(0, k * h * 1.2, w * 0.72, k * h * 0.3); }, null, "rgba(142,42,72,0.45)", 8);
+  K.face(0, 0, h / 130, { mouth, blink: blinkAt(t), lookY });
+  g.restore();
+}
+
+function bubble(x, y, r) {
+  if (r <= 1) return;
+  K.disc(x, y, r, "#8FF3FF");
+  path((g) => g.arc(x, y, r, 0, TAU), null, "#1F6F9E", max(3, r * 0.14));
+  K.disc(x - r * 0.34, y - r * 0.34, r * 0.22, "#FFFFFF");
+}
+function bolt(x, y, r) {
+  if (r <= 1) return;
+  path((g) => {
+    [[0.15, -1], [-0.6, 0.15], [-0.05, 0.15], [-0.2, 1], [0.6, -0.2], [0.05, -0.2]].forEach(([a, b], i) => (i ? g.lineTo(x + a * r, y + b * r) : g.moveTo(x + a * r, y + b * r)));
+    g.closePath();
+  }, C.GOLD, "#8A5A00", max(3, r * 0.12));
+}
+// Red blood cell carrying cargo.
+function cell(x, y, r, cargo = 0) {
+  K.ellipse(x, y, r * 1.1, r, "#8E1230");
+  K.ellipse(x, y, r * 0.96, r * 0.86, "#F0465C");
+  K.face(x, y + r * 0.05, r / 135, { mouth: "smile", cheeks: false });
+  if (cargo === 1) bubble(x, y - r * 1.35, r * 0.55);
+  if (cargo === 2) bolt(x, y - r * 1.4, r * 0.65);
+}
+function brain(x, y, r, t, mouth) {
+  const g = K.g;
+  g.save();
+  g.translate(x, y);
+  const blobs = [[-0.75, 0.1, 0.55], [-0.45, -0.4, 0.55], [0.1, -0.55, 0.58], [0.62, -0.3, 0.55], [0.8, 0.2, 0.5], [0.35, 0.38, 0.55], [-0.3, 0.4, 0.55]];
+  for (const [a, b, c] of blobs) K.disc(a * r, b * r, c * r + 9, "#8E3A78");
+  for (const [a, b, c] of blobs) K.disc(a * r, b * r, c * r, "#FF9ECF");
+  K.ellipse(0, 0, r * 0.9, r * 0.6, "#FF9ECF");
+  for (const [a, b, c, d] of [[-0.85, -0.05, 0.3, 4.4], [-0.3, -0.72, 0.28, 0.9], [0.45, -0.66, 0.3, 1.4], [0.95, 0.05, 0.25, 2.4]])
+    path((g) => g.arc(a * r, b * r, c * r, d - 1, d + 1), null, "#D65C9F", 9);
+  K.face(0, r * 0.08, r / 180, { mouth, blink: blinkAt(t), lookY: 0.8 });
+  g.restore();
+}
+function fist(x, y, t) {
+  const g = K.g;
+  g.save();
+  g.translate(x, y);
+  limb([[0, 120], [0, 215]], 105, "#F2B58A");
+  path((g) => g.roundRect(-62, 196, 124, 52, 20), "#2FBF9B");
+  path((g) => g.roundRect(-135, -95, 270, 235, 78), "#F2B58A", C.INK, 11);
+  for (let i = 0; i < 4; i++) path((g) => g.roundRect(-133 + i * 66, -132, 66, 138, 33), "#F2B58A", C.INK, 10);
+  path((g) => g.roundRect(-112, 28, 205, 68, 34), "#E9A87C", C.INK, 10);
+  g.restore();
+}
+function ring(x, y, r, a, color = "#FFFFFF", lw = 12) {
+  if (a <= 0.01) return;
+  path((g) => g.arc(x, y, r, 0, TAU), null, withAlpha(color, clamp(a)), lw);
+}
+
+// ── Backgrounds ──
+const insideBg = (t) => {
+  const g = K.g;
+  const grd = g.createLinearGradient(0, 0, 0, K.H);
+  grd.addColorStop(0, "#3A1650");
+  grd.addColorStop(1, "#6D2257");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, K.W, K.H);
+  K.glow(K.cx, K.cy, K.W * 0.8, "#FF6F91", 0.3 + 0.08 * beat(t));
+  for (let i = 0; i < 22; i++) K.disc(((i * 0.618 + t * 0.012) % 1) * K.W, ((i * 0.377 + 0.03 * sin(t * 0.6 + i)) % 1) * K.H, (8 + (i % 4) * 7) * K.u, "rgba(255,190,215,0.12)");
+};
+const parkBg = (t) => {
+  const g = K.g;
+  const ground = (K.cy + 300 * U()) / K.H;
+  K.skyBackground(t, { ground });
+  for (let i = 0; i < 6; i++) {
+    const x = K.W * (1.15 - ((i / 6 + t * 0.16) % 1) * 1.3), y = K.H * ground + 20 * K.u;
+    g.fillStyle = "#8A5A3B"; g.fillRect(x - 9 * K.u, y - 80 * K.u, 18 * K.u, 80 * K.u);
+    K.disc(x, y - 110 * K.u, (52 + 14 * (i % 2)) * K.u, "#2F9E58");
+  }
+};
+function speedLines(t, a = 1) {
+  for (let i = 0; i < 6; i++) {
+    const q = (t * 1.8 + i * 0.29) % 1;
+    const x = -200 - q * 230, y = -230 + i * 90;
+    limb([[x, y], [x - 90, y]], 9, withAlpha("#FFFFFF", a * sin(PI * q)), "rgba(255,255,255,0)");
+  }
+}
+
+// ── Scenes ──
+const SCENES = [
+  // 1 · hook: the super pump
+  { start: 0, end: T.s2, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const zoom = at("zoom");
+      const dash = K.bump(t, zoom, 0.7);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU + t * 0.25;
+        limb([[cos(a) * 330, sin(a) * 330], [cos(a) * (385 + 30 * beat(t)), sin(a) * (385 + 30 * beat(t))]], 16, C.GOLD, "rgba(0,0,0,0)");
+      }
+      if (t > zoom) speedLines(t, 1);
+      heart(dash * 60, -dash * 40 + 8 * sin(t * 2), 215, t, { cape: 1, k: 0.75 + 0.25 * K.pop(t, 0, 0.6), mouth: t > zoom ? "grin" : "smile" });
+      K.burst(0, 0, t, at("superpower"), 260);
+    }),
+    ui: (t) => K.headline("SUPER PUMP!", t, at("superpower"), T.s2) },
+  // 2 · heart ≈ fist
+  { start: T.s2, end: T.s3, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const move = smoothstep(at("muscle"), at("muscle") + 0.6, t);
+      heart(lerp(0, -225, move), -20, lerp(215, 160, move), t, { mouth: "smile", look: move });
+      const k = K.pop(t, at("big") - 0.2, 0.5);
+      if (t > at("big") - 0.2) {
+        K.g.save(); K.g.translate(235, -40); K.g.scale(max(0.01, k), max(0.01, k));
+        fist(0, 0, t);
+        K.g.restore();
+        K.g.setLineDash([22, 20]);
+        ring(-225, -20, 210, k, C.CYAN, 9);
+        ring(235, -20, 210, k, C.CYAN, 9);
+        K.g.setLineDash([]);
+      }
+    }),
+    ui: (t) => {
+      K.headline("YOUR HEART", t, T.s2 + 0.1, T.s3);
+      K.label("HEART", X(-225), Y(280), t, at("muscle") + 0.4, T.s3, { size: 66 });
+      K.label("FIST", X(235), Y(280), t, at("fist"), T.s3, { size: 66, color: C.CYAN });
+    } },
+  // 3 · running: legs work hard
+  { start: T.s3, end: T.s4, bg: parkBg,
+    draw: (t) => inWorld(() => {
+      speedLines(t, 0.9);
+      kid(0, 70, 1.12, t, { legGlow: smoothstep(at("leg"), at("leg") + 0.3, t), mouth: t > at("hard") - 0.3 ? "wow" : "grin" });
+    }),
+    ui: (t) => {
+      K.headline("RUN!", t, at("run"), T.s4);
+      K.label("LEG MUSCLES", X(0), Y(360), t, at("leg"), T.s4, { color: C.GOLD, size: 70 });
+    } },
+  // 4 · the muscle needs oxygen + energy
+  { start: T.s4, end: T.s5, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const work = abs(sin(t * 6));
+      muscle(0, 130 - work * 14, 300, 165, t, { mouth: t < at("energy") ? "wow" : "worry", squeeze: work, lookY: -0.8 });
+      const ko = K.pop(t, at("oxygen"), 0.45), ke = K.pop(t, at("energy"), 0.45);
+      if (t > at("oxygen")) [[-230, -215, 60], [-310, -105, 36], [-130, -130, 30]].forEach(([x, y, r], i) => bubble(x, y + 12 * sin(t * 3 + i), r * ko));
+      if (t > at("energy")) [[230, -205, 80], [315, -100, 42], [135, -125, 36]].forEach(([x, y, r], i) => bolt(x, y + 12 * sin(t * 3 + i + 2), r * ke));
+      // sweat drops
+      for (let i = 0; i < 3; i++) { const q = (t * 1.1 + i / 3) % 1; K.ellipse(-60 + i * 60, 0 - 70 * sin(PI * q) - 20, 10 * (1 - q), 17 * (1 - q), "#9BE7FF"); }
+    }),
+    ui: (t) => {
+      K.headline("MUSCLES NEED", t, at("need"), T.s5);
+      K.label("OXYGEN", X(-230), Y(-330), t, at("oxygen"), T.s5, { color: C.CYAN, size: 68 });
+      K.label("ENERGY", X(230), Y(-330), t, at("energy"), T.s5, { color: C.GOLD, size: 68 });
+    } },
+  // 5 · blood delivers
+  { start: T.s5, end: T.s6, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const P0 = [-260, -200], P1 = [180, -240], P2 = [-180, 220], P3 = [240, 190];
+      const bez = (q) => [0, 1].map((j) => (1 - q) ** 3 * P0[j] + 3 * (1 - q) ** 2 * q * P1[j] + 3 * (1 - q) * q * q * P2[j] + q ** 3 * P3[j]);
+      const pts = Array.from({ length: 41 }, (_, i) => bez(i / 40));
+      limb(pts, 124, "#B52C50", "#5E0F2E");
+      limb(pts, 84, "#D8486A", "rgba(0,0,0,0)");
+      for (let i = 0; i < 5; i++) {
+        const q = ((t - T.s5) * 0.34 + i / 5) % 1;
+        const [x, y] = bez(0.08 + q * 0.82);
+        cell(x, y, 46, 1 + (i % 2));
+      }
+      heart(-290, -225, 125, t, { mouth: "grin", look: 1 });
+      muscle(240, 215, 170, 100, t, { mouth: "grin", squeeze: abs(sin(t * 6)) });
+    }),
+    ui: (t) => {
+      K.headline("DELIVERY TEAM", t, at("delivery"), T.s6);
+      K.label("BLOOD", X(-230), Y(90), t, at("blood"), T.s6, { color: C.CORAL, size: 74 });
+    } },
+  // 6 · brain says speed up
+  { start: T.s6, end: T.s7, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const send = at("sends"), go = at("speed");
+      brain(0, -225, 160, t, t > send ? "grin" : "smile");
+      const pts = [[0, -95], [-45, -40], [40, 10], [-35, 60], [0, 105]];
+      if (t > send) {
+        K.flowLine(pts, t, C.GOLD, 1, 13 / U() * K.u);
+        const q = ((t - send) * 1.5) % 1, k = q * (pts.length - 1), i = min(pts.length - 2, Math.floor(k));
+        const x = lerp(pts[i][0], pts[i + 1][0], k - i), y = lerp(pts[i][1], pts[i + 1][1], k - i);
+        K.glow(x, y, 70, C.GOLD, 0.8);
+        bolt(x, y, 34);
+      }
+      heart(0, 235, 145, t, { mouth: t > go ? "grin" : t > send ? "wow" : "smile", amp: t > go ? 0.16 : 0.1 });
+      K.burst(0, 235, t, go, 170, C.GOLD);
+    }),
+    ui: (t) => {
+      K.label("BRAIN", X(300), Y(-240), t, at("brain"), T.s7, { size: 60 });
+      K.headline("SPEED UP!", t, at("speed"), T.s7);
+    } },
+  // 7 · thump thump, more blood to the legs
+  { start: T.s7, end: T.s8, bg: insideBg,
+    draw: (t) => inWorld(() => {
+      const f = at("faster");
+      const down = smoothstep(f - 0.1, f + 0.5, t);
+      const hy = lerp(0, -170, down);
+      let kick = 0;
+      for (const n of [1, 2, 3]) {
+        const w = at("thump", n), q = clamp((t - w) / 0.55);
+        kick = max(kick, K.bump(t, w, 0.3));
+        if (q > 0 && q < 1) ring(0, hy, 220 + 220 * Easing.easeOutCubic(q), 1 - q, "#FFD1DC", 18);
+      }
+      if (down > 0) {
+        for (const side of [-1, 1]) {
+          const pts = [[side * 60, hy + 90], [side * 190, 60], [side * 150, 230]];
+          limb(pts, 70, withAlpha("#B52C50", down), withAlpha("#5E0F2E", down));
+          for (let i = 0; i < 3; i++) {
+            const q = ((((t - f) * 1.3 + i / 3) % 1) + 1) % 1, k = q * 2, s = Math.max(0, min(1, Math.floor(k)));
+            cell(lerp(pts[s][0], pts[s + 1][0], k - s), lerp(pts[s][1], pts[s + 1][1], k - s), 30 * down);
+          }
+        }
+        muscle(0, 290, 220 * down, 105 * down, t, { mouth: "grin", squeeze: abs(sin(t * 8)) });
+      }
+      heart(0, hy, lerp(230, 165, down) * (1 + 0.14 * kick), t, { mouth: "grin", amp: 0.14 });
+    }),
+    ui: (t) => {
+      K.headline("THUMP! THUMP!", t, at("thump"), at("faster"), C.CORAL);
+      K.headline("MORE BLOOD!", t, at("faster"), T.s8);
+      K.label("TO YOUR LEGS", X(0), Y(440), t, at("legs") - 0.4, T.s8, { size: 60 });
+    } },
+  // 8 · feel your pulse
+  { start: T.s8, end: T.s9,
+    bg: (t) => { const g = K.g; const gr = g.createLinearGradient(0, 0, 0, K.H); gr.addColorStop(0, "#1E5F8C"); gr.addColorStop(1, "#2B3A7A"); g.fillStyle = gr; g.fillRect(0, 0, K.W, K.H); K.glow(K.cx, K.cy, K.W * 0.7, C.CYAN, 0.2); },
+    draw: (t) => inWorld(() => {
+      const touch = smoothstep(at("feel") - 0.4, at("wrist"), t);
+      const g = K.g;
+      // resting arm, palm up, thumb on top
+      limb([[-640, 150], [0, 130]], 170, "#F2B58A");
+      limb([[-640, 150], [-360, 141]], 200, "#2FBF9B");
+      limb([[130, 80], [215, -20]], 68, "#F2B58A");
+      path((g) => g.roundRect(20, 45, 230, 175, 80), "#F2B58A", C.INK, 12);
+      for (let i = 0; i < 4; i++) limb([[210, 72 + i * 41], [360 - abs(i - 1.3) * 18, 66 + i * 45]], 32, "#F2B58A");
+      path((g) => { g.moveTo(70, 90); g.quadraticCurveTo(140, 130, 120, 195); }, null, "#C9845E", 7);
+      // tap rings at the thumb side of the wrist
+      const wx = -40, wy = 88;
+      if (touch > 0.9) {
+        const q = phaseAt(t) - Math.floor(phaseAt(t));
+        ring(wx, wy, 30 + 140 * q, 1 - q, C.GOLD, 14);
+        K.glow(wx, wy, 130, C.GOLD, 0.75 * beat(t));
+      }
+      // two fingertips from the other hand
+      const lift = (1 - touch) * -110 - 6 * beat(t) * touch;
+      for (const dx of [-38, 38]) {
+        limb([[wx + dx - 55, wy - 210 + lift], [wx + dx, wy - 14 + lift]], 66, "#E9A87C");
+        K.ellipse(wx + dx - 3, wy - 27 + lift, 17, 24, "#FBD9C4", -0.28);
+      }
+      limb([[wx - 95, wy - 215 + lift], [wx - 130, wy - 315 + lift]], 150, "#E9A87C");
+      heart(235, -225, 105, t, { mouth: t > at("pulse") ? "grin" : "smile", amp: 0.16, look: -1 });
+    }),
+    ui: (t) => {
+      K.headline("FEEL YOUR WRIST", t, at("gently"), T.s9);
+      K.label("TAP, TAP!", X(-40), Y(300), t, at("taps"), at("pulse"), { color: C.GOLD, size: 76 });
+      K.label("PULSE", X(-40), Y(300), t, at("pulse"), T.s9, { color: C.GOLD, size: 96 });
+    } },
+  // 9 · go, super pump
+  { start: T.s9, end: T.end, bg: parkBg,
+    draw: (t) => inWorld(() => {
+      speedLines(t, 0.9);
+      kid(-170, 92, 1.0, t, { mouth: "grin" });
+      heart(200, -150 + 25 * sin(t * 4), 150, t, { cape: 1, mouth: "grin", k: K.pop(t, T.s9, 0.5) });
+      K.burst(200, -150, t, at("go", 2), 180);
+    }),
+    ui: (t) => K.headline("GO, SUPER PUMP!", t, at("super", 1), T.end + 1) },
+];
+
+K.run(st, SCENES);
+</script></body></html>

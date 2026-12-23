@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do skin, hair and eyes come in different colours? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { TAU, lerp, clamp, smoothstep, Easing, C } = K;
+  const { sin, cos, PI, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1367-skin-hair-and-eyes-come-in-different", title: "Why do skin, hair and eyes come in different colours?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [at("artist"), "pop"], [at("colorful"), "chime"],
+      [at("It") - 0.15, "whoosh"], [at("melanin"), "pop"],
+      [at("Tiny") - 0.15, "whoosh"], [at("skin"), "pop"], [at("hair"), "pop"], [at("eyes"), "pop"],
+      [at("A", 4) - 0.15, "whoosh"], [at("Lots"), "pop"],
+      [at("It", 2) - 0.15, "whoosh"], [at("brown"), "pop"], [at("red"), "pop"],
+      [at("Your", 4) - 0.15, "whoosh"], [at("genes"), "pop"], [at("mix"), "chime"],
+      [at("Surprise") - 0.15, "riser"], [at("Surprise"), "whoosh"], [at("bouncing"), "radar_ping"], [at("blue", 3), "chime"],
+      [at("Every") - 0.15, "whoosh"], [at("wonderful"), "chime"],
+    ] });
+  const g = st.ctx;
+
+  const T = {
+    pig: at("It") - 0.15, cells: at("Tiny") - 0.15, amount: at("A", 4) - 0.15, types: at("It", 2) - 0.15,
+    genes: at("Your", 4) - 0.15, eye: at("Surprise") - 0.15, light: at("They") - 0.15, all: at("Every") - 0.15,
+    end: st.meta.duration,
+  };
+
+  const EU = "#4A2614", PHEO = "#E0702A", HERO = "#C9A2F2", HERO_RIM = "#7E55B8";
+
+  // Virtual stage: origin at (K.cx, K.cy), x ±500, y -400..450.
+  const k = () => K.u * K.S;
+  const X = (x) => K.cx + x * k();
+  const lift = () => (K.P ? 0 : -48); // keeps the art clear of the landscape captions
+  const Y = (y) => K.cy + lift() + y * k();
+  const stage = (fn) => { g.save(); g.translate(K.cx, K.cy + lift()); g.scale(k(), k()); fn(); g.restore(); };
+  const popS = (t, t0, d = 0.4) => max(0, K.pop(t, t0, d));
+  const at2 = (x, y, s, fn) => { if (!(s > 0.01)) return; g.save(); g.translate(x, y); g.scale(s, s); fn(); g.restore(); };
+  const blink = (t, phase) => K.bump((t + phase) % 3.1, 1.4, 0.18);
+
+  function path(pts) { g.beginPath(); pts(); }
+  function stroke(color, w) { g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.stroke(); }
+
+  // ── Children (and grown-ups) ────────────────────────────────────────────────
+  const KIDS = {
+    ada:  { skin: "#7A4A2E", hair: "#1F1410", style: "puffs",  eye: "#4A2A18", shirt: "#FFD349" },
+    ben:  { skin: "#F6CFB0", hair: "#C8551F", style: "short",  eye: "#4E9A5C", shirt: "#56C8F0", freckles: true },
+    mei:  { skin: "#EDC091", hair: "#1D1A22", style: "bob",    eye: "#3A2214", shirt: "#FF5770" },
+    ravi: { skin: "#B5784A", hair: "#2A1A12", style: "wavy",   eye: "#5A3418", shirt: "#5CD67A", glasses: true },
+    lina: { skin: "#FBDCC4", hair: "#EBC264", style: "braids", eye: "#5B9BE0", shirt: "#B98BEF" },
+    omar: { skin: "#57321F", hair: "#150E0B", style: "coily",  eye: "#2E1A0F", shirt: "#FF8A4C" },
+    sofi: { skin: "#D69A6A", hair: "#6B3A1E", style: "curly",  eye: "#8A6A2A", shirt: "#48D9C4" },
+  };
+
+  // r = head radius in virtual units.
+  function kid(c, x, y, r, t, o = {}) {
+    const { mouth = "smile", phase = 0, shirt = true, look = 0 } = o;
+    g.save();
+    g.translate(x, y);
+    g.scale(r / 100, r / 100);
+    const H = c.hair, ol = "rgba(22,18,58,0.55)";
+    const blob = (bx, by, br) => K.disc(bx, by, br, H);
+    // hair behind the head
+    if (c.style === "coily") for (let i = 0; i < 16; i++) { const a = PI * 0.82 + (i / 15) * PI * 1.36; blob(cos(a) * 100, -16 + sin(a) * 100, 40); }
+    if (c.style === "coily") K.disc(0, -20, 112, H);
+    if (c.style === "puffs") for (const s of [-1, 1]) { blob(s * 104, -78, 46); for (let i = 0; i < 8; i++) blob(s * 104 + cos(i / 8 * TAU) * 40, -78 + sin(i / 8 * TAU) * 40, 18); }
+    if (c.style === "bob") K.roundRect(-122, -90, 244, 190, [110, 110, 30, 30], H);
+    if (c.style === "wavy") { K.roundRect(-116, -70, 232, 170, [100, 100, 20, 20], H); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) blob(s * (108 + (i % 2) * 10), -10 + i * 36, 28); }
+    if (c.style === "curly") for (let i = 0; i < 15; i++) { const a = PI * 0.7 + (i / 14) * PI * 1.6; blob(cos(a) * 108, -5 + sin(a) * 108, 34); }
+    if (c.style === "braids") for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) K.ellipse(s * (108 + i * 3), 20 + i * 30, 24 - i, 22, H, s * (i % 2 ? 0.5 : -0.5)); K.disc(s * 122, 170, 12, c.shirt); }
+    // shoulders + neck
+    if (shirt) {
+      K.roundRect(-26, 70, 52, 60, 20, c.skin);
+      K.roundRect(-100, 112, 200, 80, [70, 70, 14, 14], c.shirt, ol, 5);
+    }
+    for (const s of [-1, 1]) { K.disc(s * 98, 8, 22, c.skin); K.disc(s * 100, 8, 9, "rgba(120,50,30,0.22)"); }
+    K.disc(0, 0, 100, c.skin);
+    g.beginPath(); g.arc(0, 0, 100, 0, TAU); stroke("rgba(60,25,20,0.35)", 4);
+    // hair on top
+    g.fillStyle = H;
+    const cap = (dip) => {
+      path(() => { g.arc(0, 0, 104, PI * 1.02, PI * 1.98); g.quadraticCurveTo(45, -38 + dip, 0, -54 + dip); g.quadraticCurveTo(-45, -38 + dip, -102, -7); });
+      g.closePath(); g.fill();
+    };
+    if (c.style === "coily") { cap(-4); for (let i = 0; i < 9; i++) blob(-72 + i * 18, -68 - sin(i / 8 * PI) * 22, 24); }
+    else if (c.style === "curly") { cap(0); for (let i = 0; i < 7; i++) blob(-70 + i * 23, -68 - sin(i / 6 * PI) * 24, 27); }
+    else if (c.style === "short") { cap(-6); path(() => { g.moveTo(-30, -96); g.quadraticCurveTo(10, -150, 52, -94); }); g.closePath(); g.fill(); }
+    else if (c.style === "bob") { path(() => { g.arc(0, 0, 104, PI * 0.98, PI * 2.02); g.lineTo(100, -40); g.lineTo(-100, -40); }); g.closePath(); g.fill(); }
+    else cap(6);
+    // face
+    const b = blink(t, phase), open = 1 - 0.9 * b;
+    for (const s of [-1, 1]) {
+      const ex = s * 36, ey = -4;
+      K.ellipse(ex, ey, 19, 22 * open, "#FFFFFF");
+      if (open > 0.3) {
+        K.disc(ex + look * 5, ey + 3, 13, c.eye);
+        K.disc(ex + look * 5, ey + 3, 6.5, "#120C0C");
+        K.disc(ex + look * 5 + 5, ey - 3, 4.5, "#FFFFFF");
+      }
+      path(() => g.arc(ex, ey - 6, 24, PI * 1.28, PI * 1.72)); stroke("rgba(30,14,10,0.7)", 6);
+      K.ellipse(s * 62, 30, 15, 9, "rgba(255,87,112,0.45)");
+    }
+    if (c.freckles) for (const s of [-1, 1]) for (const [dx, dy] of [[48, 22], [62, 18], [56, 34], [70, 30]]) K.disc(s * dx, dy, 3.6, "#B5683C");
+    if (c.glasses) { for (const s of [-1, 1]) { path(() => g.arc(s * 36, -3, 29, 0, TAU)); stroke("#2C2468", 6); } path(() => { g.moveTo(-8, -5); g.lineTo(8, -5); }); stroke("#2C2468", 6); }
+    if (mouth === "grin") {
+      g.fillStyle = "#3A1016"; path(() => g.arc(0, 34, 30, 0.05 * PI, 0.95 * PI)); g.closePath(); g.fill();
+      K.ellipse(0, 55, 14, 7, C.CORAL);
+    } else if (mouth === "wow") {
+      K.ellipse(0, 52, 14, 18, "#3A1016");
+    } else { path(() => g.arc(0, 30, 26, 0.18 * PI, 0.82 * PI)); stroke("#3A1016", 7); }
+    g.restore();
+  }
+
+  // ── Hero: Mel, the tiny artist cell ─────────────────────────────────────────
+  function mel(x, y, R, t, o = {}) {
+    const { mouth = "smile", brush = true, paint = EU, look = 0 } = o;
+    const bob = sin(t * 2.6) * R * 0.05;
+    g.save();
+    g.translate(x, y + bob);
+    // little branching arms
+    for (let i = 0; i < 4; i++) {
+      const a = [0.25, 0.75, 1.18, 2.0][i] * PI * (i === 3 ? 0.55 : 1) + sin(t * 3 + i) * 0.08;
+      path(() => { g.moveTo(cos(a) * R * 0.7, sin(a) * R * 0.7); g.quadraticCurveTo(cos(a) * R * 1.2, sin(a) * R * 1.05, cos(a + 0.2) * R * 1.35, sin(a + 0.2) * R * 1.35); });
+      stroke(HERO_RIM, R * 0.2); stroke(HERO, R * 0.12);
+    }
+    K.body(0, 0, R, { fill: HERO, rim: HERO_RIM, lump: 0.035, seed: 3, rot: sin(t) * 0.05 });
+    for (const [dx, dy] of [[-0.55, 0.52], [0.5, 0.6], [0.05, 0.72], [0.68, -0.15], [-0.7, -0.05]]) K.disc(dx * R, dy * R, R * 0.075, "#8A5A3A");
+    K.face(0, R * 0.04, R / 190, { mouth, look, blink: blink(t, 0.3) });
+    // beret
+    K.ellipse(-R * 0.12, -R * 0.86, R * 0.74, R * 0.27, C.CORAL, -0.16);
+    K.ellipse(-R * 0.2, -R * 0.96, R * 0.46, R * 0.2, "#FF7A8E", -0.16);
+    K.disc(-R * 0.22, -R * 1.17, R * 0.08, C.CORAL);
+    if (brush) {
+      g.save();
+      g.translate(R * 1.18, R * 0.15);
+      g.rotate(0.45 + sin(t * 5) * 0.22);
+      K.roundRect(-R * 0.07, -R * 0.55, R * 0.14, R * 0.95, R * 0.07, "#F2B45A", C.INK, R * 0.035);
+      K.roundRect(-R * 0.1, -R * 0.72, R * 0.2, R * 0.2, R * 0.04, "#CFD6E6", C.INK, R * 0.035);
+      K.ellipse(0, -R * 0.9, R * 0.15, R * 0.24, paint);
+      g.restore();
+    }
+    g.restore();
+  }
+
+  function dot(x, y, r, color) { K.disc(x, y, r, color); K.disc(x - r * 0.3, y - r * 0.3, r * 0.3, "rgba(255,255,255,0.35)"); }
+
+  function swoosh(t, t0, pts, color, w) {
+    const p = clamp((t - t0) / 0.6);
+    if (p <= 0) return;
+    const [a, b, c] = pts;
+    g.beginPath();
+    for (let i = 0; i <= 30; i++) {
+      const q = (i / 30) * p;
+      const x = lerp(lerp(a[0], b[0], q), lerp(b[0], c[0], q), q), y = lerp(lerp(a[1], b[1], q), lerp(b[1], c[1], q), q);
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    stroke(color, w);
+  }
+
+  // ── 1 · hook ────────────────────────────────────────────────────────────────
+  const SWOOSH = ["#7A4A2E", "#EBC264", "#C8551F", "#5B9BE0", "#4E9A5C"];
+  function s1(t) {
+    stage(() => {
+      K.glow(0, -90, 420, C.PURPLE, 0.4);
+      SWOOSH.forEach((col, i) => swoosh(t, at("colorful") - 0.25 + i * 0.1, [[-430, 120 - i * 46], [0, -640 + i * 70], [430, 120 - i * 46]], col, 30));
+      at2(0, -90, popS(t, 0.05, 0.6), () => mel(0, 0, 175, t, { mouth: t > at("colorful") ? "grin" : "smile" }));
+      [["ada", -340], ["ben", 0], ["mei", 340]].forEach(([n, x], i) =>
+        at2(x, 270, popS(t, 0.02 + i * 0.08), () => kid(KIDS[n], 0, 0, 108, t, { phase: i, mouth: t > at("colorful") ? "grin" : "smile" })));
+      if (t > at("artist")) for (let i = 0; i < 6; i++) {
+        const a = i * 1.05 + t * 0.6;
+        K.sparkle(cos(a) * 320, -90 + sin(a) * 230, 20 + 9 * sin(t * 5 + i));
+      }
+    });
+  }
+
+  // ── 2 · melanin ─────────────────────────────────────────────────────────────
+  function s2(t) {
+    const tm = at("melanin");
+    stage(() => {
+      mel(-170, -20, 190, t, { mouth: t > tm ? "grin" : "wow", look: 0.9 });
+      // pigment granules streaming from the brush into a pile
+      const rng = K.createRng("granules");
+      for (let i = 0; i < 46; i++) {
+        const r1 = rng(), r2 = rng(), r3 = rng();
+        const t0 = at("pigment") - 0.3 + i * 0.022;
+        const p = Easing.easeOutCubic(clamp((t - t0) / 0.8));
+        if (p <= 0) continue;
+        const tx = 250 + (r1 - 0.5) * 290 * (0.4 + r2 * 0.6), ty = 190 - r2 * 190 + (r3 - 0.5) * 30;
+        dot(lerp(80, tx, p), lerp(-160, ty, p) - sin(p * PI) * 140, 17 + r3 * 12, i % 4 === 0 ? PHEO : i % 3 === 0 ? "#6E3D20" : EU);
+      }
+      K.roundRect(60, 195, 380, 34, 17, "#CFD6E6", C.INK, 6);
+    });
+  }
+
+  // ── 3 · skin, hair, eyes ────────────────────────────────────────────────────
+  function s3(t) {
+    const ts = at("skin"), th = at("hair"), te = at("eyes");
+    stage(() => {
+      kid(KIDS.sofi, 90, 30, 215, t, { mouth: t > te ? "grin" : "smile", look: -0.6 });
+      mel(-330, 130, 100, t, { mouth: "grin", look: 0.9, paint: "#6B3A1E" });
+      const spot = t >= te ? [13, 20] : t >= th ? [90, -175] : [225, 95];
+      if (t >= ts) {
+        const t0 = t >= te ? te : t >= th ? th : ts;
+        const p = Easing.easeInOutCubic(clamp((t - t0) / 0.35));
+        for (let i = 0; i < 9; i++) {
+          const q = (t * 0.9 + i / 9) % 1;
+          dot(lerp(-290, spot[0], q), lerp(60, spot[1], q) - sin(q * PI) * 110, 12, i % 3 ? EU : PHEO);
+        }
+        path(() => g.arc(spot[0], spot[1], 56 * p + 4 * sin(t * 8), 0, TAU));
+        stroke(C.INK, 18); stroke(C.GOLD, 9);
+      }
+    });
+  }
+  function ui3(t) {
+    const tag = (s, x, y, t0) => K.label(s, X(x), Y(y), t, t0, T.amount, { size: 70 * K.S, color: C.GOLD });
+    tag("SKIN", 385, 190, at("skin"));
+    tag("HAIR", 90, -325, at("hair"));
+    tag("EYES", -270, -70, at("eyes"));
+  }
+
+  // ── 4 · a little, lots ──────────────────────────────────────────────────────
+  function lens(x, y, t, n, t0, seed) {
+    at2(x, y, popS(t, t0), () => {
+      K.disc(0, 0, 150, "#FFF4E6");
+      const rng = K.createRng(seed);
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.39996, d = 128 * Math.sqrt((i + 0.5) / n);
+        dot(cos(a) * d + sin(t * 2 + rng() * 9) * 4, sin(a) * d + cos(t * 2 + rng() * 9) * 4, 14, i % 5 ? EU : "#7A4420");
+      }
+      path(() => g.arc(0, 0, 150, 0, TAU)); stroke(C.INK, 24); stroke(C.CYAN, 12);
+    });
+  }
+  function s4(t) {
+    const tl = at("Lots");
+    stage(() => {
+      lens(-250, -150, t, 9, T.amount + 0.15, "few");
+      kid(KIDS.lina, -250, 185, 125, t, { phase: 1, mouth: "grin" });
+      if (t >= tl - 0.1) {
+        lens(250, -150, t, 48, tl - 0.1, "lots");
+        at2(250, 185, popS(t, tl - 0.1), () => kid(KIDS.omar, 0, 0, 125, t, { phase: 2, mouth: "grin" }));
+      }
+    });
+  }
+  function ui4(t) {
+    K.label("A LITTLE", X(-250), Y(-355), t, at("little"), T.types, { size: 66 * K.S });
+    K.label("LOTS", X(250), Y(-355), t, at("Lots"), T.types, { size: 66 * K.S });
+  }
+
+  // ── 5 · two types ───────────────────────────────────────────────────────────
+  function pot(x, y, t, color, hi) {
+    const hop = hi ? Math.abs(sin(t * 7)) * -18 : 0;
+    g.save(); g.translate(x, y + hop);
+    if (hi) K.glow(0, 0, 260, "#FFF6C8", 0.4);
+    K.roundRect(-125, -90, 250, 220, [30, 30, 70, 70], color, C.INK, 10);
+    K.ellipse(0, -90, 138, 40, C.INK);
+    K.ellipse(0, -92, 122, 30, color);
+    K.ellipse(0, -96, 90, 16, "rgba(255,255,255,0.22)");
+    K.face(0, 40, 0.92, { mouth: hi ? "grin" : "smile", blink: blink(t, x > 0 ? 1.1 : 0) });
+    g.restore();
+  }
+  function s5(t) {
+    const tb = at("brown"), tr = at("red");
+    stage(() => {
+      at2(-245, -130, popS(t, T.types), () => pot(0, 0, t, "#6B3A1E", t >= tb && t < tr - 0.3));
+      at2(245, -130, popS(t, T.types + 0.15), () => pot(0, 0, t, PHEO, t >= tr));
+      if (t >= tb) at2(-245, 220, popS(t, tb), () => kid(KIDS.mei, 0, 0, 100, t, { mouth: "grin" }));
+      if (t >= tr) at2(245, 220, popS(t, tr), () => kid(KIDS.ben, 0, 0, 100, t, { phase: 1.5, mouth: "grin" }));
+    });
+  }
+  function ui5(t) {
+    K.label("BROWN + BLACK", X(-245), Y(-320), t, at("brown"), T.genes, { size: 50 * K.S });
+    K.label("RED + YELLOW", X(245), Y(-320), t, at("red"), T.genes, { size: 50 * K.S });
+    K.headline("TWO KINDS", t, T.types + 0.1, T.genes);
+  }
+
+  // ── 6 · genes ───────────────────────────────────────────────────────────────
+  const MUM = { skin: "#8A5434", hair: "#241610", style: "curly", eye: "#3A2214", shirt: "#48D9C4" };
+  const DAD = { skin: "#F2C7A2", hair: "#7A4420", style: "short", eye: "#4F86C9", shirt: "#FF8A4C" };
+  const CHILD = { skin: "#C68C62", hair: "#4A2A16", style: "curly", eye: "#5A3A1C", shirt: "#FFD349" };
+  function helix(x0, y0, x1, y1, t, p) {
+    if (p <= 0) return;
+    const n = 16, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const pts = (s) => Array.from({ length: n + 1 }, (_, i) => {
+      const q = (i / n) * p, w = sin(q * TAU * 1.6 - t * 4) * 34 * s;
+      return [x0 + dx * q + nx * w, y0 + dy * q + ny * w];
+    });
+    const a = pts(1), b = pts(-1);
+    for (let i = 1; i < n; i += 2) { path(() => { g.moveTo(...a[i]); g.lineTo(...b[i]); }); stroke("#FFFFFF", 7); }
+    for (const [line, col] of [[a, C.CYAN], [b, C.GOLD]]) { path(() => line.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q)))); stroke(col, 13); }
+  }
+  function s6(t) {
+    const tg = at("genes"), tp = at("parents"), tm = at("mix");
+    stage(() => {
+      const p = Easing.easeInOutCubic(clamp((t - tg) / 1.2));
+      helix(-285, -95, -105, 175, t, p);
+      helix(285, -95, 105, 175, t, p);
+      kid(MUM, -310, -220, 112, t, { mouth: t > tp ? "grin" : "smile" });
+      kid(DAD, 310, -220, 112, t, { phase: 1.3, mouth: t > tp ? "grin" : "smile" });
+      if (t >= tm) K.glow(0, 220, 300, "#FFF6C8", 0.45);
+      kid(CHILD, 0, 230, 125 * (1 + 0.1 * K.bump(t, tm, 0.4)), t, { phase: 2.1, mouth: t > tm ? "grin" : "smile" });
+      K.burst(0, 210, t, tm, 170);
+    });
+  }
+  function ui6(t) {
+    K.headline("GENES!", t, at("genes"), T.eye, C.CYAN);
+    K.label("your mix", X(300), Y(330), t, at("mix"), T.eye, { size: 76 * K.S, color: C.GOLD });
+  }
+
+  // ── 7 · blue eyes ───────────────────────────────────────────────────────────
+  function bigEye(t, R) {
+    const lid = () => { g.beginPath(); g.moveTo(-R * 1.75, 0); g.quadraticCurveTo(0, -R * 1.85, R * 1.75, 0); g.quadraticCurveTo(0, R * 1.85, -R * 1.75, 0); g.closePath(); };
+    lid(); g.fillStyle = "#FFFFFF"; g.fill();
+    g.save(); lid(); g.clip();
+    K.disc(0, 0, R * 0.8, "#4C8FD9");
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * TAU;
+      path(() => { g.moveTo(cos(a) * R * 0.34, sin(a) * R * 0.34); g.lineTo(cos(a) * R * (i % 2 ? 0.7 : 0.76), sin(a) * R * (i % 2 ? 0.7 : 0.76)); });
+      stroke(i % 3 ? "#7FB8F2" : "#A9D6FF", 5);
+    }
+    path(() => g.arc(0, 0, R * 0.8, 0, TAU)); stroke("#22508F", 11);
+    K.disc(0, 0, R * 0.33, "#120C1C");
+    g.restore();
+    K.disc(R * 0.24, -R * 0.3, R * 0.13, "#FFFFFF");
+    lid(); stroke(C.INK, 14);
+    for (let i = 0; i < 7; i++) {
+      const q = 0.14 + i * 0.12, x = lerp(-R * 1.75, R * 1.75, q), y = -2 * q * (1 - q) * R * 1.85;
+      path(() => { g.moveTo(x, y); g.lineTo(x + (q - 0.5) * 90, y - 48); }); stroke(C.INK, 12);
+    }
+  }
+  function paintBucket(x, y, s) {
+    at2(x, y, s, () => {
+      path(() => g.arc(0, -40, 62, PI, TAU)); stroke("#CFD6E6", 10);
+      K.roundRect(-70, -42, 140, 110, [8, 8, 26, 26], "#CFD6E6", C.INK, 8);
+      K.ellipse(0, -42, 70, 18, C.INK); // empty inside
+      K.roundRect(-70, -6, 140, 36, 4, "#3E7FE0");
+    });
+  }
+  function s7a(t) {
+    const tb = at("paint");
+    stage(() => {
+      at2(0, -70, popS(t, T.eye, 0.5), () => bigEye(t, 215));
+      mel(-290, 255, 90, t, { mouth: t < tb ? "wow" : "grin", brush: false, look: 0.8 });
+      if (t >= tb - 0.35) paintBucket(280, 245, popS(t, tb - 0.35));
+    });
+  }
+  function ui7a(t) {
+    K.headline("SURPRISE!", t, at("Surprise"), T.light);
+    K.label("no blue paint", X(160), Y(360), t, at("no"), T.light, { size: 62 * K.S });
+  }
+  function ray(x0, y0, x1, y1, t, color, p) {
+    if (p <= 0) return;
+    const x = lerp(x0, x1, p), y = lerp(y0, y1, p);
+    path(() => { g.moveTo(x0, y0); g.lineTo(x, y); }); stroke(C.INK, 28); stroke(color, 16);
+    for (let i = 0; i < 3; i++) { const q = (t * 1.3 + i / 3) % 1; if (q < p) K.disc(lerp(x0, x1, q), lerp(y0, y1, q), 13, "#FFFFFF"); }
+  }
+  function s7b(t) {
+    const tb = at("bouncing"), tl = at("blue", 3);
+    stage(() => {
+      // zoom from the whole eye into a close-up slice of its coloured part
+      const za = 1 - smoothstep(tb - 0.55, tb - 0.2, t);
+      if (za > 0) {
+        g.save(); g.globalAlpha *= za;
+        for (const s of [-1, 1]) { path(() => { g.moveTo(-100 + s * 40, -215); g.lineTo(-100 + s * 310, -30); }); g.setLineDash([18, 16]); stroke(C.CYAN, 7); g.setLineDash([]); }
+        at2(-100, -250, 0.6, () => bigEye(t, 140));
+        g.restore();
+      }
+      K.roundRect(-420, -20, 840, 340, 60, "#2B5590", C.INK, 10);
+      const rng = K.createRng("fibres");
+      for (let i = 0; i < 46; i++) {
+        const x = -370 + rng() * 740, y = 20 + rng() * 260, a = rng() * PI;
+        path(() => { g.moveTo(x - cos(a) * 34, y - sin(a) * 34); g.quadraticCurveTo(x, y - 18, x + cos(a) * 34, y + sin(a) * 34); });
+        stroke("rgba(190,225,255,0.45)", 7);
+      }
+      for (const [x, y] of [[-300, 80], [-90, 250], [190, 230], [320, 90], [40, 60]]) dot(x + sin(t * 2 + x) * 5, y, 17, EU);
+      // white light goes in, scatters, blue light comes back out
+      const hit = [-60, 150];
+      ray(-390, -330, hit[0], hit[1], t, "#FFF4B8", clamp((t - tb + 0.5) / 0.5));
+      const p = clamp((t - tb) / 0.5);
+      if (p > 0) {
+        ray(hit[0], hit[1], 60, -240, t, "#48A8FF", p);
+        ray(hit[0], hit[1], 330, -130, t, "#48A8FF", p);
+        ray(hit[0], hit[1], -120, -210, t, "#48A8FF", p);
+        K.glow(hit[0], hit[1], 150, "#8FD0FF", 0.6);
+        K.sparkle(hit[0], hit[1], 46 + 8 * sin(t * 9));
+      }
+      if (t >= tl) { K.burst(230, -200, t, tl, 90, "#8FD0FF"); }
+      mel(330, -250, 82, t, { mouth: t >= tl ? "grin" : "wow", brush: false, look: -0.8 });
+    });
+  }
+  function ui7b(t) {
+    K.headline("BOUNCING LIGHT", t, at("bouncing"), T.all, C.CYAN);
+    K.label("a little melanin", X(0), Y(375), t, at("melanin", 5), T.all, { size: 60 * K.S });
+  }
+
+  // ── 8 · every shade ─────────────────────────────────────────────────────────
+  function s8(t) {
+    const tw = at("wonderful");
+    stage(() => {
+      SWOOSH.forEach((col, i) => swoosh(t, T.all + i * 0.08, [[-470, -110 - i * 34], [0, -520 + i * 34], [470, -110 - i * 34]], col, 24));
+      const spots = [["lina", -330, -80], ["omar", -110, -110], ["ravi", 110, -110], ["ben", 330, -80], ["ada", -285, 215], ["sofi", 285, 215], ["mei", 0, 245]];
+      spots.slice(0, 4).forEach(([n, x, y], i) => at2(x, y, popS(t, T.all + i * 0.07), () => kid(KIDS[n], 0, -K.bump(t, tw + i * 0.06, 0.4) * 30, 86, t, { phase: i * 0.7, mouth: "grin" })));
+      spots.slice(4).forEach(([n, x, y], i) => at2(x, y, popS(t, T.all + 0.3 + i * 0.07), () => kid(KIDS[n], 0, -K.bump(t, tw + 0.2 + i * 0.06, 0.4) * 30, 96, t, { phase: i * 1.1, mouth: "grin" })));
+      at2(0, 45, popS(t, T.all + 0.4), () => mel(0, 0, 68, t, { mouth: "grin", brush: false }));
+      K.burst(0, 45, t, tw, 270);
+    });
+  }
+  function ui8(t) {
+    K.headline("EVERY SHADE SHINES", t, at("shade"), T.end + 1, C.GOLD, K.P ? 82 : 74);
+  }
+
+  const SCENES = [
+    { start: 0, end: T.pig, draw: s1, ui: (t) => K.headline("COLOR SUPERPOWER", t, 0.3, T.pig, C.GOLD, K.P ? 82 : 76) },
+    { start: T.pig, end: T.cells, draw: s2, ui: (t) => K.headline("MELANIN", t, at("melanin"), T.cells) },
+    { start: T.cells, end: T.amount, draw: s3, ui: ui3 },
+    { start: T.amount, end: T.types, draw: s4, ui: ui4 },
+    { start: T.types, end: T.genes, draw: s5, ui: ui5 },
+    { start: T.genes, end: T.eye, draw: s6, ui: ui6 },
+    { start: T.eye, end: T.light, draw: s7a, ui: ui7a },
+    { start: T.light, end: T.all, draw: s7b, ui: ui7b },
+    { start: T.all, end: T.end, draw: s8, ui: ui8 },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

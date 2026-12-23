@@ -1,0 +1,15 @@
+{
+  "id": "1377-my-fingertips-more-sensitive-than-my-elbow",
+  "question": "Why are my fingertips more sensitive than my elbow?",
+  "gist": "Fingertips have many more touch sensors packed closely together, and more of the brain is devoted to processing them, so they feel fine detail.",
+  "age": "8-10",
+  "category": "body",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.68
+}

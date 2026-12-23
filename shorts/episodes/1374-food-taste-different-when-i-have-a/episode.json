@@ -1,0 +1,15 @@
+{
+  "id": "1374-food-taste-different-when-i-have-a",
+  "question": "Why does food taste different when I have a blocked nose?",
+  "gist": "Most of what we call taste is actually smell; a blocked nose stops food smells reaching the nose's sensors, leaving only basic tastes from the tongue.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.984
+}

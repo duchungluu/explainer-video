@@ -1,0 +1,15 @@
+{
+  "id": "1376-sour-food-make-my-face-scrunch-up",
+  "question": "Why does sour food make my face scrunch up?",
+  "gist": "Sour comes from acid, and the brain responds to that strong taste with a face-scrunching reflex; scientists think it may be protective.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.528
+}

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Can humans learn to find things using echoes? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, clamp, lerp, smoothstep, Easing } = K;
+  const { sin, cos, PI, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1378-humans-learn-to-find-things-using-echoes", title: "Can humans learn to find things using echoes?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("find"), "pop"], [at("Meet"), "whoosh"], [at("pop"), "pop"], [at("Click"), "click"],
+      [at("bumps"), "pop"], [at("echo"), "chime"], [at("close") - 0.15, "whoosh"], [at("sooner"), "pop"],
+      [at("big") - 0.15, "whoosh"], [at("stronger"), "pop"], [at("Sam", 3), "whoosh"], [at("lots"), "pop"], [at("lots", 2), "pop"],
+      [at("practice"), "pop"], [at("It's"), "riser"], [at("echolocation"), "chime"], [at("In"), "whoosh"], [at("seeing"), "chime"]] });
+
+  const T = { meet: at("Meet") - 0.15, click: at("Click") - 0.15, close: at("close") - 0.25, big: at("big") - 0.25,
+    learn: at("Sam", 3) - 0.15, name: at("It's") - 0.15, brain: at("In") - 0.15, end: st.meta.duration };
+
+  let g;
+  // local stage: origin at the hero point, same design for both aspects
+  const k = () => K.u * K.S;
+  const X = (x) => K.cx + x * k(), Y = (y) => K.cy + y * k();
+  const local = (fn) => { g = K.st.ctx; g.save(); g.translate(K.cx, K.cy); g.scale(k(), k()); fn(); g.restore(); };
+  const day = (t) => K.skyBackground(t, { ground: Y(385) / K.H });
+  const dusk = (top, bottom) => (t) => {
+    g = K.st.ctx;
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, top); grd.addColorStop(1, bottom);
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    K.stars(t, 0.35);
+  };
+
+  const SKIN = "#C98B62", SKIN_RIM = "#8E5A3C", HAIR = "#3A2418", SHIRT = "#FF8A3D", PANTS = "#3B4BA8";
+  function line(x0, y0, x1, y1, w, col) {
+    g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  }
+  function head(x, y, R, { mouth = "smile", blink = 0, look = 0, earGlow = 0 } = {}) {
+    K.disc(x, y - R * 0.12, R * 1.08, HAIR);
+    for (const s of [-1, 1]) {
+      if (earGlow > 0) K.glow(x + s * R * 1.05, y + R * 0.05, R * 0.75, "#FFF27A", earGlow);
+      K.ellipse(x + s * R * 1.02, y + R * 0.05, R * 0.22, R * 0.3, SKIN_RIM);
+      K.ellipse(x + s * R * 1.02, y + R * 0.05, R * 0.17, R * 0.25, SKIN);
+      K.ellipse(x + s * R * 1.03, y + R * 0.07, R * 0.07, R * 0.13, SKIN_RIM);
+    }
+    K.disc(x, y, R, SKIN);
+    g.fillStyle = HAIR;
+    g.beginPath();
+    g.arc(x, y, R * 1.01, PI * 1.08, PI * 1.92);
+    g.quadraticCurveTo(x + R * 0.35, y - R * 0.45, x - R * 0.1, y - R * 0.66);
+    g.quadraticCurveTo(x - R * 0.5, y - R * 0.45, x - R * 0.98, y - R * 0.25);
+    g.fill();
+    K.face(x, y + R * 0.1, R / 190, { mouth, blink, look });
+  }
+  // Sam standing: (x, y) = between the feet. Head centre is at y - 420*s.
+  function sam(x, y, s, o = {}) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.ellipse(0, 6, 150, 22, "rgba(20,10,50,0.22)");
+    for (const d of [-1, 1]) {
+      line(d * 42, -140, d * 52, -18, 58, PANTS);
+      K.ellipse(d * 62, -10, 48, 24, C.INK);
+    }
+    K.roundRect(-100, -315, 200, 195, 70, SHIRT, "#B8541A", 8);
+    line(-82, -270, -132, -170, 46, SHIRT);
+    K.disc(-136, -160, 27, SKIN);
+    // white cane with a red tip, held in one hand
+    if (o.cane !== false) {
+      line(128, -196, 210, -2, 18, C.INK);
+      line(128, -196, 210, -2, 11, C.WHITE);
+      line(195, -38, 210, -2, 11, "#E8394A");
+    }
+    line(82, -270, 130, -200, 46, SHIRT);
+    K.disc(132, -194, 27, SKIN);
+    head(0, -420 + (o.bob || 0), 125, o);
+    g.restore();
+  }
+  // sound arcs: centre (x,y), facing dir (radians)
+  function arc(x, y, r, dir, col, w, alpha = 1, spread = 0.75) {
+    if (alpha <= 0.01 || r <= 1) return;
+    g.save(); g.globalAlpha *= alpha; g.lineCap = "round";
+    g.beginPath(); g.arc(x, y, r, dir - spread, dir + spread);
+    g.strokeStyle = C.INK; g.lineWidth = w + 7; g.stroke();
+    g.strokeStyle = col; g.lineWidth = w; g.stroke();
+    g.restore();
+  }
+  // Clicky, the little click-sound with a face
+  function clicky(x, y, R, t, dir = 1, mouth = "grin") {
+    for (let i = 1; i <= 3; i++) arc(x, y, R + 6 + i * 20, dir > 0 ? PI : 0, i % 2 ? C.CYAN : C.WHITE, 9, 1 - i * 0.22, 0.6);
+    K.glow(x, y, R * 2, "#FFF27A", 0.6);
+    const q = 1 + 0.06 * sin(t * 18);
+    K.body(x, y, R, { fill: C.GOLD, rim: "#E08A12" });
+    g.save(); g.translate(x, y); g.scale(q, 1 / q);
+    K.face(0, R * 0.1, R / 135, { mouth, look: dir });
+    g.restore();
+  }
+  function tree(x, y, s, happy = false) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.roundRect(-34, -200, 68, 205, 24, "#9A6A43", "#5E3D24", 8);
+    for (const [dx, dy, r] of [[-85, -240, 90], [85, -245, 90], [0, -320, 115], [0, -230, 100]]) K.disc(dx, dy, r + 8, "#23794A");
+    for (const [dx, dy, r] of [[-85, -240, 90], [85, -245, 90], [0, -320, 115], [0, -230, 100]]) K.disc(dx, dy, r, "#3FB463");
+    K.disc(-35, -350, 34, "#7FDB8A");
+    if (happy) K.face(0, -270, 0.55, { mouth: "smile", look: -1 });
+    g.restore();
+  }
+  function wall(x, y, w, h) {
+    K.roundRect(x - w / 2, y - h / 2, w, h, 14, "#D96A55", "#7C3328", 9);
+    const rows = 6, rh = h / rows;
+    for (let i = 1; i < rows; i++) line(x - w / 2 + 6, y - h / 2 + i * rh, x + w / 2 - 6, y - h / 2 + i * rh, 6, "#F6C9B8");
+    for (let i = 0; i < rows; i++) for (let j = 1; j < 3; j++) {
+      const bx = x - w / 2 + (j - (i % 2) * 0.5) * (w / 2.5);
+      line(bx, y - h / 2 + i * rh + 5, bx, y - h / 2 + (i + 1) * rh - 5, 6, "#F6C9B8");
+    }
+  }
+  const pole = (x, y, h) => { K.roundRect(x - 14, y - h / 2, 28, h, 14, "#B9C3D8", "#4A5578", 8); K.disc(x, y - h / 2, 24, "#FFD349"); };
+  const panel = (y, h) => K.roundRect(-500, y - h / 2, 1000, h, 48, "rgba(255,255,255,0.13)", "rgba(255,255,255,0.35)", 5);
+
+  // ── 1. hook: echoes arrive at Sam's ears ──
+  function hook(t) {
+    local(() => {
+      const e = 0.55 + 0.45 * smoothstep(at("ears") - 0.1, at("ears") + 0.3, t);
+      const things = [[-355, -215, 0.15], [355, -215, 0.35], [0, -300, 0.55]];
+      things.forEach(([x, y, t0], i) => {
+        const p = K.pop(t, t0 - 0.1) * (1 + 0.18 * K.bump(t, at("things") + i * 0.12, 0.35));
+        if (p <= 0.01) return;
+        g.save(); g.translate(x, y); g.scale(p, p);
+        K.disc(0, 0, 88, "rgba(255,255,255,0.2)");
+        if (i === 0) tree(0, 66, 0.33);
+        else if (i === 1) wall(0, 0, 112, 100);
+        else pole(0, 6, 118);
+        g.restore();
+      });
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+        const q = (t * 0.9 + i / 3) % 1;
+        const x = s * lerp(440, 235, q), y = lerp(-60, 105, q);
+        arc(x + s * 60, y, 60, s > 0 ? PI : 0, i % 2 ? C.PINK : C.GOLD, 13, e * sin(PI * q), 0.8);
+      }
+      head(0, 100, 185 * (0.9 + 0.1 * K.pop(t, 0, 0.5)), {
+        mouth: t > at("find") ? "grin" : "smile", blink: K.bump(t, 1.5, 0.18), earGlow: e * (0.55 + 0.25 * sin(t * 8)) });
+      K.roundRect(-150, 292, 300, 110, 55, SHIRT, "#B8541A", 8);
+    });
+  }
+  // ── 2. meet Sam, tongue pop ──
+  function meet(t) {
+    local(() => {
+      const z = smoothstep(at("makes") - 0.2, at("makes") + 0.4, t);
+      const s = lerp(1.05, 1.34, z), fy = lerp(385, 425, z);
+      const popping = t >= at("pop") - 0.05 && t < at("pop") + 0.35;
+      sam(0, fy, s, { mouth: popping || (t > at("tongue") && t < at("tongue") + 0.4) ? "wow" : "grin",
+        blink: K.bump(t, at("who"), 0.18), cane: true, bob: 4 * sin(t * 3) });
+      for (const t0 of [at("pop"), at("tongue")]) {
+        const q = clamp((t - t0) / 0.6);
+        if (q > 0 && q < 1) for (let i = 0; i < 3; i++) arc(0, fy - 365 * s, 130 + q * 190 + i * 40, 0, C.GOLD, 14, 1 - q, 0.6);
+        K.burst(0, fy - 385 * s, t, t0, 150, "#FFF27A");
+      }
+    });
+  }
+  // ── 3. click → tree → echo ──
+  function trip(t) {
+    local(() => {
+      const go = at("Click"), hit = at("bumps"), back = at("echo");
+      const x0 = -185, x1 = 215, yy = -35;
+      tree(360, 385, 1.25 + 0.08 * K.bump(t, hit, 0.4), t > hit - 0.2);
+      const home = t > back - 0.1;
+      sam(-300, 385, 1, { mouth: t >= go && t < go + 0.4 ? "wow" : home ? "grin" : "smile", look: 1,
+        earGlow: home ? 0.6 + 0.3 * sin(t * 9) : 0, blink: K.bump(t, at("zooms") + 0.3, 0.18), cane: true });
+      for (let i = 0; i < 3; i++) {
+        const q = (t - go - i * 0.14) / 0.9;
+        if (q > 0 && q < 1) arc(x0 - 60, yy, 70 + q * 400, 0, C.CYAN, 11, (1 - q) * 0.9, 0.55);
+      }
+      if (t >= go && t < hit) {
+        const q = clamp((t - go) / (hit - go));
+        clicky(lerp(x0, x1, q), yy - 40 * sin(PI * q), 52 * min(1, K.pop(t, go, 0.25)), t, 1);
+      } else if (t >= hit) {
+        const q = smoothstep(hit + 0.15, back, t);
+        clicky(lerp(x1, x0 + 55, q), yy - 130 * sin(PI * q), 52, t, t < hit + 0.15 ? 1 : -1, t < hit + 0.4 ? "wow" : "grin");
+        K.burst(260, yy, t, hit, 70, "#FFF27A");
+      }
+      if (t > back - 0.1) for (let i = 0; i < 3; i++) {
+        const q = ((t - back + 0.1) * 1.3 + i / 3) % 1;
+        arc(lerp(200, -180, q) + 70, -35, 70, PI, C.PINK, 12, sin(PI * q), 0.8);
+      }
+    });
+  }
+  // two-lane comparison: click leaves t0, echo returns from object at ox
+  const CLOSE_T0 = () => T.close + 0.2, SPEED = 800;
+  function lane(y, ox, t) {
+    const t0 = CLOSE_T0(), dur = (ox + 250) / SPEED, q = t - t0;
+    const done = q >= dur * 2;
+    head(-370, y, 92, { mouth: done ? "grin" : "smile", look: 1, earGlow: done ? 0.7 : 0 });
+    if (q >= 0 && q < dur) clicky(-250 + q * SPEED, y, 36, t, 1);
+    else if (q >= dur && !done) clicky(ox - (q - dur) * SPEED, y, 36, t, -1);
+    if (done) for (let i = 0; i < 3; i++) arc(-190, y, 40 + i * 28, PI, C.PINK, 11, K.pop(t, t0 + dur * 2 + i * 0.06, 0.25), 0.7);
+    K.burst(ox + 20, y, t, t0 + dur, 45, "#FFF27A");
+  }
+  function sooner(t) {
+    local(() => {
+      panel(-160, 300); panel(190, 300);
+      tree(60, -45, 0.55); tree(410, 305, 0.55);
+      lane(-145, -30, t); lane(205, 320, t);
+    });
+  }
+  function stronger(t) {
+    local(() => {
+      panel(-160, 300); panel(190, 300);
+      wall(370, -160, 180, 265);
+      pole(370, 195, 240);
+      const t0 = T.big + 0.25, hit = t0 + 0.7, ret = hit + 0.65;
+      for (const [y, big] of [[-145, true], [205, false]]) {
+        head(-370, y, 92, { mouth: t > ret ? (big ? "wow" : "smile") : "smile", look: 1, earGlow: t > ret ? (big ? 0.85 : 0.25) : 0 });
+        const q = t - t0;
+        if (q >= 0 && t < hit) clicky(lerp(-250, 250, q / 0.7), y, 36, t, 1);
+        K.burst(280, y, t, hit, big ? 90 : 35, "#FFF27A");
+        for (let i = 0; i < (big ? 4 : 1); i++) {
+          const p = (t - hit - i * 0.16) / 0.65;
+          if (p > 0 && p < 1) arc(lerp(250, -190, p) + 80, y, big ? 90 : 55, PI, C.PINK, big ? 26 : 7, big ? 1 : 0.65, big ? 0.95 : 0.6);
+          else if (p >= 1) arc(-190, y, big ? 45 + i * 38 : 55, PI, C.PINK, big ? 24 : 7, big ? 1 : 0.6, 0.7);
+        }
+      }
+    });
+  }
+  // ── practice: the picture gets clearer ──
+  function practice(t) {
+    local(() => {
+      const marks = [at("lots"), at("lots", 2), at("practice")];
+      const n = marks.filter((m) => t >= m).length;
+      const clear = marks.reduce((a, m) => a + smoothstep(m, m + 0.3, t) / 3, 0);
+      // thought bubble
+      K.disc(-150, 0, 22, C.WHITE); K.disc(-95, -45, 34, C.WHITE);
+      K.ellipse(170, -145, 300, 215, C.WHITE);
+      const off = (1 - clear) * 45;
+      g.save(); g.globalAlpha *= 0.3 + 0.7 * clear; tree(170, 20, 0.82); g.restore();
+      if (off > 2) for (const [dx, dy] of [[-1, 0], [1, 0.4], [0, -0.8]]) { g.save(); g.globalAlpha *= 0.22; tree(170 + dx * off, 20 + dy * off, 0.82); g.restore(); }
+      sam(-300, 395, 0.95, { mouth: n >= 3 ? "grin" : t % 0.8 < 0.2 ? "wow" : "smile", look: 1, earGlow: 0.3 + 0.3 * sin(t * 7), cane: true });
+      for (let i = 0; i < 2; i++) { const q = (t * 1.25 + i / 2) % 1; arc(-250, -5, 40 + q * 130, -0.35, C.CYAN, 9, 1 - q, 0.55); }
+      marks.forEach((m, i) => {
+        const x = 40 + i * 165, y = 235;
+        K.disc(x, y, 66, "rgba(22,18,58,0.55)");
+        const p = K.pop(t, m, 0.4);
+        if (p > 0.01) K.sparkle(x, y, 90 * p, C.GOLD);
+        K.burst(x, y, t, m, 60);
+      });
+    });
+  }
+  // ── the name ──
+  function named(t) {
+    local(() => {
+      const a = at("echolocation");
+      for (let i = 0; i < 4; i++) {
+        const q = (t * 0.55 + i / 4) % 1;
+        arc(0, -40, 160 + q * 330, 0, C.CYAN, 13, sin(PI * q), 0.7);
+        arc(0, -40, 160 + q * 330, PI, C.PINK, 13, sin(PI * q), 0.7);
+      }
+      sam(0, 385, 1.05 + 0.08 * K.bump(t, a, 0.5), { mouth: "grin", blink: K.bump(t, at("called") + 0.2, 0.18), earGlow: smoothstep(a - 0.2, a + 0.2, t) * 0.8, cane: true });
+      clicky(-330 + 15 * sin(t * 2), -200 + 18 * sin(t * 3), 58, t, 1);
+      K.burst(0, -60, t, a, 250);
+    });
+  }
+  // ── brain: the seeing area (back of the head) helps ──
+  function brain(t) {
+    local(() => {
+      const see = smoothstep(at("seeing") - 0.2, at("seeing") + 0.25, t);
+      // head in side view, facing right
+      K.roundRect(-190, 190, 210, 215, 70, SKIN);
+      K.disc(-40, -35, 345, SKIN);
+      g.fillStyle = SKIN; g.beginPath(); g.moveTo(285, -40); g.quadraticCurveTo(385, 70, 345, 85); g.lineTo(270, 95); g.fill();
+      g.strokeStyle = SKIN_RIM; g.lineWidth = 9; g.beginPath(); g.arc(-40, -35, 345, PI * 0.62, PI * 1.98); g.stroke();
+      // brain
+      const lobes = [[-215, -85, 120], [-95, -175, 135], [70, -170, 125], [165, -85, 105], [40, -50, 140], [-120, -35, 140]];
+      for (const [x, y, r] of lobes) K.disc(x, y, r + 8, "#B04A75");
+      for (const [x, y, r] of lobes) K.disc(x, y, r, "#F79AC0");
+      // seeing area = back of the brain
+      if (see > 0) K.glow(-240, -75, 220, "#FFF27A", see * (0.8 + 0.2 * sin(t * 8)));
+      g.save(); g.beginPath();
+      for (const [x, y, r] of lobes) { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); }
+      g.clip();
+      K.ellipse(-310, -70, 150, 190, K.lerpColor("#D87AA8", "#FFD349", see));
+      g.restore();
+      K.face(15, -75, 0.85, { mouth: see > 0.5 ? "grin" : "smile", look: see > 0.5 ? -1 : 1, blink: K.bump(t, at("experts"), 0.18) });
+      // ear and incoming echoes
+      K.ellipse(-35, 135, 48, 62, SKIN_RIM); K.ellipse(-35, 135, 39, 53, SKIN); K.ellipse(-30, 140, 16, 28, SKIN_RIM);
+      for (let i = 0; i < 3; i++) {
+        const q = (t * 0.9 + i / 3) % 1;
+        arc(lerp(470, 60, q) + 60, lerp(210, 135, q), 60, PI, C.CYAN, 13, sin(PI * q), 0.75);
+      }
+      if (see > 0) { K.flowLine([[-75, 115], [-190, 60], [-270, -40]], t, "#FFF27A", see, 14); K.burst(-260, -80, t, at("seeing"), 110); }
+      if (t > at("echoes")) for (let i = 0; i < 4; i++) K.sparkle(-270 + 80 * cos(i * 1.6 + t), -80 + 110 * sin(i * 1.6 + t), 24, C.WHITE);
+    });
+  }
+
+  const head_ = (txt, t, a, b, c) => K.headline(txt, t, a, b, c);
+  const tag = (txt, x, y, t, a, b, color, size = 66) => K.label(txt, X(x), Y(y), t, a, b, { size: size * (K.P ? 1 : 0.85), color });
+
+  const SCENES = [
+    { start: 0, end: T.meet, draw: hook, bg: dusk("#2A2270", "#7B4FC9"), ui: (t) => head_("SECRET EARS!", t, 0.15, T.meet) },
+    { start: T.meet, end: T.click, draw: meet, bg: day, ui: (t) => {
+      tag("SAM", -300, -110, t, at("Sam"), at("makes") - 0.1, C.GOLD, 80);
+      head_("TONGUE POP!", t, at("makes"), T.click);
+    } },
+    { start: T.click, end: T.close, draw: trip, bg: day, ui: (t) => {
+      head_("CLICK!", t, at("Click"), at("That's") - 0.05);
+      head_("AN ECHO!", t, at("That's"), T.close, C.PINK);
+    } },
+    { start: T.close, end: T.big, draw: sooner, bg: dusk("#1D6FB8", "#3B2C86"), ui: (t) => {
+      head_("CLOSE = SOONER", t, T.close, T.big);
+      tag("1ST!", -140, -255, t, CLOSE_T0() + 2 * 220 / SPEED, T.big, C.GOLD, 66);
+      tag("CLOSE", 290, -260, t, T.close + 0.2, T.big, C.WHITE, 56);
+      tag("FAR", 120, 90, t, T.close + 0.35, T.big, C.WHITE, 56);
+    } },
+    { start: T.big, end: T.learn, draw: stronger, bg: dusk("#1D6FB8", "#3B2C86"), ui: (t) => {
+      head_("BIG = STRONGER", t, T.big, T.learn);
+      tag("BIG WALL", 40, -265, t, at("wall"), T.learn, C.GOLD, 56);
+      tag("SKINNY POLE", 40, 85, t, at("skinny"), T.learn, C.WHITE, 56);
+    } },
+    { start: T.learn, end: T.name, draw: practice, bg: day, ui: (t) => head_("LOTS OF PRACTICE", t, T.learn + 0.1, T.name) },
+    { start: T.name, end: T.brain, draw: named, bg: dusk("#2A2270", "#1D6FB8"), ui: (t) => {
+      head_("HUMAN", t, at("human") - 0.1, T.brain, C.WHITE);
+      tag("ECHOLOCATION", 0, -330, t, at("echolocation"), T.brain, C.GOLD, 100);
+    } },
+    { start: T.brain, end: T.end, draw: brain, bg: dusk("#17143F", "#4A2E8C"), ui: (t) => {
+      head_("BRAIN POWER!", t, T.brain + 0.1, T.end);
+      tag("SEEING AREA", -230, 265, t, at("seeing"), T.end, C.GOLD, 64);
+    } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

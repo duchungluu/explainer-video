@@ -1,0 +1,15 @@
+{
+  "id": "1373-i-touch-my-nose-with-my-eyes",
+  "question": "How can I touch my nose with my eyes closed?",
+  "gist": "Sensors in muscles and joints constantly tell your brain where your body parts are, a sense called proprioception, so you know where your nose is without looking.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.216
+}

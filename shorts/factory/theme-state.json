@@ -12,6 +12,12 @@
    "theme": "animals",
    "name": "Amazing Animals",
    "count": 20
+  },
+  {
+   "date": "2026-12-23",
+   "theme": "body",
+   "name": "My Amazing Body",
+   "count": 20
   }
  ]
 }

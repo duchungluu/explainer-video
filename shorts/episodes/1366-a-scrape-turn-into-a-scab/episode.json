@@ -1,0 +1,15 @@
+{
+  "id": "1366-a-scrape-turn-into-a-scab",
+  "question": "How does a scrape turn into a scab?",
+  "gist": "Platelets and sticky proteins clot the blood into a plug that dries into a scab, protecting the skin growing back underneath.",
+  "age": "4-6",
+  "category": "body",
+  "hook": {
+    "key": "look",
+    "how": "Point at something everyday the viewer can check right now: \"Look at your hand in the bath. Why does it go all wrinkly?\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 32.112
+}

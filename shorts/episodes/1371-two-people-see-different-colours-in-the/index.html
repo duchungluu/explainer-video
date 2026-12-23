@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How can two people see different colours in the same picture? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const st = K.createEpisode({ id: "1371-two-people-see-different-colours-in-the", title: "How can two people see different colours in the same picture?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("Connie"), "pop"],
+      [at("at") - 0.1, "whoosh"], [at("picture"), "pop"],
+      [at("Most") - 0.15, "whoosh"], [at("bluish"), "pop"], [at("greenish"), "pop"], [at("reddish"), "pop"],
+      [at("Your", 2) - 0.1, "whoosh"], [at("build"), "riser"], [at("colors"), "chime"],
+      [at("But") - 0.1, "whoosh"], [at("differently"), "pop"], [at("certain") - 0.1, "whoosh"], [at("alike"), "chime"],
+      [at("That's") - 0.1, "whoosh"], [at("twelve"), "pop"], [at("girls"), "pop"], [at("they") - 0.1, "whoosh"], [at("colors", 2), "chime"],
+      [at("Brains") - 0.1, "whoosh"], [at("judge"), "pop"], [at("differently", 2), "pop"],
+      [at("Same") - 0.1, "whoosh"], [at("view"), "chime"],
+    ] });
+  const { TAU, clamp, lerp, smoothstep, Easing, withAlpha, lerpColor, C } = K;
+  const { sin, cos, PI, max, min, abs } = Math;
+  const T = { eye: at("at") - 0.1, three: at("Most") - 0.15, brain: at("Your", 2) - 0.1, but: at("But") - 0.1, alike: at("certain") - 0.1,
+    name: at("That's") - 0.1, still: at("they") - 0.1, judge: at("Brains") - 0.1, same: at("Same") - 0.1, end: st.meta.duration };
+
+  const BLUE = "#4F8CFF", GREEN = "#4CC86A", RED = "#F0606E";
+
+  // design units around the hero point: x ±500, y -390..430
+  const stage = (fn) => { const g = K.g; g.save(); g.translate(K.cx, K.cy); g.scale(K.u * K.S, K.u * K.S); fn(g); g.restore(); };
+  const X = (x) => K.cx + x * K.u * K.S, Y = (y) => K.cy + y * K.u * K.S;
+  const tag = (text, x, y, t, t0, t1, color = C.WHITE, size = 62) => K.label(text, X(x), Y(y), t, t0, t1, { size: size * (K.P ? 1 : 0.85), color });
+  const blinkAt = (t, ...ts) => ts.reduce((a, t0) => a + K.bump(t, t0, 0.2), 0);
+  const popK = (t, t0) => max(0, K.pop(t, t0, 0.4));
+  const at_ = (x, y, s, fn) => { if (s <= 0.01) return; const g = K.g; g.save(); g.translate(x, y); g.scale(s, s); fn(g); g.restore(); };
+
+  function insideBg(t) {
+    const g = K.g, W = K.W, H = K.H;
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, "#3A1C55"); gr.addColorStop(1, "#6A2C5E");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    K.glow(W * 0.5, H * 0.42, W * 0.8, "#FF8FA3", 0.22);
+    for (let i = 0; i < 26; i++) {
+      const x = ((i * 0.377) % 1) * W + 18 * K.u * sin(t * 0.6 + i), y = ((i * 0.613) % 1) * H + 14 * K.u * cos(t * 0.5 + i * 2);
+      K.disc(x, y, (14 + (i % 5) * 9) * K.u, "rgba(255,170,190,0.12)");
+    }
+  }
+
+  // A cone cell character: pointy striped top, round face, little foot. s=1 spans y -330..270.
+  function cone(x, y, s, color, faceOpts) {
+    at_(x, y, s, (g) => {
+      const rim = lerpColor(color, "#16123A", 0.45);
+      g.lineJoin = "round"; g.lineCap = "round";
+      g.strokeStyle = rim; g.lineWidth = 46; g.beginPath(); g.moveTo(0, 150); g.lineTo(0, 236); g.stroke();
+      g.strokeStyle = color; g.lineWidth = 28; g.stroke();
+      K.ellipse(0, 248, 82, 30, rim); K.ellipse(0, 244, 70, 22, color);
+      const tip = () => { g.beginPath(); g.moveTo(-108, -70); g.lineTo(-34, -300); g.quadraticCurveTo(0, -350, 34, -300); g.lineTo(108, -70); g.closePath(); };
+      tip(); g.fillStyle = color; g.fill();
+      g.save(); g.clip();
+      for (let i = 0; i < 4; i++) K.roundRect(-130, -282 + i * 52, 260, 20, 10, "rgba(255,255,255,0.3)");
+      g.restore();
+      tip(); g.strokeStyle = rim; g.lineWidth = 12; g.stroke();
+      K.body(0, 40, 140, { fill: color, rim });
+      K.face(0, 52, 0.8, faceOpts);
+    });
+  }
+
+  // The same picture, painted with whatever colours the viewer's eyes and brain make of it.
+  const NORMAL = { sky: "#8FD6FF", grass: "#4FBF55", leaf: "#2F9E47", fruit: "#E8343F", trunk: "#8A5A3A", wing: "#FFD349" };
+  const ALIKE = { sky: "#9CC4FF", grass: "#B5A24A", leaf: "#968638", fruit: "#8F7A2C", trunk: "#7A6440", wing: "#EBD45A" };
+  const GREY = { sky: "#C9C9D4", grass: "#9C9CA8", leaf: "#85858F", fruit: "#6E6E78", trunk: "#66666E", wing: "#E2E2E8" };
+  function picture(x, y, s, pal) {
+    at_(x, y, s, (g) => {
+      K.roundRect(-220, -200, 440, 400, 30, "#FFF3D6", C.INK, 12);
+      g.save(); g.beginPath(); g.roundRect(-194, -174, 388, 348, 16); g.clip();
+      g.fillStyle = pal.sky; g.fillRect(-200, -180, 400, 360);
+      K.cloud(-105, -115, 28);
+      K.ellipse(0, 200, 300, 110, pal.grass);
+      K.roundRect(-18, 10, 50, 120, 14, pal.trunk);
+      for (const [dx, dy, r] of [[-60, -10, 75], [70, -5, 72], [5, -65, 90]]) K.disc(dx + 7, dy, r, pal.leaf);
+      for (const [dx, dy] of [[-62, -20], [2, -90], [64, -28], [12, 2]]) K.disc(dx, dy, 24, pal.fruit);
+      // butterfly
+      K.ellipse(120, -110, 24, 34, pal.wing, -0.5); K.ellipse(156, -110, 24, 34, pal.wing, 0.5); K.ellipse(138, -104, 6, 28, C.INK);
+      g.restore();
+    });
+  }
+
+  const KIDS = { ava: ["#8D5A3B", "#2A1B2E", 1], ben: ["#F0BD92", "#7A4A24", 0], cy: ["#C98E66", "#1F1A24", 0], dee: ["#F6CBA5", "#C4622D", 1] };
+  function head(x, y, r, who, faceOpts, shirt = "#FFD349") {
+    const [skin, hair, long] = KIDS[who];
+    const g = K.g;
+    K.ellipse(x, y + r * 1.22, r * 0.95, r * 0.5, shirt);
+    if (long) { K.disc(x - r * 0.9, y + r * 0.25, r * 0.42, hair); K.disc(x + r * 0.9, y + r * 0.25, r * 0.42, hair); }
+    K.disc(x, y - r * 0.1, r * 1.08, hair);
+    K.disc(x, y + r * 0.08, r * 0.93, skin);
+    K.ellipse(x - r * 0.15, y - r * 0.68, r * 0.8, r * 0.34, hair, -0.18);
+    K.face(x, y + r * 0.14, r / 175, faceOpts);
+  }
+  function brain(x, y, s, faceOpts) {
+    at_(x, y, s, (g) => {
+      const lumps = [[-110, 20, 85], [-60, -55, 90], [45, -65, 95], [115, 5, 85], [55, 55, 90], [-45, 55, 90], [0, 0, 110]];
+      for (const [a, b, r] of lumps) K.disc(a, b, r + 9, "#A84C7C");
+      for (const [a, b, r] of lumps) K.disc(a, b, r, "#FF9EC4");
+      g.strokeStyle = "#D96A9E"; g.lineWidth = 9; g.lineCap = "round";
+      for (const [a, b, r, a0] of [[-75, -55, 40, 3.4], [55, -75, 40, 3.8], [125, 15, 36, 5.2], [-120, 35, 36, 1.7]]) {
+        g.beginPath(); g.arc(a, b, r, a0, a0 + 2.2); g.stroke();
+      }
+      K.face(0, 14, 0.85, faceOpts);
+    });
+  }
+
+  // 1 · Meet Connie, looking at a picture
+  function hello(t) {
+    stage(() => {
+      picture(-260, -150 + 8 * sin(t * 2), 0.8 * popK(t, 0.15), NORMAL);
+      const hop = 40 * K.bump(t, at("Connie"), 0.45);
+      cone(170, 90 - hop, 1.05 * (0.5 + 0.5 * popK(t, 0)), GREEN, { mouth: t > at("tiny") ? "grin" : "smile", look: -0.9, lookY: -0.5, blink: blinkAt(t, 1.2) });
+      K.burst(170, 90, t, at("Connie"), 190);
+    });
+  }
+  // 2 · at the back of your eye
+  function eye(t) {
+    stage((g) => {
+      K.disc(80, 20, 345, "#F6F1FA");
+      K.disc(80, 20, 300, "#FFD9DF");
+      g.strokeStyle = "#E4788F"; g.lineWidth = 40; g.lineCap = "round";
+      g.beginPath(); g.arc(80, 20, 285, -1.1, 1.1); g.stroke();
+      K.ellipse(-245, 20, 50, 130, "#5BA7D9"); K.ellipse(-258, 20, 26, 70, C.INK);
+      picture(-400, 20, 0.5, NORMAL);
+      const k = smoothstep(T.eye + 0.15, T.eye + 0.8, t);
+      for (const [dy, col] of [[-70, "#FF6B6B"], [0, "#7BE07B"], [70, "#6FB6FF"]]) {
+        if (k > 0) K.flowLine([[-290, 20 + dy], [-245, 20 + dy * 0.25], [-245 + 390 * k, 20 - dy * 0.55 * k]], t, col, 0.95, 12);
+      }
+      cone(245, 30, 0.55 * (1 + 0.1 * K.bump(t, at("picture"), 0.4)), GREEN, { mouth: t > at("picture") ? "grin" : "smile", look: -1, blink: blinkAt(t, at("busy")) });
+    });
+  }
+  // 3 · three kinds of cones
+  function three(t) {
+    stage(() => {
+      [[BLUE, "bluish", -320], [GREEN, "greenish", 0], [RED, "reddish", 320]].forEach(([col, word, x], i) => {
+        const t0 = at(word), hit = K.bump(t, t0, 0.5);
+        const lit = smoothstep(t0 - 0.1, t0 + 0.15, t);
+        if (lit > 0) K.glow(x, 0, 260, col, 0.75 * lit);
+        const enter = popK(t, at("three") - 0.35 + i * 0.14);
+        cone(x, 40 - 45 * hit, 0.82 * enter * (1 + 0.1 * hit), col, { mouth: t > t0 ? "grin" : "smile", blink: blinkAt(t, 6 + i * 0.7) });
+        if (lit > 0) for (let j = 0; j < 3; j++) {
+          const q = (t * 0.8 + j / 3) % 1;
+          K.disc(x + (j - 1) * 45, lerp(-420, -250, q), 16 * lit * (1 - q * 0.4), col);
+        }
+      });
+      // before the three arrive: Connie alone, waving hello
+      const solo = 1 - smoothstep(at("three") - 0.45, at("three") - 0.25, t);
+      if (solo > 0.01) cone(0, 40, 0.9 * solo, GREEN, { mouth: "grin" });
+    });
+  }
+  // 4 · the brain compares their messages and builds colours
+  function think(t) {
+    stage(() => {
+      brain(-170, -200, 0.95 * (1 + 0.1 * K.bump(t, at("compares"), 0.4)), { mouth: t > at("colors") ? "grin" : "smile", lookY: t < at("build") ? 0.9 : 0, look: t > at("build") ? 1 : 0, blink: blinkAt(t, at("their")) });
+      const paint = smoothstep(at("build"), at("colors") + 0.2, t);
+      picture(280, -190, 0.68, GREY);
+      if (paint > 0) { const g = K.g; g.save(); g.beginPath(); g.rect(100, -350, 360, 330 * paint); g.clip(); picture(280, -190, 0.68, NORMAL); g.restore(); }
+      K.burst(280, -190, t, at("colors"), 170);
+      [[BLUE, -300], [GREEN, -20], [RED, 260]].forEach(([col, x], i) => {
+        cone(x, 250, 0.52, col, { mouth: "smile", lookY: -0.8, blink: blinkAt(t, 11 + i * 0.4) });
+        const tx = -170 + (i - 1) * 70;
+        K.flowLine([[x, 65], [tx, -60]], t, col, 0.7, 10);
+        for (let j = 0; j < 2; j++) {
+          const q = (t * 0.9 + j / 2 + i * 0.2) % 1;
+          K.disc(lerp(x, tx, q), lerp(65, -60, q), 22, col);
+        }
+      });
+    });
+  }
+  // 5a · some cones work differently
+  function differ(t) {
+    stage(() => {
+      const k = smoothstep(at("work"), at("differently") + 0.3, t);
+      for (const [row, y, who] of [[0, -200, "ava"], [1, 200, "ben"]]) {
+        head(-360, y, 100, who, { mouth: "smile", look: 1, blink: blinkAt(t, 14 + row * 0.5) }, row ? "#56CFE1" : "#FFD349");
+        const third = row ? lerpColor(RED, "#B9C24A", k) : RED;
+        [BLUE, GREEN, third].forEach((col, i) => {
+          const special = row && i === 2;
+          const x = -100 + i * 200;
+          if (special && k > 0) K.glow(x, y, 190, C.GOLD, 0.6 * k);
+          const wig = special ? 14 * sin(t * 14) * K.bump(t, at("work"), 0.9) : 0;
+          cone(x + wig, y + 20, 0.52 * popK(t, T.but + 0.05 + i * 0.1), col, { mouth: "smile", blink: blinkAt(t, 13.6 + i * 0.5 + row) });
+        });
+      }
+    });
+  }
+  // 5b · certain reds and greens can look alike
+  function alike(t) {
+    stage(() => {
+      const morph = K.pop(t, T.alike + 0.1, 0.45);
+      picture(-250, -190, 0.98 * max(0, morph), NORMAL);
+      picture(250, -190, 0.98 * max(0, K.pop(t, at("greens") - 0.2, 0.45)), ALIKE);
+      head(-250, 190, 105, "ava", { mouth: "smile", lookY: -1, blink: blinkAt(t, 16.2) });
+      head(250, 190, 105, "ben", { mouth: t > at("alike") ? "grin" : "smile", lookY: -1, blink: blinkAt(t, 17) }, "#56CFE1");
+      K.burst(250, -190, t, at("alike"), 220);
+    });
+  }
+  // 6a · red-green colour blindness: fairly common
+  function common(t) {
+    stage(() => {
+      const hi = smoothstep(at("twelve") - 0.1, at("twelve") + 0.2, t);
+      for (let i = 0; i < 12; i++) {
+        const x = -330 + (i % 4) * 220, y = -245 + Math.floor(i / 4) * 180;
+        const me = i === 5;
+        if (me && hi > 0) { K.glow(x, y, 175, C.GOLD, 0.85 * hi); K.roundRect(x - 100, y - 100, 200, 205, 40, withAlpha("#FFD349", 0.25 * hi), withAlpha("#FFD349", hi), 10); }
+        const s = popK(t, T.name + 0.05 + i * 0.05) * (me ? 1 + 0.18 * hi : 1);
+        at_(x, y, s, () => head(0, -8, 68, me ? "ben" : ["cy", "ben"][i % 2], { mouth: me && hi > 0.5 ? "grin" : "smile", blink: blinkAt(t, 20 + (i % 5) * 0.6) }, me ? "#56CFE1" : "#8E86C9"));
+      }
+      const g = popK(t, at("girls") - 0.15);
+      if (g > 0.01) { K.glow(0, 328, 170, C.GOLD, 0.6); at_(0, 325, g, () => head(0, 0, 82, "dee", { mouth: "grin" }, "#FF8FB3")); }
+    });
+  }
+  // 6b · and they still see many colours
+  function many(t) {
+    stage(() => {
+      const cols = ["#3E6FE0", "#FFD349", "#9CC4FF", "#968638", "#2740A8", "#F6E98A", "#B5A24A", "#FFFFFF", "#6E5A24", "#7FA8D8"];
+      cols.forEach((col, i) => {
+        const a = (i / cols.length) * TAU + t * 0.35;
+        const k = popK(t, T.still + 0.1 + i * 0.09);
+        const x = cos(a) * 385, y = sin(a) * 335 + 10;
+        if (k > 0.01) { K.disc(x, y, 68 * k, C.INK); K.disc(x, y, 58 * k, col); K.disc(x - 18 * k, y - 20 * k, 14 * k, "rgba(255,255,255,0.5)"); }
+      });
+      head(-105, -10, 120, "ben", { mouth: "grin", blink: blinkAt(t, 24.7) }, "#56CFE1");
+      head(130, 30, 105, "dee", { mouth: "grin", blink: blinkAt(t, 25.1) }, "#FF8FB3");
+      K.burst(0, 0, t, at("colors", 2), 300);
+    });
+  }
+  // 7 · brains judge colours a bit differently too
+  function judge(t) {
+    stage((g) => {
+      K.roundRect(-165, -130, 330, 300, 36, "#FFF3D6", C.INK, 12);
+      K.roundRect(-137, -102, 274, 244, 22, "#27AFA6");
+      const k = popK(t, at("judge"));
+      for (const [side, col, who, shirt] of [[-1, "#2E8FD0", "ava", "#FFD349"], [1, "#2FB574", "ben", "#56CFE1"]]) {
+        const x = side * 330;
+        head(x, 185, 100, who, { mouth: t > at("differently", 2) ? "grin" : "smile", look: -side, lookY: -0.3, blink: blinkAt(t, at("also") + (side > 0 ? 0.5 : 0)) }, shirt);
+        at_(x - side * 40, -255, k, () => {
+          K.disc(side * 30, 215, 16, C.WHITE); K.disc(side * 12, 165, 24, C.WHITE);
+          K.ellipse(0, 0, 175, 130, C.WHITE);
+          K.disc(0, 0, 82, col);
+        });
+      }
+    });
+  }
+  // 8 · same picture, your own view
+  function own(t) {
+    stage(() => {
+      const bounce = 1 + 0.08 * K.bump(t, at("view"), 0.4);
+      K.glow(0, -150, 420, C.GOLD, 0.35);
+      picture(0, -160, 1.15 * popK(t, T.same) * bounce, NORMAL);
+      head(-350, 190, 100, "ava", { mouth: "grin", look: 1, lookY: -0.7 });
+      head(350, 190, 100, "ben", { mouth: "grin", look: -1, lookY: -0.7 }, "#56CFE1");
+      cone(0, 290, 0.6 * popK(t, at("your", 3) - 0.2), GREEN, { mouth: "grin", lookY: -0.8, blink: blinkAt(t, at("view") + 0.6) });
+      K.burst(0, -160, t, at("view"), 300);
+    });
+  }
+
+  const SCENES = [
+    { start: 0, end: T.eye, bg: insideBg, draw: hello, ui: (t) => { K.headline("MEET CONNIE!", t, 0, T.eye); tag("cone cell", 170, 420, t, at("cone"), T.eye); } },
+    { start: T.eye, end: T.three, bg: insideBg, draw: eye, ui: (t) => { K.headline("INSIDE YOUR EYE", t, T.eye, T.three); tag("back of the eye", 190, 420, t, at("back"), T.three); } },
+    { start: T.three, end: T.brain, bg: insideBg, draw: three, ui: (t) => {
+      K.headline("3 KINDS OF CONES", t, at("three") - 0.1, T.brain);
+      tag("bluish", -320, 330, t, at("bluish"), T.brain, "#9CC4FF"); tag("greenish", 0, 330, t, at("greenish"), T.brain, "#9BEA8F"); tag("reddish", 320, 330, t, at("reddish"), T.brain, "#FF9AA4");
+    } },
+    { start: T.brain, end: T.but, draw: think, ui: (t) => K.headline("BRAIN BUILDS COLOR", t, T.brain, T.but, C.GOLD, K.P ? 80 : 72) },
+    { start: T.but, end: T.alike, draw: differ, ui: (t) => K.headline("SOME CONES DIFFER", t, T.but, T.alike, C.GOLD, K.P ? 82 : 74) },
+    { start: T.alike, end: T.name, draw: alike, ui: (t) => {
+      K.headline("SAME PICTURE", t, T.alike, at("alike") - 0.3);
+      K.headline("LOOK ALIKE!", t, at("alike") - 0.3, T.name, C.CYAN);
+      tag("one view", -250, 390, t, T.alike + 0.3, T.name); tag("another view", 250, 390, t, at("greens"), T.name);
+    } },
+    { start: T.name, end: T.still, draw: common, ui: (t) => {
+      K.headline("RED-GREEN COLOR BLINDNESS", t, T.name, T.still, C.GOLD, K.P ? 58 : 54);
+      tag("about 1 in 12 boys", 0, -385, t, at("twelve"), T.still, C.CYAN, 54);
+      tag("some girls too", 300, 330, t, at("girls"), T.still, C.WHITE, 46);
+    } },
+    { start: T.still, end: T.judge, draw: many, ui: (t) => K.headline("STILL MANY COLORS", t, T.still, T.judge, C.GOLD, K.P ? 82 : 74) },
+    { start: T.judge, end: T.same, draw: judge, ui: (t) => {
+      K.headline("BRAINS JUDGE TOO", t, T.judge, T.same);
+      tag("“bluer!”", -330, 390, t, at("differently", 2) - 0.5, T.same, "#9CC4FF"); tag("“greener!”", 330, 390, t, at("differently", 2), T.same, "#9BEA8F");
+    } },
+    { start: T.same, end: T.end + 1, draw: own, ui: (t) => K.headline("YOUR OWN VIEW", t, T.same, T.end + 1) },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

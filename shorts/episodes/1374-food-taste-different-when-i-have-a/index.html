@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why does food taste different when I have a blocked nose? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const B = {
+    helps: at("That"), surprise: at("Here's"), tongue: at("Your", 3), berry: at("But"),
+    chew: at("While"), stuffy: at("A"), name: at("Smelling"), secret: at("Your", 6),
+  };
+  const st = K.createEpisode({ id: "1374-food-taste-different-when-i-have-a",
+    title: "Why does food taste different when I have a blocked nose?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("tip"), "pop"], [B.helps, "pop"], [at("food"), "chime"],
+      [B.surprise, "whoosh"], [at("smell"), "chime"],
+      [B.tongue, "whoosh"], [at("sweet"), "pop"], [at("salty"), "pop"], [at("sour"), "pop"], [at("bitter"), "pop"], [at("savory"), "pop"],
+      [B.berry, "whoosh"], [at("mostly"), "chime"],
+      [B.chew, "whoosh"], [at("float"), "riser"],
+      [at("stuffy"), "pop"], [at("blocks"), "stamp"],
+      [B.name, "whoosh"], [at("retronasal"), "chime"],
+      [B.secret, "whoosh"], [at("secret"), "pop"], [at("taster"), "chime"],
+    ] });
+  const T = { end: st.meta.duration };
+  const { sin, cos, PI, max, min, abs } = Math;
+  const C = K.C;
+  const SKIN = "#FFC79A", SKIN_RIM = "#C9805A", HAIR = "#6B3F2A", PINK = "#FF8FA3", AIR = "#8E2F55";
+
+  // ── helpers ────────────────────────────────────────────────────────────────
+  const blink = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  function path(fill, stroke, lw, fn) {
+    const g = K.g;
+    g.beginPath(); fn(g); g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+  }
+  function line(color, lw, fn) {
+    const g = K.g;
+    g.beginPath(); fn(g); g.strokeStyle = color; g.lineWidth = lw; g.lineCap = "round"; g.stroke();
+  }
+  function at_(x, y, s, fn, rot = 0) {
+    if (!(s > 0.01)) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); fn(g); g.restore();
+  }
+
+  // Strawberry, ~100 units tall.
+  function strawberry(x, y, s, faceOpts = null, rot = 0) {
+    at_(x, y, s, () => {
+      path("#FF4560", "#A81E3C", 6, (g) => {
+        g.moveTo(0, 100);
+        g.bezierCurveTo(-60, 70, -110, 0, -85, -48);
+        g.bezierCurveTo(-60, -85, -20, -70, 0, -62);
+        g.bezierCurveTo(20, -70, 60, -85, 85, -48);
+        g.bezierCurveTo(110, 0, 60, 70, 0, 100);
+      });
+      for (const [a, b] of [[-55, -25], [55, -25], [-60, 15], [60, 15], [-25, 62], [25, 62], [0, -40], [0, 78]]) K.ellipse(a, b, 4.5, 7, "#FFE38A");
+      for (const a of [-1.2, -0.45, 0.45, 1.2]) K.ellipse(sin(a) * 34, -68 - cos(a) * 6, 13, 30, "#4CC76A", a * 1.1);
+      K.ellipse(0, -90, 7, 18, "#2F9A4C");
+      if (faceOpts) K.face(0, 2, 0.5, faceOpts);
+    }, rot);
+  }
+
+  // Wavy smell wisp rising from (x,y).
+  function wisp(x, y, h, t, ph, alpha = 1, color = "#FFD0DC") {
+    if (alpha <= 0.01) return;
+    const pts = [];
+    for (let i = 0; i <= 20; i++) { const q = i / 20; pts.push([x + sin(q * 7 - t * 5 + ph) * 24 * K.u * q, y - h * q]); }
+    K.flowLine(pts, t, color, alpha, 9);
+  }
+
+  // A friendly nose character, ~ 260 wide x 330 tall.
+  function noseChar(x, y, s, faceOpts, rot = 0) {
+    at_(x, y, s, () => {
+      path(SKIN, SKIN_RIM, 9, (g) => {
+        g.moveTo(-42, -170);
+        g.bezierCurveTo(-42, -80, -70, -30, -105, 15);
+        g.bezierCurveTo(-175, 60, -150, 150, -80, 138);
+        g.bezierCurveTo(-45, 185, 45, 185, 80, 138);
+        g.bezierCurveTo(150, 150, 175, 60, 105, 15);
+        g.bezierCurveTo(70, -30, 42, -80, 42, -170);
+        g.bezierCurveTo(22, -195, -22, -195, -42, -170);
+      });
+      K.ellipse(-52, 132, 27, 13, "#8A4A3A", 0.25);
+      K.ellipse(52, 132, 27, 13, "#8A4A3A", -0.25);
+      K.ellipse(-18, -130, 12, 34, "rgba(255,255,255,0.35)", 0.12);
+      K.face(0, 40, 0.8, faceOpts);
+    }, rot);
+  }
+
+  // Front-view kid, head radius 250. look: pupils toward the nose.
+  function kidHead(x, y, s, o) {
+    const { mouth = "smile", cross = 0, bl = 0, sniff = 0 } = o;
+    at_(x, y, s, () => {
+      for (const d of [-1, 1]) { K.disc(d * 248, 10, 52, SKIN); K.disc(d * 250, 10, 24, "#F2A97E"); }
+      K.disc(0, 0, 250, SKIN);
+      line(SKIN_RIM, 9, (g) => g.arc(0, 0, 250, 0, K.TAU));
+      path(HAIR, null, 0, (g) => {
+        g.arc(0, 0, 258, PI * 1.08, PI * 1.92);
+        g.bezierCurveTo(170, -120, 90, -175, 40, -150);
+        g.bezierCurveTo(-20, -110, -130, -150, -245, -64);
+      });
+      for (const d of [-1, 1]) {
+        const open = 1 - 0.92 * bl;
+        K.ellipse(d * 105, -50, 44, 52 * open, C.WHITE);
+        if (open > 0.3) {
+          const px = d * 105 - d * 20 * cross, py = -44 + 22 * cross;
+          K.disc(px, py, 24, C.INK); K.disc(px + 8, py - 9, 8, C.WHITE);
+        }
+        line(HAIR, 13, (g) => { g.moveTo(d * 75, -125); g.quadraticCurveTo(d * 108, -143, d * 145, -122); });
+        K.ellipse(d * 160, 55, 40, 24, K.withAlpha(C.CORAL, 0.45));
+      }
+      // nose
+      K.g.save(); K.g.translate(0, 30); K.g.scale(1 + 0.12 * sniff, 1 - 0.08 * sniff);
+      path("#FFB184", SKIN_RIM, 8, (g) => {
+        g.moveTo(-20, -60); g.bezierCurveTo(-24, -10, -85, 20, -64, 55);
+        g.bezierCurveTo(-40, 82, 40, 82, 64, 55); g.bezierCurveTo(85, 20, 24, -10, 20, -60);
+        g.bezierCurveTo(10, -72, -10, -72, -20, -60);
+      });
+      K.ellipse(-28, 58, 14, 7, "#8A4A3A"); K.ellipse(28, 58, 14, 7, "#8A4A3A");
+      K.g.restore();
+      if (mouth === "grin") {
+        path(C.INK, null, 0, (g) => g.arc(0, 135, 70, 0.02 * PI, 0.98 * PI));
+        K.ellipse(0, 186, 34, 15, C.CORAL);
+      } else if (mouth === "wow") {
+        K.ellipse(0, 165, 34, 40, C.INK); K.ellipse(0, 186, 20, 13, C.CORAL);
+      } else {
+        line(C.INK, 13, (g) => g.arc(0, 108, 70, 0.22 * PI, 0.78 * PI));
+      }
+    });
+  }
+
+  // ── Scene 1 · look at your nose / it helps you taste ──────────────────────
+  const noseY = (s) => K.cy + 70 * s;
+  function sKid(t) {
+    const s = K.u * K.S * 1.12 * (0.85 + 0.15 * K.pop(t, 0, 0.45));
+    const y = K.cy + sin(t * 2.2) * 8 * K.u;
+    const cross = K.smoothstep(at("Can") - 0.1, at("Can") + 0.25, t) * (1 - K.smoothstep(B.helps, B.helps + 0.3, t));
+    const sniff = max(0, sin((t - at("helps")) * 14)) * (t > at("helps") && t < B.surprise ? 1 : 0);
+    kidHead(K.cx, y, s, { mouth: t > at("food") ? "grin" : "smile", cross, sniff, bl: blink(t, 0.8, B.helps + 0.2) });
+    const ring = K.smoothstep(at("tip") - 0.1, at("tip") + 0.2, t) * (1 - K.smoothstep(B.helps - 0.2, B.helps, t));
+    if (ring > 0) {
+      const g = K.g; g.save(); g.globalAlpha *= ring; g.setLineDash([20 * K.u, 16 * K.u]); g.lineDashOffset = -t * 70 * K.u;
+      line(C.GOLD, 11 * K.u, (q) => q.arc(K.cx, y + 66 * s, 100 * s, 0, K.TAU)); g.restore();
+    }
+    const k = K.pop(t, at("helps") - 0.1, 0.45);
+    if (t > at("helps") - 0.1) {
+      const bx = K.cx + 260 * s, by = y + 250 * s;
+      strawberry(bx, by, s * 1.0 * k, { mouth: "grin" }, -0.2 + 0.08 * sin(t * 4));
+      const a = K.smoothstep(at("helps"), at("helps") + 0.4, t);
+      for (let i = 0; i < 2; i++) {
+        const pts = [];
+        for (let j = 0; j <= 20; j++) {
+          const q = j / 20;
+          pts.push([K.lerp(bx - 70 * s, K.cx + (30 + i * 24) * s, q), K.lerp(by - 40 * s, y + 100 * s, q) + sin(q * 9 - t * 6 + i * 2) * 14 * K.u - i * 26 * s * sin(PI * q)]);
+        }
+        K.flowLine(pts, t, "#FF9DB4", a, 9);
+      }
+      K.burst(K.cx, y + 66 * s, t, at("food"), 110 * s);
+    }
+  }
+
+  // ── Scene 2 · the seesaw: smell outweighs taste ───────────────────────────
+  function tongueShape(faceOpts) {
+    path("#FF6F91", "#B93A62", 9, (g) => {
+      g.moveTo(-120, -120);
+      g.bezierCurveTo(-60, -150, 60, -150, 120, -120);
+      g.bezierCurveTo(150, 0, 130, 160, 0, 170);
+      g.bezierCurveTo(-130, 160, -150, 0, -120, -120);
+    });
+    line("#D94A72", 9, (g) => { g.moveTo(0, -105); g.lineTo(0, -70); });
+    K.face(0, 20, 0.85, faceOpts);
+  }
+  const seesawTilt = (t) => -0.1 + 0.34 * K.Easing.easeOutBack(K.clamp((t - at("really")) / 0.7)) + 0.012 * sin(t * 3);
+  function seesawEnds(t) {
+    const k = K.u * K.S, a = seesawTilt(t), L = 300 * k, py = K.cy + 190 * k;
+    return { k, a, L, py, l: [K.cx - L * cos(a), py - L * sin(a)], r: [K.cx + L * cos(a), py + L * sin(a)] };
+  }
+  function sSeesaw(t) {
+    const { k, a, l, r, py } = seesawEnds(t);
+    path(C.PURPLE, C.INK, 9 * k, (g) => { g.moveTo(K.cx, py); g.lineTo(K.cx + 95 * k, py + 150 * k); g.lineTo(K.cx - 95 * k, py + 150 * k); });
+    line(C.INK, 46 * k, (g) => { g.moveTo(...l); g.lineTo(...r); });
+    line(C.ORANGE, 30 * k, (g) => { g.moveTo(...l); g.lineTo(...r); });
+    const pt = K.pop(t, B.surprise, 0.45), nk = K.pop(t, B.surprise + 0.15, 0.45);
+    at_(l[0], l[1] - 160 * k, k * 0.82 * pt, () => tongueShape({ mouth: t > at("really") ? "wow" : "smile", blink: blink(t, B.surprise + 0.9), lookY: t > at("really") ? 0.6 : 0 }), a);
+    noseChar(r[0], r[1] - 180 * k * (0.9 + 0.3 * K.clamp((t - at("call")) / 0.8)), k * (0.9 + 0.3 * K.clamp((t - at("call")) / 0.8)) * nk,
+      { mouth: t > at("really") ? "grin" : "smile", blink: blink(t, B.surprise + 1.6), look: -0.5 }, a);
+    K.burst(r[0], r[1] - 200 * k, t, at("smell"), 190 * k);
+  }
+  function uiSeesaw(t) {
+    K.headline("SURPRISE!", t, B.surprise, at("really"));
+    K.headline("IT'S MOSTLY SMELL", t, at("really"), B.tongue, C.CYAN, K.P ? 80 : 72);
+    const k = K.u * K.S;
+    K.label("taste", K.cx - 300 * k, K.cy + 390 * k, t, B.surprise + 0.3, B.tongue, { size: 58 });
+    K.label("smell", K.cx + 300 * k, K.cy + 390 * k, t, at("call"), B.tongue, { size: 58, color: C.GOLD });
+  }
+
+  // ── Scene 3 · the tongue's five simple tastes ─────────────────────────────
+  const TASTES = [
+    ["sweet", "sweet", [-300, -240], [-540, -130]],
+    ["salty", "salty", [300, -240], [540, -130]],
+    ["sour", "sour", [-330, 80], [-360, 140]],
+    ["bitter", "bitter", [330, 80], [360, 140]],
+    ["savory", "savory", [0, 300], [0, 250]],
+  ];
+  const tastePos = (q) => { const k = K.u * K.S, p = K.P ? q[2] : q[3]; return [K.cx + p[0] * k, K.cy + p[1] * k]; };
+  function icon(name) {
+    if (name === "sweet") { // wrapped candy
+      for (const d of [-1, 1]) path(C.CYAN, C.INK, 6, (g) => { g.moveTo(d * 40, 0); g.lineTo(d * 92, -36); g.lineTo(d * 92, 36); });
+      K.disc(0, 0, 52, C.PINK); line(C.WHITE, 12, (g) => g.arc(0, 0, 28, 0.2, PI * 1.4)); line(C.INK, 6, (g) => g.arc(0, 0, 52, 0, K.TAU));
+    } else if (name === "salty") { // salt shaker
+      path("#EAF4FF", C.INK, 6, (g) => { g.moveTo(-40, -30); g.lineTo(40, -30); g.lineTo(52, 70); g.lineTo(-52, 70); });
+      K.roundRect(-44, -68, 88, 40, 16, "#9AA9C7", C.INK, 6);
+      for (const d of [-18, 0, 18]) K.disc(d, -49, 5, C.INK);
+      for (const [a, b] of [[-18, 30], [6, 46], [22, 18], [-6, 4]]) K.disc(a, b, 6, "#8FA6C8");
+    } else if (name === "sour") { // lemon
+      K.ellipse(0, 0, 80, 56, "#FFE23D", -0.35); line("#B98A00", 6, (g) => g.ellipse(0, 0, 80, 56, -0.35, 0, K.TAU));
+      K.disc(73, -28, 11, "#FFE23D"); K.disc(-73, 28, 11, "#FFE23D"); K.ellipse(-24, -20, 24, 11, "rgba(255,255,255,0.6)", -0.5);
+    } else if (name === "bitter") { // dark chocolate
+      K.roundRect(-62, -70, 124, 140, 14, "#6B3A24", C.INK, 6);
+      for (const a of [-50, 6]) for (const b of [-58, -14, 30]) K.roundRect(a, b, 44, 34, 6, "#8A5236");
+    } else { // cheese
+      path("#FFC93C", C.INK, 6, (g) => { g.moveTo(-75, 50); g.lineTo(75, 50); g.lineTo(75, -10); g.lineTo(-75, -10); });
+      path("#FFE07A", C.INK, 6, (g) => { g.moveTo(-75, -10); g.lineTo(75, -10); g.lineTo(55, -62); });
+      for (const [a, b, r] of [[-35, 20, 14], [25, 28, 10], [48, 6, 8]]) K.disc(a, b, r, "#E59A1A");
+    }
+  }
+  function sTongue(t) {
+    const k = K.u * K.S;
+    let last = -1;
+    TASTES.forEach((q, i) => { if (t >= at(q[0])) last = i; });
+    const target = last >= 0 ? tastePos(TASTES[last]) : [K.cx, K.cy];
+    K.glow(K.cx, K.cy, 330 * k, C.PINK, 0.3);
+    at_(K.cx, K.cy, k * 1.05 * K.pop(t, B.tongue, 0.45), () => tongueShape({
+      mouth: last >= 0 ? "grin" : "smile", blink: blink(t, B.tongue + 0.8, at("sour") + 0.4),
+      look: last >= 0 ? Math.sign(target[0] - K.cx) : 0, lookY: last >= 0 ? Math.sign(target[1] - K.cy) * 0.6 : 0 }));
+    TASTES.forEach((q) => {
+      const t0 = at(q[0]);
+      if (t < t0 - 0.05) return;
+      const [x, y] = tastePos(q);
+      at_(x, y + sin(t * 2.5 + x) * 6 * K.u, k * K.pop(t, t0 - 0.05, 0.4), () => icon(q[0]));
+      K.burst(x, y, t, t0, 90 * k);
+    });
+  }
+  function uiTongue(t) {
+    K.headline("TONGUE TASTES", t, B.tongue, B.berry);
+    TASTES.forEach((q) => { const [x, y] = tastePos(q); K.label(q[1], x, y + 112 * K.u * K.S, t, at(q[0]), B.berry, { size: 54 }); });
+  }
+
+  // ── Scene 4 · strawberry flavor is mostly smell ───────────────────────────
+  function sBerry(t) {
+    const k = K.u * K.S;
+    const bx = K.cx, by = K.cy + 200 * k;
+    const sm = K.smoothstep(at("flavor"), at("mostly"), t);
+    K.glow(bx, by, 300 * k, C.CORAL, 0.35);
+    for (let i = 0; i < 3; i++) wisp(bx + (i - 1) * 75 * k, by - 130 * k, 190 * k, t, i * 2.1, sm);
+    strawberry(bx, by, k * 1.6 * K.pop(t, B.berry, 0.45), { mouth: t > at("mostly") ? "grin" : "smile", blink: blink(t, B.berry + 0.7), lookY: -0.6 * sm });
+    const n = K.pop(t, at("That's") - 0.15, 0.45);
+    if (t > at("That's") - 0.15) {
+      const sniff = max(0, sin((t - at("mostly")) * 12)) * (t > at("mostly") ? 1 : 0);
+      noseChar(K.cx, K.cy - 210 * k - sniff * 14 * k, k * 0.92 * n * (1 + 0.04 * sniff), { mouth: t > at("mostly") ? "grin" : "wow", lookY: 0.6 });
+      K.burst(K.cx, K.cy - 200 * k, t, at("mostly"), 190 * k);
+    }
+  }
+  function uiBerry(t) {
+    K.headline("STRAWBERRY?", t, B.berry, at("That's"));
+    K.headline("MOSTLY SMELL!", t, at("That's"), B.chew, C.CYAN);
+  }
+
+  // ── Scenes 5–7 · side view of the head ────────────────────────────────────
+  // Head faces right. Airway: nose room on top, mouth below, joined by the throat at the back.
+  const SC = () => K.u * K.S;
+  const HX = () => K.cx - 10 * SC();
+  const HY = () => K.cy + (K.P ? 20 : 0) * K.u;
+  const blockK = (t) => K.smoothstep(at("stuffy") - 0.1, at("blocks") + 0.3, t) * (1 - K.smoothstep(B.name, B.name + 0.3, t));
+  const ROUTE = [[170, 170], [60, 172], [-20, 160], [-40, 100], [-42, 20], [-20, -45], [40, -62], [130, -68]];
+  function along(pts, q) {
+    const lens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    let d = K.clamp(q) * lens.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < lens.length; i++) {
+      if (d <= lens[i]) return [K.lerp(pts[i][0], pts[i + 1][0], d / lens[i]), K.lerp(pts[i][1], pts[i + 1][1], d / lens[i])];
+      d -= lens[i];
+    }
+    return pts[pts.length - 1];
+  }
+  function airway() {
+    const shape = (g) => {
+      g.moveTo(345, 70);
+      g.quadraticCurveTo(290, -30, 240, -105);
+      g.quadraticCurveTo(225, -125, 190, -125);
+      g.lineTo(5, -125);
+      g.bezierCurveTo(-65, -125, -90, -80, -90, -20);
+      g.lineTo(-85, 375); g.quadraticCurveTo(-35, 405, 15, 375);
+      g.quadraticCurveTo(5, 260, 55, 232);
+      g.lineTo(240, 232); g.quadraticCurveTo(300, 225, 298, 192);
+      g.lineTo(262, 168); g.lineTo(295, 148);
+      g.quadraticCurveTo(290, 105, 235, 105);
+      g.lineTo(55, 105); g.quadraticCurveTo(10, 115, 12, 80);
+      g.quadraticCurveTo(14, 45, 60, 45);
+      g.lineTo(290, 45); g.quadraticCurveTo(315, 55, 318, 88);
+    };
+    path(AIR, "#7A2A48", 14, shape);
+  }
+  function sHead(t) {
+    const stuck = blockK(t);
+    at_(HX(), HY(), SC(), () => {
+      path(SKIN, SKIN_RIM, 10, (g) => {
+        g.moveTo(0, -385);
+        g.bezierCurveTo(170, -385, 280, -290, 285, -180);
+        g.bezierCurveTo(290, -130, 275, -105, 285, -90);
+        g.lineTo(385, 45); g.quadraticCurveTo(405, 85, 350, 90);
+        g.lineTo(315, 92); g.quadraticCurveTo(325, 130, 300, 148);
+        g.lineTo(265, 168); g.lineTo(305, 195); g.quadraticCurveTo(305, 225, 285, 235);
+        g.quadraticCurveTo(305, 310, 220, 318);
+        g.quadraticCurveTo(120, 325, 85, 320);
+        g.lineTo(80, 405); g.lineTo(-185, 405);
+        g.quadraticCurveTo(-170, 280, -230, 220);
+        g.bezierCurveTo(-360, 120, -375, -20, -370, -90);
+        g.bezierCurveTo(-370, -280, -200, -385, 0, -385);
+      });
+      path(HAIR, null, 0, (g) => {
+        g.moveTo(-268, 160);
+        g.bezierCurveTo(-375, 60, -385, -20, -380, -100);
+        g.bezierCurveTo(-375, -300, -200, -398, 0, -396);
+        g.bezierCurveTo(150, -396, 260, -325, 285, -240);
+        g.bezierCurveTo(150, -270, 60, -320, -40, -270);
+        g.bezierCurveTo(-190, -240, -250, -100, -215, 30);
+        g.bezierCurveTo(-200, 90, -230, 120, -268, 160);
+      });
+      airway();
+      // tongue
+      const chew = t < B.stuffy || t >= B.name ? abs(sin(t * 7)) : abs(sin(t * 4));
+      path("#FF6F91", "#B93A62", 6, (g) => { g.moveTo(-5, 222); g.bezierCurveTo(30, 172, 200, 180, 262, 205); g.bezierCurveTo(230, 232, 80, 235, -5, 222); });
+      strawberry(175, 162 + 6 * chew, 0.34, null, 0.25 * sin(t * 3));
+      // teeth
+      for (const [y, d] of [[108, 1], [228 - 8 * chew, -1]]) K.roundRect(236, y - (d > 0 ? 0 : 20), 30, 20, 6, C.WHITE, "#B9C2D8", 3);
+      // smell sensors: little bulbs hanging from the roof of the nose
+      const happy = stuck < 0.3 && t > at("into") - 0.2;
+      for (let i = 0; i < 3; i++) {
+        const x = 70 + i * 72, y = -88 + 4 * sin(t * 3 + i * 2);
+        if (happy) K.glow(x, y, 55, C.GOLD, 0.6);
+        line("#FFD349", 10, (g) => { g.moveTo(x, -120); g.lineTo(x, y); });
+        K.disc(x, y, 27, happy ? C.GOLD : "#E8C77A");
+        line(C.INK, 3, (g) => g.arc(x, y, 27, 0, K.TAU));
+        if (stuck > 0.5) {
+          for (const d of [-1, 1]) line(C.INK, 4, (g) => { g.moveTo(x + d * 16, y - 3); g.lineTo(x + d * 5, y - 3); });
+          line(C.INK, 4, (g) => { g.moveTo(x - 6, y + 12); g.lineTo(x + 6, y + 12); });
+        } else {
+          for (const d of [-1, 1]) K.disc(x + d * 10, y - 4, 4.5, C.INK);
+          line(C.INK, 4, (g) => g.arc(x, y + 4, 10, 0.15 * PI, 0.85 * PI));
+        }
+      }
+      // smell bits
+      const flow = K.smoothstep(at("tiny") - 0.2, at("tiny") + 0.3, t);
+      if (flow > 0) {
+        K.g.save(); K.g.globalAlpha *= flow;
+        for (let i = 0; i < 16; i++) {
+          const phase = (t * 0.3 + i / 16) % 1;
+          let x, y;
+          [x, y] = along(ROUTE, phase);
+          // blocked: bits pile up below the swelling instead of getting through
+          const sx = -45 + 26 * sin(i * 2.3 + t * 1.7), sy = 85 + 55 * sin(i * 1.3 + t * 1.1);
+          x = K.lerp(x, sx, stuck); y = K.lerp(y, sy, stuck);
+          x += 8 * sin(t * 6 + i); y += 8 * cos(t * 5 + i * 2);
+          K.disc(x, y, 13, "#FF4F7B"); K.disc(x - 3, y - 4, 5, "#FFD0DC");
+        }
+        K.g.restore();
+      }
+      // swelling that closes the way to the sensors
+      if (stuck > 0.01) {
+        // puffy lining swells from the roof and the floor until the two sides meet
+        const s = stuck * (1 + 0.03 * sin(t * 5));
+        for (const [y, d] of [[-126, 1], [46, -1]]) {
+          path(PINK, "#D9566F", 6, (g) => {
+            g.moveTo(-48, y);
+            g.bezierCurveTo(-30, y + d * 122 * s, 62, y + d * 122 * s, 80 - 30 * (1 - s), y);
+          });
+          K.ellipse(-4, y + d * 45 * s, 13 * s, 18 * s, "#FFC4CF", 0.4 * d);
+        }
+      }
+      // eye, brow, cheek
+      const bl = blink(t, B.chew + 0.6, at("blocks") + 0.6, B.name + 1.4);
+      K.ellipse(185, -200, 40, 48 * (1 - 0.92 * bl), C.WHITE);
+      if (bl < 0.7) { K.disc(198, -195 + 6 * stuck, 22, C.INK); K.disc(206, -203 + 6 * stuck, 7, C.WHITE); }
+      line(HAIR, 13, (g) => { g.moveTo(140, -262 - 14 * stuck); g.quadraticCurveTo(185, -275, 232, -252 + 8 * stuck); });
+      K.ellipse(150, -135, 36, 18, K.withAlpha(C.CORAL, 0.45));
+    });
+    if (stuck < 0.5 && t > B.name) K.burst(HX() + 140 * SC(), HY() - 80 * SC(), t, at("retronasal"), 120 * SC());
+  }
+  // label with a pointer, positions in head units
+  function tag(text, lx, ly, px, py, t, t0, t1, color = C.WHITE) {
+    if (t < t0 || t > t1) return;
+    const s = SC(), x = HX() + lx * s, y = HY() + ly * s;
+    const a = K.fadeWindow(t, t0, t1, 0.25);
+    const dx = px - lx, dy = py - ly, d = Math.hypot(dx, dy);
+    K.arrow(x + (dx / d) * 45 * s, y + (dy / d) * 45 * s, HX() + px * s, HY() + py * s, 9 * s, color, a);
+    K.label(text, x, y, t, t0, t1, { size: 52, color });
+  }
+  function uiChew(t) {
+    K.headline("WHILE YOU CHEW", t, B.chew, B.stuffy);
+    tag("mouth", 330, 330, 225, 200, t, at("chew") - 0.1, at("float"));
+    tag("throat", -285, 330, -50, 250, t, at("back"), B.stuffy);
+    tag("smell sensors", -190, -235, 55, -100, t, at("into"), B.stuffy, C.GOLD);
+  }
+  function uiStuffy(t) {
+    K.headline("STUFFY NOSE", t, B.stuffy, at("food", 2), C.PINK);
+    K.headline("TASTES PLAIN", t, at("food", 2), B.name);
+    tag("blocked!", -200, -225, 0, -70, t, at("blocks"), B.name, C.PINK);
+  }
+  function uiName(t) {
+    K.headline("RETRONASAL SMELL", t, at("retronasal") - 0.1, B.secret, C.CYAN, K.P ? 80 : 72);
+    tag("mouth to nose", -215, 300, -50, 170, t, B.name + 0.2, B.secret, C.CYAN);
+  }
+
+  // ── Scene 8 · your nose is a secret taster ────────────────────────────────
+  function sSecret(t) {
+    const k = SC();
+    const x = K.cx, y = K.cy + 40 * k + sin(t * 3) * 8 * k;
+    K.glow(x, y, 430 * k, C.GOLD, 0.35);
+    const s = k * 1.35 * K.pop(t, B.secret, 0.45);
+    noseChar(x, y, s, { mouth: "grin", blink: blink(t, B.secret + 1.3), look: t > at("secret") ? 0.4 : 0 });
+    const h = K.pop(t, at("secret") - 0.1, 0.45);
+    if (t > at("secret") - 0.1) {
+      at_(x, y - 265 * k, k * h, () => { // chef hat
+        for (const [a, b, r] of [[-78, -50, 60], [78, -50, 60], [0, -82, 78]]) { K.disc(a, b, r + 6, "#8E9AC0"); }
+        for (const [a, b, r] of [[-78, -50, 60], [78, -50, 60], [0, -82, 78]]) K.disc(a, b, r, C.WHITE);
+        K.roundRect(-84, -42, 168, 78, 12, C.WHITE, "#8E9AC0", 6);
+      }, -0.08);
+    }
+    strawberry(x + 270 * k, y + 220 * k, k * 0.9 * K.pop(t, B.secret + 0.25, 0.45), { mouth: "grin", look: -0.6 }, -0.15 + 0.08 * sin(t * 4));
+    for (let i = 0; i < 2; i++) wisp(x + (220 + i * 60) * k, y + 130 * k, 130 * k, t, i * 2, 0.9);
+    K.burst(x, y - 40 * k, t, at("taster"), 280 * k);
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.35 + 2.4;
+      K.sparkle(x + cos(a) * 350 * k, y + sin(a) * 300 * k, (20 + 10 * sin(t * 4 + i * 2)) * k);
+    }
+  }
+
+  const SCENES = [
+    { start: 0, end: B.surprise, draw: sKid, ui: (t) => {
+      K.headline("LOOK AT YOUR NOSE", t, 0.25, B.helps, C.GOLD, K.P ? 80 : 72);
+      K.headline("IT HELPS YOU TASTE", t, B.helps, B.surprise, C.CYAN, K.P ? 80 : 72);
+    } },
+    { start: B.surprise, end: B.tongue, draw: sSeesaw, ui: uiSeesaw },
+    { start: B.tongue, end: B.berry, draw: sTongue, ui: uiTongue },
+    { start: B.berry, end: B.chew, draw: sBerry, ui: uiBerry },
+    { start: B.chew, end: B.stuffy, draw: sHead, ui: uiChew },
+    { start: B.stuffy, end: B.name, cut: false, draw: sHead, ui: uiStuffy },
+    { start: B.name, end: B.secret, cut: false, draw: sHead, ui: uiName },
+    { start: B.secret, end: T.end, draw: sSecret, ui: (t) => K.headline("SECRET TASTER!", t, at("secret") - 0.1, T.end + 1) },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

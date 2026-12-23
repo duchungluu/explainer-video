@@ -1,0 +1,15 @@
+{
+  "id": "1375-mint-make-my-mouth-feel-cool",
+  "question": "Why does mint make my mouth feel cool?",
+  "gist": "Mint contains menthol, which activates the nerves that sense cold, so the brain feels coolness even though the temperature hasn't changed.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "superpower",
+    "how": "Frame the answer as a superpower or clever trick: \"Cats have a built-in flip trick, and it's super fast.\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.224
+}

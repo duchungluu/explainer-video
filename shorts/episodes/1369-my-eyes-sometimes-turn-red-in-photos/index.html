@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do my eyes sometimes turn red in photos? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const { sin, cos, PI, max, min, sqrt, atan2 } = Math;
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  // ── Beats (all pinned to spoken words) ────────────────────────────────────
+  const T = {
+    speedy: at("speedy"), flash: at("flash"),
+    room: at("The"), black: at("black"), pupil: at("pupil"), open: at("open"),
+    dash: at("You"), inn: at("in", 2),
+    quick: at("You're", 2), quickW: at("quick"), shrink: at("shrink"),
+    back: at("At"), tubes: at("tubes"), blood: at("blood"),
+    bounce: at("Bounce"), zip: at("zip"), glowing: at("glowing"), camera: at("camera", 2),
+    snap: at("Snap"), shows: at("shows"), circles: at("circles"),
+    bonus: at("Bonus"), first: at("first"), smaller: at("smaller"),
+    big: at("Big"), red: at("red", 4),
+  };
+
+  const st = K.createEpisode({
+    id: "1369-my-eyes-sometimes-turn-red-in-photos", title: "Why do my eyes sometimes turn red in photos?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [
+      [0.05, "whoosh"], [0.3, "shutter"], [T.speedy, "pop"],
+      [T.room, "whoosh"], [T.pupil, "pop"], [T.open, "pop"],
+      [T.dash, "whoosh"],
+      [T.quickW, "pop"], [T.shrink, "click"],
+      [T.back, "whoosh"], [T.tubes, "pop"], [T.bounce - 0.7, "riser"],
+      [T.bounce, "chime"], [T.zip, "whoosh"],
+      [T.snap, "shutter"], [T.circles, "pop"],
+      [T.bonus, "whoosh"], [T.first, "click"], [T.smaller, "pop"],
+      [T.big, "whoosh"], [T.red, "chime"],
+    ],
+  });
+  T.end = st.meta.duration;
+
+  // ── Layout helpers ────────────────────────────────────────────────────────
+  const X = (dx) => K.cx + dx * K.u * K.S;
+  const Y = (dy) => K.cy + dy * K.u * K.S * (K.P ? 1.12 : 1);
+  const L = (v) => v * K.u * K.S;
+  const blinkAt = (t, off = 0) => K.bump((t + off) % 3.3, 3.0, 0.18);
+  const ease = (t, t0, d) => K.Easing.easeInOutCubic(K.clamp((t - t0) / d));
+
+  // ── Characters & props ────────────────────────────────────────────────────
+  // Beamy: a little ball of light with a face. red 0..1 turns it rosy. dir = travel angle (draws a tail).
+  function beam(x, y, R, t, o = {}) {
+    const { mouth = "grin", red = 0, dir = null, look = 0, lookY = 0, alpha = 1 } = o;
+    if (R <= 1 || alpha <= 0.01) return;
+    const g = K.g;
+    const fill = K.lerpColor("#FFE45C", "#FF6B72", red);
+    g.save();
+    g.globalAlpha *= alpha;
+    if (dir !== null) for (let i = 5; i >= 1; i--) {
+      const d = R * (0.55 + i * 0.42);
+      K.disc(x - cos(dir) * d, y - sin(dir) * d + sin(t * 14 + i) * R * 0.08, R * (0.8 - i * 0.11), K.withAlpha(fill, 0.6 - i * 0.09));
+    }
+    K.glow(x, y, R * 2.2, fill, 0.55);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * K.TAU + t * 1.2;
+      K.sparkle(x + cos(a) * R * 1.45, y + sin(a) * R * 1.45, R * 0.17, "#FFF6C8");
+    }
+    K.body(x, y, R, { fill, rim: K.lerpColor("#F0A020", "#C2364A", red) });
+    K.face(x, y + R * 0.08, R / 170, { mouth, blink: blinkAt(t, 0.6), look, lookY });
+    g.restore();
+  }
+  // A cute camera. (x,y) = body centre, s = scale. flash 0..1
+  function camera(x, y, s, flash = 0) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    K.roundRect(-30, -128, 100, 60, 14, "#B7C2D8", K.C.INK, 9);
+    K.roundRect(-120, -125, 62, 45, 12, "#FFF6C8", K.C.INK, 9);
+    K.roundRect(-150, -90, 300, 200, 34, "#7B4FC9", K.C.INK, 10);
+    K.roundRect(-150, -40, 300, 30, 0, "#9B72E6");
+    K.disc(15, 15, 82, K.C.INK);
+    K.disc(15, 15, 70, "#B7C2D8");
+    K.disc(15, 15, 50, "#27406E");
+    K.disc(-2, -2, 15, "rgba(255,255,255,0.85)");
+    K.disc(110, -58, 14, K.C.CORAL);
+    if (flash > 0.01) {
+      K.glow(-90, -103, 190, "#FFFFFF", 0.8 * flash);
+      K.sparkle(-90, -103, 80 * flash, "#FFFFFF");
+    }
+    g.restore();
+  }
+  // Pupil disc; red 0..1 makes it rosy. Always with a friendly white catch-light.
+  function pupilDot(x, y, r, red = 0) {
+    K.disc(x, y, r, K.lerpColor("#16123A", "#F2465A", red));
+    if (red > 0.01) K.glow(x, y, r * 1.9, "#FF6B72", 0.45 * red);
+    K.disc(x + r * 0.35, y - r * 0.38, r * 0.27, "#FFFFFF");
+    K.disc(x - r * 0.38, y + r * 0.34, r * 0.12, "rgba(255,255,255,0.8)");
+  }
+  // A kid's face. pupil = pupil radius as a fraction of the iris.
+  function kid(x, y, s, t, o = {}) {
+    const { pupil = 0.75, red = 0, mouth = "smile" } = o;
+    const g = K.g;
+    const blink = o.blink ?? blinkAt(t, 1.4);
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    for (const side of [-1, 1]) {
+      K.disc(side * 300, 20, 55, "#F6B98F");
+      K.disc(side * 300, 20, 28, "#E99B75");
+    }
+    K.disc(0, -40, 325, "#6B3F2A");
+    K.ellipse(0, 20, 300, 290, "#FFCBA4");
+    // fringe
+    for (const [dx, dy, r] of [[-200, -225, 95], [-90, -270, 105], [40, -275, 108], [165, -240, 98], [245, -170, 68], [-260, -160, 66]]) K.disc(dx, dy, r, "#6B3F2A");
+    for (const side of [-1, 1]) {
+      const ex = side * 128, ey = -25, open = max(0.08, 1 - 0.92 * blink);
+      K.ellipse(ex, ey, 100, 100 * open, K.C.WHITE);
+      if (open > 0.3) {
+        K.disc(ex, ey, 70, "#3FA7C9");
+        K.disc(ex, ey, 62, "#57C3DE");
+        pupilDot(ex, ey, 70 * pupil, red);
+      }
+      g.strokeStyle = K.C.INK; g.lineWidth = 10;
+      g.beginPath(); g.ellipse(ex, ey, 100, 100 * open, 0, 0, K.TAU); g.stroke();
+      g.strokeStyle = "#6B3F2A"; g.lineWidth = 18;
+      g.beginPath(); g.moveTo(ex - 60, ey - 128); g.quadraticCurveTo(ex, ey - 160, ex + 60, ey - 128); g.stroke();
+      K.ellipse(side * 205, 105, 45, 27, K.withAlpha(K.C.CORAL, 0.5));
+    }
+    K.ellipse(0, 75, 22, 15, "#E99B75");
+    if (mouth === "grin") {
+      g.fillStyle = K.C.INK;
+      g.beginPath(); g.arc(0, 135, 80, 0.05 * PI, 0.95 * PI); g.closePath(); g.fill();
+      K.ellipse(0, 190, 36, 18, K.C.CORAL);
+    } else if (mouth === "wow") {
+      K.ellipse(0, 175, 34, 42, K.C.INK);
+    } else {
+      g.strokeStyle = K.C.INK; g.lineWidth = 16;
+      g.beginPath(); g.arc(0, 130, 75, 0.18 * PI, 0.82 * PI); g.stroke();
+    }
+    g.restore();
+  }
+  // One big eye, close up. r = pupil radius (unit px at scale 1).
+  function bigEye(x, y, s, r, t) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    const lid = () => { g.beginPath(); g.moveTo(-430, 0); g.bezierCurveTo(-250, -350, 250, -350, 430, 0); g.bezierCurveTo(250, 330, -250, 330, -430, 0); g.closePath(); };
+    lid(); g.fillStyle = "#FFFFFF"; g.fill();
+    g.save(); lid(); g.clip();
+    K.disc(0, 0, 225, "#2C86AE");
+    K.disc(0, 0, 208, "#57C3DE");
+    g.strokeStyle = "rgba(255,255,255,0.4)"; g.lineWidth = 8;
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * K.TAU;
+      g.beginPath(); g.moveTo(cos(a) * 160, sin(a) * 160); g.lineTo(cos(a) * 200, sin(a) * 200); g.stroke();
+    }
+    pupilDot(0, 0, r);
+    g.restore();
+    lid(); g.lineWidth = 18; g.strokeStyle = K.C.INK; g.stroke();
+    g.strokeStyle = "#6B3F2A"; g.lineWidth = 30;
+    g.beginPath(); g.moveTo(-300, -350); g.quadraticCurveTo(0, -450, 300, -350); g.stroke();
+    g.restore();
+  }
+  // Side view of an eye: front (pupil) on the left, blood vessels on the right.
+  const EC = () => [X(95), Y(0)];
+  const ER = () => L(300);
+  function sideEye(t, hi = 0) {
+    const g = K.g;
+    const [x, y] = EC(), R = ER();
+    g.save();
+    g.translate(x, y);
+    K.disc(0, 0, R + L(30), "#FFFFFF");
+    g.lineWidth = L(11); g.strokeStyle = K.C.INK;
+    g.beginPath(); g.arc(0, 0, R + L(30), 0, K.TAU); g.stroke();
+    K.disc(0, 0, R - L(12), "#4B2A63");
+    // red back wall
+    g.lineCap = "round";
+    g.strokeStyle = "#FF8A8F"; g.lineWidth = L(54);
+    g.beginPath(); g.arc(0, 0, R - L(36), -0.36 * PI, 0.36 * PI); g.stroke();
+    // tiny blood tubes
+    const branch = (pts, w) => {
+      g.strokeStyle = "#C71F3C"; g.lineWidth = L(w);
+      g.beginPath(); pts.forEach(([a, d], i) => (i ? g.lineTo(cos(a) * R * d, sin(a) * R * d) : g.moveTo(cos(a) * R * d, sin(a) * R * d))); g.stroke();
+    };
+    branch([[-0.95, 0.89], [-0.7, 0.87], [-0.4, 0.9], [-0.1, 0.86], [0.2, 0.9], [0.55, 0.86], [0.95, 0.89]], 13);
+    for (const [a, d] of [[-0.75, 0.68], [-0.42, 0.7], [-0.12, 0.66], [0.24, 0.7], [0.55, 0.67]]) {
+      branch([[a + 0.08, 0.89], [a, 0.78], [a - 0.07, d]], 9);
+      branch([[a, 0.78], [a + 0.12, 0.74]], 7);
+    }
+    if (hi > 0.01) for (let i = 0; i < 4; i++) {
+      const a = -0.75 + i * 0.5;
+      K.glow(cos(a) * R * 0.86, sin(a) * R * 0.86, L(75), "#FF6B72", 0.6 * hi * (0.7 + 0.3 * sin(t * 6 + i)));
+    }
+    // front: iris with an open pupil, and the clear window in front of it
+    const fx = -R - L(2);
+    g.fillStyle = "rgba(190,235,255,0.75)";
+    g.beginPath(); g.ellipse(fx + L(5), 0, L(78), L(150), 0, 0.5 * PI, 1.5 * PI); g.fill();
+    g.lineWidth = L(8); g.strokeStyle = K.C.INK; g.stroke();
+    K.roundRect(fx - L(4), -L(175), L(46), L(85), L(20), "#57C3DE", K.C.INK, L(8));
+    K.roundRect(fx - L(4), L(90), L(46), L(85), L(20), "#57C3DE", K.C.INK, L(8));
+    K.roundRect(fx - L(6), -L(88), L(52), L(176), L(8), "#4B2A63");
+    g.restore();
+  }
+  function photo(x, y, s, t, red, rot) {
+    const g = K.g;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(s, s);
+    K.roundRect(-390, -390, 780, 840, 30, "#FFFFFF", K.C.INK, 12);
+    g.save();
+    g.beginPath(); g.roundRect(-350, -350, 700, 700, 14); g.clip();
+    K.roundRect(-350, -350, 700, 700, 0, "#8FD6F5");
+    kid(0, 45, 0.93, t, { pupil: 0.8, red, mouth: "grin", blink: 0 });
+    g.restore();
+    for (const dx of [-60, 0, 60]) K.sparkle(dx, 405, 22, K.C.GOLD);
+    g.restore();
+  }
+
+  // ── Backgrounds ───────────────────────────────────────────────────────────
+  function grad(top, bottom) {
+    const g = K.g;
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, top);
+    grd.addColorStop(1, bottom);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, K.W, K.H);
+  }
+  // A cozy dim room: moon window and a little garland.
+  const bgRoom = (t) => {
+    grad("#2A2160", "#4A347E");
+    const g = K.g;
+    const wx = K.P ? K.W * 0.85 : K.W * 0.86, wy = K.P ? K.H * 0.065 : K.H * 0.3;
+    K.roundRect(wx - 80 * K.u, wy - 80 * K.u, 160 * K.u, 160 * K.u, 24 * K.u, "#1B1846", "#8C6FD1", 14 * K.u);
+    K.disc(wx + 25 * K.u, wy - 20 * K.u, 38 * K.u, "#FFF1B8");
+    K.disc(wx + 6 * K.u, wy - 34 * K.u, 34 * K.u, "#1B1846");
+    K.sparkle(wx - 50 * K.u, wy + 35 * K.u, 14 * K.u, "#FFF6C8");
+    K.glow(K.cx, K.cy, K.W * 0.65, "#7B4FC9", 0.35);
+  };
+  const bgZoom = (t) => { grad("#241C58", "#3B2B72"); K.stars(t, 0.35); K.glow(K.cx, K.cy, K.W * 0.6, "#7B4FC9", 0.3); };
+  const bgPhoto = (t) => { grad("#FFE9B8", "#FFC9A8"); K.glow(K.cx, Y(0), K.W * 0.7, "#FFFFFF", 0.35); };
+  const bgBonus = (t) => { grad("#3A2E78", "#6B52A8"); K.glow(K.cx, K.cy, K.W * 0.65, "#B9A2FF", 0.3); };
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Hook: Beamy bursts out of the camera flash
+    {
+      start: 0, end: T.room, bg: bgRoom,
+      draw: (t) => {
+        const fl = K.bump(t, 0.25, 0.7) + 0.8 * K.bump(t, T.flash, 0.5);
+        const cs = L(1.2) * K.pop(t, -0.3, 0.3);
+        camera(X(-230), Y(240), cs, fl);
+        const q = ease(t, 0.3, 1.0);
+        const x = K.lerp(X(-340), X(90), q), y = K.lerp(Y(115), Y(-110), q) + sin(t * 5) * L(14) * q;
+        beam(x, y, K.lerp(L(30), L(150), q), t, { dir: atan2(Y(-110) - Y(115), X(90) - X(-340)), mouth: t < T.speedy ? "wow" : "grin", look: 0.5, lookY: -0.3 });
+        K.burst(X(-340), Y(115), t, 0.3, L(120), "#FFFFFF");
+      },
+      ui: (t) => { K.headline("YOU'RE LIGHT!", t, -0.4, T.flash); K.headline("FLASH!", t, T.flash, T.room, "#FFFFFF"); },
+    },
+    // 2 · Dim room, wide pupils
+    {
+      start: T.room, end: T.dash, bg: bgRoom,
+      draw: (t) => {
+        const wide = K.lerp(0.45, 0.82, ease(t, T.black - 0.3, T.open + 0.3 - T.black));
+        const k = K.pop(t, T.room, 0.4);
+        kid(X(0), Y(40), L(1.02) * k, t, { pupil: wide, mouth: "smile" });
+        beam(X(-330) + sin(t * 2) * L(20), Y(-320) + cos(t * 3) * L(14), L(72), t, { mouth: "smile", look: 0.7, lookY: 0.7 });
+        const a = K.smoothstep(T.pupil, T.pupil + 0.3, t);
+        K.arrow(X(0), Y(-230), X(100), Y(-25), L(18), K.C.GOLD, a);
+      },
+      ui: (t) => {
+        K.headline("A DIM ROOM", t, T.room + 0.1, T.open);
+        K.headline("PUPILS OPEN WIDE", t, T.open, T.dash);
+        K.label("PUPIL", X(0), Y(-285), t, T.pupil, T.dash, { size: 72 * K.S });
+      },
+    },
+    // 3 · Dash into the pupil
+    {
+      start: T.dash, end: T.quick, bg: bgZoom,
+      draw: (t) => {
+        bigEye(X(0), Y(0), L(1), 130, t);
+        const q = K.clamp((t - T.dash) / (T.inn + 0.3 - T.dash));
+        const e = q * q;
+        const x = K.lerp(X(-360), X(0), e), y = K.lerp(Y(300), Y(0), e);
+        beam(x, y, K.lerp(L(130), L(65), e), t, { dir: q < 1 ? atan2(Y(0) - Y(300), X(0) - X(-360)) : null, mouth: q < 1 ? "grin" : "wow" });
+        K.burst(X(0), Y(0), t, T.inn + 0.3, L(150), "#FFF6C8");
+      },
+      ui: (t) => K.headline("IN YOU GO!", t, T.dash + 0.05, T.quick),
+    },
+    // 4 · Too quick for the pupil
+    {
+      start: T.quick, end: T.back, cut: false, bg: bgZoom,
+      draw: (t) => {
+        bigEye(X(0), Y(0), L(1), 130, t);
+        beam(X(0), Y(0) + sin(t * 9) * L(6), L(65), t, { mouth: "grin" });
+        const a = K.smoothstep(T.shrink - 0.8, T.shrink - 0.4, t);
+        const wig = sin(t * 9) * L(6);
+        for (let i = 0; i < 4; i++) {
+          const an = PI / 4 + (i * PI) / 2;
+          K.arrow(X(0) + cos(an) * (L(285) + wig), Y(0) + sin(an) * (L(285) + wig), X(0) + cos(an) * L(160), Y(0) + sin(an) * L(160), L(20), K.C.CYAN, a);
+        }
+      },
+      ui: (t) => {
+        K.headline("SUPER QUICK!", t, T.quickW, T.shrink - 0.4);
+        K.headline("NO TIME!", t, T.shrink - 0.4, T.back);
+        K.label("STILL WIDE!", X(0), Y(330), t, T.shrink, T.back, { size: 72 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 5 · Back of the eye: tiny blood tubes
+    {
+      start: T.back, end: T.bounce, bg: bgZoom,
+      draw: (t) => {
+        sideEye(t, K.smoothstep(T.tubes - 0.2, T.tubes + 0.3, t));
+        const [ex, ey] = EC(), R = ER();
+        const q = ease(t, T.back + 0.2, T.blood - T.back);
+        const x = K.lerp(ex - R - L(150), ex + R * 0.42, q);
+        beam(x, ey + sin(t * 6) * L(8), L(68), t, { dir: q < 0.98 ? 0 : null, mouth: t < T.tubes ? "grin" : "wow", look: 0.8 });
+        const a = K.smoothstep(T.tubes, T.tubes + 0.3, t);
+        K.arrow(X(180), Y(385), ex + R * 0.66, ey + R * 0.62, L(16), K.C.GOLD, a);
+      },
+      ui: (t) => {
+        K.headline("BACK OF EYE", t, T.back + 0.1, T.bounce);
+        K.label("BLOOD TUBES", X(10), Y(400), t, T.tubes, T.bounce, { size: 64 * K.S });
+      },
+    },
+    // 6 · Bounce! Back out, glowing red, into the camera
+    {
+      start: T.bounce, end: T.snap, cut: false, bg: bgZoom,
+      draw: (t) => {
+        sideEye(t, 1);
+        const [ex, ey] = EC(), R = ER();
+        const hit = ex + R * 0.62, rest = ex + R * 0.42;
+        const inK = ease(t, T.bounce, 0.25);
+        const outK = ease(t, T.zip, max(0.6, T.camera - T.zip));
+        const camX = X(-375), camY = Y(290);
+        camera(camX, camY, L(0.72) * K.pop(t, T.zip - 0.2, 0.4), K.bump(t, T.camera + 0.1, 0.45) * 0.7);
+        // the trip home: out through the pupil, then down into the lens
+        const px = ex - R - L(70);
+        let x, y, dir = null;
+        if (t < T.zip) { x = K.lerp(rest, hit, inK) - L(40) * ease(t, T.bounce + 0.3, 0.4); y = ey; }
+        else if (outK < 0.65) { x = K.lerp(hit - L(40), px, outK / 0.65); y = ey; dir = PI; }
+        else { const q = (outK - 0.65) / 0.35; x = K.lerp(px, camX + L(12), q); y = K.lerp(ey, camY + L(10), q); dir = atan2(camY - ey, camX - px); }
+        const gone = K.smoothstep(T.camera, T.camera + 0.25, t);
+        if (outK > 0.05) K.flowLine([[hit, ey], [px, ey], [camX + L(12), camY + L(10)]].slice(0, outK < 0.65 ? 2 : 3).map((p, i) => (i === 1 && outK < 0.65 ? [x, y] : p)), -t, "#FF6B72", 0.8, 10);
+        beam(x, y, L(68) * (1 - 0.6 * gone), t, { red: K.smoothstep(T.bounce, T.glowing, t), dir, mouth: "grin", alpha: 1 - gone });
+        K.burst(hit + L(20), ey, t, T.bounce + 0.15, L(110), "#FFD0D0");
+      },
+      ui: (t) => {
+        K.headline("BOUNCE!", t, T.bounce, T.glowing, K.C.CYAN);
+        K.headline("GLOWING RED!", t, T.glowing, T.snap, "#FF8A8F");
+      },
+    },
+    // 7 · The photo shows red circles
+    {
+      start: T.snap, end: T.bonus, bg: bgPhoto,
+      draw: (t) => {
+        const k = K.pop(t, T.snap, 0.45);
+        const red = 1; // the printed photo already has red eyes
+        photo(X(0), Y(0), L(0.86) * k, t, red, -0.05 + 0.015 * sin(t * 2));
+        if (t > T.circles) for (const side of [-1, 1]) K.burst(X(side * 100), Y(5), t, T.circles, L(80), "#FFF6C8");
+      },
+      ui: (t) => { K.headline("SNAP!", t, T.snap, T.circles); K.headline("TWO RED CIRCLES", t, T.circles, T.bonus, K.C.CORAL); },
+    },
+    // 8 · Bonus: a little flash first, so pupils shrink
+    {
+      start: T.bonus, end: T.big, bg: bgBonus,
+      draw: (t) => {
+        const fl = 0.6 * K.bump(t, T.first - 0.1, 0.5);
+        const small = ease(t, T.first + 0.2, max(0.5, T.smaller - T.first));
+        kid(X(0), Y(-30), L(0.86) * K.pop(t, T.bonus, 0.4), t, { pupil: K.lerp(0.82, 0.36, small), mouth: "smile", blink: 0 });
+        camera(X(-290), Y(330), L(0.62), fl);
+        for (const side of [-1, 1]) K.burst(X(side * 110), Y(-52), t, T.smaller, L(90), "#FFF6C8");
+      },
+      ui: (t) => {
+        K.headline("BONUS TRICK", t, T.bonus + 0.05, T.first - 0.3);
+        K.headline("TINY FIRST FLASH", t, T.first - 0.3, T.big);
+        K.label("SMALLER PUPILS", X(90), Y(340), t, T.smaller - 0.2, T.big, { size: 60 * K.S, color: K.C.CYAN });
+      },
+    },
+    // 9 · Takeaway
+    {
+      start: T.big, end: T.end + 1, bg: bgPhoto,
+      draw: (t) => {
+        const k = K.pop(t, T.big, 0.45);
+        const red = K.smoothstep(T.red - 0.15, T.red + 0.15, t);
+        kid(X(0), Y(40), L(0.92) * k, t, { pupil: 0.82, red, mouth: "grin", blink: t > T.red + 0.5 ? blinkAt(t, 0.3) : 0 });
+        beam(X(290) + sin(t * 2.5) * L(20), Y(-310) + cos(t * 3) * L(16), L(80), t, { red, mouth: "grin", look: -0.6, lookY: 0.7 });
+        K.burst(X(0), Y(20), t, T.red, L(330), "#FFFFFF");
+      },
+      ui: (t) => K.headline("BIG PUPILS, RED EYES", t, T.big, T.end + 1, "#FFFFFF", K.P ? 80 : 76),
+    },
+  ];
+  K.run(st, SCENES, { background: bgRoom });
+</script></body></html>

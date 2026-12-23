@@ -1,0 +1,15 @@
+{
+  "id": "1363-my-body-know-when-i-need-the",
+  "question": "How does my body know when I need the toilet?",
+  "gist": "Stretch sensors in the walls of the bladder and bowel send signals to the brain as they fill, which we feel as needing to go.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30
+}

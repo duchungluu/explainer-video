@@ -14193,10 +14193,16 @@
    "gist": "Working muscles need more oxygen and energy, so the brain makes the heart pump faster to send more oxygen-rich blood around the body.",
    "age": "4-6",
    "category": "body",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1221
+   "seq": 1221,
+   "folder": "shorts/episodes/1359-my-heart-beat-faster-when-i-run",
+   "updated": "2026-12-23T22:34:57.941Z",
+   "video": "shorts/episodes/1359-my-heart-beat-faster-when-i-run/out/1359-my-heart-beat-faster-when-i-run-9x16.mp4",
+   "videoId": "xWOZwEY1Ifk",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1360,
@@ -14205,10 +14211,16 @@
    "gist": "The diaphragm pulls down and rib muscles lift the ribs, making the chest bigger; air pressure inside drops, so air rushes in.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1224
+   "seq": 1224,
+   "folder": "shorts/episodes/1360-my-lungs-fill-with-air",
+   "updated": "2026-12-23T22:45:40.004Z",
+   "video": "shorts/episodes/1360-my-lungs-fill-with-air/out/1360-my-lungs-fill-with-air-9x16.mp4",
+   "videoId": "tOl3HSp6kSY",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1361,
@@ -14217,10 +14229,16 @@
    "gist": "Muscles squeeze it down the food pipe to the stomach, where acid and churning break it up, then the intestines absorb nutrients and the leftovers leave.",
    "age": "4-6",
    "category": "body",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1227
+   "seq": 1227,
+   "folder": "shorts/episodes/1361-my-food-go-after-i-swallow-it",
+   "updated": "2026-12-23T22:55:16.712Z",
+   "video": "shorts/episodes/1361-my-food-go-after-i-swallow-it/out/1361-my-food-go-after-i-swallow-it-9x16.mp4",
+   "videoId": "1iLrU3_dvLA",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1362,
@@ -14229,10 +14247,16 @@
    "gist": "Gut bacteria break down food we can't digest and make gas, and we also swallow some air; the gas has to come out.",
    "age": "4-6",
    "category": "body",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1229
+   "seq": 1229,
+   "folder": "shorts/episodes/1362-people-fart",
+   "updated": "2026-12-23T22:26:21.587Z",
+   "video": "shorts/episodes/1362-people-fart/out/1362-people-fart-9x16.mp4",
+   "videoId": "eRwbYdRE9Wg",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1363,
@@ -14241,10 +14265,16 @@
    "gist": "Stretch sensors in the walls of the bladder and bowel send signals to the brain as they fill, which we feel as needing to go.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "published",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1230
+   "seq": 1230,
+   "folder": "shorts/episodes/1363-my-body-know-when-i-need-the",
+   "updated": "2026-12-23T23:04:07.171Z",
+   "video": "shorts/episodes/1363-my-body-know-when-i-need-the/out/1363-my-body-know-when-i-need-the-9x16.mp4",
+   "videoId": "a_pHdLlnIvU",
+   "privacy": "public",
+   "uploadedTo": "@daddyexplainscience"
   },
   {
    "n": 1364,
@@ -14253,10 +14283,12 @@
    "gist": "Muscles contract and shorten, tugging on bones through tendons so bones act like levers around joints; muscles can only pull, so they work in opposing pairs.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1236
+   "seq": 1236,
+   "folder": "shorts/episodes/1364-muscles-pull-my-bones-to-make-me",
+   "updated": "2026-12-23T22:27:55.105Z"
   },
   {
    "n": 1365,
@@ -14265,10 +14297,12 @@
    "gist": "Blood leaks under the skin, and as the body breaks it down the colour shifts from red/purple to blue, green, then yellow-brown before fading.",
    "age": "4-6",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1237
+   "seq": 1237,
+   "folder": "shorts/episodes/1365-bruises-change-colour",
+   "updated": "2026-12-23T22:31:01.847Z"
   },
   {
    "n": 1366,
@@ -14277,10 +14311,12 @@
    "gist": "Platelets and sticky proteins clot the blood into a plug that dries into a scab, protecting the skin growing back underneath.",
    "age": "4-6",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1238
+   "seq": 1238,
+   "folder": "shorts/episodes/1366-a-scrape-turn-into-a-scab",
+   "updated": "2026-12-23T22:28:29.934Z"
   },
   {
    "n": 1367,
@@ -14289,10 +14325,12 @@
    "gist": "A pigment called melanin gives colour; how much and what type you make is set by your genes, so more melanin means darker colouring.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1239
+   "seq": 1239,
+   "folder": "shorts/episodes/1367-skin-hair-and-eyes-come-in-different",
+   "updated": "2026-12-23T22:46:48.181Z"
   },
   {
    "n": 1368,
@@ -14301,10 +14339,12 @@
    "gist": "Tiny muscles change the shape of the eye's lens, making it fatter to see close things and flatter to see far things, so light focuses sharply.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1241
+   "seq": 1241,
+   "folder": "shorts/episodes/1368-my-eyes-focus-on-things-near-and",
+   "updated": "2026-12-23T22:47:04.061Z"
   },
   {
    "n": 1369,
@@ -14313,10 +14353,12 @@
    "gist": "The flash is so quick that pupils don't have time to shrink, so light bounces off the blood-rich back of the eye and into the camera.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1245
+   "seq": 1245,
+   "folder": "shorts/episodes/1369-my-eyes-sometimes-turn-red-in-photos",
+   "updated": "2026-12-23T22:45:44.173Z"
   },
   {
    "n": 1370,
@@ -14325,10 +14367,12 @@
    "gist": "Glasses have curved lenses that bend light so it focuses exactly on the retina, instead of falling slightly in front of or behind it.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1246
+   "seq": 1246,
+   "folder": "shorts/episodes/1370-glasses-make-things-less-blurry",
+   "updated": "2026-12-23T22:49:43.181Z"
   },
   {
    "n": 1371,
@@ -14337,10 +14381,12 @@
    "gist": "People's eye cells for colour can differ (colour blindness is fairly common), so some colours look alike to them; brains may also interpret colours slightly differently.",
    "age": "8-10",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1247
+   "seq": 1247,
+   "folder": "shorts/episodes/1371-two-people-see-different-colours-in-the",
+   "updated": "2026-12-23T22:50:13.973Z"
   },
   {
    "n": 1372,
@@ -14349,10 +14395,12 @@
    "gist": "Sound reaches the nearer ear a tiny bit sooner and louder, and the brain compares these small differences to work out the direction.",
    "age": "8-10",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1249
+   "seq": 1249,
+   "folder": "shorts/episodes/1372-my-ears-tell-which-way-a-sound",
+   "updated": "2026-12-23T23:06:36.329Z"
   },
   {
    "n": 1373,
@@ -14361,10 +14409,12 @@
    "gist": "Sensors in muscles and joints constantly tell your brain where your body parts are, a sense called proprioception, so you know where your nose is without looking.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1252
+   "seq": 1252,
+   "folder": "shorts/episodes/1373-i-touch-my-nose-with-my-eyes",
+   "updated": "2026-12-23T22:56:53.017Z"
   },
   {
    "n": 1374,
@@ -14373,10 +14423,12 @@
    "gist": "Most of what we call taste is actually smell; a blocked nose stops food smells reaching the nose's sensors, leaving only basic tastes from the tongue.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1253
+   "seq": 1253,
+   "folder": "shorts/episodes/1374-food-taste-different-when-i-have-a",
+   "updated": "2026-12-23T23:05:00.508Z"
   },
   {
    "n": 1375,
@@ -14385,10 +14437,12 @@
    "gist": "Mint contains menthol, which activates the nerves that sense cold, so the brain feels coolness even though the temperature hasn't changed.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1255
+   "seq": 1255,
+   "folder": "shorts/episodes/1375-mint-make-my-mouth-feel-cool",
+   "updated": "2026-12-23T23:05:47.435Z"
   },
   {
    "n": 1376,
@@ -14397,10 +14451,12 @@
    "gist": "Sour comes from acid, and the brain responds to that strong taste with a face-scrunching reflex; scientists think it may be protective.",
    "age": "6-8",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1256
+   "seq": 1256,
+   "folder": "shorts/episodes/1376-sour-food-make-my-face-scrunch-up",
+   "updated": "2026-12-23T23:08:06.782Z"
   },
   {
    "n": 1377,
@@ -14409,10 +14465,12 @@
    "gist": "Fingertips have many more touch sensors packed closely together, and more of the brain is devoted to processing them, so they feel fine detail.",
    "age": "8-10",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1259
+   "seq": 1259,
+   "folder": "shorts/episodes/1377-my-fingertips-more-sensitive-than-my-elbow",
+   "updated": "2026-12-23T23:10:52.516Z"
   },
   {
    "n": 1378,
@@ -14421,10 +14479,12 @@
    "gist": "Yes, some people, especially blind people, learn to click their tongue and listen to the echoes to sense objects nearby; it takes lots of practice.",
    "age": "8-10",
    "category": "body",
-   "status": "todo",
+   "status": "made",
    "source": "owner-2026-12-18",
    "priority": 1,
-   "seq": 1260
+   "seq": 1260,
+   "folder": "shorts/episodes/1378-humans-learn-to-find-things-using-echoes",
+   "updated": "2026-12-23T23:08:42.560Z"
   },
   {
    "n": 1379,

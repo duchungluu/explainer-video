@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do people fart? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, max, min, hypot } = Math;
+  const { clamp, smoothstep, lerp, withAlpha, Easing, TAU, C } = K;
+
+  // ── Beats (all pinned to spoken words) ─────────────────────────────────────
+  const T = {
+    hook: 0,
+    eat: at("here's"),
+    tough: at("your", 2),     // "Your body can't break down every bit."
+    slide: at("so"),
+    bac: at("tiny"),
+    gas: at("make"),
+    air: at("you", 2),        // "You swallow a little air, too."
+    out: at("all"),
+    toot: at("toot", 2),
+    all: at("everybody"),
+    sci: at("scientists"),
+    end: at("toots"),
+  };
+
+  const st = K.createEpisode({ id: "1362-people-fart", title: "Why do people fart?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("secret"), "pop"], [at("toot", 1), "pop", 1.0],
+      [T.eat, "whoosh"], [at("munch"), "click"], [at("beans"), "pop"],
+      [T.tough, "whoosh"], [at("break"), "click"], [at("bit"), "pop"],
+      [T.slide, "whoosh"], [at("intestine"), "pop"],
+      [T.bac, "whoosh"], [at("bacteria"), "pop"], [at("munch", 2), "click"], [at("munch", 3), "click"], [at("gas", 1), "pop"],
+      [T.air, "whoosh"], [at("air"), "pop"],
+      [T.out, "whoosh"], [at("needs"), "riser"], [T.toot, "pop", 1.0],
+      [T.all, "whoosh"], [at("does"), "pop"],
+      [T.sci, "whoosh"], [at("flatulence"), "chime"], [T.end, "pop"], [at("normal"), "chime"],
+    ] });
+  T.stop = st.meta.duration;
+
+  const g = st.ctx;
+  const kk = () => K.u * K.S;
+  const blinkAt = (t, ...ts) => max(0, ...ts.map((t0) => K.bump(t, t0, 0.18)));
+  const SKIN = "#FFCBA4", SKIN_RIM = "#C9835F", HAIR = "#5B3A29", SHIRT = "#3E8FE0", SHIRT_RIM = "#235EA6";
+  const TUM = "#FF9DB0", TUM_RIM = "#C8506E", TUBE = "#FFB7A8", TUBE_RIM = "#C4605E";
+  const GAS = "#C6F27A", GAS_RIM = "#6FA82E", BEAN = "#B5533C", BEAN_RIM = "#76301F";
+
+  // local stage: origin at hero centre, 1 unit = 1px in portrait
+  function local(fn) {
+    g.save();
+    g.translate(K.cx, K.cy);
+    g.scale(kk(), kk());
+    fn();
+    g.restore();
+  }
+  const sx = (x) => K.cx + x * kk(), sy = (y) => K.cy + y * kk();
+  const tag = (text, x, y, t, t0, t1, o) => K.label(text, sx(x), sy(y), t, t0, t1, o);
+
+  // ── Backgrounds ────────────────────────────────────────────────────────────
+  function grad(a, b) {
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, a);
+    grd.addColorStop(1, b);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, K.W, K.H);
+  }
+  function room() {
+    grad("#8FD8F5", "#FFE9C9");
+    K.glow(K.cx, K.cy, max(K.W, K.H) * 0.5, "#FFFFFF", 0.5);
+    const fy = K.cy + 425 * kk();
+    g.fillStyle = "#F2B880";
+    g.fillRect(0, fy, K.W, K.H - fy);
+    g.fillStyle = "#E19C62";
+    g.fillRect(0, fy, K.W, 16 * K.u);
+  }
+  function inside(t) {
+    grad("#7A2F6B", "#3A1650");
+    K.glow(K.cx, K.cy, max(K.W, K.H) * 0.55, "#FF9DB0", 0.35);
+    for (let i = 0; i < 16; i++) {
+      const x = ((i * 0.173 + t * 0.008) % 1) * K.W, y = ((i * 0.317) % 1) * K.H + 16 * sin(t + i);
+      K.disc(x, y, (8 + (i % 4) * 7) * K.u, "rgba(255,190,210,0.16)");
+    }
+  }
+
+  // ── Characters ─────────────────────────────────────────────────────────────
+  // Gas bubble buddy.
+  function bubble(x, y, r, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, faceOn = true, t = 0 } = o;
+    if (r <= 1) return;
+    const sq = 1 + 0.04 * sin(t * 5 + x);
+    g.save();
+    g.translate(x, y);
+    g.scale(sq, 2 - sq);
+    K.disc(0, 0, r, GAS);
+    g.lineWidth = max(3, r * 0.07);
+    g.strokeStyle = GAS_RIM;
+    g.beginPath();
+    g.arc(0, 0, r, 0, TAU);
+    g.stroke();
+    K.ellipse(-r * 0.48, -r * 0.55, r * 0.22, r * 0.13, "rgba(255,255,255,0.85)", -0.7);
+    if (faceOn) K.face(0, r * 0.08, r / 130, { mouth, blink, look });
+    g.restore();
+  }
+  function bean(x, y, r, rot = 0) {
+    if (r <= 1) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.fillStyle = BEAN;
+    g.strokeStyle = BEAN_RIM;
+    g.lineWidth = max(2, r * 0.14);
+    g.beginPath();
+    g.moveTo(-r, 0);
+    g.bezierCurveTo(-r, -r * 0.9, r, -r * 0.9, r, 0);
+    g.bezierCurveTo(r, r * 0.75, r * 0.35, r * 0.7, 0, r * 0.3);
+    g.bezierCurveTo(-r * 0.35, r * 0.7, -r, r * 0.75, -r, 0);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    K.ellipse(-r * 0.35, -r * 0.32, r * 0.25, r * 0.12, "rgba(255,255,255,0.5)", -0.4);
+    g.restore();
+  }
+  function germ(x, y, r, color, rim, t, o = {}) {
+    const { mouth = "smile", blink = 0, chomp = 0, rot = 0 } = o;
+    if (r <= 1) return;
+    g.save();
+    g.translate(x, y);
+    g.scale(1 + 0.1 * chomp, 1 - 0.1 * chomp);
+    // little wiggly feelers
+    g.strokeStyle = rim;
+    g.lineWidth = r * 0.09;
+    for (let i = 0; i < 9; i++) {
+      const a = rot + (i / 9) * TAU, w = 0.12 * sin(t * 7 + i * 2);
+      g.beginPath();
+      g.moveTo(cos(a) * r * 0.9, sin(a) * r * 0.9);
+      g.lineTo(cos(a + w) * r * 1.3, sin(a + w) * r * 1.3);
+      g.stroke();
+    }
+    K.disc(0, 0, r, color);
+    g.lineWidth = r * 0.08;
+    g.beginPath();
+    g.arc(0, 0, r, 0, TAU);
+    g.stroke();
+    K.face(0, r * 0.08, r / 135, { mouth, blink });
+    g.restore();
+  }
+  // Fluffy toot puff (soft, friendly).
+  function puff(x, y, r, a = 1) {
+    if (r <= 1 || a <= 0.01) return;
+    K.cloud(x, y, r, "#E4FBB4", a);
+  }
+  function limb(pts, w, color, rim) {
+    for (const [lw, col] of [[w + 12, rim], [w, color]]) {
+      g.strokeStyle = col;
+      g.lineWidth = lw;
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.stroke();
+    }
+  }
+  function head(x, y, R, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, hair = HAIR, bun = false, tuft = true } = o;
+    for (const s of [-1, 1]) {
+      K.disc(x + s * R * 0.99, y + R * 0.08, R * 0.19, SKIN_RIM);
+      K.disc(x + s * R * 0.99, y + R * 0.08, R * 0.13, SKIN);
+    }
+    if (bun) K.disc(x, y - R * 1.05, R * 0.34, hair);
+    K.disc(x, y, R + 6, SKIN_RIM);
+    K.disc(x, y, R, SKIN);
+    g.fillStyle = hair;
+    g.beginPath();
+    g.arc(x, y, R + 6, PI * 1.06, PI * 1.94);
+    g.quadraticCurveTo(x + R * 0.3, y - R * 0.42, x - R * 0.2, y - R * 0.58);
+    g.quadraticCurveTo(x - R * 0.6, y - R * 0.4, x - R * 0.97, y - R * 0.18);
+    g.closePath();
+    g.fill();
+    if (tuft) K.ellipse(x + R * 0.18, y - R * 1.04, R * 0.14, R * 0.26, hair, 0.7);
+    K.face(x, y + R * 0.14, R / 185, { mouth, blink, look, lookY });
+  }
+  // Standing kid; (0,0) = hero centre, feet at y=420.
+  function kid(o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, hop = 0, arms = 0, shirt = SHIRT, rim = SHIRT_RIM, hair, bun, tuft } = o;
+    g.save();
+    g.translate(0, -hop);
+    limb([[-62, 270], [-72, 400]], 54, SKIN, SKIN_RIM);
+    limb([[62, 270], [72, 400]], 54, SKIN, SKIN_RIM);
+    K.ellipse(-84, 408, 62, 30, "#FF5770");
+    K.ellipse(84, 408, 62, 30, "#FF5770");
+    limb([[-120, -10], [-205, 100 - arms * 190]], 50, SKIN, SKIN_RIM);
+    limb([[120, -10], [205, 100 - arms * 190]], 50, SKIN, SKIN_RIM);
+    K.roundRect(-128, 210, 256, 105, 34, "#3B3F8F", "#23265E", 7);
+    K.roundRect(-145, -60, 290, 300, 90, shirt, rim, 8);
+    head(0, -195, 160, { mouth, blink, look, hair, bun, tuft });
+    g.restore();
+  }
+  // Tummy (stomach) shape.
+  function stomach(x, y, s, o = {}) {
+    const { mouth = "smile", blink = 0, faceOn = true } = o;
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    limb([[-60, -170], [-70, -300]], 56, TUM, TUM_RIM);
+    g.fillStyle = TUM;
+    g.strokeStyle = TUM_RIM;
+    g.lineWidth = 12;
+    g.beginPath();
+    g.moveTo(-100, -180);
+    g.bezierCurveTo(20, -90, 60, -250, 200, -190);
+    g.bezierCurveTo(330, -110, 290, 200, 40, 235);
+    g.bezierCurveTo(-190, 265, -300, 130, -250, 70);
+    g.bezierCurveTo(-200, 20, -140, 80, -105, -10);
+    g.bezierCurveTo(-85, -70, -150, -120, -100, -180);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    K.ellipse(170, -120, 55, 24, "rgba(255,255,255,0.4)", 0.6);
+    if (faceOn) K.face(65, -55, 0.85, { mouth, blink });
+    g.restore();
+  }
+  // The twisty tube: small coils down to an exit at the bottom.
+  const PATH = [[0, -330], [0, -260], [-230, -215], [-250, -130], [230, -105], [250, -20], [-230, 5], [-250, 95], [230, 120], [250, 215], [20, 250], [0, 360]];
+  const SEG = PATH.slice(1).map((p, i) => hypot(p[0] - PATH[i][0], p[1] - PATH[i][1]));
+  const LEN = SEG.reduce((a, b) => a + b, 0);
+  function along(q) {
+    let d = clamp(q) * LEN;
+    for (let i = 0; i < SEG.length; i++) {
+      if (d <= SEG[i] || i === SEG.length - 1) {
+        const k = clamp(d / SEG[i]);
+        return [lerp(PATH[i][0], PATH[i + 1][0], k), lerp(PATH[i][1], PATH[i + 1][1], k)];
+      }
+      d -= SEG[i];
+    }
+  }
+  const tube = (w = 78) => limb(PATH, w, TUBE, TUBE_RIM);
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  // 1. Hook: a secret bubble peeks out of the tummy, then "toot!"
+  function hook(t) {
+    const tt = at("toot", 1), tu = at("tummy");
+    local(() => {
+      const toot = t >= tt;
+      if (toot) {
+        const q = clamp((t - tt) / 0.6);
+        puff(-170 - 110 * Easing.easeOutCubic(q), 260, 75 * K.pop(t, tt, 0.3));
+      }
+      kid({ mouth: toot ? "grin" : t > at("secret") ? "wow" : "smile", blink: blinkAt(t, 1.3), look: toot ? -0.8 : 0, hop: 26 * K.bump(t, tt, 0.35) });
+      K.glow(0, 100, 210, "#FFF6C8", 0.8 * K.pop(t, tu, 0.4));
+      K.disc(0, 100, 112 * K.pop(t, 0.15, 0.45), "#FFE3C9");
+      g.lineWidth = 9; g.strokeStyle = C.INK;
+      g.beginPath(); g.arc(0, 100, max(0, 112 * K.pop(t, 0.15, 0.45)), 0, TAU); g.stroke();
+      bubble(0, 105 + 6 * sin(t * 4), 78 * K.pop(t, tu, 0.45), { mouth: toot ? "grin" : "smile", blink: blinkAt(t, at("secret") + 0.1), t });
+      K.burst(0, 100, t, at("secret"), 130);
+    });
+  }
+  // 2. Eating beans.
+  function eat(t) {
+    const m = at("munch"), b = at("beans");
+    local(() => {
+      const chew = t >= m ? (sin((t - m) * 14) > 0 ? "grin" : "smile") : "wow";
+      head(0, -120, 215, { mouth: chew, blink: blinkAt(t, b + 0.2), lookY: 0.8 });
+      // table + bowl
+      K.roundRect(-430, 330, 860, 60, 24, "#A8693F", "#7A4527", 7);
+      for (let i = 0; i < 11; i++) bean(-120 + i * 24, 225 - 24 * sin((i / 10) * PI) - (i % 2) * 14, 34, i * 0.9);
+      g.fillStyle = "#56C7FF"; g.strokeStyle = "#1E6FA8"; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(-175, 228); g.lineTo(175, 228); g.bezierCurveTo(150, 355, -150, 355, -175, 228); g.closePath(); g.fill(); g.stroke();
+      for (let i = 0; i < 2; i++) {
+        const q = ((t - T.eat) * 1.1 + i / 2) % 1;
+        if (t - T.eat > i * 0.45 && q < 0.93) bean(lerp(i % 2 ? 190 : -190, 0, q), lerp(200, -38, q) - 70 * sin(PI * q), 36 * (1 - 0.6 * q * q), q * 6 + i);
+      }
+    });
+  }
+  // 3. The tummy can't break down every bit.
+  function tough(t) {
+    const br = at("break"), bit = at("bit");
+    local(() => {
+      stomach(0, 30, 1.45, { mouth: t > bit ? "worry" : t > br ? "flat" : "smile", blink: blinkAt(t, br) });
+      const q = smoothstep(br - 0.2, bit, t);
+      // soft food melts into sparkles
+      for (let i = 0; i < 7; i++) {
+        const x = -170 + i * 62, y = 170 + 45 * sin(i * 2.1);
+        K.disc(x, y, 30 * (1 - q), ["#FFD349", "#7FD66A", "#FFB13C"][i % 3]);
+        if (q > 0.3 && q < 1) K.sparkle(x, y - 60 * q, 24 * sin(PI * q), "#FFF6C8");
+      }
+      // tough bits stay whole
+      for (const [i, x, y] of [[0, -150, 240], [1, -10, 265], [2, 135, 225]]) {
+        const j = 1 + 0.25 * K.bump(t, bit + i * 0.08, 0.4);
+        K.glow(x, y, 90, "#FFF6C8", 0.7 * smoothstep(br, bit, t));
+        bean(x, y, 48 * j, i - 1);
+      }
+    });
+  }
+  // 4. Leftovers slide into the intestine.
+  function slide(t) {
+    const it = at("intestine");
+    local(() => {
+      stomach(0, -330, 0.42, { mouth: "smile", blink: blinkAt(t, T.slide + 0.6) });
+      tube();
+      const q = clamp((t - T.slide) / (T.bac - T.slide));
+      for (let i = 0; i < 3; i++) {
+        const p = along(0.04 + q * 0.72 - i * 0.075);
+        bean(p[0], p[1], 36, t * 3 + i);
+      }
+      K.burst(0, 0, t, it, 270);
+    });
+  }
+  // 5 + 6. Bacteria munch and make gas.
+  function germs(t) {
+    const b = at("bacteria"), m1 = at("munch", 2), m2 = at("munch", 3), gas = at("gas", 1);
+    local(() => {
+      K.roundRect(-520, -310, 1040, 670, 250, "#FFB7A8", "#C4605E", 16);
+      K.roundRect(-480, -270, 960, 590, 215, "#E9808F");
+      const chomp = max(K.bump(t, m1, 0.35), K.bump(t, m2, 0.35), K.bump(t, T.gas, 0.35));
+      const shrink = 1 - 0.18 * smoothstep(m1, gas, t);
+      bean(0, 40, 140 * shrink, 0.15 * sin(t * 2));
+      const mouth = chomp > 0.3 ? "wow" : "grin";
+      germ(-245 + 45 * chomp, 0, 105 * K.pop(t, T.bac, 0.45), "#6FE0C8", "#2A8F7C", t, { mouth, chomp, blink: blinkAt(t, b) });
+      germ(250 - 45 * chomp, 80, 95 * K.pop(t, T.bac + 0.3, 0.45), "#B79BFF", "#6A4FC0", t, { mouth, chomp, rot: 1, blink: blinkAt(t, b + 0.5) });
+      germ(70, 228 - 25 * chomp, 72 * K.pop(t, b, 0.45), "#FFD349", "#C08A14", t, { mouth, chomp, rot: 2 });
+      // gas bubbles float up
+      for (const [i, x, y, r] of [[0, -40, -150, 90], [1, 190, -140, 66], [2, -230, -165, 58], [3, 330, -70, 44]]) {
+        const t0 = T.gas + i * 0.14;
+        if (t < t0) continue;
+        const q = Easing.easeOutCubic(clamp((t - t0) / 0.9));
+        bubble(lerp(x * 0.4, x, q), lerp(20, y, q) + 6 * sin(t * 3 + i), r * K.pop(t, t0, 0.4), { t, mouth: i % 2 ? "grin" : "smile" });
+      }
+    });
+  }
+  // 7. Swallowing a little air with a drink.
+  function air(t) {
+    const a = at("air");
+    local(() => {
+      head(0, -100, 230, { mouth: "wow", blink: blinkAt(t, a + 0.1), lookY: 0.7 });
+      // cup held up, with a straw to the mouth
+      limb([[0, -5], [95, 80], [150, 260]], 22, "#FF5770", "#A8233C");
+      g.fillStyle = "#BDEBFF"; g.strokeStyle = "#2E86B8"; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(75, 190); g.lineTo(245, 190); g.lineTo(220, 390); g.lineTo(100, 390); g.closePath(); g.fill(); g.stroke();
+      K.roundRect(105, 245, 110, 120, 24, "#FFB13C");
+      // little air bubbles slip in with each gulp
+      for (let i = 0; i < 6; i++) {
+        const q = ((t - T.air) * 1.0 + i / 6) % 1;
+        if (t - T.air < i * 0.14) continue;
+        bubble(lerp(i % 2 ? -360 : -270, -12, q), lerp(230 - 40 * (i % 3), 0, q) - 60 * sin(PI * q), 40 * (1 - 0.5 * q), { faceOn: false, t });
+      }
+    });
+  }
+  // 8. All that gas needs a way out.
+  function wayOut(t) {
+    const need = at("needs");
+    local(() => {
+      tube(100);
+      const q = smoothstep(T.out, T.toot, t);
+      for (let i = 4; i >= 0; i--) {
+        const p = along(0.66 + 0.24 * q - i * 0.1);
+        const j = t > need ? 7 * sin(t * 22 + i) : 0;
+        bubble(p[0] + j, p[1], i ? 54 : 70, { t, mouth: t > need ? (i ? "worry" : "wow") : "smile" });
+      }
+      K.arrow(175, 290, 70, 372, 26, C.CYAN, smoothstep(need, need + 0.3, t));
+    });
+  }
+  // 9. Toot!
+  function tootScene(t) {
+    const t0 = T.toot, q = Easing.easeOutCubic(clamp((t - t0) / 1.1));
+    local(() => {
+      puff(-190 - 130 * q, 260 + 20 * q, 105 * K.pop(t, t0, 0.3));
+      puff(-150 - 80 * q, 330, 58 * K.pop(t, t0 + 0.12, 0.3));
+      kid({ mouth: "grin", blink: blinkAt(t, t0 + 1.4), look: -0.8, hop: 28 * K.bump(t, t0, 0.5), arms: K.bump(t, t0, 0.9) });
+      bubble(lerp(-120, -350, q), lerp(250, -30, q) + 10 * sin(t * 4), 92 * K.pop(t, t0, 0.4), { t, mouth: "grin", look: 0.8 });
+      K.burst(-230, 240, t, t0, 150);
+    });
+  }
+  // 10. Everybody does it.
+  function everyone(t) {
+    const d = at("does");
+    local(() => {
+      const people = [
+        [-315, 0.88, { shirt: "#7B4FC9", rim: "#4E2E8A", hair: "#C9C9D6", bun: true, tuft: false }],
+        [10, 0.76, {}],
+        [310, 0.58, { shirt: "#2FB86A", rim: "#1C7A44", hair: "#1F1A2E" }],
+      ];
+      people.forEach(([x, s, look], i) => {
+        const t0 = T.all + 0.05 + i * 0.27;
+        g.save();
+        g.translate(x, 420);
+        g.scale(s, s);
+        g.translate(0, -420);
+        puff(x < 0 ? -130 : -185, 300 - 60 * clamp((t - t0) / 1), 58 * K.pop(t, t0, 0.3), 1);
+        kid({ ...look, mouth: t > t0 ? "grin" : "smile", blink: blinkAt(t, d + i * 0.2), hop: 45 * K.bump(t, t0, 0.4) });
+        g.restore();
+      });
+    });
+  }
+  // 11. The science word.
+  function science(t) {
+    const f = at("flatulence");
+    local(() => {
+      K.glow(0, 40, 460, "#FFF6C8", 0.55);
+      const y = 70 - 30 * K.bump(t, f, 0.5) + 10 * sin(t * 3);
+      bubble(0, y, 225 * K.pop(t, T.sci, 0.5), { t, mouth: t > f ? "grin" : "smile", blink: blinkAt(t, f - 0.3) });
+      // graduation cap
+      const c = K.pop(t, T.sci + 0.3, 0.4);
+      if (c > 0.01) {
+        g.save();
+        g.translate(0, y - 205);
+        g.scale(c, c);
+        K.roundRect(-85, -20, 170, 70, 26, "#2B2560", C.INK, 7);
+        g.fillStyle = "#3B3480"; g.strokeStyle = C.INK; g.lineWidth = 8;
+        g.beginPath(); g.moveTo(-180, -30); g.lineTo(0, -100); g.lineTo(180, -30); g.lineTo(0, 30); g.closePath(); g.fill(); g.stroke();
+        limb([[0, -35], [125, -15], [140, 55]], 10, C.GOLD, C.INK);
+        g.restore();
+      }
+      K.burst(0, y, t, f, 280);
+    });
+  }
+  // 12. Totally normal.
+  function outro(t) {
+    const n = at("normal");
+    local(() => {
+      puff(-285, 290 - 25 * sin(t * 2), 68 * K.pop(t, T.end + 0.2, 0.35));
+      kid({ mouth: "grin", blink: blinkAt(t, n + 0.6), arms: 0.8 * smoothstep(T.end, T.end + 0.4, t), hop: 45 * K.bump(t, n, 0.4) });
+      bubble(320, -70 + 18 * sin(t * 3), 105 * K.pop(t, T.end, 0.4), { t, mouth: "grin", look: -0.6 });
+      K.burst(0, -100, t, n, 320);
+    });
+  }
+
+  const SCENES = [
+    { start: 0, end: T.eat, bg: room, draw: hook, ui: (t) => {
+      K.headline("TUMMY SECRET", t, 0.2, at("toot", 1));
+      K.headline("TOOT!", t, at("toot", 1), T.eat);
+    } },
+    { start: T.eat, end: T.tough, bg: room, draw: eat, ui: (t) => {
+      K.headline("YUMMY FOOD", t, T.eat + 0.1, T.tough);
+      tag("beans", -345, 165, t, at("beans"), T.tough);
+    } },
+    { start: T.tough, end: T.slide, bg: inside, draw: tough, ui: (t) => {
+      K.headline("TOUGH BITS", t, T.tough + 0.1, T.slide);
+    } },
+    { start: T.slide, end: T.bac, bg: inside, draw: slide, ui: (t) => {
+      K.headline("TWISTY TUBE", t, T.slide + 0.1, T.bac);
+      tag("intestine", 0, 415, t, at("intestine"), T.bac);
+    } },
+    { start: T.bac, end: T.air, bg: inside, draw: germs, ui: (t) => {
+      K.headline("TINY HELPERS", t, T.bac + 0.1, T.gas);
+      K.headline("THEY MAKE GAS", t, T.gas, T.air);
+      tag("bacteria", 0, 402, t, at("bacteria"), T.gas);
+      tag("gas", 0, 402, t, at("gas", 1), T.air, { color: GAS });
+    } },
+    { start: T.air, end: T.out, bg: room, draw: air, ui: (t) => {
+      K.headline("AIR, TOO!", t, T.air + 0.1, T.out);
+      tag("air", -300, 310, t, at("air"), T.out);
+    } },
+    { start: T.out, end: T.toot, bg: inside, draw: wayOut, ui: (t) => {
+      K.headline("WAY OUT?", t, T.out + 0.1, T.toot);
+    } },
+    { start: T.toot, end: T.all, bg: room, draw: tootScene, ui: (t) => {
+      K.headline("TOOT!", t, T.toot, T.all);
+    } },
+    { start: T.all, end: T.sci, bg: room, draw: everyone, ui: (t) => {
+      K.headline("EVERYBODY!", t, T.all + 0.05, T.sci);
+    } },
+    { start: T.sci, end: T.end, bg: room, draw: science, ui: (t) => {
+      K.headline("SCIENCE WORD", t, T.sci + 0.1, T.end);
+      tag("flatulence", 0, 370, t, at("flatulence"), T.end, { size: 96, color: C.GOLD });
+    } },
+    { start: T.end, end: T.stop, cut: true, bg: room, draw: outro, ui: (t) => {
+      K.headline("TOTALLY NORMAL!", t, T.end + 0.1, T.stop + 1);
+    } },
+  ];
+  K.run(st, SCENES, { background: room });
+</script></body></html>

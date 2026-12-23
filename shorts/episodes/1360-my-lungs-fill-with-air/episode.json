@@ -1,0 +1,15 @@
+{
+  "id": "1360-my-lungs-fill-with-air",
+  "question": "How do my lungs fill with air?",
+  "gist": "The diaphragm pulls down and rib muscles lift the ribs, making the chest bigger; air pressure inside drops, so air rushes in.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "mystery",
+    "how": "Open on a little mystery you can see: \"Every cloud holds tons of water… so how does it stay up there?\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.056
+}

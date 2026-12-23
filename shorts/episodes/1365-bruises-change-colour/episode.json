@@ -1,0 +1,15 @@
+{
+  "id": "1365-bruises-change-colour",
+  "question": "Why do bruises change colour?",
+  "gist": "Blood leaks under the skin, and as the body breaks it down the colour shifts from red/purple to blue, green, then yellow-brown before fading.",
+  "age": "4-6",
+  "category": "body",
+  "hook": {
+    "key": "quick-guess",
+    "how": "Invite a guess, then reveal it warmly, with no \"wrong\" or \"nope\": \"Quick guess: what's hiding inside every popcorn kernel? …A tiny drop of water!\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.192
+}

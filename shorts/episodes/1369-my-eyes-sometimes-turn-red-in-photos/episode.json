@@ -1,0 +1,15 @@
+{
+  "id": "1369-my-eyes-sometimes-turn-red-in-photos",
+  "question": "Why do my eyes sometimes turn red in photos?",
+  "gist": "The flash is so quick that pupils don't have time to shrink, so light bounces off the blood-rich back of the eye and into the camera.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "imagine",
+    "how": "Put the viewer inside the story: \"Imagine you're a tiny drop of water, floating in a cloud…\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 31.776
+}

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How does a scrape turn into a scab? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+
+  const T = {
+    hook: 0, built: at("Your", 2), scrape: at("When"), quick: at("Quick"), net: at("Then"),
+    dry: at("The", 2), heal: at("Safe"), off: at("When", 2), sci: at("Scientists"), end2: at("Your", 5),
+  };
+
+  const st = K.createEpisode({ id: "1366-a-scrape-turn-into-a-scab", title: "How does a scrape turn into a scab?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("crusty"), "pop"], [T.built, "riser"], [at("it"), "chime"],
+      [T.scrape, "whoosh"], [at("break"), "click"], [at("blood"), "pop"], [T.quick, "whoosh"], [at("platelets"), "pop"],
+      [at("stick"), "pop"], [T.net, "whoosh"], [at("weave"), "marker"], [at("catches"), "pop"], [at("plug"), "pop"],
+      [T.dry, "whoosh"], [at("scab"), "stamp"], [T.heal, "whoosh"], [at("grows"), "chime"],
+      [at("falls"), "pop"], [at("itself"), "chime"], [T.sci, "whoosh"], [at("fibrin"), "pop"],
+      [T.end2, "whoosh"], [at("bandage"), "chime"]] });
+  T.end = st.meta.duration;
+
+  const g = st.ctx;
+  const { TAU, clamp, lerp, smoothstep, Easing, withAlpha, lerpColor } = K;
+  const { sin, cos, PI, max, min } = Math;
+  const rng = K.createRng("scab-1366");
+
+  const SKIN = "#F6C29B", SKIN_RIM = "#C7835C", DEEP = "#EC9C86", RED = "#E8475A", RED_RIM = "#A82A40";
+  const PLT = "#C9A6FF", PLT_RIM = "#7B4FC9", THREAD = "#FFF3C4", SCAB = "#9A4A2E", SCAB_RIM = "#5E2A1C";
+
+  const scale = () => K.u * K.S;
+  const sx = (x) => K.cx + x * scale(), sy = (y) => K.cy + y * scale();
+  function local(fn) { g.save(); g.translate(K.cx, K.cy); g.scale(scale(), scale()); fn(); g.restore(); }
+  const tag = (text, x, y, t, t0, t1, o) => K.label(text, sx(x), sy(y), t, t0, t1, { size: 56 * (K.P ? 1 : 0.9), ...o });
+  const blinkAt = (t, ...ts) => max(...ts.map((b) => K.bump(t, b, 0.18)));
+
+  function softBg(t, top = "#6FD0F2", bottom = "#D6F6FF") {
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, top); grd.addColorStop(1, bottom);
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    for (let i = 0; i < 3; i++) K.cloud(((i * 0.37 + 0.1 + t * 0.012) % 1.3 - 0.15) * K.W, K.H * (0.07 + 0.08 * i), 55 * K.u, "#FFFFFF", 0.8);
+  }
+  const nightBg = (t) => K.spaceBackground(t);
+  // Zoomed "inside the skin" backdrop.
+  const insideBg = (t) => {
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, "#8E3550"); grd.addColorStop(1, "#4A1C44");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    for (let i = 0; i < 14; i++) K.disc(((i * 0.173 + 0.05) % 1) * K.W, ((i * 0.311 + t * 0.012) % 1) * K.H, (30 + (i % 4) * 18) * K.u, "rgba(255,180,190,0.09)");
+  };
+
+  // ── Characters ──
+  function scabShape(x, y, rx, ry, { alpha = 1, rot = 0, col = SCAB, faceOpts = null, faceS } = {}) {
+    if (alpha <= 0.01 || rx <= 1) return;
+    g.save(); g.globalAlpha *= alpha; g.translate(x, y); g.rotate(rot);
+    g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const a = (i / 60) * TAU, r = 1 + 0.08 * sin(7 * a + 1) + 0.05 * sin(11 * a);
+      g.lineTo(cos(a) * rx * r, sin(a) * ry * r);
+    }
+    g.closePath();
+    g.fillStyle = col; g.fill();
+    g.lineWidth = max(4, rx * 0.06); g.strokeStyle = SCAB_RIM; g.stroke();
+    for (const [dx, dy, r] of [[-0.55, -0.35, 0.09], [0.6, -0.3, 0.07], [0.45, 0.55, 0.08], [-0.5, 0.5, 0.06], [0.05, -0.65, 0.07]])
+      K.ellipse(dx * rx, dy * ry, r * rx, r * rx * 0.7, "rgba(70,25,15,0.4)");
+    K.ellipse(-rx * 0.3, -ry * 0.55, rx * 0.25, ry * 0.12, "rgba(255,220,200,0.3)", -0.2);
+    if (faceOpts) K.face(0, 0, faceS ?? rx / 200, faceOpts);
+    g.restore();
+  }
+  function redCell(x, y, r, faceOpts = { mouth: "smile" }) {
+    K.disc(x, y, r, RED);
+    K.ellipse(x, y, r * 0.62, r * 0.55, "rgba(150,25,50,0.22)");
+    g.lineWidth = max(2, r * 0.1); g.strokeStyle = RED_RIM; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    K.face(x, y + r * 0.08, r / 140, { cheeks: false, ...faceOpts });
+  }
+  function platelet(x, y, r, seed, faceOpts = { mouth: "smile" }) {
+    if (r <= 1) return;
+    K.shapePath(x, y, r, 2, 0.14, seed, 0);
+    g.fillStyle = PLT; g.fill();
+    g.lineWidth = max(3, r * 0.09); g.strokeStyle = PLT_RIM; g.stroke();
+    K.ellipse(x - r * 0.35, y - r * 0.5, r * 0.22, r * 0.13, "rgba(255,255,255,0.55)", -0.5);
+    K.face(x, y + r * 0.05, r / 135, faceOpts);
+  }
+
+  // ── Skin cross-section (local coords: surface y=-60, tiny tube y=130..270) ──
+  const FAR = 1800;
+  function surfacePath(depth) {
+    g.moveTo(-FAR, -60);
+    g.lineTo(-210, -60);
+    g.bezierCurveTo(-130, -60, -130, -60 + depth, -40, -60 + depth);
+    g.lineTo(40, -60 + depth);
+    g.bezierCurveTo(130, -60 + depth, 130, -60, 210, -60);
+    g.lineTo(FAR, -60);
+  }
+  // depth = how deep the scrape is (0 = healed); gap = opening in the tube.
+  function crossSection(t, depth, gap) {
+    g.beginPath(); surfacePath(depth); g.lineTo(FAR, FAR); g.lineTo(-FAR, FAR); g.closePath();
+    g.fillStyle = DEEP; g.fill();
+    g.save(); g.clip();
+    g.beginPath(); surfacePath(depth);
+    g.strokeStyle = SKIN; g.lineWidth = 140; g.lineJoin = "round"; g.stroke();
+    for (let i = 0; i < 40; i++) K.ellipse(((i * 277) % 1300) - 650, 320 + ((i * 131) % 520), 22, 12, "rgba(255,255,255,0.14)");
+    g.restore();
+    g.beginPath(); surfacePath(depth); g.strokeStyle = SKIN_RIM; g.lineWidth = 12; g.stroke();
+    // the tiny tube
+    g.fillStyle = "#F9B0B0"; g.fillRect(-FAR, 140, FAR * 2, 130);
+    for (let i = -8; i <= 8; i++) {
+      const x = ((i * 170 + t * 45 + 1360) % 2720) - 1360;
+      redCell(x, 205 + 14 * sin(i * 2 + t * 2), 42);
+    }
+    g.strokeStyle = RED_RIM; g.lineWidth = 16; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-FAR, 270); g.lineTo(FAR, 270);
+    g.moveTo(-FAR, 140); g.lineTo(-gap - 1, 140); g.moveTo(gap + 1, 140); g.lineTo(FAR, 140);
+    g.stroke();
+  }
+  // a small pool that rises in the dip (fill 0..1)
+  function pool(fill, col = RED) {
+    if (fill <= 0.01) return;
+    g.save();
+    g.beginPath(); surfacePath(160); g.closePath(); g.clip();
+    const top = lerp(105, 10, fill);
+    g.fillStyle = col;
+    g.beginPath(); g.ellipse(0, 135, 200, 135 - top, 0, 0, TAU); g.fill();
+    K.ellipse(-55, top + 30, 32, 10, "rgba(255,255,255,0.4)");
+    g.restore();
+  }
+
+  // ── Knees ──
+  const LEG = 0.85;
+  function legs(t, { scab = 1, mouth = "smile", lookY = 0, scabFace = null, faces = true } = {}) {
+    g.save(); g.scale(LEG, LEG);
+    for (const side of [-1, 1]) {
+      const x = side * 175;
+      K.roundRect(x - 105, -330, 210, 700, 100, SKIN, SKIN_RIM, 10);
+      K.ellipse(x, 20, 132, 150, SKIN);
+      g.strokeStyle = SKIN_RIM; g.lineWidth = 10;
+      g.beginPath(); g.ellipse(x, 20, 132, 150, 0, side < 0 ? PI * 0.72 : -PI * 0.28, side < 0 ? PI * 1.28 : PI * 0.28); g.stroke();
+      K.roundRect(x - 135, -440, 270, 210, 46, "#3F6FD8", "#27479C", 10); // shorts
+      K.roundRect(x - 112, 290, 224, 150, 40, "#FFFFFF", "#B9C6DA", 10); // socks
+      g.fillStyle = K.C.CORAL; g.fillRect(x - 107, 318, 214, 24);
+      K.roundRect(x - 125, 410, 250, 90, 45, "#FFB13C", "#C97A14", 10); // shoes
+      if (faces) K.face(x, 75, 0.62, { mouth, blink: blinkAt(t, 1.7, 3, 31.5), lookY });
+    }
+    K.roundRect(-300, -460, 600, 90, 30, "#3F6FD8", "#27479C", 10);
+    scabShape(175, -55, 62, 42, { alpha: scab, faceOpts: scabFace, faceS: 0.3 });
+    g.restore();
+  }
+
+  // ── Fibrin net close-up ──
+  // a mesh of wavy strands: jittered hex grid, neighbours joined
+  const NODES = [];
+  for (let row = -3; row <= 3; row++) for (let col = -4; col <= 4; col++) {
+    const x = col * 118 + (row & 1 ? 59 : 0) + (rng() - 0.5) * 44, y = row * 102 + (rng() - 0.5) * 44;
+    if (Math.hypot(x, y) < 350) NODES.push([x, y]);
+  }
+  const NET = [];
+  NODES.forEach(([x0, y0], i) => NODES.slice(i + 1).forEach(([x1, y1]) => {
+    if (Math.hypot(x1 - x0, y1 - y0) < 165) NET.push([x0, y0, x1, y1, (x0 + x1) / 2 + (rng() - 0.5) * 40, (y0 + y1) / 2 + (rng() - 0.5) * 40]);
+  }));
+  NET.sort((p, q) => p[0] + p[2] - q[0] - q[2]); // weaves across, left to right
+  function threads(k, alpha = 1) {
+    if (k <= 0) return;
+    g.save(); g.lineCap = "round"; g.globalAlpha *= alpha;
+    NET.forEach(([x0, y0, x1, y1, mx, my], i) => {
+      const q = clamp(k * 3 - (i / NET.length) * 2);
+      if (q <= 0) return;
+      g.beginPath();
+      for (let j = 0; j <= 12; j++) {
+        const s = (j / 12) * q, r = 1 - s;
+        const x = r * r * x0 + 2 * r * s * mx + s * s * x1, y = r * r * y0 + 2 * r * s * my + s * s * y1;
+        j ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.strokeStyle = "rgba(90,30,40,0.5)"; g.lineWidth = 12; g.stroke();
+      g.strokeStyle = THREAD; g.lineWidth = 6; g.stroke();
+    });
+    g.restore();
+  }
+  const PLUG_P = [[-85, -40, 80, 1], [80, -20, 74, 3], [-5, 75, 68, 5]];
+  const PLUG_R = [[-200, 90], [185, 115], [15, -155], [-215, -125], [210, -130]];
+  function netScene(t, netK, cellsT, faces = "smile") {
+    PLUG_P.forEach(([x, y, r, s], i) => platelet(x + 4 * sin(t * 3 + i), y, r, s, { mouth: faces, blink: blinkAt(t, 15 + i * 0.3, 29) }));
+    PLUG_R.forEach(([x, y], i) => {
+      const t0 = cellsT + i * 0.18;
+      const q = Easing.easeOutCubic(clamp((t - t0 + 0.5) / 0.9));
+      if (q <= 0) return;
+      const dir = i % 2 ? 1 : -1;
+      redCell(lerp(dir * 900, x, q), lerp(y - 180, y, q) + 4 * sin(t * 4 + i), 68, { mouth: q > 0.95 ? "grin" : "wow" });
+    });
+    threads(netK);
+  }
+
+  // ── Scenes ──
+  const zoomK = (t) => Easing.easeInOutCubic(clamp((t - T.built + 0.1) / 0.8));
+  const SCENES = [
+    // hook: knees with a crusty spot, then push in on the scab
+    { start: 0, end: T.scrape, bg: (t) => softBg(t), draw: (t) => local(() => {
+        const z = zoomK(t), k = lerp(1, 4.4, z);
+        g.save();
+        g.translate(lerp(175 * LEG, 0, z), lerp(-55 * LEG, -20, z)); g.scale(k, k); g.translate(-175 * LEG, 55 * LEG);
+        legs(t, { scab: 1 - z, faces: z < 0.25, mouth: t > at("crusty") ? "wow" : "smile", lookY: t > at("crusty") ? -1 : 0 });
+        g.restore();
+        if (z > 0.01) {
+          const sq = 1 + 0.08 * K.bump(t, at("it"), 0.4);
+          scabShape(lerp(175 * LEG, 0, z), lerp(-55 * LEG, -20, z), lerp(62 * LEG, 270, z) * sq, lerp(42 * LEG, 190, z) / sq,
+            { faceOpts: z > 0.6 ? { mouth: t > at("built") ? "grin" : "smile" } : null, faceS: lerp(0.3, 1.15, z) });
+        }
+        const c = at("crusty");
+        if (t > c && t < T.built) {
+          g.strokeStyle = K.C.PINK; g.lineWidth = 12; g.setLineDash([26, 18]); g.lineDashOffset = -t * 60;
+          g.beginPath(); g.arc(175 * LEG, -55 * LEG, 95 * K.pop(t, c), 0, TAU); g.stroke(); g.setLineDash([]);
+        }
+        K.burst(0, -20, t, at("it"), 260);
+      }),
+      ui: (t) => { K.headline("A CRUSTY SPOT?", t, 0.2, T.built); K.headline("YOU BUILT IT!", t, T.built + 0.05, T.scrape); } },
+
+    // the scrape
+    { start: T.scrape, end: T.quick, bg: (t) => softBg(t), draw: (t) => local(() => {
+        const depth = 160 * Easing.easeOutCubic(clamp((t - at("scrape")) / 0.5));
+        const gap = 55 * smoothstep(at("break") - 0.25, at("break") + 0.15, t);
+        crossSection(t, depth, gap);
+        pool(smoothstep(at("blood") - 0.1, at("out") + 0.3, t));
+        // little swoosh of the scrape
+        const s = K.bump(t, at("scrape") - 0.05, 0.6);
+        if (s > 0.01) for (let i = 0; i < 3; i++) K.roundRect(-190 + i * 40 + 200 * clamp((t - at("scrape")) / 0.6), -170 - i * 34, 130, 14, 7, withAlpha("#FFFFFF", s));
+      }),
+      ui: (t) => {
+        K.headline("A LITTLE SCRAPE", t, T.scrape + 0.1, T.quick);
+        tag("SKIN", -330, -140, t, at("skin") - 0.6, T.quick);
+        tag("TINY TUBE", 0, 345, t, at("tubes"), T.quick);
+      } },
+
+    // platelets rush in
+    { start: T.quick, end: T.net, cut: false, bg: (t) => softBg(t), draw: (t) => local(() => {
+        crossSection(t, 160, 55);
+        pool(1);
+        const stick = at("stick");
+        const spots = [[-72, 110], [68, 112], [0, 80], [-112, 55], [112, 58], [-42, 40], [48, 42]];
+        spots.forEach(([x, y], i) => {
+          const q = Easing.easeOutCubic(clamp((t - T.quick - 0.2 - i * 0.22) / 1.3));
+          if (q <= 0) return;
+          const dir = i % 2 ? 1 : -1;
+          const px = lerp(dir * 760, x, q), py = lerp(y - 90 + 60 * sin(i * 2), y, q) - 60 * sin(q * PI) + 4 * sin(t * 5 + i);
+          platelet(px, py, 42 * (1 + 0.15 * K.bump(t, stick + i * 0.05, 0.4)), i + 1, { mouth: q > 0.95 ? "grin" : "wow" });
+        });
+        // hero platelet
+        const q = Easing.easeOutBack(clamp((t - T.quick) / 0.8));
+        platelet(lerp(-800, -20, q), -230 + 12 * sin(t * 4), 105, 2, { mouth: t > stick ? "grin" : "wow", look: 0.3, blink: blinkAt(t, 12.2) });
+      }),
+      ui: (t) => {
+        K.headline("QUICK! HELP!", t, T.quick, at("platelets"));
+        K.headline("PLATELETS!", t, at("platelets"), T.net);
+        tag("STICK TOGETHER", 0, 345, t, at("stick"), T.net);
+      } },
+
+    // the net catches red cells
+    { start: T.net, end: T.dry, bg: insideBg, draw: (t) => local(() => {
+        netScene(t, clamp((t - at("stringy")) / 2.4), at("catches"), t > at("plug") ? "grin" : "smile");
+        K.burst(0, 0, t, at("plug"), 300);
+      }),
+      ui: (t) => {
+        K.headline("A STRINGY NET", t, T.net + 0.1, at("catches"));
+        K.headline("CAUGHT YOU!", t, at("catches"), at("makes"), K.C.CYAN);
+        K.headline("A SOFT PLUG", t, at("makes"), T.dry);
+        tag("RED BLOOD CELLS", 0, 440, t, at("red"), T.dry);
+      } },
+
+    // dries into a scab
+    { start: T.dry, end: T.heal, bg: (t) => softBg(t), draw: (t) => local(() => {
+        const d = smoothstep(at("dries") - 0.1, at("hard") + 0.2, t);
+        crossSection(t, 160, 0);
+        pool(1, lerpColor(RED, SCAB, d));
+        for (let i = 0; i < 3; i++) K.flowLine(Array.from({ length: 20 }, (_, j) => [-420 + j * 34, -250 + i * 70 + 18 * sin(j * 0.5 + i)]), t, "#FFFFFF", 0.9 * (1 - smoothstep(at("scab"), at("scab") + 0.3, t)), 9);
+        const sq = 1 + 0.1 * K.bump(t, at("scab"), 0.35);
+        scabShape(0, 5, 188 * sq, 78 / sq, { alpha: d, faceOpts: { mouth: t > at("scab") ? "grin" : "smile" }, faceS: 0.55 });
+        K.burst(0, 0, t, at("scab"), 220);
+      }),
+      ui: (t) => {
+        K.headline("IT DRIES...", t, T.dry + 0.05, at("hard"));
+        K.headline("A HARD SCAB!", t, at("hard"), T.heal);
+      } },
+
+    // new skin grows underneath, scab lets go
+    { start: T.heal, end: T.sci, cut: false, bg: (t) => softBg(t), draw: (t) => local(() => {
+        const h = smoothstep(at("new") - 0.3, at("ready") + 0.2, t);
+        const depth = 160 * (1 - h);
+        crossSection(t, depth, 0);
+        const f = at("falls");
+        const q = Easing.easeInCubic(clamp((t - f) / 1.6));
+        const x = 330 * q, y = lerp(5, -62, h) - 250 * Easing.easeOutCubic(clamp((t - f) / 0.9)) + 90 * q;
+        // new skin cells marching in from both edges
+        const fade = 1 - smoothstep(at("ready"), f, t);
+        for (const side of [-1, 1]) for (let i = 0; i < 2; i++) {
+          const k = Easing.easeOutCubic(clamp((t - at("underneath") - i * 0.35) / 1.4));
+          if (k <= 0 || fade <= 0) continue;
+          const px = side * lerp(330, 55 + i * 100, k), py = lerp(-25, depth - 20 - i * 45, k);
+          g.save(); g.globalAlpha *= fade;
+          K.disc(px, py, 45, "#FFD9BC");
+          g.lineWidth = 7; g.strokeStyle = SKIN_RIM; g.beginPath(); g.arc(px, py, 45, 0, TAU); g.stroke();
+          K.face(px, py, 0.3, { mouth: "grin" });
+          g.restore();
+        }
+        scabShape(x, y, 188, lerp(78, 55, h), { rot: 0.5 * q, faceOpts: { mouth: t > f ? "grin" : "smile", blink: blinkAt(t, 23.8) }, faceS: 0.5 });
+        for (const [dx, dy, i] of [[-140, -140, 0], [30, -110, 1], [160, -170, 2]])
+          if (t > at("itself")) K.sparkle(dx, dy, 40 * K.pop(t, at("itself") + i * 0.12) * (0.8 + 0.2 * sin(t * 8 + i)), "#FFFFFF");
+        K.burst(0, -60, t, at("itself"), 220);
+      }),
+      ui: (t) => {
+        K.headline("SAFE UNDERNEATH", t, T.heal + 0.05, at("new"));
+        K.headline("NEW SKIN GROWS", t, at("new"), T.off);
+        K.headline("ALL READY?", t, T.off, at("falls"));
+        K.headline("BYE, SCAB!", t, at("falls"), T.sci);
+        tag("NEW SKIN", 0, 355, t, at("skin", 2), T.off);
+      } },
+
+    // bonus word
+    { start: T.sci, end: T.end2, bg: insideBg, draw: (t) => local(() => {
+        netScene(t, 1, 0, "grin");
+        const f = at("fibrin");
+        g.save(); g.globalAlpha *= 0.55 * smoothstep(f - 0.1, f + 0.2, t);
+        K.glow(0, 0, 480, "#FFF3C4", 0.7); g.restore();
+        threads(1, K.bump(t, f, 0.7));
+        K.burst(0, 0, t, f, 330);
+      }),
+      ui: (t) => {
+        K.headline("THE NET IS...", t, T.sci + 0.05, at("fibrin"));
+        K.headline("FIBRIN!", t, at("fibrin"), T.end2, K.C.CYAN, K.P ? 140 : 110);
+      } },
+
+    // takeaway
+    { start: T.end2, end: T.end + 1, bg: nightBg, draw: (t) => local(() => {
+        const b = at("bandage");
+        K.glow(0, 0, 620, "#FFD349", 0.25);
+        legs(t, { mouth: "grin", scabFace: { mouth: "grin", cheeks: false } });
+        const r = K.pop(t, at("builtin") - 0.05);
+        if (r > 0.01) {
+          g.strokeStyle = K.C.CYAN; g.lineWidth = 12; g.setLineDash([26, 18]); g.lineDashOffset = -t * 60;
+          g.beginPath(); g.arc(175 * LEG, -55 * LEG, 90 * r, 0, TAU); g.stroke(); g.setLineDash([]);
+        }
+        K.burst(175 * LEG, -55 * LEG, t, b, 115);
+        for (const [x, y, i] of [[-380, -200, 0], [390, -250, 1], [-400, 230, 2], [400, 180, 3]])
+          K.sparkle(x, y, 34 * K.pop(t, b + i * 0.1) * (0.8 + 0.2 * sin(t * 6 + i)));
+      }),
+      ui: (t) => K.headline("BUILT-IN BANDAGE!", t, T.end2 + 0.1, T.end + 1) },
+  ];
+
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why are my fingertips more sensitive than my elbow? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+import * as K from "/shorts/_kit/kidkit.js";
+import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+const at = (w, n) => K.wordAt(WORDS, w, n);
+const { TAU, clamp, lerp, smoothstep, Easing, C } = K;
+const { sin, cos, PI, max, min, hypot } = Math;
+
+const W_ = {
+  hunting: at("hunting"), coin: at("coin"), ask: at("do"), elbow: at("elbow"), tips: at("fingertips"), yes: at("fingertips", 2),
+  here: at("here's"), full: at("full"), touch: at("touch"), inTips: at("in", 2), lots: at("lots"), packed: at("packed"),
+  around: at("around"), spread: at("spread"), so: at("so"), feel: at("feel"), edges: at("edges"), bumps: at("bumps"),
+  the: at("the"), send: at("send"), brain: at("brain"), saves: at("saves"), room: at("room"),
+  sci: at("scientists"), body: at("body"), hands: at("hands"), homun: at("homunculus"),
+};
+
+const st = K.createEpisode({ id: "1377-my-fingertips-more-sensitive-than-my-elbow", title: "Why are my fingertips more sensitive than my elbow?",
+  WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+  events: [[0.05, "whoosh"], [W_.coin, "pop"], [W_.ask, "whoosh"], [W_.yes - 0.02, "chime"], [W_.here, "whoosh"], [W_.touch, "pop"],
+    [W_.inTips, "whoosh"], [W_.packed, "pop"], [W_.spread, "pop"], [W_.so, "whoosh"], [W_.edges, "click"], [W_.bumps, "click"],
+    [W_.the, "whoosh"], [W_.send, "data_tick"], [W_.room, "chime"], [W_.sci - 0.5, "riser"], [W_.sci, "whoosh"], [W_.homun, "chime"]] });
+const END = st.meta.duration;
+
+const SKIN = "#F2B48C", SKIN_D = "#C97F5C", SKIN_HI = "#FFD2B0";
+const R = K.createRng("fingertips-1377");
+
+// Everything is drawn in "design units" around the hero point.
+function stage(fn) {
+  const g = K.g;
+  g.save();
+  g.translate(K.cx, K.cy);
+  g.scale(K.S * K.u, K.S * K.u);
+  fn(g);
+  g.restore();
+}
+const sx = (x) => K.cx + x * K.S * K.u;
+const sy = (y) => K.cy + y * K.S * K.u;
+const blinkAt = (t) => K.bump(t % 3.1, 2.4, 0.18);
+
+function limb(pts, w, fill = SKIN, rim = SKIN_D) {
+  const g = K.g;
+  g.save();
+  g.lineCap = "round"; g.lineJoin = "round";
+  const path = () => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+  path(); g.strokeStyle = rim; g.lineWidth = w + 14; g.stroke();
+  path(); g.strokeStyle = fill; g.lineWidth = w; g.stroke();
+  g.restore();
+}
+
+// Hero: Tip, a fingertip with a face. (x,y) = centre of the rounded pad; rot 0 = pointing up.
+function finger(x, y, s, o = {}, rot = 0, len = 330) {
+  const g = K.g;
+  g.save();
+  g.translate(x, y); g.rotate(rot); g.scale(max(0.001, s), max(0.001, s));
+  limb([[0, 0], [0, len]], 210);
+  K.ellipse(-38, -45, 34, 48, SKIN_HI, 0.5);
+  g.strokeStyle = SKIN_D; g.lineWidth = 9;
+  for (const yy of [190, 225]) { g.beginPath(); g.moveTo(-60, yy); g.quadraticCurveTo(0, yy + 16, 60, yy); g.stroke(); }
+  // keep the face upright even when Tip points downwards
+  g.save(); g.translate(0, 20); if (cos(rot) < 0) g.rotate(PI);
+  K.face(0, 0, 0.74, o);
+  g.restore();
+  g.restore();
+}
+
+// A bent arm with a face on the elbow.
+function elbowGuy(x, y, s, o = {}) {
+  const g = K.g;
+  g.save();
+  g.translate(x, y); g.scale(max(0.001, s), max(0.001, s));
+  // upper arm lies flat, forearm points up, the elbow is the corner
+  limb([[-215, 60], [50, 65]], 150);
+  limb([[50, 65], [85, -150]], 128);
+  K.disc(50, 65, 100, SKIN);
+  limb([[50, -175], [15, -225]], 40);
+  K.ellipse(90, -188, 82, 74, SKIN_D); K.ellipse(90, -188, 75, 67, SKIN);
+  g.strokeStyle = SKIN_D; g.lineWidth = 8;
+  for (const xx of [70, 105, 138]) { g.beginPath(); g.moveTo(xx, -240); g.quadraticCurveTo(xx + 10, -215, xx + 2, -195); g.stroke(); }
+  K.face(42, 62, 0.68, o);
+  g.restore();
+}
+
+function coin(x, y, r, o = {}) {
+  if (r < 1) return;
+  const g = K.g;
+  K.disc(x, y, r, "#E9A91F");
+  g.strokeStyle = "#A86F0C"; g.lineWidth = max(2, r * 0.045);
+  for (let i = 0; i < 44; i++) {
+    const a = (i / 44) * TAU;
+    g.beginPath(); g.moveTo(x + cos(a) * r * 0.87, y + sin(a) * r * 0.87); g.lineTo(x + cos(a) * r, y + sin(a) * r); g.stroke();
+  }
+  g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+  K.disc(x, y, r * 0.8, C.GOLD);
+  K.ellipse(x - r * 0.35, y - r * 0.4, r * 0.2, r * 0.12, "#FFF1A8", -0.7);
+  K.face(x, y + r * 0.04, r / 210, o);
+}
+
+// ── Scene 1: hunting in a dark backpack ──
+function backpack(t) {
+  stage((g) => {
+    // back of the bag + handle
+    g.strokeStyle = "#B8323F"; g.lineWidth = 36;
+    g.beginPath(); g.arc(0, -90, 130, PI, TAU); g.stroke();
+    K.roundRect(-360, -110, 720, 530, 150, C.CORAL, "#8E2233", 14);
+    K.ellipse(0, 50, 290, 170, "#8E2233");
+    K.ellipse(0, 60, 270, 155, "#1A1030");
+    // things in the dark
+    K.roundRect(-215, 55, 100, 100, 18, "#4C5FA8");
+    K.disc(190, 85, 55, "#4E8F76");
+    const found = K.pop(t, W_.coin, 0.4);
+    const coinR = 70 + 18 * clamp(found);
+    K.glow(105, 125, 200, C.GOLD, 0.25 + 0.45 * clamp(found));
+    coin(105, 125, coinR, { mouth: t >= W_.coin ? "grin" : "smile", blink: blinkAt(t), look: -0.6 });
+    // Tip reaches in, feeling around (pointing down)
+    const inK = Easing.easeOutCubic(clamp((t - 0.15) / 1.0));
+    const search = sin(t * 3.2) * 75 * (1 - smoothstep(W_.coin - 0.4, W_.coin, t));
+    const reach = smoothstep(W_.coin - 0.4, W_.coin + 0.1, t);
+    const fx = -90 + search + 50 * reach, fy = lerp(-290, -20, inK) + 25 * reach;
+    finger(fx, fy, 0.82, { mouth: t >= W_.coin ? "grin" : "wow", blink: blinkAt(t), look: 0.8, lookY: 0.6 }, PI - 0.12 - 0.22 * reach, 260);
+    // front pocket
+    K.roundRect(-250, 255, 500, 140, 55, "#E8445F", "#8E2233", 12);
+    g.strokeStyle = C.GOLD; g.lineWidth = 12; g.setLineDash([26, 18]);
+    g.beginPath(); g.moveTo(-200, 295); g.lineTo(200, 295); g.stroke(); g.setLineDash([]);
+  });
+  K.burst(sx(105), sy(125), t, W_.coin, 80 * K.S * K.u);
+}
+
+// ── Scene 2: elbow or fingertips? ──
+function choose(t) {
+  const win = smoothstep(W_.yes - 0.1, W_.yes + 0.35, t);
+  stage(() => {
+    const eb = K.bump(t, W_.elbow, 0.5), tb = K.bump(t, W_.tips, 0.5);
+    const enter = K.pop(t, W_.ask, 0.45);
+    if (win < 0.99) elbowGuy(lerp(-200, -720, win), 60 - 70 * eb, (0.86 + 0.1 * eb) * enter, { mouth: t >= W_.elbow ? "smile" : "flat", blink: blinkAt(t + 1), look: 0.7 });
+    K.glow(lerp(230, 0, win), 40, 430, C.GOLD, 0.55 * win);
+    const jump = K.bump(t, W_.yes, 0.5) * 80;
+    finger(lerp(245, 0, win), 0 - 70 * tb - jump, (0.95 + 0.12 * tb + 0.3 * win) * enter,
+      { mouth: t >= W_.yes ? "grin" : "smile", blink: blinkAt(t), look: t >= W_.yes ? 0 : -0.7 }, 0, lerp(150, 230, win));
+  });
+  K.burst(sx(0), sy(20), t, W_.yes, 200 * K.S * K.u);
+}
+
+// ── Sensor dots ──
+function sensor(x, y, r, k, lit = 0, face = true) {
+  if (k <= 0.02) return;
+  const rr = r * k;
+  if (lit > 0.02) K.glow(x, y, rr * 2.6, "#FFF6C8", 0.8 * lit);
+  K.disc(x, y, rr + 5, "#4B2A86");
+  K.disc(x, y, rr, lit > 0.4 ? C.LEMON : "#A97BFF");
+  if (face) {
+    for (const s of [-1, 1]) K.disc(x + s * rr * 0.34, y - rr * 0.14, rr * 0.16, C.INK);
+    const g = K.g;
+    g.strokeStyle = C.INK; g.lineWidth = rr * 0.12;
+    g.beginPath(); g.arc(x, y + rr * 0.08, rr * 0.36, 0.15 * PI, 0.85 * PI); g.stroke();
+  }
+}
+function lens(x, y, r, inner) {
+  const g = K.g;
+  K.disc(x, y, r + 16, C.CYAN);
+  K.disc(x, y, r, SKIN);
+  g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip();
+  g.strokeStyle = "rgba(201,127,92,0.55)"; g.lineWidth = 8;
+  for (let i = -5; i <= 5; i++) { g.beginPath(); g.moveTo(x - r, y + i * r * 0.2); g.quadraticCurveTo(x, y + i * r * 0.2 - r * 0.14, x + r, y + i * r * 0.2); g.stroke(); }
+  inner?.();
+  g.restore();
+}
+
+// ── Scene 3: skin is full of touch sensors ──
+const SKIN_SENSORS = [[0, -215], [-165, -150], [160, -160], [-55, -90], [80, -60], [-230, -10], [225, -20], [-110, 40], [30, 75], [150, 95],
+  [-190, 150], [-30, 200], [105, 215]].map(([x, y]) => [x + (R() - 0.5) * 16, y + (R() - 0.5) * 16, R()]);
+function skin(t) {
+  stage(() => {
+    const k = K.pop(t, W_.here, 0.5);
+    if (k <= 0.02) return;
+    K.g.save(); K.g.translate(0, 70); K.g.scale(k, k);
+    lens(0, 0, 300, () => {
+      SKIN_SENSORS.forEach(([x, y, p], i) => {
+        const t0 = W_.full - 0.25 + i * 0.1;
+        sensor(x, y + sin(t * 3 + p * 9) * 7, 42, K.pop(t, t0, 0.35), K.bump(t, W_.touch + i * 0.04, 0.6));
+      });
+    });
+    K.g.restore();
+    finger(315, -270, 0.45, { mouth: "wow", blink: blinkAt(t), look: -0.8, lookY: 0.8 }, -0.5, 200);
+  });
+}
+
+// ── Scene 4: packed close vs spread apart ──
+const DENSE = [];
+for (let r = -4; r <= 4; r++) for (let c = -4; c <= 4; c++) {
+  const x = c * 54 + (r & 1 ? 27 : 0), y = r * 50;
+  if (hypot(x, y) < 182) DENSE.push([x, y]);
+}
+const SPARSE = [[-105, -65], [95, -100], [15, 110]];
+function compare(t) {
+  stage(() => {
+    const a = K.pop(t, W_.inTips, 0.45), b = K.pop(t, W_.around, 0.45);
+    finger(-245, -270, 0.55 * a, { mouth: "grin", blink: blinkAt(t) }, 0, 130);
+    if (a > 0.02) {
+      lens(-245, 80, 218 * a, () => DENSE.forEach(([x, y], i) =>
+        sensor(-245 + x, 80 + y, 21, K.pop(t, W_.inTips + 0.15 + i * 0.016, 0.3), K.bump(t, W_.packed + 0.15, 0.8))));
+    }
+    if (b > 0.02) {
+      elbowGuy(235, -250, 0.48 * b, { mouth: "smile", blink: blinkAt(t + 1.3) });
+      lens(245, 80, 218 * b, () => {
+        SPARSE.forEach(([x, y], i) => sensor(245 + x, 80 + y, 21, K.pop(t, W_.around + 0.3 + i * 0.12, 0.3), K.bump(t, W_.spread + 0.2, 0.8)));
+        const q = smoothstep(W_.spread, W_.spread + 0.5, t);
+        if (q > 0.02) {
+          K.arrow(245 - 70, 80 - 74, lerp(245 - 70, 245 + 55, q), lerp(6, -17, q), 10, C.CYAN, q);
+          K.arrow(245 + 55, -17, lerp(245 + 55, 245 - 70, q), lerp(-17, 6, q), 10, C.CYAN, q);
+        }
+      });
+    }
+  });
+}
+
+// ── Scene 5: tiny edges and bumps ──
+function detail(t) {
+  const CY = 150, CR = 240;
+  stage((g) => {
+    const k = K.pop(t, W_.so, 0.45);
+    // Tip slides along the coin's edge, then over the bumps
+    const slide = smoothstep(W_.feel - 0.2, W_.bumps - 0.15, t);
+    const a = lerp(-2.35, -0.95, slide);
+    const toBumps = smoothstep(W_.bumps - 0.25, W_.bumps + 0.1, t);
+    K.glow(0, CY, 420, C.GOLD, 0.25);
+    coin(0, CY, CR * k, { mouth: t >= W_.bumps ? "grin" : "smile", blink: blinkAt(t + 0.7), lookY: -0.5 });
+    for (let i = 0; i < 5; i++) {
+      const bx = -110 + i * 55, by = CY - 135 - 18 * sin((i / 4) * PI);
+      K.disc(bx, by, 19 * k, "#A86F0C"); K.disc(bx - 3, by - 4, 14 * k, "#FFE680");
+    }
+    const tx = lerp(cos(a) * CR, -110 + 220 * clamp((t - W_.bumps) / 0.6), toBumps);
+    const ty = lerp(CY + sin(a) * CR, CY - 160, toBumps) + sin(t * 24) * 5;
+    // contact pad at (tx,ty), finger pointing down onto it
+    const lean = lerp(a + PI / 2, -0.25, toBumps);
+    const d = 90;
+    const fx = tx + sin(lean) * d, fy = ty - cos(lean) * d;
+    if (t >= W_.feel) {
+      g.strokeStyle = C.CYAN; g.lineWidth = 10;
+      for (let i = 0; i < 3; i++) {
+        const q = (t * 2.2 + i / 3) % 1;
+        g.globalAlpha = 1 - q; g.beginPath(); g.arc(tx, ty, 30 + 95 * q, 0, TAU); g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    finger(fx, fy, 0.72 * k, { mouth: t >= W_.edges ? "wow" : "smile", blink: blinkAt(t), lookY: 0.7 }, PI + lean, 200);
+    K.disc(tx, ty, 14, C.LEMON);
+  });
+}
+
+// ── Scene 6: messages to the brain ──
+function brainShape(t) {
+  const g = K.g;
+  const lobes = [[-200, 20, 105], [-125, -75, 120], [0, -105, 130], [130, -70, 118], [205, 25, 100], [105, 75, 110], [-40, 85, 125], [-135, 80, 95]];
+  for (const [x, y, r] of lobes) K.disc(x, y, r + 12, "#B8407C");
+  for (const [x, y, r] of lobes) K.disc(x, y, r, "#FF9CC4");
+  K.ellipse(0, 0, 225, 130, "#FF9CC4");
+  g.strokeStyle = "#D9609A"; g.lineWidth = 11; g.lineCap = "round";
+  for (const [x, y, r, a] of [[-215, -10, 50, 3.6], [190, -55, 46, 5.4], [-150, 120, 42, 1.4], [170, 100, 40, 0.4]]) { g.beginPath(); g.arc(x, y, r, a, a + 1.9); g.stroke(); }
+}
+function brain(t) {
+  stage((g) => {
+    const by = -150;
+    const room = smoothstep(W_.saves, W_.room + 0.2, t);
+    const k = K.pop(t, W_.the, 0.45);
+    // message path
+    const path = [[0, 210], [-75, 140], [55, 80], [0, 25]];
+    K.flowLine(path, t, C.CYAN, 0.9, 9);
+    if (t >= W_.send - 0.1) for (let i = 0; i < 4; i++) {
+      const q = ((t - W_.send + 0.1) * 0.9 + i / 4) % 1;
+      const seg = min(2, Math.floor(clamp(q) * 3)), f = clamp(q * 3 - seg);
+      const [x0, y0] = path[max(0, seg)], [x1, y1] = path[max(0, seg) + 1];
+      const x = lerp(x0, x1, f), y = lerp(y0, y1, f);
+      K.glow(x, y, 55, C.LEMON, 0.7); K.sparkle(x, y, 28, C.LEMON);
+    }
+    g.save(); g.translate(0, by); g.scale(k * (1 + 0.04 * K.bump(t, W_.brain, 0.4)), k * (1 + 0.04 * K.bump(t, W_.brain, 0.4)));
+    brainShape(t);
+    if (room > 0.01) {
+      K.glow(-80, -110, 210, C.GOLD, 0.7 * room);
+      K.ellipse(-80, -108, 30 + 115 * room, 14 + 68 * room, C.GOLD, -0.18);
+      if (room > 0.6) for (let i = 0; i < 4; i++) limb([[-140 + i * 36, -92], [-146 + i * 40, -145]], 24);
+      if (room > 0.6) K.ellipse(-84, -82, 74, 30, SKIN);
+      K.ellipse(170, -55, 24 * room, 17 * room, C.CYAN);
+    }
+    K.face(0, 45, 0.82, { mouth: t >= W_.room ? "grin" : "smile", blink: blinkAt(t), lookY: t < W_.saves ? 0.8 : -0.3 });
+    g.restore();
+    finger(0, 290, 0.62 * k, { mouth: t >= W_.send ? "grin" : "smile", blink: blinkAt(t + 1), lookY: -0.8 }, 0, 160);
+  });
+}
+
+// ── Scene 7: the homunculus (a friendly body map with giant hands) ──
+function hand(x, y, s, side) {
+  const g = K.g;
+  g.save(); g.translate(x, y); g.scale(side * s, s);
+  limb([[60, 20], [145, -35]], 66);
+  for (const [dx, dy] of [[-105, -135], [-35, -175], [45, -170], [112, -122]]) limb([[dx * 0.45, -10], [dx, dy]], 64);
+  K.ellipse(0, 25, 124, 112, SKIN_D); K.ellipse(0, 25, 117, 105, SKIN);
+  K.ellipse(-25, 5, 45, 32, SKIN_HI, -0.5);
+  g.restore();
+}
+function homunculus(t) {
+  stage(() => {
+    const k = K.pop(t, W_.sci, 0.5);
+    const grow = 1 + 0.18 * K.bump(t, W_.hands, 0.6);
+    const wave = sin(t * 4) * 16 * smoothstep(W_.homun, W_.homun + 0.4, t);
+    K.glow(0, 40, 520, C.PURPLE, 0.5);
+    if (k <= 0.02) return;
+    K.g.save(); K.g.translate(0, 60); K.g.scale(k, k);
+    for (const s of [-1, 1]) { limb([[s * 40, 180], [s * 80, 300]], 52); K.ellipse(s * 98, 312, 55, 30, SKIN); }
+    for (const s of [-1, 1]) limb([[s * 50, 50], [s * 150, 90]], 46);
+    K.roundRect(-85, 0, 170, 220, 75, "#35C3B4", "#1D7F77", 10);
+    K.disc(0, -120, 160, SKIN_D); K.disc(0, -120, 152, SKIN);
+    limb([[-20, -270], [5, -310], [38, -300]], 16, "#5A3A2E", "#5A3A2E");
+    K.face(0, -110, 0.92, { mouth: t >= W_.hands ? "grin" : "smile", blink: blinkAt(t) });
+    hand(-275, 90 + wave, 0.98 * grow, 1);
+    hand(275, 90 - wave, 0.98 * grow, -1);
+    K.g.restore();
+  });
+  K.burst(sx(0), sy(40), t, W_.homun, 300 * K.S * K.u);
+}
+
+const H = (text, t, a, b, color) => K.headline(text, t, a, b, color);
+const L = (text, x, y, t, a, b, color = C.WHITE, size = 68) => K.label(text, sx(x), sy(y), t, a, b, { size: size * (K.P ? 1 : 0.9), color });
+
+const SCENES = [
+  { start: 0, end: W_.ask - 0.1, draw: backpack, ui: (t) => H("FIND THE COIN!", t, 0.15, W_.ask - 0.1) },
+  { start: W_.ask - 0.1, end: W_.here - 0.1, draw: choose, ui: (t) => {
+    H("WHICH ONE?", t, W_.ask, W_.yes);
+    H("FINGERTIPS!", t, W_.yes, W_.here - 0.1);
+    L("ELBOW", -250, 330, t, W_.elbow, W_.yes);
+    L("FINGERTIPS", 245, 330, t, W_.tips, W_.yes);
+  } },
+  { start: W_.here - 0.1, end: W_.inTips - 0.1, draw: skin, ui: (t) => {
+    H("TOUCH SENSORS", t, W_.touch - 0.2, W_.inTips - 0.1);
+    L("YOUR SKIN", 0, 425, t, W_.full, W_.inTips - 0.1);
+  } },
+  { start: W_.inTips - 0.1, end: W_.so - 0.1, draw: compare, ui: (t) => {
+    H("PACKED CLOSE", t, W_.packed - 0.1, W_.around);
+    H("SPREAD APART", t, W_.spread - 0.1, W_.so - 0.1, C.CYAN);
+    L("FINGERTIP", -245, 370, t, W_.inTips + 0.2, W_.so - 0.1);
+    L("ELBOW", 245, 370, t, W_.around + 0.1, W_.so - 0.1);
+  } },
+  { start: W_.so - 0.1, end: W_.the - 0.1, draw: detail, ui: (t) => {
+    H("TINY DETAILS", t, W_.feel, W_.the - 0.1);
+    L("EDGES", -280, -150, t, W_.edges, W_.bumps, C.CYAN);
+    L("BUMPS", 270, -150, t, W_.bumps, W_.the - 0.1, C.CYAN);
+  } },
+  { start: W_.the - 0.1, end: W_.sci - 0.1, draw: brain, ui: (t) => {
+    H("MESSAGES!", t, W_.send - 0.1, W_.saves);
+    H("EXTRA ROOM", t, W_.saves, W_.sci - 0.1);
+    L("BRAIN", 340, -270, t, W_.brain, W_.saves);
+    L("FINGERS", -300, -370, t, W_.saves + 0.2, W_.sci - 0.1, C.GOLD, 60);
+    L("ELBOW", 325, -300, t, W_.room, W_.sci - 0.1, C.CYAN, 60);
+  } },
+  { start: W_.sci - 0.1, end: END, draw: homunculus, ui: (t) => {
+    H("BODY MAP", t, W_.body - 0.1, END + 1);
+    L("HOMUNCULUS", 0, 432, t, W_.homun, END + 1, C.CYAN, 76);
+  } },
+];
+K.run(st, SCENES);
+</script></body></html>

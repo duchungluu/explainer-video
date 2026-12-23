@@ -1,0 +1,15 @@
+{
+  "id": "1370-glasses-make-things-less-blurry",
+  "question": "How do glasses make things less blurry?",
+  "gist": "Glasses have curved lenses that bend light so it focuses exactly on the retina, instead of falling slightly in front of or behind it.",
+  "age": "6-8",
+  "category": "body",
+  "hook": {
+    "key": "secret",
+    "how": "Promise a secret that the video reveals: \"Birds have a secret hidden inside their bones.\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.24
+}

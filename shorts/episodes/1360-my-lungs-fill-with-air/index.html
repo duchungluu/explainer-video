@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do my lungs fill with air? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { TAU, lerp, clamp, smoothstep, Easing, withAlpha, C } = { ...K };
+  const { sin, cos, PI, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1360-my-lungs-fill-with-air", title: "How do my lungs fill with air?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [[0.05, "whoosh"], [at("hidden"), "riser"], [at("room"), "pop"], [at("Under"), "whoosh"],
+      [at("diaphragm"), "pop"], [at("When"), "whoosh"], [at("pulls"), "marker"], [at("At"), "whoosh"], [at("lift"), "pop"],
+      [at("Now"), "pop"], [at("The", 3), "whoosh"], [at("drops"), "sub_drop"], [at("Then"), "whoosh"], [at("rushes"), "chime"],
+      [at("Relax"), "whoosh"], [at("Bonus"), "chime"], [at("hiccup"), "pop"], [at("jump"), "pop"]] });
+
+  const T = { under: at("Under"), when: at("When"), same: at("At"), now: at("Now"), air: at("The", 3), out: at("Then"),
+    relax: at("Relax"), bonus: at("Bonus"), end: st.meta.duration };
+
+  const SKIN = "#F2B98F", SKIN_RIM = "#B9785A", HAIR = "#4A2C2A", SHIRT = "#FFB13C", SHIRT_RIM = "#C9761B";
+  const LUNG = "#FF9BB0", LUNG_RIM = "#C9506F", MUSCLE = "#E4475F", MUSCLE_RIM = "#8E1F3C", BONE = "#FFF1D6", INSIDE = "#5A2F5E";
+
+  const g = () => K.st.ctx;
+  const ease = (t, a, d) => Easing.easeInOutCubic(clamp((t - a) / d));
+
+  function path(pts) { const c = g(); c.beginPath(); pts(c); }
+  function fillStroke(fill, rim, lw) { const c = g(); c.fillStyle = fill; c.fill(); if (rim) { c.strokeStyle = rim; c.lineWidth = lw; c.stroke(); } }
+
+  // ── Diaphragm: a dome. b = 0 relaxed (high), 1 pulled down (flatter). ──
+  const domeTop = (b) => lerp(105, 215, b);
+  const DOME_EDGE = 285, DOME_W = 232, TH = 84;
+  function domeY(x, b) { const k = clamp(Math.abs(x) / DOME_W); return lerp(domeTop(b), DOME_EDGE, k * k); }
+  function diaphragm(b, o = {}) {
+    const c = g(), w = DOME_W * (1 + 0.05 * b);
+    path((c) => {
+      for (let i = 0; i <= 40; i++) { const x = -w + (i / 40) * 2 * w; c.lineTo(x, domeY(x / (1 + 0.05 * b), b)); }
+      for (let i = 40; i >= 0; i--) { const x = -w + (i / 40) * 2 * w; const k = Math.abs(x) / w; c.lineTo(x, domeY(x / (1 + 0.05 * b), b) + TH * (1 - 0.6 * k ** 4)); }
+      c.closePath();
+    });
+    fillStroke(MUSCLE, MUSCLE_RIM, 8);
+    c.strokeStyle = withAlpha("#FFC2CC", 0.55); c.lineWidth = 6;
+    for (const x of [-170, -125, 125, 170]) { c.beginPath(); c.moveTo(x, domeY(x, b) + 14); c.lineTo(x * 1.08, domeY(x, b) + 52); c.stroke(); }
+    if (o.face) K.face(0, domeTop(b) + 34, 0.46, { mouth: o.face, blink: o.blink || 0, lookY: o.lookY || 0 });
+  }
+
+  // ── Lungs: two soft lobes whose floor follows the diaphragm. ──
+  function lung(side, b, extra = 0) {
+    const wk = lerp(0.84, 1.07, b) + extra, lift = -16 * b;
+    const inner = 24 * side, outer = side * (24 + 172 * wk), top = -105 + lift;
+    path((c) => {
+      c.moveTo(inner, top + 40);
+      c.bezierCurveTo(side * 55, top - 30, side * (24 + 140 * wk), top + 5, outer, top + 150);
+      c.bezierCurveTo(outer + side * 14, top + 220, outer, domeY(outer, b) - 40, outer - side * 8, domeY(outer, b) - 14);
+      for (let i = 1; i <= 12; i++) { const x = lerp(outer - side * 8, inner, i / 12); c.lineTo(x, domeY(x, b) - 10); }
+      c.closePath();
+    });
+    fillStroke(LUNG, LUNG_RIM, 8);
+    K.ellipse(side * (24 + 120 * wk), top + 100, 18, 40, "rgba(255,255,255,0.3)", -0.3 * side);
+  }
+  function airway() {
+    const c = g();
+    for (const [col, w] of [["#7A4A78", 42], ["#BFF3FF", 26]]) {
+      c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.lineJoin = "round";
+      c.beginPath(); c.moveTo(0, -190); c.lineTo(0, -45); c.lineTo(-75, 15); c.moveTo(0, -45); c.lineTo(75, 15); c.stroke();
+    }
+  }
+  function ribs(b, hi = 0, t = 0) {
+    const c = g(), lift = -26 * b, sx = 1 + 0.09 * b;
+    c.save(); c.lineCap = "round";
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 4; i++) {
+        const y = -55 + i * 62 + lift;
+        const x1 = side * (150 + 14 * i) * sx, x2 = side * (228 + 9 * i) * sx;
+        // rib muscles between this rib and the next one
+        if (i < 3 && hi > 0) {
+          c.strokeStyle = withAlpha(MUSCLE, hi); c.lineWidth = 11;
+          for (let j = 0; j < 3; j++) { const mx = side * (172 + 20 * j + 10 * i) * sx; c.beginPath(); c.moveTo(mx, y + 6 + j * 14); c.lineTo(mx + side * 8, y + 48 + j * 14); c.stroke(); }
+        }
+        for (const [col, w] of [["#A8825C", 26], [BONE, 17]]) {
+          c.strokeStyle = col; c.lineWidth = w;
+          c.beginPath(); c.moveTo(x1 - side * 20, y); c.quadraticCurveTo(x2, y - 2, x2, y + 52 + 10 * b * 0); c.stroke();
+        }
+      }
+    }
+    c.restore();
+  }
+
+  // Air drifting from outside, through the nose, down the windpipe. dir = -1 flows out again.
+  function airStream(t, amt, dir = 1) {
+    if (amt <= 0.01) return;
+    const c = g(); c.save(); c.globalAlpha *= amt;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 7; i++) {
+        let q = ((t * 0.9 + i / 7 + (side > 0 ? 0.07 : 0)) % 1); if (dir < 0) q = 1 - q;
+        let x, y;
+        if (q < 0.55) { const k = q / 0.55; x = side * lerp(370, 20, smoothstep(0, 1, k)); y = lerp(-200, -262, k) + sin(k * PI * 2) * 16; }
+        else { const k = (q - 0.55) / 0.45; x = k < 0.6 ? side * 9 : side * lerp(9, 90, (k - 0.6) / 0.4); y = lerp(-262, 40, k); }
+        K.disc(x, y, 14, C.INK); K.disc(x, y, 10, C.CYAN); K.disc(x - 3, y - 3, 3, "#FFFFFF");
+      }
+    }
+    c.restore();
+  }
+
+  // The kid. o: b (breath 0..1), xray (0..1), mouth, t
+  function kid(t, o = {}) {
+    const { b = 0, xray = 1, mouth = "smile", hi = 0, air = 0, dir = 1, dface = "smile", lookY = 0, ghost = 0 } = o;
+    const c = g(), w = 1 + 0.07 * b, lift = -18 * b;
+    const torso = (c, wk, l) => {
+      c.moveTo(-70, -175); c.bezierCurveTo(-190 * wk, -175 + l, -285 * wk, -140 + l, -285 * wk, -30 + l);
+      c.lineTo(-262 * wk, 430); c.lineTo(262 * wk, 430); c.lineTo(285 * wk, -30 + l);
+      c.bezierCurveTo(285 * wk, -140 + l, 190 * wk, -175 + l, 70, -175); c.closePath();
+    };
+    // arms
+    for (const s of [-1, 1]) {
+      c.lineCap = "round";
+      for (const [col, lw] of [[SHIRT_RIM, 92], [SHIRT, 76]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(s * 262 * w, -55 + lift); c.lineTo(s * 325 * w, 130); c.stroke(); }
+      for (const [col, lw] of [[SKIN_RIM, 58], [SKIN, 46]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(s * 332 * w, 160); c.lineTo(s * 340 * w, 300); c.stroke(); }
+    }
+    K.roundRect(-48, -230, 96, 80, 20, SKIN, SKIN_RIM, 7);
+    path((c) => torso(c, w, lift)); fillStroke(SHIRT, SHIRT_RIM, 10);
+    if (xray > 0.01) {
+      c.save(); c.globalAlpha *= xray;
+      path((c) => {
+        c.moveTo(0, -135); c.bezierCurveTo(-170 * w, -135 + lift, -250 * w, -60 + lift, -250 * w, 90);
+        c.lineTo(-250 * w, 345); c.quadraticCurveTo(-250 * w, 395, -190, 395); c.lineTo(190, 395);
+        c.quadraticCurveTo(250 * w, 395, 250 * w, 345); c.lineTo(250 * w, 90);
+        c.bezierCurveTo(250 * w, -60 + lift, 170 * w, -135 + lift, 0, -135);
+      });
+      fillStroke(INSIDE, "#FFE4C9", 9);
+      lung(-1, b); lung(1, b); airway(); ribs(b, hi, t);
+      diaphragm(b, { face: dface, blink: K.bump(t, T.under + 2.2, 0.18) });
+      c.restore();
+    }
+    if (ghost > 0.01) {
+      c.save(); c.globalAlpha *= ghost; c.setLineDash([20, 16]); c.strokeStyle = C.CYAN; c.lineWidth = 8;
+      path((c) => torso(c, 1, 0)); c.stroke(); c.restore();
+    }
+    // head
+    for (const s of [-1, 1]) K.disc(s * 128, -300, 30, SKIN);
+    K.disc(0, -300, 132, SKIN);
+    c.strokeStyle = SKIN_RIM; c.lineWidth = 7; c.beginPath(); c.arc(0, -300, 132, 0, TAU); c.stroke();
+    c.fillStyle = HAIR; c.beginPath(); c.arc(0, -306, 140, PI * 1.02, PI * 1.98);
+    c.bezierCurveTo(90, -385, 40, -350, -20, -385); c.bezierCurveTo(-60, -360, -100, -370, -137, -314); c.closePath(); c.fill();
+    K.face(0, -300, 0.66, { mouth, lookY, blink: max(K.bump(t, 1.2, 0.18), K.bump(t, T.same + 0.6, 0.18), K.bump(t, T.bonus + 0.2, 0.18)) });
+    c.strokeStyle = SKIN_RIM; c.lineWidth = 6; c.beginPath(); c.arc(0, -294, 11, 0.15 * PI, 0.85 * PI); c.stroke();
+    airStream(t, air, dir);
+  }
+
+  // Kid placement in screen space; returns helper to convert local → screen.
+  const place = () => ({ x: K.cx, y: K.P ? K.H * 0.435 : K.H * 0.485, k: K.P ? K.u * 0.98 : K.u * 0.74 });
+  function inKid(fn, zoom = 1, fy = 0) {
+    const p = place(), c = g();
+    c.save(); c.translate(p.x, p.y); c.scale(p.k * zoom, p.k * zoom); c.translate(0, -fy); fn(); c.restore();
+  }
+  const scr = (x, y) => { const p = place(); return [p.x + x * p.k, p.y + y * p.k]; };
+  function lab(text, x, y, t, t0, t1, color = C.WHITE, size = 62) { const [sx, sy] = scr(x, y); K.label(text, sx, sy, t, t0, t1, { size: K.P ? size : size * 0.85, color }); }
+  function pointer(x0, y0, x1, y1, a) { const c = g(); c.save(); c.globalAlpha *= a; for (const [col, w] of [[C.INK, 14], [C.GOLD, 7]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } K.disc(x1, y1, 11, C.GOLD); c.restore(); }
+
+  const relaxB = (t) => 1 - ease(t, T.relax + 0.2, 1.3);
+
+  const SCENES = [
+    // 1 · hook: the chest rises, then the shirt turns see-through
+    { start: 0, end: T.under, draw: (t) => {
+        const b = ease(t, at("chest") - 0.2, 1.1) - 0.7 * ease(t, 1.45, 0.6) + 0.7 * ease(t, at("making") - 0.2, 0.9);
+        const xr = smoothstep(at("hidden") - 0.1, at("inside") + 0.3, t);
+        inKid(() => {
+          kid(t, { b, xray: xr, mouth: t > at("hidden") ? "wow" : "smile", lookY: t > at("hidden") ? 0.8 : 0, air: smoothstep(at("making"), at("room"), t) });
+          if (t < at("chest") + 1.3) { const a = K.fadeWindow(t, at("chest") - 0.2, at("chest") + 1.3); for (const s of [-1, 1]) K.arrow(s * 120, 150, s * 120, -20, 30, C.CYAN, a); }
+        });
+        K.burst(...scr(0, 60), t, at("room"), 260 * place().k);
+      },
+      ui: (t) => K.headline("WHO MAKES ROOM?", t, at("Something"), T.under) },
+    // 2 · meet the diaphragm
+    { start: T.under, end: T.when, draw: (t) => {
+        const z = 1 + 0.14 * ease(t, T.under + 0.3, 1.2);
+        inKid(() => {
+          K.glow(0, 190, 330, C.GOLD, 0.5 * smoothstep(at("muscle"), at("called"), t));
+          kid(t, { b: 0, mouth: "smile", lookY: 1, dface: t > at("diaphragm") ? "grin" : "smile" });
+          const a = smoothstep(at("domeshaped") - 0.1, at("muscle"), t);
+          if (a > 0) { const c = g(); c.save(); c.globalAlpha *= a; c.setLineDash([18, 14]); c.lineDashOffset = -t * 60; c.strokeStyle = C.GOLD; c.lineWidth = 9; c.beginPath(); for (let i = 0; i <= 40; i++) { const x = -DOME_W + (i / 40) * 2 * DOME_W; c.lineTo(x, domeY(x, 0) - 3); } c.stroke(); c.restore(); }
+        }, z, (z - 1) * 260);
+        K.burst(...scr(0, 190), t, at("diaphragm"), 250 * place().k);
+      },
+      ui: (t) => { K.headline("A HIDDEN MUSCLE", t, T.under + 0.2, T.when); lab("diaphragm", 0, 335, t, at("diaphragm"), T.when, C.GOLD, 78); } },
+    // 3 · pulls down
+    { start: T.when, end: T.same, draw: (t) => {
+        const b = ease(t, at("pulls") - 0.1, 0.9);
+        inKid(() => {
+          kid(t, { b: b * 0.75, mouth: "wow", dface: t > at("pulls") ? "grin" : "smile", lookY: 1, air: smoothstep(at("breathe") - 0.2, at("breathe") + 0.3, t) });
+          const a = smoothstep(at("pulls") - 0.2, at("pulls"), t);
+          const bob = 16 * sin(t * 9);
+          for (const s of [-1, 1]) K.arrow(s * 120, 270 + bob, s * 120, 420 + bob, 30, C.GOLD, a);
+        });
+      },
+      ui: (t) => K.headline("PULLS DOWN!", t, at("pulls"), T.same) },
+    // 4 · ribs lift
+    { start: T.same, end: T.now, cut: false, draw: (t) => {
+        const r = ease(t, at("lift") - 0.1, 0.9);
+        const b = 0.75 + 0.25 * r;
+        inKid(() => {
+          K.glow(-220, 40, 180, C.GOLD, 0.45 * K.fadeWindow(t, at("muscles") - 0.2, T.now + 0.5));
+          K.glow(220, 40, 180, C.GOLD, 0.45 * K.fadeWindow(t, at("muscles") - 0.2, T.now + 0.5));
+          kid(t, { b, mouth: "smile", hi: smoothstep(at("muscles") - 0.2, at("muscles") + 0.3, t), air: 1 });
+          const a = smoothstep(at("lift") - 0.15, at("lift") + 0.1, t);
+          const bob = 14 * sin(t * 9);
+          for (const s of [-1, 1]) K.arrow(s * 285, 120 - bob, s * 385, -20 - bob, 30, C.CYAN, a);
+        });
+      },
+      ui: (t) => { K.headline("RIBS LIFT UP", t, at("ribs"), T.now); lab("rib muscles", 0, 350, t, at("muscles"), T.now, "#FF9BB0", 72); } },
+    // 5 · bigger chest, bigger lungs (before / after)
+    { start: T.now, end: T.air, cut: false, draw: (t) => {
+        const q = ease(t, T.now, 0.35) - ease(t, T.now + 0.6, 0.3);
+        const b = 1 - 0.8 * q;
+        inKid(() => {
+          kid(t, { b, mouth: "grin", air: 1, ghost: smoothstep(T.now + 0.8, at("bigger") + 0.2, t) });
+          const a = smoothstep(at("stretchy"), at("grow"), t);
+          const bob = 12 * sin(t * 8);
+          for (const s of [-1, 1]) K.arrow(s * (60 + bob), 40, s * (170 + bob), 40, 24, C.GOLD, a);
+        });
+        K.burst(...scr(0, 40), t, at("bigger", 2), 320 * place().k);
+      },
+      ui: (t) => { K.headline("MORE ROOM!", t, at("bigger"), T.air); } },
+    // 6 · air spreads out, pressure drops
+    { start: T.air, end: T.out, draw: (t) => {
+        const c = g(), u = K.u * K.S;
+        const x = K.cx, y = K.P ? K.H * 0.36 : K.H * 0.47;
+        const gr = ease(t, at("spreads") - 0.1, 1.0);
+        const rx = lerp(230, 350, gr) * u, ry = lerp(250, 330, gr) * u;
+        K.glow(x, y, rx * 1.6, "#FF9BB0", 0.3);
+        K.ellipse(x, y, rx, ry, LUNG);
+        c.strokeStyle = LUNG_RIM; c.lineWidth = 12 * u; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.stroke();
+        K.roundRect(x - 26 * u, y - ry - 70 * u, 52 * u, 96 * u, 18 * u, "#BFF3FF", "#7A4A78", 10 * u);
+        for (let i = 0; i < 14; i++) {
+          const a = i * 2.4, d = Math.sqrt((i + 0.5) / 14) * 0.82;
+          const px = x + cos(a) * d * rx + 10 * u * sin(t * 3 + i), py = y + sin(a) * d * ry + 10 * u * cos(t * 2.6 + i);
+          if (Math.abs(px - x) < 130 * u && Math.abs(py - y - 30 * u) < 100 * u) continue;
+          K.disc(px, py, 24 * u, C.INK); K.disc(px, py, 18 * u, C.CYAN); K.disc(px - 5 * u, py - 6 * u, 6 * u, "#FFFFFF");
+        }
+        K.face(x, y + 20 * u, 1.05 * u, { mouth: t > at("drops") ? "wow" : "smile", blink: K.bump(t, at("so"), 0.18) });
+        // pressure gauge: needle swings from "high" toward "low"
+        const gx = K.P ? x : x + 560 * u, gy = K.P ? y + 450 * u : y;
+        const ga = smoothstep(at("so") - 0.1, at("its"), t);
+        if (ga > 0) {
+          c.save(); c.translate(gx, gy); c.scale(ga, ga);
+          K.disc(0, 0, 105 * u, "#FFFFFF"); c.strokeStyle = C.INK; c.lineWidth = 10 * u; c.beginPath(); c.arc(0, 0, 105 * u, 0, TAU); c.stroke();
+          c.lineWidth = 20 * u; c.strokeStyle = C.CYAN; c.beginPath(); c.arc(0, 0, 76 * u, PI * 0.8, PI * 1.5); c.stroke();
+          c.strokeStyle = C.CORAL; c.beginPath(); c.arc(0, 0, 76 * u, PI * 1.5, PI * 2.2); c.stroke();
+          const a = lerp(PI * 1.85, PI * 1.15, Easing.easeOutBack(clamp((t - at("pressure")) / 0.7)));
+          c.strokeStyle = C.INK; c.lineWidth = 12 * u; c.beginPath(); c.moveTo(0, 0); c.lineTo(cos(a) * 80 * u, sin(a) * 80 * u); c.stroke();
+          K.disc(0, 0, 16 * u, C.INK);
+          c.restore();
+        }
+      },
+      ui: (t) => { K.headline("AIR SPREADS OUT", t, T.air + 0.15, at("pressure") - 0.05); K.headline("PRESSURE DROPS", t, at("pressure"), T.out, C.CYAN); } },
+    // 7 · air rushes in, then relax and out
+    { start: T.out, end: T.bonus, draw: (t) => {
+        const out = t > T.relax;
+        const b = out ? relaxB(t) : lerp(0.6, 1, ease(t, at("rushes") - 0.1, 0.8));
+        inKid(() => {
+          kid(t, { b, mouth: out ? "smile" : "grin", air: smoothstep(T.out, T.out + 0.3, t), dir: out ? -1 : 1, dface: out ? "smile" : "grin" });
+        });
+        K.burst(...scr(0, -40), t, at("in", 2), 340 * place().k);
+      },
+      ui: (t) => { K.headline("WHOOSH! IN IT GOES", t, at("outside"), T.relax); K.headline("RELAX... AND OUT", t, T.relax, T.bonus, C.CYAN); } },
+    // 8 · bonus: hiccups
+    { start: T.bonus, end: T.end + 1, draw: (t) => {
+        const h1 = K.bump(t, at("hiccup"), 0.45), h2 = K.bump(t, at("jump"), 0.45), h = max(h1, h2);
+        const jolt = (t > at("hiccup") && h > 0) ? h : 0;
+        inKid(() => {
+          g().translate(0, -26 * jolt);
+          kid(t, { b: 0.85 * jolt, mouth: jolt > 0.15 ? "wow" : t > at("jump") + 0.45 ? "grin" : "smile", dface: jolt > 0.15 ? "wow" : "grin", lookY: jolt > 0.15 ? 0 : 0.6 });
+          if (jolt > 0.05) for (const s of [-1, 1]) K.arrow(s * 150, 280, s * 150, 405, 28, C.GOLD, jolt);
+        });
+        for (const t0 of [at("hiccup"), at("jump")]) K.burst(...scr(0, -300), t, t0, 170 * place().k);
+      },
+      ui: (t) => {
+        K.headline("BONUS: HICCUPS", t, T.bonus + 0.1, T.end + 1);
+        for (const [t0, s] of [[at("hiccup"), -1], [at("jump"), 1]]) lab("HIC!", s * 275, -300, t, t0, t0 + 1.1, C.CYAN, 80);
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

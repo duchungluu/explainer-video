@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do glasses make things less blurry? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI, abs, sqrt, max, min } = Math;
+
+  const B = {
+    light: at("light"), bends: at("your", 2) - 0.1, sharpW: at("when"), long: at("in", 2), thin: at("lens") - 0.2,
+    short: at("in", 3), thick: at("lens", 2) - 0.2, now: at("now"), sci: at("scientists"),
+  };
+  const st = K.createEpisode({ id: "1370-glasses-make-things-less-blurry", title: "How do glasses make things less blurry?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("secret"), "chime"], [B.light - 0.1, "whoosh"], [at("flower"), "pop"], [at("bends"), "click"],
+      [at("retina"), "pop"], [at("sharp"), "chime"], [B.long, "whoosh"], [at("soon"), "pop"], [at("thin"), "click"],
+      [B.short, "whoosh"], [at("late"), "pop"], [at("thick"), "click"], [B.now - 0.8, "riser"], [at("target"), "chime"],
+      [B.sci, "whoosh"], [at("refraction"), "pop"]] });
+  const END = st.meta.duration;
+  const T = { hook: 0, light: B.light - 0.2, long: B.long - 0.15, short: B.short - 0.15, now: B.now - 0.15, sci: B.sci - 0.15, end: END };
+  const FRAME = "#FF5770", FRAME_RIM = "#A8233D", GLASS = "rgba(160,236,255,0.38)";
+  const ease = (t, t0, d = 0.6) => K.smoothstep(t0, t0 + d, t);
+  const blinkAt = (t) => max(K.bump(t, 1.4, 0.18), K.bump(t, 7.2, 0.18), K.bump(t, 15.8, 0.18), K.bump(t, 24.3, 0.18), K.bump(t, END - 1.2, 0.18));
+
+  // ── Specs: a friendly pair of glasses (the hero) ──────────────────────────
+  function specs(x, y, s, t, mouth = "smile", shine = -1) {
+    if (!(s > 0.02)) return;
+    const g = K.g;
+    g.save(); g.translate(x, y + 6 * s * sin(t * 3)); g.scale(s, s);
+    g.lineCap = "round"; g.lineJoin = "round";
+    const line = (w, c, fn) => { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); fn(); g.stroke(); };
+    for (const d of [-1, 1]) {
+      const arm = () => { g.moveTo(d * 370, -30); g.quadraticCurveTo(d * 430, -90, d * 455, -40); };
+      line(42, FRAME_RIM, arm); line(26, FRAME, arm);
+    }
+    const bridge = () => { g.moveTo(-60, -30); g.quadraticCurveTo(0, -85, 60, -30); };
+    line(46, FRAME_RIM, bridge); line(28, FRAME, bridge);
+    for (const d of [-1, 1]) {
+      K.disc(d * 215, 0, 165, "#DDF7FF");
+      g.save(); g.beginPath(); g.arc(d * 215, 0, 165, 0, K.TAU); g.clip();
+      K.disc(d * 215 + 40, 50, 170, "#BFEBFF");
+      if (shine >= 0 && shine <= 1) {
+        const sx = d * 215 - 260 + 520 * shine;
+        g.fillStyle = "rgba(255,255,255,0.85)"; g.beginPath();
+        g.moveTo(sx, -180); g.lineTo(sx + 70, -180); g.lineTo(sx - 30, 180); g.lineTo(sx - 100, 180); g.fill();
+      }
+      g.restore();
+      line(52, FRAME_RIM, () => g.arc(d * 215, 0, 172, 0, K.TAU));
+      line(32, FRAME, () => g.arc(d * 215, 0, 172, 0, K.TAU));
+      line(12, "#FFFFFF", () => g.arc(d * 215, 0, 130, PI * 1.08, PI * 1.38));
+      // eyes live in the lenses
+      const bl = blinkAt(t), ex = d * 195, ey = -5;
+      K.ellipse(ex, ey, 62, 74 * (1 - 0.92 * bl), "#FFFFFF");
+      if (bl < 0.6) { K.disc(ex - d * 4, ey + 10, 36, K.C.INK); K.disc(ex - d * 4 + 12, ey - 4, 13, "#FFFFFF"); }
+      K.ellipse(d * 270, 90, 36, 20, "rgba(255,87,112,0.55)");
+    }
+    K.ellipse(0, 122, 92, 72, "#FFF1E6");
+    g.strokeStyle = K.C.INK; g.fillStyle = K.C.INK;
+    if (mouth === "grin") { g.beginPath(); g.arc(0, 95, 66, 0.03 * PI, 0.97 * PI); g.closePath(); g.fill(); K.ellipse(0, 140, 30, 15, K.C.CORAL); }
+    else if (mouth === "wow") { K.ellipse(0, 130, 32, 42, K.C.INK); K.ellipse(0, 150, 19, 14, K.C.CORAL); }
+    else if (mouth === "worry") line(15, K.C.INK, () => { for (let i = 0; i <= 12; i++) g.lineTo((i / 12 - 0.5) * 110, 130 + sin((i / 12) * K.TAU * 1.5) * 11); });
+    else line(15, K.C.INK, () => g.arc(0, 85, 58, 0.18 * PI, 0.82 * PI));
+    g.restore();
+  }
+
+  // ── Flower (a cute object to look at) ─────────────────────────────────────
+  function flower(x, y, r, t) {
+    const g = K.g;
+    g.strokeStyle = "#3FB463"; g.lineWidth = r * 0.22; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x, y + r * 0.5); g.quadraticCurveTo(x + r * 0.2, y + r * 1.3, x, y + r * 2); g.stroke();
+    K.ellipse(x + r * 0.45, y + r * 1.45, r * 0.45, r * 0.2, "#5CD67A", -0.5);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * K.TAU + 0.08 * sin(t * 2);
+      K.disc(x + cos(a) * r * 0.72, y + sin(a) * r * 0.72, r * 0.4, "#FF8FD0");
+    }
+    K.disc(x, y, r * 0.68, "#FFD349");
+    K.face(x, y + r * 0.04, r / 190, { mouth: "smile", blink: blinkAt(t + 0.5) });
+  }
+
+  // "What you see": a picture bubble with a flower that blurs.
+  function seeBubble(x, y, r, t, blur, k = 1) {
+    if (!(k > 0.02)) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(k, k);
+    K.disc(0, 0, r + 14 * K.u, "#FFFFFF");
+    g.save(); g.beginPath(); g.arc(0, 0, r, 0, K.TAU); g.clip();
+    K.disc(0, 0, r, "#9FE4FF");
+    K.ellipse(0, r * 0.95, r * 1.4, r * 0.4, "#5CD67A");
+    g.filter = blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : "none";
+    flower(0, -r * 0.18, r * 0.48, t);
+    g.filter = "none";
+    g.restore();
+    g.restore();
+  }
+
+  // ── Eye side-view geometry (light enters from the left) ───────────────────
+  function layout() {
+    const P = K.P, u = K.u;
+    const R = (P ? 255 : 240) * u;
+    return {
+      R, xf: P ? 350 * u : 740 * u, y: P ? 955 * u : 600 * u,
+      sx: P ? 90 * u : 250 * u, lx: P ? 250 * u : 600 * u,
+      bx: P ? K.cx : 1600 * u, by: P ? 510 * u : 450 * u, br: (P ? 140 : 170) * u,
+      mx: P ? 760 * u : 1600 * u, my: P ? 1255 * u : 760 * u, ms: (P ? 0.29 : 0.31) * u,
+    };
+  }
+
+  // len = eye depth in R (2 = just right); corr = -1 thin-middle lens, +1 thick-middle; k = lens strength 0..1
+  function eyeDiagram(t, { len = 2, lensType = 0, lensIn = 0, rays = 1, retinaHi = 0, ghost = 0 } = {}) {
+    const g = K.g, u = K.u, L = layout();
+    const { R, xf, y } = L;
+    const back = xf + len * R, ex = xf + len * R / 2, rx = len * R / 2;
+    // eyeball
+    g.strokeStyle = "#FFB0A0"; g.lineWidth = 46 * u; g.lineCap = "round";
+    g.beginPath(); g.moveTo(back + 8 * u, y + 0.2 * R); g.lineTo(back + 62 * u, y + 0.34 * R); g.stroke();
+    K.ellipse(ex, y, rx, R, "#FFF4F0");
+    K.ellipse(ex + 0.02 * R, y, rx * 0.9, R * 0.9, "#FFE3E0");
+    g.strokeStyle = "#B8486A"; g.lineWidth = 9 * u;
+    g.beginPath(); g.ellipse(ex, y, rx, R, 0, 0, K.TAU); g.stroke();
+    // retina
+    if (retinaHi > 0) K.glow(back - 10 * u, y, R * 0.55, K.C.ORANGE, 0.7 * retinaHi);
+    g.strokeStyle = "#FF7A45"; g.lineWidth = (22 + 12 * retinaHi * (0.6 + 0.4 * sin(t * 9))) * u;
+    g.beginPath(); g.ellipse(ex, y, rx - 18 * u, R - 18 * u, 0, -0.27 * PI, 0.27 * PI); g.stroke();
+    // cornea + lens of the eye
+    g.strokeStyle = "#56B8FF"; g.lineWidth = 16 * u;
+    g.beginPath(); g.ellipse(ex, y, rx + 4 * u, R + 4 * u, 0, PI * 0.8, PI * 1.2); g.stroke();
+    K.ellipse(xf + 0.3 * R, y, 0.09 * R, 0.3 * R, "rgba(86,184,255,0.45)");
+
+    // glasses lens (cross-section)
+    const lensY = y - (1 - lensIn) * 1.6 * R;
+    const h = 0.62 * R, lx = L.lx;
+    const lensShape = () => {
+      const edge = lensType < 0 ? 50 * u : 8 * u, mid = lensType < 0 ? 12 * u : 52 * u;
+      g.beginPath();
+      g.moveTo(lx - edge, lensY - h); g.lineTo(lx + edge, lensY - h);
+      g.quadraticCurveTo(lx + 2 * mid - edge, lensY, lx + edge, lensY + h);
+      g.lineTo(lx - edge, lensY + h);
+      g.quadraticCurveTo(lx - 2 * mid + edge, lensY, lx - edge, lensY - h);
+      g.closePath();
+    };
+    if (lensType && lensIn > 0.01) {
+      lensShape(); g.fillStyle = GLASS; g.fill();
+      g.strokeStyle = FRAME; g.lineWidth = 11 * u; g.lineJoin = "round"; g.stroke();
+      K.disc(lx, lensY - h - 16 * u, 17 * u, FRAME);
+    }
+
+    // light rays
+    const bend = lensType * ease(lensIn, 0.6, 0.4);
+    const focusNatural = 2 * R, focus = K.lerp(focusNatural, len * R, abs(bend));
+    const fx = xf + focus;
+    if (rays > 0) {
+      const b0 = 0.5 * R;
+      const xc = (b) => ex - rx * sqrt(max(0, 1 - (b / R) ** 2));
+      const a0 = b0 * (lx - L.sx) / (xc(b0) - L.sx);
+      const b = b0 * (1 - 0.22 * bend); // thin middle spreads (+), thick middle squeezes (-)
+      for (const d of [-1, 1]) {
+        const pts = [[L.sx, y], [lx, y + d * a0], [xc(b), y + d * b]];
+        if (fx <= back) { pts.push([fx, y]); pts.push([back - 14 * u, y - d * b * (back - 14 * u - fx) / (fx - xc(b))]); }
+        else pts.push([back - 14 * u, y + d * b * (fx - back + 14 * u) / (fx - xc(b))]);
+        draw(pts, rays, t);
+        if (fx > back + 6 * u && ghost > 0) {
+          const p = pts[pts.length - 1];
+          g.save(); g.globalAlpha = 0.9 * ghost;
+          K.flowLine([p, [fx, y]], t, "#FFD349", 1, 9);
+          g.restore();
+        }
+      }
+      // where the light meets
+      if (rays > 0.95) {
+        const good = abs(fx - back) < 0.06 * R;
+        if (!good) { K.glow(fx, y, 55 * u, K.C.CORAL, 0.8); K.sparkle(fx, y, (34 + 8 * sin(t * 8)) * u, fx > back ? "#FFFFFF" : "#FF5770"); }
+        else { K.glow(back - 14 * u, y, 70 * u, K.C.GOLD, 0.9); K.sparkle(back - 14 * u, y, (40 + 8 * sin(t * 8)) * u, "#FFF6C8"); }
+      }
+    }
+    flower(L.sx, y, 56 * u, t);
+    return { back, fx, L };
+  }
+
+  function draw(pts, k, t) {
+    const g = K.g, u = K.u;
+    const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    let left = seg.reduce((a, b) => a + b, 0) * K.clamp(k);
+    const out = [pts[0]];
+    for (let i = 0; i < seg.length && left > 0; i++) {
+      const q = min(1, left / (seg[i] || 1));
+      out.push([K.lerp(pts[i][0], pts[i + 1][0], q), K.lerp(pts[i][1], pts[i + 1][1], q)]);
+      left -= seg[i];
+    }
+    const path = () => { g.beginPath(); out.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
+    g.save(); g.lineCap = "round"; g.lineJoin = "round";
+    g.strokeStyle = "#E8791C"; g.lineWidth = 15 * u; path();
+    g.strokeStyle = "#FFE45C"; g.lineWidth = 8 * u; path();
+    g.restore();
+    K.flowLine(out, t, "#FFFFFF", 0.9, 4);
+  }
+
+  const blurFor = (fx, back, R) => min(22, (abs(fx - back) / R) * 58) * K.u;
+
+  function friend(t, mouth) { const L = layout(); specs(L.mx, L.my, L.ms, t, mouth); }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const heroScale = () => (K.P ? 0.98 : 1.05) * K.u;
+  const SCENES = [
+    { start: T.hook, end: T.light, draw: (t) => {
+        const s = heroScale() * (0.86 + 0.14 * K.pop(t, 0, 0.5));
+        K.glow(K.cx, K.cy, 520 * K.u, K.C.CYAN, 0.25);
+        specs(K.cx, K.cy, s, t, t > at("secret") ? "grin" : "smile", (t - at("curves")) / 0.6 + 0.1);
+        for (let i = 0; i < 6; i++) {
+          const a = i * 1.05 + 0.4;
+          K.sparkle(K.cx + cos(a) * 470 * K.u, K.cy + sin(a) * 300 * K.u, (20 + 14 * sin(t * 6 + i * 2)) * K.u * K.pop(t, at("secret") + i * 0.06));
+        }
+        K.burst(K.cx, K.cy, t, at("curves"), 380 * K.u);
+      }, ui: (t) => K.headline("A CURVY SECRET", t, 0.05, T.light) },
+
+    { start: T.light, end: T.long, draw: (t) => {
+        const L = layout();
+        const k = 0.4 * ease(t, at("zooms"), at("eye") - at("zooms") + 0.2) + 0.6 * ease(t, at("bends"), at("retina") - at("bends"));
+        const hi = ease(t, at("retina"), 0.3);
+        const r = eyeDiagram(t, { len: 2, rays: k, retinaHi: hi * (1 - ease(t, B.sharpW, 0.4)) });
+        const bk = K.pop(t, at("flower", 2) - 0.2);
+        seeBubble(L.bx, L.by, L.br, t, 0, t >= at("flower", 2) - 0.2 ? bk : 0);
+        K.burst(L.bx, L.by, t, at("sharp"), L.br);
+        friend(t, t >= at("sharp") ? "grin" : t >= at("bends") ? "wow" : "smile");
+      }, ui: (t) => {
+        const L = layout();
+        K.headline("INTO YOUR EYE", t, T.light + 0.1, at("retina") - 0.05);
+        K.headline("RETINA = SCREEN", t, at("retina"), B.sharpW - 0.05);
+        K.headline("SHARP!", t, at("sharp"), T.long, K.C.LAND);
+        K.label("RETINA", L.xf + 1.95 * L.R, L.y - L.R - 45 * K.u, t, at("retina"), T.long, { size: 56, color: K.C.ORANGE });
+      } },
+
+    { start: T.long, end: T.short, draw: (t) => {
+        const L = layout();
+        const len = K.lerp(2, 2.36, ease(t, at("slightly"), 0.6));
+        const lensIn = ease(t, B.thin, 0.9);
+        const r = eyeDiagram(t, { len, lensType: -1, lensIn, rays: 1 });
+        seeBubble(L.bx, L.by, L.br, t, blurFor(r.fx, r.back, L.R));
+        K.burst(L.bx, L.by, t, at("bit") - 0.1, L.br);
+        friend(t, t >= at("bit") - 0.2 ? "grin" : t >= at("soon") - 0.4 ? "worry" : "smile");
+      }, ui: (t) => {
+        const L = layout();
+        K.headline("LONGER EYE", t, T.long + 0.05, at("soon") - 0.25);
+        K.headline("MEETS TOO SOON", t, at("soon") - 0.2, B.thin - 0.05, K.C.CORAL);
+        K.headline("SPREAD IT OUT", t, B.thin, T.short, K.C.CYAN);
+        K.label("THIN MIDDLE", L.lx + (K.P ? 30 * K.u : 0), L.y + 0.62 * L.R + 60 * K.u, t, at("thin"), T.short, { size: 52, color: K.C.CYAN });
+      } },
+
+    { start: T.short, end: T.now, draw: (t) => {
+        const L = layout();
+        const len = K.lerp(2, 1.66, ease(t, at("slightly", 2), 0.6));
+        const lensIn = ease(t, B.thick, 0.9);
+        const r = eyeDiagram(t, { len, lensType: 1, lensIn, rays: 1, ghost: ease(t, at("slightly", 2) + 0.4, 0.4) });
+        seeBubble(L.bx, L.by, L.br, t, blurFor(r.fx, r.back, L.R));
+        K.burst(L.bx, L.by, t, at("squeezes") + 0.4, L.br);
+        friend(t, t >= at("squeezes") + 0.3 ? "grin" : t >= at("late") - 0.5 ? "worry" : "smile");
+      }, ui: (t) => {
+        const L = layout();
+        K.headline("SHORTER EYE", t, T.short + 0.05, at("late") - 0.45);
+        K.headline("MEETS TOO LATE", t, at("late") - 0.4, B.thick - 0.05, K.C.CORAL);
+        K.headline("SQUEEZE IT IN", t, B.thick, T.now, K.C.CYAN);
+        K.label("THICK MIDDLE", L.lx + (K.P ? 45 * K.u : 0), L.y + 0.62 * L.R + 60 * K.u, t, at("thick"), T.now, { size: 52, color: K.C.CYAN });
+      } },
+
+    { start: T.now, end: T.sci, draw: (t) => {
+        const L = layout();
+        const r = eyeDiagram(t, { len: 2, lensType: 1, lensIn: 1, rays: ease(t, T.now, at("lands") - T.now + 0.1) });
+        const hit = at("target");
+        const g = K.g;
+        if (t >= hit - 0.2) {
+          const k = K.pop(t, hit - 0.2);
+          [[92, K.C.CORAL], [66, "#FFFFFF"], [42, K.C.CORAL], [18, "#FFFFFF"]].forEach(([rad, c]) => {
+            g.strokeStyle = c; g.lineWidth = 12 * K.u; g.beginPath(); g.arc(r.back - 14 * K.u, L.y, max(0, rad * K.u * k), 0, K.TAU); g.stroke();
+          });
+        }
+        K.burst(r.back, L.y, t, hit, 130 * K.u);
+        seeBubble(L.bx, L.by, L.br * (1 + 0.08 * K.bump(t, hit, 0.5)), t, t < at("lands") ? 14 * K.u : 14 * K.u * (1 - ease(t, at("lands"), 0.4)));
+        K.burst(L.bx, L.by, t, hit, L.br);
+        friend(t, t >= hit - 0.1 ? "grin" : "wow");
+      }, ui: (t) => K.headline("ON TARGET!", t, at("lands"), T.sci, K.C.LAND) },
+
+    { start: T.sci, end: T.end, draw: (t) => {
+        const u = K.u, g = K.g;
+        const y = K.P ? 1025 * u : 760 * u;
+        const top = K.P ? 640 * u : 420 * u;
+        specs(K.cx, top, heroScale() * 0.8, t, "grin", ((t - at("refraction")) / 0.7) % 1.6);
+        // a light ray bending as it goes through a curved piece of glass
+        const gx = K.cx;
+        g.fillStyle = GLASS; g.strokeStyle = "#A0ECFF"; g.lineWidth = 9 * u;
+        g.beginPath(); g.moveTo(gx, y - 130 * u); g.quadraticCurveTo(gx + 90 * u, y, gx, y + 130 * u); g.quadraticCurveTo(gx - 90 * u, y, gx, y - 130 * u); g.fill(); g.stroke();
+        const k = ease(t, T.sci, at("refraction") - T.sci + 0.1);
+        const half = K.P ? 410 * u : 520 * u;
+        for (const d of [-1, 0, 1]) draw([[gx - half, y + d * 80 * u], [gx, y + d * 80 * u], [gx + 250 * u, y], [gx + half, y - d * 48 * u]], k, t);
+        // a little camera for "cameras use it too"
+        const c = K.pop(t, at("cameras"));
+        if (t >= at("cameras")) {
+          const mx = K.P ? K.cx : K.cx + 690 * u, my = K.P ? 1238 * u : 520 * u;
+          g.save(); g.translate(mx, my); g.scale(max(0.01, c * (K.P ? 0.65 : 1)), max(0.01, c * (K.P ? 0.65 : 1)));
+          K.roundRect(-75, -105, 70, 35, 10, "#7B4FC9");
+          K.roundRect(-120, -80, 240, 165, 30, "#9A6BE0", K.C.INK, 9);
+          K.disc(0, 2, 62, "#FFFFFF"); K.disc(0, 2, 46, "#2FA8E8"); K.disc(-15, -13, 14, "#FFFFFF");
+          K.disc(85, -50, 12, K.C.GOLD);
+          g.restore();
+          K.burst(mx, my, t, at("cameras"), 130 * u);
+        }
+        K.burst(K.cx, top, t, at("refraction"), 380 * u);
+      }, ui: (t) => {
+        K.headline("REFRACTION", t, at("refraction") - 0.05, T.end);
+        K.headline("THE BIG WORD", t, T.sci + 0.05, at("refraction") - 0.1, K.C.WHITE);
+      } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do my eyes focus on things near and far away? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, lerp, clamp, smoothstep } = K;
+  const { sin, cos, PI, abs, max, min } = Math;
+
+  const b = {
+    hold: at("Hold"), fuzzy: at("fuzzy"), why: at("Why"), inside: at("Inside"), lens: at("lens"),
+    it: at("it", 3), sharp: at("sharp"), back: at("back"), ring: at("ring") - 0.12, muscles: at("muscles"), shape: at("shape"),
+    close: at("lookingclose"), squeeze: at("squeeze"), fatter: at("fatter"),
+    far: at("Looking"), relax: at("relax"), flatter: at("flatter"),
+    sci: at("Scientists"), acc: at("accommodation"), last: at("Near"), your: at("your", 2), adjusts: at("adjusts"),
+  };
+
+  const st = K.createEpisode({ id: "1368-my-eyes-focus-on-things-near-and", title: "How do my eyes focus on things near and far away?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [b.hold, "pop"], [b.fuzzy, "glitch", 0.5], [b.why, "pop"], [b.inside, "whoosh"], [b.lens, "pop"],
+      [b.it, "whoosh"], [b.sharp, "chime"], [b.ring, "whoosh"], [b.muscles, "pop"], [b.close, "whoosh"], [b.squeeze, "click"],
+      [b.fatter, "chime"], [b.far, "whoosh"], [b.relax, "click"], [b.flatter, "chime"], [b.sci, "riser"],
+      [b.acc, "chime"], [b.last, "whoosh"], [b.adjusts, "chime"],
+    ] });
+  const end = st.meta.duration;
+
+  // Local coordinates: origin = hero position, scaled by the staging scale.
+  const local = (fn) => { const g = K.g; g.save(); g.translate(K.cx, K.cy); g.scale(K.S * K.u, K.S * K.u); fn(g); g.restore(); };
+  const L = (text, x, y, t, t0, t1, o) => K.label(text, K.cx + x * K.S * K.u, K.cy + y * K.S * K.u, t, t0, t1, o);
+  const blinkAt = (t) => max(K.bump(t, 2.6, 0.2), K.bump(t, 9.4, 0.2), K.bump(t, 15.8, 0.2), K.bump(t, 23.4, 0.2), K.bump(t, 28.9, 0.2));
+  const step = (t, t0, d = 0.6) => smoothstep(t0, t0 + d, t);
+
+  function softBg(t) {
+    const g = K.g, W = K.W, H = K.H;
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, "#1C1850"); grd.addColorStop(1, "#3A2A74");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    K.glow(W * 0.15, H * 0.2, W * 0.7, C.PINK, 0.18);
+    K.glow(W * 0.85, H * 0.75, W * 0.7, "#2EC4C9", 0.18);
+    for (let i = 0; i < 22; i++) {
+      const x = ((i * 0.618 + 0.1) % 1) * W, y = (((i * 0.377) % 1) * H - t * (8 + (i % 5) * 3) + H * 4) % H;
+      K.disc(x, y, (6 + (i % 4) * 4) * K.u, "rgba(200,190,255,0.12)");
+    }
+  }
+
+  // ── Little props ───────────────────────────────────────────────────────────
+  function tree(x, y, s) {
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.roundRect(-20, 20, 40, 110, 14, "#9A6A45", C.INK, 7);
+    for (const [dx, dy, r] of [[-48, 0, 58], [48, 0, 58], [0, -50, 70], [0, 14, 60]]) { K.disc(dx, dy, r + 7, C.INK); }
+    for (const [dx, dy, r] of [[-48, 0, 58], [48, 0, 58], [0, -50, 70], [0, 14, 60]]) { K.disc(dx, dy, r, "#4FC96F"); }
+    K.disc(-24, -68, 22, "#8BE59B");
+    for (const [dx, dy] of [[-40, 8], [28, -30], [44, 24]]) K.disc(dx, dy, 13, C.CORAL);
+    g.restore();
+  }
+  function house(x, y) {
+    const g = K.g;
+    g.save(); g.translate(x, y);
+    K.roundRect(-110, -30, 220, 170, 14, "#FFD7A0", C.INK, 8);
+    g.beginPath(); g.moveTo(-140, -25); g.lineTo(0, -140); g.lineTo(140, -25); g.closePath();
+    g.fillStyle = C.CORAL; g.fill(); g.lineWidth = 8; g.strokeStyle = C.INK; g.stroke();
+    K.roundRect(-28, 50, 56, 90, 12, "#7B4FC9", C.INK, 7);
+    for (const s of [-1, 1]) K.roundRect(s * 66 - 24, 10, 48, 48, 8, "#9BE4FF", C.INK, 7);
+    g.restore();
+  }
+  // A hand holding up one finger (the fingertip has a face). (x, y) = fingertip centre.
+  function finger(x, y, s, faceOpts) {
+    const g = K.g, SKIN = "#F2B48C", EDGE = "#8A4B36";
+    g.save(); g.translate(x, y); g.scale(s, s);
+    K.roundRect(-110, 420, 250, 420, 100, SKIN, EDGE, 10);          // arm
+    K.roundRect(-150, 250, 320, 260, 110, SKIN, EDGE, 10);          // fist
+    K.roundRect(-85, -90, 170, 450, 85, SKIN, EDGE, 10);            // pointing finger
+    for (let i = 0; i < 3; i++) K.roundRect(60 + i * 8, 250 + i * 72, 130, 72, 36, "#EBA77F", EDGE, 8); // curled fingers
+    K.roundRect(-175, 330, 210, 86, 43, "#F2B48C", EDGE, 10);       // thumb
+    K.ellipse(0, -52, 46, 24, "#FFD9CC");
+    K.face(0, 40, 0.68, faceOpts);
+    g.restore();
+  }
+
+  // The hero: a clear, bendy lens with a face.
+  function lens(x, y, rx, ry, faceScale, faceOpts, alpha = 0.92) {
+    const g = K.g;
+    K.glow(x, y, ry * 1.5, "#9BF6FF", 0.3);
+    g.save(); g.globalAlpha *= alpha;
+    K.ellipse(x, y, rx + 8, ry + 8, C.INK);
+    K.ellipse(x, y, rx, ry, "#A8F0FF");
+    K.ellipse(x - rx * 0.34, y - ry * 0.6, rx * 0.24, ry * 0.18, "#FFFFFF", 0.5);
+    g.restore();
+    K.face(x, y + ry * 0.08, faceScale, faceOpts);
+  }
+
+  // A blobby muscle with a face; squeezing = scrunched eyes.
+  function muscle(x, y, w, h, effort, t) {
+    const j = effort * sin(t * 30) * 2;
+    K.ellipse(x + j, y, w / 2 + 8, h / 2 + 8, C.INK);
+    K.ellipse(x + j, y, w / 2, h / 2, "#FF7D8E");
+    K.ellipse(x + j - w * 0.18, y - h * 0.2, w * 0.14, h * 0.12, "#FFB3BC");
+    K.face(x + j, y, h / 190, { mouth: effort > 0.5 ? "flat" : "smile", blink: effort > 0.5 ? 0.75 : 0, cheeks: false });
+  }
+
+  // ── Side view of the eye ───────────────────────────────────────────────────
+  // fat: 0 flat … 1 fat.  fx: where the light would meet (440 = exactly on the back of the eye).
+  const EX = 60, ER = 380, LX = -130, BACK = EX + ER - 14;
+  function eye(t, { fat, fx, source, rays = 1, faceOpts, muscleAlpha = 1 }) {
+    const g = K.g;
+    // eyeball
+    K.ellipse(LX - 130, 0, 110, 190, C.INK); K.ellipse(LX - 130, 0, 101, 181, "#BFEFFF");   // clear front bulge
+    K.disc(EX, 0, ER + 9, C.INK); K.disc(EX, 0, ER, "#FFF4F4");
+    K.disc(EX, 0, ER - 28, "#34439A");
+    K.glow(EX + 60, -90, 260, "#8FA6FF", 0.3);
+    g.save(); g.lineWidth = 30; g.lineCap = "round"; g.strokeStyle = "#FF9A62";
+    g.beginPath(); g.arc(EX, 0, ER - 26, -0.62, 0.62); g.stroke(); g.restore();
+
+    const rx = lerp(56, 112, fat), ry = lerp(196, 164, fat);
+    // light: in from the source, bend at the lens, run to the back of the eye
+    const YL = 118, u1 = (BACK - LX) / (fx - LX), yb = YL * (1 - u1);
+    const flow = (pts, col) => { K.flowLine(pts, t, C.INK, rays * 0.5, 18 / K.u); K.flowLine(pts, t, col, rays, 10 / K.u); };
+    if (rays > 0.01) {
+      for (const s of [-1, 1]) {
+        const from = source === "near" ? [-390, 0] : [-500, s * YL];
+        flow([from, [LX, s * YL], [BACK, s * yb]], C.LEMON);
+      }
+    }
+    // strings + muscles (top and bottom of the ring, seen from the side)
+    g.save(); g.globalAlpha *= muscleAlpha;
+    const my = lerp(292, 236, fat);
+    for (const s of [-1, 1]) {
+      for (const dx of [-34, 0, 34]) {
+        g.beginPath();
+        for (let i = 0; i <= 16; i++) {
+          const k = i / 16;
+          const px = LX + dx * (1.5 - k * 0.9) + sin(k * PI * 3) * 14 * fat;
+          const py = s * lerp(my - 20, ry * (1 - abs(dx) / 300), k);
+          i ? g.lineTo(px, py) : g.moveTo(px, py);
+        }
+        g.lineWidth = 7; g.strokeStyle = "#FFFFFF"; g.stroke();
+      }
+    }
+    g.restore();
+    lens(LX, 0, rx, ry, lerp(0.42, 0.68, fat), faceOpts, 0.93);
+    g.save(); g.globalAlpha *= muscleAlpha;
+    for (const s of [-1, 1]) muscle(LX, s * my, lerp(150, 176, fat), lerp(72, 92, fat), fat, t);
+    g.restore();
+    // the picture on the back of the eye: blurry blob or sharp sparkle
+    if (rays > 0.01) {
+      const spread = abs(yb);
+      if (spread > 8) {
+        K.glow(BACK - 6, 0, 40 + spread * 1.5, C.LEMON, 0.75 * rays);
+      } else {
+        K.glow(BACK - 6, 0, 80, C.LEMON, 0.8 * rays);
+        K.sparkle(BACK - 8, 0, 44 + 6 * sin(t * 8), "#FFFFFF");
+      }
+    }
+  }
+
+  // ── Scenes ─────────────────────────────────────────────────────────────────
+  function hookScene(t) {
+    local((g) => {
+      const blur = 15 * step(t, b.fuzzy - 0.15, 0.45);
+      // far-away things (go fuzzy)
+      g.save();
+      if (blur > 0.2) g.filter = `blur(${(blur * K.S * K.u).toFixed(1)}px)`;
+      K.ellipse(-420, 330, 620, 210, "#7FE08F"); K.ellipse(430, 350, 640, 220, "#6AD67E");
+      K.cloud(-280, -330, 62); K.cloud(300, -270, 48);
+      house(300, 40); tree(-320, 30, 1.25);
+      g.restore();
+      const up = K.Easing.easeOutBack(clamp((t - b.hold + 0.25) / 0.6));
+      finger(0, lerp(330, -90, up), 1, {
+        mouth: t >= b.fuzzy && t < b.why + 0.9 ? "wow" : "smile", blink: blinkAt(t), lookY: t < b.fuzzy ? 0 : -0.6,
+      });
+      if (t > b.why) for (const [x, y, d] of [[-230, -230, 0], [235, -190, 0.15], [-260, 110, 0.3]]) {
+        const k = K.pop(t, b.why + d);
+        if (k > 0.05) {
+          g.save(); g.translate(x, y); g.scale(k, k); g.rotate(sin(t * 4 + x) * 0.12);
+          g.font = `900 150px ${K.FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+          g.lineWidth = 26; g.strokeStyle = C.INK; g.strokeText("?", 0, 0); g.fillStyle = C.GOLD; g.fillText("?", 0, 0);
+          g.restore();
+        }
+      }
+    });
+  }
+  const hookBg = (t) => {
+    const g = K.g, grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, "#5FD3F5"); grd.addColorStop(0.65, "#CFF7FF"); grd.addColorStop(1, "#5CD67A");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+  };
+
+  function meetScene(t) {
+    local(() => {
+      const k = K.pop(t, b.inside, 0.7);
+      const g = K.g;
+      // a big friendly eye that opens up onto the lens
+      const open = step(t, b.lens - 0.75, 0.55);
+      if (open < 1) {
+        g.save(); g.globalAlpha *= 1 - open; g.scale(max(0.01, k), max(0.01, k));
+        g.scale(1, 1 - 0.9 * K.bump(t, b.inside + 1.3, 0.25));
+        const ix = sin(max(0, t - b.inside) * 2.6) * 60;
+        K.disc(0, 0, 338, C.INK); K.disc(0, 0, 328, "#FFFFFF");
+        K.disc(ix, 0, 165, "#7A4A2E"); K.disc(ix, 0, 145, "#A8693F"); K.disc(ix, 0, 78, C.INK);
+        K.disc(ix + 55, -55, 34, "#FFFFFF");
+        g.restore();
+      }
+      if (open > 0) {
+        const z = K.pop(t, b.lens - 0.7, 0.6);
+        const wob = sin((t - b.lens) * 9) * 0.07 * (1 - step(t, b.lens + 0.2, 1.0)) * step(t, b.lens - 0.1, 0.2);
+        g.save(); g.globalAlpha *= open;
+        lens(0, 0, 170 * z * (1 + wob), 300 * z * (1 - wob), max(0.01, 1.3 * z), { mouth: t < b.lens + 0.8 ? "grin" : "smile", blink: blinkAt(t) }, 0.96);
+        g.restore();
+        K.burst(0, 0, t, b.lens, 270);
+      }
+    });
+  }
+
+  function aimScene(t) {
+    local(() => {
+      const fx = lerp(640, BACK, step(t, b.sharp - 0.5, 0.55));
+      eye(t, { fat: 0.5, fx, source: "near", rays: step(t, b.it, 0.5), muscleAlpha: 0,
+        faceOpts: { mouth: t > b.sharp ? "grin" : "smile", blink: blinkAt(t), look: 0.7 } });
+      flower(-430, 0, 0.8 * K.pop(t, b.it));
+      K.burst(BACK, 0, t, b.sharp, 70);
+    });
+  }
+  function flower(x, y, s) {
+    if (s <= 0.02) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; K.disc(cos(a) * 52, sin(a) * 52, 42, C.INK); }
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; K.disc(cos(a) * 52, sin(a) * 52, 35, "#FF8FC4"); }
+    K.disc(0, 0, 46, C.GOLD);
+    K.face(0, 4, 0.3, { cheeks: false });
+    g.restore();
+  }
+
+  function ringScene(t) {
+    local((g) => {
+      const pulse = K.bump(t, b.shape - 0.2, 0.8);
+      const k = K.pop(t, b.ring, 0.5);
+      const R = 300 - 46 * pulse, lr = 180 + 30 * pulse;
+      g.save(); g.scale(max(0.01, k), max(0.01, k));
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * TAU;
+        g.beginPath(); g.moveTo(cos(a) * (lr - 6), sin(a) * (lr - 6)); g.lineTo(cos(a) * (R - 30), sin(a) * (R - 30));
+        g.lineWidth = 8; g.strokeStyle = "#FFFFFF"; g.stroke();
+      }
+      g.lineWidth = 108; g.strokeStyle = C.INK; g.beginPath(); g.arc(0, 0, R + 8, 0, TAU); g.stroke();
+      g.lineWidth = 90; g.strokeStyle = "#FF7D8E"; g.beginPath(); g.arc(0, 0, R + 8, 0, TAU); g.stroke();
+      g.lineWidth = 9; g.strokeStyle = "#D9505F";
+      for (let i = 0; i < 36; i++) {
+        const a = (i / 36) * TAU + 0.05;
+        g.beginPath(); g.arc(0, 0, R + 8, a, a + 0.08); g.stroke();
+      }
+      lens(0, 0, lr, lr, 1.15, { mouth: pulse > 0.2 ? "wow" : "smile", blink: blinkAt(t) }, 1);
+      g.restore();
+      if (pulse > 0.05) for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * TAU + PI / 4;
+        K.arrow(cos(a) * 455, sin(a) * 455, cos(a) * 385, sin(a) * 385, 24, C.CYAN, min(1, pulse * 2));
+      }
+    });
+  }
+
+  function closeScene(t) {
+    local(() => {
+      const fat = 0.05 + 0.95 * step(t, b.squeeze, 0.9);
+      const fx = lerp(650, BACK, step(t, b.squeeze, 0.9));
+      eye(t, { fat, fx, source: "near", faceOpts: { mouth: t > b.fatter ? "grin" : t > b.squeeze ? "wow" : "smile", blink: blinkAt(t), look: -0.8 } });
+      finger(-425, -10, 0.34, { mouth: "smile" });
+    });
+  }
+  function farScene(t) {
+    local(() => {
+      const r = step(t, b.relax, 0.9);
+      const fat = 1 - 0.98 * r;
+      const fx = lerp(235, BACK, r);
+      eye(t, { fat, fx, source: "far", faceOpts: { mouth: t > b.flatter ? "grin" : "smile", blink: blinkAt(t), look: -0.8 } });
+      tree(-432, -10, 0.72);
+    });
+  }
+
+  function sciScene(t) {
+    local((g) => {
+      const f = 0.5 - 0.5 * cos(max(0, t - b.sci) * 3.4);
+      const rx = lerp(130, 250, f), ry = lerp(320, 260, f);
+      lens(0, 0, rx, ry, lerp(1.25, 1.6, f), { mouth: t > b.acc ? "grin" : "smile", blink: blinkAt(t) }, 1);
+      for (const s of [-1, 1]) {
+        const y = s * lerp(380, 325, f);
+        muscle(0, y, lerp(190, 240, f), lerp(84, 108, f), f, t);
+        K.arrow(s * 440, 0, s * (rx + 40), 0, 22, C.CYAN, 0.9 * (1 - f));
+      }
+      K.burst(0, 0, t, b.acc, 300);
+    });
+  }
+
+  function finalScene(t) {
+    local((g) => {
+      // the lens looks near (fat), then far (flat), then settles with a happy wiggle
+      const toFar = step(t, b.your - 0.35, 0.45);
+      const fat = 1 - toFar;
+      tree(330, -10, 1.0);
+      finger(-330, -30, 0.55, { mouth: "grin", blink: blinkAt(t) });
+      const hop = -40 * K.bump(t, b.adjusts, 0.5);
+      lens(0, hop, lerp(105, 175, fat), lerp(245, 210, fat), lerp(0.75, 1.05, fat),
+        { mouth: "grin", blink: blinkAt(t), look: lerp(0.9, -0.9, fat) * (1 - step(t, b.adjusts + 0.4, 0.3)) }, 1);
+      K.burst(0, 0, t, b.adjusts, 260);
+    });
+  }
+
+  const SCENES = [
+    { start: 0, end: b.inside, bg: hookBg, draw: hookScene, ui: (t) => {
+      K.headline("EYE MYSTERY!", t, 0.15, b.fuzzy - 0.1);
+      K.headline("SO FUZZY!", t, b.fuzzy, b.inside);
+    } },
+    { start: b.inside, end: b.it, bg: softBg, draw: meetScene, ui: (t) => {
+      K.headline("INSIDE YOUR EYE", t, b.inside + 0.1, b.it);
+      L("LENS", 0, 390, t, b.lens, b.it, { color: C.CYAN });
+    } },
+    { start: b.it, end: b.ring, bg: softBg, draw: aimScene, ui: (t) => {
+      K.headline("AIMING LIGHT", t, b.it + 0.1, b.ring);
+      L("LIGHT", -390, -270, t, b.it + 0.4, b.ring, { color: C.LEMON, size: 58 });
+      L("BACK OF EYE", 280, 430, t, b.back - 0.2, b.ring, { size: 60 });
+    } },
+    { start: b.ring, end: b.close, bg: softBg, draw: ringScene, ui: (t) => {
+      K.headline("TINY MUSCLES", t, b.ring + 0.1, b.close);
+      L("MUSCLE RING", 0, 420, t, b.muscles, b.close, { color: "#FF9AA8", size: 62 });
+    } },
+    { start: b.close, end: b.far, bg: softBg, draw: closeScene, ui: (t) => {
+      K.headline("CLOSE: SQUEEZE", t, b.close + 0.1, b.fatter - 0.1);
+      K.headline("FATTER LENS", t, b.fatter, b.far);
+      L("NEAR", -400, -270, t, b.close + 0.3, b.far, { size: 60 });
+      L("SHARP!", 360, 430, t, b.fatter + 0.2, b.far, { color: C.LEMON, size: 62 });
+    } },
+    { start: b.far, end: b.sci, bg: softBg, draw: farScene, ui: (t) => {
+      K.headline("FAR: RELAX", t, b.far + 0.1, b.flatter - 0.1);
+      K.headline("FLATTER LENS", t, b.flatter, b.sci);
+      L("FAR AWAY", -370, -270, t, b.far + 0.3, b.sci, { size: 56 });
+      L("SHARP!", 360, 430, t, b.flatter + 0.2, b.sci, { color: C.LEMON, size: 62 });
+    } },
+    { start: b.sci, end: b.last, bg: softBg, draw: sciScene, ui: (t) => {
+      K.headline("ACCOMMODATION", t, b.acc - 0.1, b.last, C.CYAN, K.P ? 88 : 80);
+    } },
+    { start: b.last, end, bg: softBg, draw: finalScene, ui: (t) => {
+      K.headline("NEAR OR FAR!", t, b.last + 0.1, end);
+      L("NEAR", -330, -280, t, b.last + 0.15, end, { size: 62 });
+      L("FAR", 330, -280, t, b.your - 0.3, end, { size: 62 });
+    } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>

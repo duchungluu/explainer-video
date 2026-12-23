@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do my ears tell which way a sound came from? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { C, TAU, clamp, lerp, smoothstep, Easing, withAlpha } = K;
+  const { sin, cos, PI, max, min } = Math;
+
+  const st = K.createEpisode({ id: "1372-my-ears-tell-which-way-a-sound", title: "How do my ears tell which way a sound came from?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("clap"), "pop"], [at("different"), "pop"], [at("watch"), "whoosh"], [at("claps"), "pop"],
+      [at("sound"), "whoosh"], [at("it"), "whoosh"], [at("nearer"), "radar_ping"], [at("far"), "radar_ping"],
+      [at("nearer", 2), "whoosh"], [at("louder"), "pop"], [at("blocks"), "click"], [at("your", 3), "whoosh"],
+      [at("compares"), "data_tick"], [at("points"), "chime"], [at("time"), "whoosh"], [at("thousandth"), "pop"],
+      [at("scientists"), "whoosh"], [at("localization"), "chime"], [at("two", 4), "pop"], [at("brain", 2), "chime"]] });
+
+  const T = { watch: at("watch"), wave: at("the") - 0.05, it: at("it") - 0.05, loud: at("nearer", 2) - 0.05,
+    brain: at("your", 3) - 0.05, gap: at("time") - 0.15, term: at("scientists") - 0.05, end: st.meta.duration };
+  T.wave = at("sound") - 0.2;
+
+  // ── local drawing ──────────────────────────────────────────────────────────
+  const SKIN = "#F4BC8C", SKIN_RIM = "#B5714B", HAIR = "#4B2E2B", INNER = "#E59A72";
+  const FSKIN = "#C98B5E", FRIM = "#8A5637", FHAIR = "#1F1A2E";
+
+  function bg(t) {
+    const g = K.g;
+    const grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, "#1F1A55"); grd.addColorStop(0.6, "#4B2E83"); grd.addColorStop(1, "#2A1F5E");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    K.glow(K.W * 0.2, K.H * 0.25, K.W * 0.6, C.PINK, 0.2);
+    K.glow(K.W * 0.85, K.H * 0.65, K.W * 0.6, "#2EC4C9", 0.2);
+    const r = K.createRng("ears-bg");
+    for (let i = 0; i < 40; i++) {
+      const x = r() * K.W, y = r() * K.H, s = r();
+      K.disc(x, y + 14 * K.u * sin(t * 0.6 + s * 9), (3 + 7 * s) * K.u, "rgba(255,255,255,0.12)");
+    }
+  }
+
+  // Front-facing kid. side +1 ear (screen right) is the "near" ear.
+  function kid(x, y, R, o = {}) {
+    const g = K.g;
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, near = 0, far = 0, skin = SKIN, rim = SKIN_RIM, hair = HAIR, shirt = "#2EC4C9" } = o;
+    if (R <= 1) return;
+    K.roundRect(x - R * 0.95, y + R * 0.82, R * 1.9, R * 0.95, R * 0.45, shirt, C.INK, R * 0.045);
+    K.roundRect(x - R * 0.22, y + R * 0.7, R * 0.44, R * 0.32, R * 0.1, skin);
+    for (const [side, hi, col] of [[-1, far, C.CYAN], [1, near, C.GOLD]]) {
+      const ex = x + side * R * 1.03, ey = y + R * 0.08, k = 1 + 0.18 * hi;
+      if (hi > 0.01) K.glow(ex, ey, R * 0.95, col, 0.85 * min(1, hi));
+      K.ellipse(ex, ey, R * 0.26 * k, R * 0.34 * k, hi > 0.4 ? col : rim);
+      K.ellipse(ex, ey, R * 0.215 * k, R * 0.295 * k, skin);
+      K.ellipse(ex + side * R * 0.02, ey + R * 0.02, R * 0.1 * k, R * 0.17 * k, INNER);
+    }
+    K.disc(x, y, R * 1.02, rim);
+    K.disc(x, y, R * 0.975, skin);
+    // hair cap
+    g.fillStyle = hair;
+    g.beginPath();
+    g.arc(x, y - R * 0.02, R * 1.07, PI * 1.08, PI * 1.92);
+    g.quadraticCurveTo(x + R * 0.55, y - R * 0.38, x + R * 0.1, y - R * 0.58);
+    g.quadraticCurveTo(x - R * 0.35, y - R * 0.3, x - R * 1.04, y - R * 0.27);
+    g.closePath(); g.fill();
+    K.ellipse(x + R * 0.1, y - R * 1.07, R * 0.2, R * 0.13, hair, -0.5);
+    K.face(x, y + R * 0.13, R / 185, { mouth, blink, look, lookY });
+  }
+
+  // Two clapping hands. gap 1 = apart, 0 = together.
+  function hands(x, y, s, gap, skin = FSKIN, rim = FRIM) {
+    for (const side of [-1, 1]) {
+      const hx = x + side * s * (0.34 + 0.5 * gap);
+      K.ellipse(hx, y, s * 0.4, s * 0.72, rim, side * 0.25);
+      K.ellipse(hx, y, s * 0.33, s * 0.65, skin, side * 0.25);
+      K.ellipse(hx + side * s * 0.3, y + s * 0.2, s * 0.17, s * 0.34, skin, side * 0.8);
+    }
+  }
+  // orange sleeves from the friend's shoulder (tx,ty) to the two hands
+  function arms(x, y, s, gap, tx, ty) {
+    const g = K.g;
+    for (const side of [-1, 1]) {
+      const hx = x + side * s * (0.34 + 0.5 * gap);
+      g.save(); g.lineCap = "round";
+      for (const [col, w] of [[C.INK, s * 0.62], [C.ORANGE, s * 0.48]]) {
+        g.strokeStyle = col; g.lineWidth = w; g.beginPath();
+        g.moveTo(tx, ty); g.quadraticCurveTo((tx + hx) / 2, max(ty, y) + s * (0.7 + 0.15 * side), hx, y + s * 0.55); g.stroke();
+      }
+      g.restore();
+    }
+  }
+  // the clapping friend, drawn around the hand position (sx,sy) used as the sound source
+  function buddy(sx, sy, fR, gap, t) {
+    const fx = sx + fR * 1.15, fy = sy - fR * 1.25;
+    kid(fx, fy, fR, { mouth: "grin", look: -0.8, skin: FSKIN, rim: FRIM, hair: FHAIR, shirt: C.ORANGE, blink: K.bump(t, 17.8, 0.18) });
+    arms(sx, sy, fR * 0.55, gap, fx, fy + fR * 1.45);
+    hands(sx, sy, fR * 0.55, gap);
+  }
+  // gap for claps at the given times
+  const clapGap = (t, times) => times.reduce((v, t0) => v * (1 - (t < t0 ? smoothstep(t0 - 0.18, t0, t) : 1 - smoothstep(t0 + 0.08, t0 + 0.38, t))), 1);
+  function clapFx(x, y, t, times, s) {
+    for (const t0 of times) K.burst(x, y, t, t0, s, C.LEMON);
+  }
+
+  // Arc wavefront centred at (sx,sy), facing direction a0.
+  function wave(sx, sy, r, a0, spread, color, alpha = 1, width = 12) {
+    if (!(r > 2) || alpha <= 0.01) return;
+    const g = K.g;
+    g.save();
+    g.globalAlpha *= alpha; g.lineCap = "round";
+    g.strokeStyle = color; g.lineWidth = width * K.u;
+    g.beginPath(); g.arc(sx, sy, r, a0 - spread, a0 + spread); g.stroke();
+    g.restore();
+  }
+  // A train of ripples from t0, travelling up to reach.
+  function ripples(sx, sy, t, t0, reach, color = C.CYAN, a0 = PI, spread = 0.6, alpha = 1) {
+    if (t < t0) return;
+    const speed = reach * 0.8, gap = 0.3;
+    const n = Math.floor((t - t0) / gap);
+    for (let k = max(0, n - 6); k <= n; k++) {
+      const r = (t - t0 - k * gap) * speed;
+      if (r < 20 * K.u || r > reach) continue;
+      wave(sx, sy, r, a0, spread, color, alpha * (1 - 0.75 * r / reach));
+    }
+  }
+
+  function brain(x, y, R, mouth, blink) {
+    if (R <= 1) return;
+    const g = K.g;
+    K.glow(x, y, R * 2, C.PINK, 0.45);
+    K.body(x, y, R, { fill: "#FF9FC0", rim: "#B8457A", lump: 0.07, seed: 2.6 });
+    g.save(); g.strokeStyle = "#D9628F"; g.lineWidth = R * 0.07; g.lineCap = "round";
+    for (const [dx, dy, a] of [[-0.55, -0.45, 2.8], [0, -0.68, 3.6], [0.55, -0.45, 4.4], [-0.72, 0.15, 1.6], [0.72, 0.15, 0.2]]) {
+      g.beginPath(); g.arc(x + dx * R, y + dy * R, R * 0.2, a, a + 2.6); g.stroke();
+    }
+    g.restore();
+    K.face(x, y + R * 0.12, R / 165, { mouth, blink });
+  }
+
+  // staging
+  const R0 = () => 195 * K.u * K.S;
+
+  // ── 1 · hook: one clap, two times ─────────────────────────────────────────
+  const hookClaps = [at("clap") + 0.1];
+  function hook(t) {
+    const R = R0(), x = K.cx - R * 0.45, y = K.cy + R * 0.1;
+    const sx = x + R * 1.9, sy = y - R * 0.05;
+    const n = K.pop(t, at("two") - 0.05), f = K.pop(t, at("different"));
+    ripples(sx, sy, t, hookClaps[0], R * 3.6, C.CYAN, PI, 0.55);
+    kid(x, y, R, { mouth: "wow", look: t > hookClaps[0] ? 0.8 : 0, blink: K.bump(t, 1.75, 0.18),
+      near: t < at("two") - 0.05 ? 0 : n, far: t < at("different") ? 0 : f });
+    buddy(sx, sy, R * 0.4, clapGap(t, hookClaps), t);
+    clapFx(sx, sy, t, hookClaps, R * 0.4);
+  }
+  function hookUi(t) {
+    const R = R0(), x = K.cx - R * 0.45, y = K.cy + R * 0.1;
+    K.headline("ONE CLAP, TWO TIMES", t, 0.1, T.watch, C.GOLD, K.P ? 80 : 74);
+    K.label("1st", x + R * 1.15, y - R * 0.66, t, at("two"), T.watch, { size: 80, color: C.GOLD });
+    K.label("2nd", x - R * 1.15, y - R * 0.66, t, at("different"), T.watch, { size: 80, color: C.CYAN });
+  }
+
+  // ── 2/3 · friend claps to one side, waves travel ──────────────────────────
+  function duo() {
+    const R = 165 * K.u * (K.P ? 1 : 0.95);
+    const hx = K.P ? K.W * 0.31 : K.W * 0.3, hy = K.cy + 20 * K.u;
+    const fR = R * 0.6;
+    const fx = K.P ? K.W * 0.83 : K.W * 0.72, fy = K.cy - 20 * K.u;
+    return { R, hx, hy, fR, fx, fy, sx: fx - fR * 1.15, sy: fy + fR * 1.25 };
+  }
+  const duoClaps = [at("claps"), at("side") + 0.1];
+  const waveClaps = [at("sound"), at("ripples") + 0.4, at("air") + 0.2];
+  function friendScene(t) {
+    const d = duo();
+    const inK = Easing.easeOutCubic(clamp((t - T.watch) / 0.6));
+    const off = (1 - inK) * 400 * K.u;
+    const claps = [...duoClaps, ...waveClaps];
+    ripples(d.sx + off, d.sy, t, duoClaps[0], (d.sx - d.hx) * 0.72, C.CYAN, PI + 0.12, 0.55);
+    kid(d.fx + off, d.fy, d.fR, { mouth: "grin", look: -0.8, skin: FSKIN, rim: FRIM, hair: FHAIR, shirt: C.ORANGE, blink: K.bump(t, 6.0, 0.18) });
+    kid(d.hx, d.hy, d.R, { mouth: t > duoClaps[0] ? "wow" : "smile", look: t > at("off") ? 0.9 : 0, blink: K.bump(t, 4.0, 0.18) });
+    arms(d.sx + off, d.sy, d.fR * 0.55, clapGap(t, claps), d.fx + off, d.fy + d.fR * 1.45);
+    hands(d.sx + off, d.sy, d.fR * 0.55, clapGap(t, claps));
+    clapFx(d.sx + off, d.sy, t, claps, d.fR * 0.7);
+  }
+  function friendUi(t) {
+    const d = duo();
+    K.headline("CLAP!", t, duoClaps[0], T.wave, C.LEMON, K.P ? 140 : 110);
+    K.label("You", d.hx, d.hy - d.R * 1.55, t, at("you") - 0.6, T.wave, { size: 64 });
+    K.label("Friend", d.fx, d.fy - d.fR * 1.8, t, at("friend"), T.wave, { size: 58, color: C.ORANGE });
+    K.headline("SOUND WAVES", t, at("ripples"), T.it, C.CYAN);
+  }
+
+  // ── 4 · nearer ear first, far ear a moment later ──────────────────────────
+  const closeUp = () => {
+    const R = R0(), x = K.cx - R * 0.55, y = K.cy + R * 0.15;
+    return { R, x, y, sx: x + R * 1.95, sy: y + R * 0.08, nearX: x + R * 1.2, farX: x - R * 1.2 };
+  };
+  const tN = at("nearer"), tF = at("far");
+  function arrive(t) {
+    const d = closeUp();
+    const rn = d.sx - d.nearX, rf = d.sx - d.farX;
+    // slow-motion wavefront: hits the near ear on "nearer", the far ear on "far"
+    const r = t < tN ? rn * clamp((t - T.it) / (tN - T.it)) : t < tF ? lerp(rn, rf, (t - tN) / (tF - tN)) : rf + (t - tF) * 160 * K.u;
+    const a = 1 - smoothstep(tF + 0.2, tF + 0.9, t);
+    for (let k = 0; k < 3; k++) wave(d.sx, d.sy, r - k * 38 * K.u, PI, 0.62, C.CYAN, a * (1 - k * 0.32), 16 - k * 3);
+    const hitN = t < tN ? 0 : K.pop(t, tN), hitF = t < tF ? 0 : K.pop(t, tF);
+    kid(d.x, d.y, d.R, { mouth: t > tF ? "grin" : t > tN ? "wow" : "smile", look: t > tF ? -0.8 : 0.8, near: hitN, far: hitF, blink: K.bump(t, 11.5, 0.18) });
+    buddy(d.sx, d.sy, d.R * 0.4, clapGap(t, [T.it + 0.1]), t);
+    clapFx(d.sx, d.sy, t, [T.it + 0.1], d.R * 0.3);
+    K.burst(d.x + d.R * 1.03, d.y, t, tN, d.R * 0.3, C.GOLD);
+    K.burst(d.x - d.R * 1.03, d.y, t, tF, d.R * 0.3, C.CYAN);
+  }
+  function arriveUi(t) {
+    const d = closeUp(), R = d.R;
+    K.headline("NEAR EAR FIRST", t, T.it + 0.1, at("tiny"), C.GOLD);
+    K.headline("THEN FAR EAR", t, at("tiny"), T.loud, C.CYAN);
+    K.label("1st", d.x + R * 1.18, d.y - R * 0.68, t, tN, T.loud, { size: 92, color: C.GOLD });
+    K.label("2nd", d.x - R * 1.18, d.y - R * 0.68, t, tF, T.loud, { size: 92, color: C.CYAN });
+    K.label("near ear", d.x + R * 1.28, d.y + R * 0.72, t, tN, T.loud, { size: 52, color: C.GOLD });
+    K.label("far ear", d.x - R * 1.28, d.y + R * 0.72, t, tF, T.loud, { size: 52, color: C.CYAN });
+    K.label("slow motion", d.x, d.y - R * 1.6, t, at("first"), T.loud, { size: 46 });
+  }
+
+  // ── 5 · louder on the near side, head blocks some ─────────────────────────
+  function meter(x, y, lit, k, color, R) {
+    if (k <= 0.01) return;
+    for (let i = 0; i < 5; i++) {
+      const w = R * (0.26 + i * 0.05) * k, h = R * 0.12;
+      K.roundRect(x - w / 2, y - i * (h + R * 0.05), w, h, h / 2, i < lit ? color : "rgba(255,255,255,0.18)", C.INK, 4 * K.u);
+    }
+  }
+  function louder(t) {
+    const d = closeUp(), R = d.R;
+    const blk = smoothstep(at("blocks") - 0.2, at("blocks") + 0.3, t);
+    ripples(d.sx, d.sy, t, T.loud - 0.8, d.sx - d.nearX + R * 0.3, C.GOLD, PI, 0.62);
+    // weaker waves on the other side of the head
+    for (let k = 0; k < 3; k++) {
+      const r = ((t * 0.55 + k / 3) % 1) * R * 0.5 + (d.sx - d.farX) - R * 0.45;
+      wave(d.sx, d.sy, r, PI, 0.17, C.CYAN, 0.55 * blk, 6);
+    }
+    kid(d.x, d.y, R, { mouth: t > at("blocks") ? "wow" : "smile", look: t > at("other") ? -0.8 : 0.8,
+      near: 0.6 + 0.4 * K.bump(t, at("louder"), 0.5), far: 0.3, blink: K.bump(t, 17.0, 0.18) });
+    const cl = clapGap(t, [T.loud + 0.3, at("louder"), at("head")]);
+    buddy(d.sx, d.sy, R * 0.4, cl, t);
+    meter(d.x + R * 1.55, d.y - R * 0.55, 5, K.pop(t, at("hears") - 0.1), C.GOLD, R);
+    meter(d.x - R * 1.35, d.y - R * 0.55, 3, K.pop(t, at("blocks") + 0.2), C.CYAN, R);
+  }
+  function louderUi(t) {
+    const d = closeUp(), R = d.R;
+    K.headline("A BIT LOUDER", t, at("louder") - 0.2, at("because"), C.GOLD);
+    K.headline("HEAD IN THE WAY", t, at("because"), T.brain, C.CYAN, K.P ? 84 : 76);
+    K.label("louder", d.x + R * 1.4, d.y + R * 0.75, t, at("louder"), T.brain, { size: 56, color: C.GOLD });
+    K.label("softer", d.x - R * 1.28, d.y + R * 0.75, t, at("blocks") + 0.3, T.brain, { size: 56, color: C.CYAN });
+  }
+
+  // ── 6 · brain compares and points ─────────────────────────────────────────
+  function think(t) {
+    const g = K.g;
+    const R = R0() * 0.95, x = K.cx - R * 0.45, y = K.cy + R * 0.5;
+    const bx = x, by = y - R * 1.75, br = R * 0.5;
+    const pk = K.pop(t, T.brain + 0.1, 0.5);
+    const paths = [[1, C.GOLD, at("compares")], [-1, C.CYAN, at("compares") + 0.35]];
+    kid(x, y, R, { mouth: t > at("points") ? "grin" : "smile", lookY: t < at("points") ? -0.8 : -0.3, look: t > at("points") ? 0.9 : 0,
+      near: 0.5, far: 0.5, blink: K.bump(t, 21.6, 0.18) });
+    for (const [side, col, t0] of paths) {
+      const p0 = [x + side * R * 1.1, y - R * 0.15], p1 = [x + side * R * 1.55, y - R * 1.3], p2 = [bx + side * br * 0.95, by + br * 0.3];
+      const q = (s) => [0, 1].map((i) => (1 - s) * (1 - s) * p0[i] + 2 * s * (1 - s) * p1[i] + s * s * p2[i]);
+      K.flowLine(Array.from({ length: 25 }, (_, i) => q(i / 24)), side * t, col, 0.75 * pk, 8);
+      const s = clamp((t - t0) / 0.8);
+      if (s > 0 && s < 1) { const [px, py] = q(s); K.glow(px, py, 60 * K.u, col, 0.9); K.disc(px, py, 22 * K.u, col); }
+    }
+    brain(bx, by, br * pk * (1 + 0.1 * K.bump(t, at("points"), 0.4)), t > at("points") ? "grin" : "smile", K.bump(t, at("two", 3), 0.2));
+    const fk = t < at("points") - 0.2 ? 0 : K.pop(t, at("points") - 0.2);
+    if (fk > 0.01) {
+      const fx = x + R * 2.65, fy = by, fR = R * 0.4;
+      kid(fx, fy, fR * fk, { mouth: "grin", look: -0.8, skin: FSKIN, rim: FRIM, hair: FHAIR, shirt: C.ORANGE });
+      arms(fx - fR * 0.5, fy + fR * 1.6, fR * 0.5 * fk, clapGap(t, [at("clap", 2)]), fx + fR * 0.3, fy + fR * 1.3);
+      hands(fx - fR * 0.5, fy + fR * 1.6, fR * 0.5 * fk, clapGap(t, [at("clap", 2)]));
+      clapFx(fx - fR * 0.5, fy + fR * 1.6, t, [at("clap", 2)], fR * 0.7);
+      const a = clamp((t - at("straight") + 0.1) / 0.35);
+      if (a > 0) K.arrow(bx + br * 1.2, by, lerp(bx + br * 1.3, fx - fR * 1.6, Easing.easeOutCubic(a)), fy, 26 * K.u, C.LEMON);
+    }
+  }
+  function thinkUi(t) {
+    K.headline("BRAIN COMPARES", t, at("compares"), at("points") - 0.1, C.GOLD);
+    K.headline("THAT WAY!", t, at("points"), T.gap, C.LEMON, K.P ? 110 : 90);
+  }
+
+  // ── 7 · the time gap is tiny ──────────────────────────────────────────────
+  const gapLine = () => ({ y: K.cy + (K.P ? 250 : 195) * K.u, x0: K.cx - 390 * K.u, x1: K.cx + 390 * K.u, a: K.cx - 45 * K.u, b: K.cx + 45 * K.u });
+  function gapScene(t) {
+    const g = K.g;
+    const R = R0() * 0.78, x = K.cx, y = K.cy - 120 * K.u * K.S;
+    kid(x, y, R, { mouth: t > at("thousandth") ? "wow" : "smile", near: 0.45, far: 0.45, blink: K.bump(t, at("is"), 0.2) });
+    const L = gapLine();
+    const k = Easing.easeOutCubic(clamp((t - T.gap) / 0.5));
+    K.roundRect(L.x0, L.y - 7 * K.u, (L.x1 - L.x0) * k + 1, 14 * K.u, 7 * K.u, C.WHITE, C.INK, 5 * K.u);
+    for (const [px, col, t0] of [[L.a, C.GOLD, at("gap") - 0.2], [L.b, C.CYAN, at("gap") + 0.15]]) {
+      const p = t < t0 ? 0 : K.pop(t, t0);
+      if (p > 0.01) { K.glow(px, L.y, 80 * K.u * p, col, 0.8); K.disc(px, L.y, 36 * K.u * p, C.INK); K.disc(px, L.y, 28 * K.u * p, col); }
+    }
+    const b = smoothstep(at("less") - 0.1, at("less") + 0.2, t);
+    if (b > 0) {
+      g.save(); g.globalAlpha *= b; g.strokeStyle = C.LEMON; g.lineWidth = 10 * K.u; g.lineCap = "round"; g.lineJoin = "round";
+      const yy = L.y + 60 * K.u;
+      g.beginPath(); g.moveTo(L.a, yy); g.lineTo(L.a, yy + 28 * K.u); g.lineTo(L.b, yy + 28 * K.u); g.lineTo(L.b, yy); g.stroke();
+      g.restore();
+    }
+    K.burst(K.cx, L.y, t, at("thousandth"), 90 * K.u, C.LEMON);
+  }
+  function gapUi(t) {
+    const L = gapLine();
+    K.headline("TINY TIME GAP", t, T.gap + 0.1, T.term, C.LEMON);
+    K.label("near", L.a - 90 * K.u, L.y - 80 * K.u, t, at("gap") - 0.2, T.term, { size: 56, color: C.GOLD });
+    K.label("far", L.b + 90 * K.u, L.y - 80 * K.u, t, at("gap") + 0.15, T.term, { size: 56, color: C.CYAN });
+    K.label("under 1/1000 second", K.cx, L.y + 150 * K.u, t, at("thousandth"), T.term, { size: 58, color: C.LEMON });
+  }
+
+  // ── 8 · the name, and the takeaway ────────────────────────────────────────
+  function finale(t) {
+    const R = R0(), x = K.cx, y = K.cy + R * 0.45;
+    const two = at("two", 4), br = at("brain", 2);
+    const e = K.bump(t, two, 0.6) + K.bump(t, at("ears", 2), 0.6);
+    const loc = smoothstep(at("localization") - 0.1, at("localization") + 0.3, t) * (1 - smoothstep(two - 0.2, two, t));
+    ripples(x + R * 2.4, y, t, T.term, R * 1.2, C.CYAN, PI, 0.55, 0.9);
+    ripples(x - R * 2.4, y, t, two, R * 1.2, C.CYAN, 0, 0.55, 0.9);
+    kid(x, y, R, { mouth: "grin", look: loc > 0.5 ? 0.9 : 0, near: min(1, 0.4 + e), far: min(1, 0.3 + e), blink: K.bump(t, 29.0, 0.18) });
+    const k = t < br - 0.2 ? 0 : K.pop(t, br - 0.2, 0.5);
+    brain(x, y - R * 1.7, R * 0.45 * k, "grin", K.bump(t, br + 0.9, 0.18));
+    K.burst(x, y - R * 1.7, t, br, R * 0.55);
+    if (loc > 0.01) {
+      kid(x + R * 1.95, y - R * 1.55, R * 0.36 * loc, { mouth: "grin", look: -0.8, skin: FSKIN, rim: FRIM, hair: FHAIR, shirt: C.ORANGE });
+      K.arrow(x + R * 0.35, y - R * 1.5, x + R * 1.35, y - R * 1.5, 26 * K.u, C.LEMON, loc);
+    }
+  }
+  function finaleUi(t) {
+    K.headline("SOUND LOCALIZATION", t, at("sound", 3) - 0.1, at("two", 4) - 0.1, C.CYAN, K.P ? 84 : 76);
+    K.headline("TWO EARS,", t, at("two", 4), at("brain", 2) - 0.3, C.GOLD, K.P ? 110 : 90);
+    K.headline("ONE CLEVER BRAIN!", t, at("brain", 2) - 0.3, T.end + 1, C.GOLD, K.P ? 84 : 76);
+  }
+
+  const SCENES = [
+    { start: 0, end: T.watch, draw: hook, ui: hookUi },
+    { start: T.watch, end: T.wave, draw: friendScene, ui: friendUi },
+    { start: T.wave, end: T.it, cut: false, draw: friendScene, ui: friendUi },
+    { start: T.it, end: T.loud, draw: arrive, ui: arriveUi },
+    { start: T.loud, end: T.brain, cut: false, draw: louder, ui: louderUi },
+    { start: T.brain, end: T.gap, draw: think, ui: thinkUi },
+    { start: T.gap, end: T.term, draw: gapScene, ui: gapUi },
+    { start: T.term, end: T.end, draw: finale, ui: finaleUi },
+  ];
+  K.run(st, SCENES, { background: bg });
+</script></body></html>

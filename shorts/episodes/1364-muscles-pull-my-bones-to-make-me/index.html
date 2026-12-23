@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do muscles pull my bones to make me move? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+import * as K from "/shorts/_kit/kidkit.js";
+import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+
+const at = (w, n) => K.wordAt(WORDS, w, n);
+const { TAU, clamp, lerp, smoothstep, withAlpha, C } = K;
+const { sin, cos, PI, max, min, abs, hypot, atan2 } = Math;
+
+const st = K.createEpisode({
+  id: "1364-muscles-pull-my-bones-to-make-me", title: "How do muscles pull my bones to make me move?",
+  WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+  events: [
+    [0.05, "whoosh"], [at("only"), "chime"], [at("pull"), "pop"],
+    [at("meet") - 0.1, "whoosh"], [at("benny"), "pop"],
+    [at("tendons"), "chime"], [at("bones"), "pop"],
+    [at("when") - 0.1, "whoosh"], [at("shorter"), "pop"], [at("thicker"), "pop"],
+    [at("he", 2) - 0.1, "whoosh"], [at("swings"), "riser"], [at("lever"), "chime"], [at("hinge"), "click"],
+    [at("to", 2) - 0.1, "whoosh"], [at("tess"), "pop"],
+    [at("pulls"), "pop"], [at("straightens"), "chime"],
+    [at("muscle", 2) - 0.1, "whoosh"], [at("turns"), "pop"],
+    [at("bonus") - 0.1, "whoosh"], [at("biceps"), "chime"], [at("triceps"), "chime"],
+  ],
+});
+
+const T = {
+  s2: at("meet") - 0.1, s3: at("tough") - 0.1, s4: at("when") - 0.1, s5: at("he", 2) - 0.1,
+  s6: at("to", 2) - 0.1, s7: at("muscle", 2) - 0.1, s8: at("bonus") - 0.1, end: st.meta.duration,
+};
+
+const U = () => K.u * K.S;
+const X = (dx) => K.cx + dx * U();
+const Y = (dy) => K.cy + dy * U();
+const inWorld = (fn) => { const g = K.g; g.save(); g.translate(K.cx, K.cy); g.scale(U(), U()); fn(); g.restore(); };
+const blinkAt = (t) => K.bump(t, 2.0, 0.18) + K.bump(t, 8.2, 0.18) + K.bump(t, 15.2, 0.18) + K.bump(t, 20.0, 0.18) + K.bump(t, 29.0, 0.18);
+
+function path(fn, fill, stroke = C.INK, lw = 10) {
+  const g = K.g;
+  g.beginPath(); fn(g);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(); }
+}
+function line(pts, w, color) {
+  const g = K.g;
+  g.beginPath();
+  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.stroke();
+}
+function limb(pts, w, color, edge = C.INK) { line(pts, w + 14, edge); line(pts, w, color); }
+
+const BENNY = { fill: "#FF6B81", rim: "#8E2448" };
+const TESS = { fill: "#B58CFF", rim: "#4C2A8C" };
+
+// Muscle belly (spindle) centred at (x,y): half length L, half thickness w, turned by rot. The face stays upright.
+function belly(x, y, L, w, rot, col, { mouth = "smile", sleepy = 0, faceK = 1, look = 0, lookY = 0 } = {}, t = 0) {
+  const g = K.g;
+  g.save();
+  g.translate(x, y);
+  g.save();
+  g.rotate(rot);
+  path((g) => {
+    g.moveTo(-L, 0);
+    g.bezierCurveTo(-L * 0.62, -w * 1.33, L * 0.62, -w * 1.33, L, 0);
+    g.bezierCurveTo(L * 0.62, w * 1.33, -L * 0.62, w * 1.33, -L, 0);
+    g.closePath();
+  }, col.fill, col.rim, 11);
+  for (const k of [-0.68, 0.68]) path((g) => { g.moveTo(-L * 0.62, k * w * 0.45); g.quadraticCurveTo(0, k * w * 1.15, L * 0.62, k * w * 0.45); }, null, "rgba(60,10,60,0.25)", 7);
+  g.restore();
+  K.face(0, -w * 0.06, (w / 125) * faceK, { mouth, blink: max(blinkAt(t), sleepy), look, lookY });
+  g.restore();
+}
+
+// ── The arm rig ──  angle th: 0 = straight down, bigger = elbow bent (hand comes forward and up).
+const SH = [-90, -300], EL = [-90, 80];
+function armPose(th) {
+  const d = [sin(th), cos(th)], n = [-cos(th), sin(th)];
+  const P = (k, off = 0) => [EL[0] + d[0] * k + n[0] * off, EL[1] + d[1] * k + n[1] * off];
+  return { d, n, P, hand: P(290), biIns: P(85, 4), triIns: P(-48, 10) };
+}
+function bone(a, b, w, knob, col = "#FFF3DA") {
+  const edge = "#8A6F4E";
+  line([a, b], w + 14, edge);
+  for (const [x, y] of [a, b]) K.disc(x, y, knob + 7, edge);
+  line([a, b], w, col);
+  for (const [x, y] of [a, b]) K.disc(x, y, knob, col);
+}
+// One muscle from origin to insertion, bulging to "side" (+1 front, -1 back).
+function muscle(o, ins, off, squeeze, side, col, opts, t, { hi = 0, dim = 0 } = {}) {
+  const g = K.g;
+  const mx = (o[0] + ins[0]) / 2 + side * off, my = (o[1] + ins[1]) / 2;
+  const dx = ins[0] - o[0], dy = ins[1] - o[1], len = hypot(dx, dy), ux = dx / len, uy = dy / len;
+  const L = len * lerp(0.4, 0.33, squeeze), w = lerp(54, 88, squeeze);
+  const a = [mx - ux * L, my - uy * L], b = [mx + ux * L, my + uy * L];
+  g.save();
+  g.globalAlpha *= 1 - 0.6 * dim;
+  for (const [p, q] of [[o, a], [b, ins]]) {
+    if (hi > 0) line([p, q], 54, withAlpha(C.GOLD, hi * (0.55 + 0.2 * sin(t * 8))));
+    limb([p, q], 18, "#FFFFFF", "#8A6F4E");
+  }
+  belly(mx, my, L + 6, w, atan2(uy, ux), col, opts, t);
+  g.restore();
+  return { mx, my, w };
+}
+function hand(p, th) {
+  const g = K.g;
+  g.save();
+  g.translate(p[0], p[1]);
+  g.rotate(-th);
+  limb([[20, 10], [52, 34]], 24, "#F2B58A");
+  path((g) => g.roundRect(-40, -14, 80, 80, 34), "#F2B58A", C.INK, 9);
+  for (let i = 0; i < 3; i++) limb([[-22 + i * 22, 44], [-22 + i * 22, 74]], 17, "#F2B58A");
+  g.restore();
+}
+// The rig is drawn a little larger than world units; AX/AY give the matching screen position for labels.
+const rig = () => (K.P ? { k: 1.17, x: 20, y: 36 } : { k: 1.04, x: 20, y: 6 });
+const AX = (x) => X(x * rig().k + rig().x);
+const AY = (y) => Y(y * rig().k + rig().y);
+const inArm = (fn) => inWorld(() => { const g = K.g, r = rig(); g.translate(r.x, r.y); g.scale(r.k, r.k); fn(); });
+function arm(th, t, { bi = {}, tri = {}, biSq, triSq, biHi = 0, triHi = 0, biDim = 0, triDim = 0, boneGlow = 0 } = {}) {
+  const g = K.g, A = armPose(th);
+  const b = biSq ?? clamp((th - 0.1) / 1.7), r = triSq ?? 1 - b;
+  // see-through skin and shirt
+  g.save();
+  g.globalAlpha *= 0.3;
+  line([SH, EL], 250, "#F2B58A");
+  line([EL, A.hand], 130, "#F2B58A");
+  g.restore();
+  hand(A.hand, th);
+  path((g) => g.roundRect(-290, -400, 250, 130, 62), "#2FBF9B");
+  // bones
+  if (boneGlow > 0) { line([SH, EL], 100, withAlpha(C.GOLD, 0.6 * boneGlow)); line([EL, A.P(270)], 100, withAlpha(C.GOLD, 0.6 * boneGlow)); }
+  bone([SH[0], SH[1] + 10], [EL[0], EL[1] - 16], 36, 29);
+  bone(A.P(18, -14), A.P(270, -12), 19, 17);
+  bone(A.P(22, 17), A.P(270, 14), 19, 17);
+  bone(EL, A.triIns, 30, 19);
+  const T_ = muscle([SH[0] - 45, SH[1] - 20], A.triIns, 92, r, -1, TESS, tri, t, { hi: triHi, dim: triDim });
+  const B = muscle([SH[0] + 45, SH[1] - 22], A.biIns, 100, b, 1, BENNY, bi, t, { hi: biHi, dim: biDim });
+  return { A, B, T: T_ };
+}
+function ring(x, y, r, a, color = "#FFFFFF", lw = 12) {
+  if (a <= 0.01) return;
+  path((g) => g.arc(x, y, r, 0, TAU), null, withAlpha(color, clamp(a)), lw);
+}
+
+const gymBg = (t) => {
+  const g = K.g;
+  const grd = g.createLinearGradient(0, 0, 0, K.H);
+  grd.addColorStop(0, "#14486E");
+  grd.addColorStop(1, "#2B2C6E");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, K.W, K.H);
+  K.glow(K.cx, K.cy, max(K.W, K.H) * 0.45, C.CYAN, 0.2);
+  for (let i = 0; i < 20; i++) K.disc(((i * 0.618 + t * 0.01) % 1) * K.W, ((i * 0.377 + 0.02 * sin(t * 0.6 + i)) % 1) * K.H, (8 + (i % 4) * 7) * K.u, "rgba(190,235,255,0.1)");
+};
+
+// ── Scenes ──
+const SCENES = [
+  // 1 · hook: Benny hauls a bone on a rope
+  { start: 0, end: T.s2,
+    draw: (t) => inWorld(() => {
+      const p = at("pull");
+      const q = 0.25 * smoothstep(at("muscles"), at("muscles") + 0.6, t) + 0.75 * smoothstep(p - 0.1, p + 0.6, t);
+      const sq = max(q, 0.5 * K.bump(t, at("wild"), 0.5));
+      const L = lerp(225, 165, sq), w = lerp(105, 150, sq), bx = -190;
+      const hx = lerp(330, 215, q), y = 30 + 6 * sin(t * 3);
+      limb([[-500, y], [bx - L, y]], 30, "#FFFFFF", "#8A6F4E");
+      path((g) => g.roundRect(-540, y - 130, 60, 260, 24), "#FFF3DA", "#8A6F4E", 10);
+      limb([[bx + L, y], [hx, y]], 26, "#FFFFFF", "#8A6F4E");
+      bone([hx + 25, y], [hx + 170, y], 62, 46);
+      K.face(hx + 98, y, 0.3, { mouth: t > p ? "wow" : "smile", look: -1, cheeks: false });
+      belly(bx, y, L, w, 0, BENNY, { mouth: t > p ? "grin" : "smile", look: 1 }, t);
+      if (t > p) for (let i = 0; i < 3; i++) K.arrow(400 - i * 110, y - 210, 300 - i * 110, y - 210, 20, C.GOLD, K.pop(t, p + i * 0.1, 0.3));
+      K.burst(bx, y, t, p, 260);
+    }),
+    ui: (t) => {
+      K.headline("WILD FACT!", t, 0.15, at("only"));
+      K.headline("ONLY PULL!", t, at("only"), T.s2);
+    } },
+  // 2 · meet Benny
+  { start: T.s2, end: T.s3, bg: gymBg,
+    draw: (t) => inArm(() => {
+      const th = 0.45 + 0.04 * sin(t * 2.4);
+      const hiK = smoothstep(at("benny") - 0.2, at("benny") + 0.2, t);
+      const { B } = arm(th, t, { bi: { mouth: "grin", look: 0.4 }, triDim: hiK });
+      ring(B.mx, B.my, 150 + 14 * sin(t * 6), hiK * (1 - smoothstep(at("front") + 0.5, at("front") + 0.9, t)), C.GOLD, 10);
+      K.burst(B.mx, B.my, t, at("benny"), 160);
+    }),
+    ui: (t) => {
+      K.headline("MEET BENNY!", t, at("benny") - 0.2, T.s3);
+      K.label("FRONT", AX(270), AY(-150), t, at("front"), T.s3, { size: 66, color: C.CORAL });
+      K.label("UPPER ARM", AX(230), AY(30), t, at("upper"), T.s3, { size: 58 });
+    } },
+  // 3 · tendons tie muscle to bone
+  { start: T.s3, end: T.s4, cut: false, bg: gymBg,
+    draw: (t) => inArm(() => {
+      const td = at("tendons");
+      arm(0.45 + 0.04 * sin(t * 2.4), t, { bi: { mouth: "smile", look: 0.4 }, biHi: smoothstep(td - 0.1, td + 0.2, t), triDim: 1, boneGlow: smoothstep(at("bones") - 0.15, at("bones") + 0.15, t) });
+      const k = K.pop(t, td, 0.4);
+      if (t > td) {
+        K.arrow(170, -330, 10, -305, 16, C.GOLD, min(1, k));
+        K.arrow(190, 230, -5, 150, 16, C.GOLD, min(1, k));
+      }
+    }),
+    ui: (t) => {
+      K.label("TENDON", AX(310), AY(-335), t, at("tendons"), T.s4, { size: 62, color: C.GOLD });
+      K.label("TENDON", AX(310), AY(260), t, at("tendons") + 0.15, T.s4, { size: 62, color: C.GOLD });
+      K.label("BONE", AX(-340), AY(150), t, at("bones"), T.s4, { size: 62 });
+    } },
+  // 4 · shorter and thicker
+  { start: T.s4, end: T.s5,
+    draw: (t) => inWorld(() => {
+      const sq = smoothstep(at("squeezes"), at("shorter") + 0.35, t);
+      const L = lerp(390, 255, sq), w = lerp(105, 190, sq), y = 0;
+      const g = K.g;
+      // ghost of the relaxed shape
+      g.setLineDash([24, 20]);
+      path((g) => { g.moveTo(-390, y); g.bezierCurveTo(-242, -140, 242, -140, 390, y); g.bezierCurveTo(242, 140, -242, 140, -390, y); }, null, withAlpha("#FFFFFF", 0.6 * sq), 8);
+      g.setLineDash([]);
+      for (const s of [-1, 1]) limb([[s * L, y], [s * (L + 85), y]], 28, "#FFFFFF", "#8A6F4E");
+      belly(0, y, L, w, 0, BENNY, { mouth: t > at("shorter") ? "grin" : "wow" }, t);
+      const s = smoothstep(at("shorter") - 0.1, at("shorter") + 0.2, t);
+      for (const d of [-1, 1]) K.arrow(d * 460, -345, d * 270, -345, 24, C.CYAN, s);
+      const k = smoothstep(at("thicker") - 0.1, at("thicker") + 0.2, t);
+      for (const d of [-1, 1]) K.arrow(0, d * 195, 0, d * 280, 24, C.GOLD, k);
+    }),
+    ui: (t) => {
+      K.headline("SQUEEZE!", t, at("squeezes"), T.s5);
+      K.label("SHORTER", X(0), Y(-345), t, at("shorter"), T.s5, { size: 70, color: C.CYAN });
+      K.label("THICKER", X(0), Y(350), t, at("thicker"), T.s5, { size: 70, color: C.GOLD });
+    } },
+  // 5 · the pull swings the lower arm: lever + hinge
+  { start: T.s5, end: T.s6, bg: gymBg,
+    draw: (t) => inArm(() => {
+      const sw = smoothstep(at("tugs"), at("lever") + 0.2, t);
+      const th = lerp(0.2, 1.85, sw);
+      const { A, B } = arm(th, t, { bi: { mouth: "grin", look: 0.8 }, tri: { mouth: "smile" }, triDim: 1 });
+      // pull arrow along Benny, pointing to the shoulder
+      const a = smoothstep(at("tugs") - 0.1, at("tugs") + 0.2, t) * (1 - smoothstep(at("elbow") - 0.2, at("elbow"), t));
+      K.arrow(B.mx + 128, B.my + 30, B.mx + 100, B.my - 140, 22, C.GOLD, a);
+      // swing path of the hand
+      if (t > at("swings")) {
+        const pts = Array.from({ length: 24 }, (_, i) => armPose(lerp(0.2, th, i / 23)).P(345));
+        K.flowLine(pts, t, C.CYAN, 0.9, 12);
+      }
+      const h = at("hinge");
+      if (t > at("elbow")) {
+        ring(EL[0], EL[1], 66 + 10 * sin(t * 8), 1, C.GOLD, 14);
+        K.glow(EL[0], EL[1], 110, C.GOLD, 0.35);
+      }
+      K.burst(EL[0], EL[1], t, h, 90);
+    }),
+    ui: (t) => {
+      K.headline("LIKE A LEVER!", t, at("lever"), T.s6);
+      K.label("ELBOW = HINGE", AX(-200), AY(240), t, at("elbow"), T.s6, { size: 58, color: C.GOLD });
+    } },
+  // 6 · Tess pulls it back down
+  { start: T.s6, end: T.s7, bg: gymBg,
+    draw: (t) => inArm(() => {
+      const pl = at("pulls"), rx = at("relaxes");
+      const sw = smoothstep(pl, at("straightens") + 0.4, t);
+      const th = lerp(1.85, 0.32, sw);
+      const meet = smoothstep(at("tess") - 0.2, at("tess") + 0.1, t);
+      const relaxed = t > rx;
+      const { T: Te } = arm(th, t, {
+        bi: relaxed ? { mouth: "flat", sleepy: smoothstep(rx, rx + 0.2, t) } : { mouth: "smile", look: -0.6 },
+        tri: { mouth: t > pl ? "grin" : "smile", look: t > pl ? 0 : 0.5 },
+        biDim: meet * (1 - smoothstep(pl - 0.2, pl, t)) * 0.7, triDim: 1 - meet,
+      });
+      ring(Te.mx, Te.my, 140 + 14 * sin(t * 6), meet * (1 - smoothstep(pl - 0.2, pl, t)), C.GOLD, 10);
+      K.burst(Te.mx, Te.my, t, at("tess"), 150);
+      const a = smoothstep(pl - 0.1, pl + 0.15, t);
+      K.arrow(Te.mx - 125, Te.my + 100, Te.mx - 125, Te.my - 110, 22, C.GOLD, a);
+    }),
+    ui: (t) => {
+      K.headline("MEET TESS!", t, at("tess") - 0.1, at("pulls"));
+      K.headline("BACK DOWN!", t, at("pulls"), T.s7);
+      K.label("PULL", AX(-350), AY(120), t, at("pulls"), T.s7, { size: 68, color: C.GOLD });
+      K.label("RELAX", AX(260), AY(-190), t, at("relaxes"), T.s7, { size: 68, color: C.CORAL });
+    } },
+  // 7 · partners take turns
+  { start: T.s7, end: T.s8, bg: gymBg,
+    draw: (t) => inArm(() => {
+      const ph = clamp((t - T.s7) / (T.s8 - T.s7));
+      const th = 1.08 - 0.76 * cos(ph * TAU * 1.5);
+      const up = sin(ph * TAU * 1.5) >= 0;
+      arm(th, t, {
+        bi: up ? { mouth: "grin" } : { mouth: "flat", sleepy: 0.8 },
+        tri: up ? { mouth: "flat", sleepy: 0.8 } : { mouth: "grin" },
+        biHi: 0, triHi: 0,
+      });
+    }),
+    ui: (t) => K.headline("TAKE TURNS!", t, T.s7 + 0.05, T.s8) },
+  // 8 · real names
+  { start: T.s8, end: T.end, bg: gymBg,
+    draw: (t) => inArm(() => {
+      const bi = at("biceps"), tr = at("triceps");
+      const th = 1.25 + 0.25 * sin((t - T.s8) * 2.6);
+      const { B, T: Te } = arm(th, t, { bi: { mouth: "grin" }, tri: { mouth: t > tr - 0.3 ? "grin" : "smile" } });
+      K.burst(B.mx, B.my, t, bi, 160);
+      K.burst(Te.mx, Te.my, t, tr, 150);
+    }),
+    ui: (t) => {
+      K.headline("REAL NAMES!", t, at("bonus"), T.end + 1);
+      K.label("BICEPS", AX(300), AY(-250), t, at("biceps"), T.end + 1, { size: 74, color: C.CORAL });
+      K.label("TRICEPS", AX(-290), AY(200), t, at("triceps"), T.end + 1, { size: 74, color: "#D3BAFF" });
+    } },
+];
+
+K.run(st, SCENES);
+</script></body></html>

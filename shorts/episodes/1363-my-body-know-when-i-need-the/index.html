@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How does my body know when I need the toilet? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const { sin, cos, PI } = Math;
+  const TAU = K.TAU, C = K.C;
+  const st = K.createEpisode({ id: "1363-my-body-know-when-i-need-the", title: "How does my body know when I need the toilet?",
+    WORDS, NARRATION, VOICE, RATE, VOICE_DURATION, bgm: "bento_warm",
+    events: [[0.05, "whoosh"], [at("bladder"), "pop"], [at("Drip") - 0.1, "whoosh"], [at("kidneys"), "pop"],
+      [at("As") - 0.1, "whoosh"], [at("balloon"), "pop"], [at("Tiny") - 0.1, "whoosh"], [at("sensors"), "pop"],
+      [at("Zip") - 0.6, "riser"], [at("Zip"), "radar_ping"], [at("brain"), "chime"], [at("And") - 0.05, "whoosh"], [at("toilet"), "pop"],
+      [at("ring") - 0.25, "whoosh"], [at("hold"), "click"], [at("bowel") - 0.25, "whoosh"], [at("sensors", 2), "pop"],
+      [at("Scientists") - 0.1, "whoosh"], [at("receptors"), "chime"], [at("alarm"), "pop"]] });
+
+  const T = { b1: at("Drip") - 0.15, b2: at("As") - 0.15, b3: at("Tiny") - 0.15, b4: at("Zip") - 0.15, b5: at("And") - 0.1,
+    b6: at("ring") - 0.3, b7: at("bowel") - 0.3, b8: at("Scientists") - 0.15, end: st.meta.duration };
+
+  // Everything is drawn in a local space centred on the hero (±500 wide, -400…+380 tall).
+  const scale = () => K.u * K.S;
+  const local = (fn) => { const g = K.g; g.save(); g.translate(K.cx, K.cy); g.scale(scale(), scale()); g.lineCap = "round"; g.lineJoin = "round"; fn(g); g.restore(); };
+  const tag = (text, x, y, t, t0, t1, color = C.WHITE, size = 62) => K.label(text, K.cx + x * scale(), K.cy + y * scale(), t, t0, t1, { size: size * K.S, color });
+  const blinkAt = (t, ...ts) => ts.reduce((m, b) => Math.max(m, K.bump(t, b, 0.18)), 0);
+
+  // ── Background: a soft, warm "inside the body" glow ───────────────────────
+  const rng = K.createRng("toilet-bubbles");
+  const BUBBLES = Array.from({ length: 34 }, () => [rng(), rng(), rng(), rng()]);
+  function bodyBg(t) {
+    const g = K.g, grd = g.createLinearGradient(0, 0, 0, K.H);
+    grd.addColorStop(0, "#2B1650"); grd.addColorStop(1, "#5A2463");
+    g.fillStyle = grd; g.fillRect(0, 0, K.W, K.H);
+    K.glow(K.W * 0.15, K.H * 0.25, K.W * 0.7, "#ED278F", 0.2);
+    K.glow(K.W * 0.9, K.H * 0.7, K.W * 0.7, "#7B4FC9", 0.3);
+    for (const [a, b, c, d] of BUBBLES) {
+      const y = (((b - t * 0.012 * (0.4 + c)) % 1) + 1) % 1;
+      K.disc(a * K.W + 18 * sin(t * 0.6 + d * 9), y * K.H, (8 + 34 * c * c) * K.u, "rgba(255,190,220,0.09)");
+    }
+  }
+
+  // ── Characters ────────────────────────────────────────────────────────────
+  function tube(g, pts, w, fill, rim) {
+    const path = () => { g.beginPath(); g.moveTo(...pts[0]); g.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); };
+    path(); g.strokeStyle = rim; g.lineWidth = w + 14; g.stroke();
+    path(); g.strokeStyle = fill; g.lineWidth = w; g.stroke();
+  }
+  function bladderPath(g, x, y, w, h) {
+    g.beginPath();
+    g.moveTo(x, y - h);
+    g.bezierCurveTo(x + w * 0.7, y - h, x + w, y - h * 0.55, x + w, y);
+    g.bezierCurveTo(x + w, y + h * 0.62, x + w * 0.42, y + h * 0.78, x + w * 0.16, y + h);
+    g.lineTo(x - w * 0.16, y + h);
+    g.bezierCurveTo(x - w * 0.42, y + h * 0.78, x - w, y + h * 0.62, x - w, y);
+    g.bezierCurveTo(x - w, y - h * 0.55, x - w * 0.7, y - h, x, y - h);
+    g.closePath();
+  }
+  // Bo: fill 0..1 = how full. ring 0..1 = how much the muscle ring squeezes.
+  function bo(g, x, y, w, h, fill, t, o = {}) {
+    const { mouth = "smile", blink = 0, look = 0, lookY = 0, ring = 0, sensors = 0, faceS = w / 230 } = o;
+    // outlet tube + muscle ring
+    tube(g, [[x, y + h - 10], [x, y + h + 25], [x, y + h + 50], [x, y + h + 80]], 46, "#FF9BB0", "#B83D66");
+    bladderPath(g, x, y, w, h); g.fillStyle = "#FFC9D6"; g.fill();
+    g.save(); bladderPath(g, x, y, w, h); g.clip();
+    const top = y + h - 2 * h * fill;
+    g.beginPath(); g.moveTo(x - w * 1.2, y + h + 10);
+    for (let i = 0; i <= 24; i++) { const px = x - w * 1.2 + (i / 24) * w * 2.4; g.lineTo(px, top + sin(i * 0.8 + t * 4) * 7); }
+    g.lineTo(x + w * 1.2, y + h + 10); g.closePath(); g.fillStyle = "#FFDD55"; g.fill();
+    K.ellipse(x - w * 0.55, y - h * 0.48, w * 0.2, h * 0.12, "rgba(255,255,255,0.55)", -0.6);
+    g.restore();
+    bladderPath(g, x, y, w, h); g.lineWidth = 30; g.strokeStyle = "#FF7D9D"; g.stroke();
+    g.lineWidth = 8; g.strokeStyle = "#B83D66"; bladderPath(g, x, y, w + 15, h + 15); g.stroke();
+    if (sensors > 0) for (const a of [-2.55, -0.6, 0.35, 2.8]) sensor(g, x + cos(a) * w * 0.98, y + sin(a) * h * 0.9, 27 * sensors, t, false);
+    K.face(x, y - h * 0.08, faceS, { mouth, blink, look, lookY });
+    const ry = y + h + 46, rw = 58 - 16 * ring;
+    g.beginPath(); g.ellipse(x, ry, rw, 20, 0, 0, TAU);
+    g.lineWidth = 28; g.strokeStyle = "#7A1F45"; g.stroke(); g.lineWidth = 16; g.strokeStyle = "#FF5770"; g.stroke();
+  }
+  function sensor(g, x, y, r, t, alert) {
+    if (r <= 1) return;
+    if (alert) K.glow(x, y, r * (r > 50 ? 1.7 : 2.6), C.CYAN, r > 50 ? 0.35 : 0.6);
+    K.disc(x, y, r, C.CYAN);
+    g.lineWidth = Math.max(4, r * 0.1); g.strokeStyle = C.INK; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+    K.face(x, y + r * 0.08, r / 130, { mouth: alert ? "wow" : "smile", blink: blinkAt(t, 1.2, at("Tiny") + 1.2), cheeks: false });
+  }
+  function kidney(g, x, y, side, k, t) {
+    if (k <= 0.01) return;
+    g.save(); g.translate(x, y); g.scale(k, k); g.rotate(side * 0.25);
+    g.beginPath();
+    g.moveTo(0, -130);
+    g.bezierCurveTo(side * 125, -130, side * 125, 130, 0, 130);
+    g.bezierCurveTo(side * -100, 130, side * -90, 55, side * -45, 0);
+    g.bezierCurveTo(side * -90, -55, side * -100, -130, 0, -130);
+    g.closePath(); g.fillStyle = "#D9655C"; g.fill(); g.lineWidth = 10; g.strokeStyle = "#8E2F3A"; g.stroke();
+    K.face(side * 14, -4, 0.55, { mouth: "smile", blink: blinkAt(t, at("kidneys") + 0.2), cheeks: false });
+    g.restore();
+  }
+  function drop(g, x, y, r) {
+    g.beginPath(); g.moveTo(x, y - r * 1.8);
+    g.quadraticCurveTo(x + r * 1.1, y - r * 0.3, x + r, y); g.arc(x, y, r, 0, PI);
+    g.quadraticCurveTo(x - r * 1.1, y - r * 0.3, x, y - r * 1.8);
+    g.closePath(); g.fillStyle = "#FFDD55"; g.fill(); g.lineWidth = 6; g.strokeStyle = "#C98A12"; g.stroke();
+  }
+  function brain(g, x, y, r, t, o = {}) {
+    const lobes = [[-0.72, 0.12, 0.52], [-0.38, -0.36, 0.56], [0.2, -0.46, 0.56], [0.68, -0.08, 0.54], [0.4, 0.3, 0.52], [-0.24, 0.32, 0.55], [0, 0, 0.72]];
+    for (const [a, b, s] of lobes) K.disc(x + a * r, y + b * r, s * r + 9, "#A8417F");
+    for (const [a, b, s] of lobes) K.disc(x + a * r, y + b * r, s * r, "#FF9CC8");
+    g.strokeStyle = "#D9609F"; g.lineWidth = r * 0.06;
+    for (const [a, b, s, a0] of [[-0.6, -0.15, 0.25, 3.4], [-0.05, -0.62, 0.22, 0.3], [0.55, -0.35, 0.24, 4.2], [0.75, 0.2, 0.2, 5.6], [-0.75, 0.28, 0.18, 2.2]]) {
+      g.beginPath(); g.arc(x + a * r, y + b * r, s * r, a0, a0 + 2.6); g.stroke();
+    }
+    K.face(x, y + r * 0.08, r / 200, o);
+  }
+  // Nerve from p0 to p3 with message pulses travelling along it. q = how far the first pulse has gone.
+  function nerve(g, pts, t, q, on) {
+    tube(g, pts, 14, "#FFE9A8", "#8A5A1E");
+    if (!on) return;
+    const bz = (s) => [0, 1].map((i) => (1 - s) ** 3 * pts[0][i] + 3 * (1 - s) ** 2 * s * pts[1][i] + 3 * (1 - s) * s * s * pts[2][i] + s ** 3 * pts[3][i]);
+    for (let n = 0; n < 3; n++) {
+      const s = q * 1.0 - n * 0.3;
+      const p = s > 1 ? (s % 1) : s;
+      if (p < 0) continue;
+      const [x, y] = bz(p);
+      K.glow(x, y, 70, C.CYAN, 0.8); K.sparkle(x, y, 34, C.CYAN);
+    }
+  }
+  function toilet(g, x, y, s) {
+    g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 8; g.strokeStyle = C.INK;
+    K.roundRect(-62, -90, 46, 100, 14, "#FFFFFF", C.INK, 8);
+    g.beginPath(); g.moveTo(-60, 8); g.lineTo(72, 8); g.bezierCurveTo(70, 52, 38, 62, 22, 62); g.lineTo(30, 96); g.lineTo(-36, 96); g.lineTo(-30, 58); g.bezierCurveTo(-50, 48, -60, 32, -60, 8); g.closePath();
+    g.fillStyle = "#FFFFFF"; g.fill(); g.stroke();
+    K.roundRect(-66, -4, 144, 18, 9, "#9DEBFF", C.INK, 7);
+    g.restore();
+  }
+  function bowel(g, x, y, t, mouth) {
+    const path = () => { g.beginPath(); g.moveTo(x - 390, y - 60); g.bezierCurveTo(x - 300, y - 190, x - 170, y - 20, x, y); g.bezierCurveTo(x + 140, y + 15, x + 150, y + 130, x + 150, y + 210); };
+    path(); g.strokeStyle = "#A84A55"; g.lineWidth = 240; g.stroke();
+    path(); g.strokeStyle = "#FF9E8C"; g.lineWidth = 220; g.stroke();
+    path(); g.strokeStyle = "#FFC3AE"; g.lineWidth = 130; g.stroke();
+    for (const [dx, dy, r] of [[-285, -100, 48], [-200, -68, 54], [-116, -30, 50]]) {
+      K.disc(x + dx, y + dy + 4 * sin(t * 2 + dx), r, "#9A6440");
+      K.disc(x + dx - r * 0.3, y + dy - r * 0.3 + 4 * sin(t * 2 + dx), r * 0.22, "rgba(255,255,255,0.25)");
+    }
+    K.face(x + 50, y + 8, 0.82, { mouth, blink: blinkAt(t, at("waits")) });
+  }
+
+  // ── Scenes ────────────────────────────────────────────────────────────────
+  const SCENES = [
+    // 1 · Meet Bo
+    { start: 0, end: T.b1,
+      draw: (t) => local((g) => {
+        const k = 0.7 + 0.3 * K.pop(t, 0, 0.5), wob = 1 + 0.025 * sin(t * 6);
+        K.glow(0, 0, 520, "#FF9BB0", 0.35);
+        g.save(); g.scale(k, k);
+        bo(g, 0, 0, 270 * wob, 270 / wob, 0.22 + 0.18 * K.smoothstep(at("busy"), T.b1, t), t, { mouth: t > at("busy") ? "grin" : "smile", blink: blinkAt(t, 1.5) });
+        g.restore();
+        for (let i = 0; i < 3; i++) K.sparkle(cos(i * 2.2 + 0.4) * 380, sin(i * 2.2 + 0.4) * 300, 26 + 10 * sin(t * 5 + i), "#FFF6C8");
+      }),
+      ui: (t) => { K.headline("MEET BO!", t, 0.15, T.b1); tag("YOUR BLADDER", 0, -350, t, at("bladder"), T.b1); } },
+
+    // 2 · kidneys drip pee in
+    { start: T.b1, end: T.b2,
+      draw: (t) => local((g) => {
+        const k = K.pop(t, T.b1, 0.45);
+        const L = [[-270, -190], [-270, -60], [-150, -60], [-110, 30]], R = L.map(([x, y]) => [-x, y]);
+        tube(g, L, 26, "#FFD9B8", "#9A5A48"); tube(g, R, 26, "#FFD9B8", "#9A5A48");
+        bo(g, 0, 140, 205, 190, 0.34 + 0.14 * K.smoothstep(T.b1, T.b2, t), t, { mouth: "smile", lookY: -0.8, blink: blinkAt(t, T.b1 + 1.6) });
+        for (const [i, P] of [L, R].entries()) for (let n = 0; n < 2; n++) {
+          const s = ((t - T.b1) * 0.8 + n * 0.5 + i * 0.25) % 1;
+          const p = [0, 1].map((j) => (1 - s) ** 3 * P[0][j] + 3 * (1 - s) ** 2 * s * P[1][j] + 3 * (1 - s) * s * s * P[2][j] + s ** 3 * P[3][j]);
+          drop(g, p[0], p[1], 20);
+        }
+        kidney(g, -285, -235, -1, k, t); kidney(g, 285, -235, 1, k, t);
+      }),
+      ui: (t) => { K.headline("DRIP, DRIP!", t, T.b1 + 0.1, T.b2); tag("KIDNEYS", 0, -255, t, at("kidneys") - 0.1, T.b2, C.CYAN); } },
+
+    // 3 · stretching like a balloon
+    { start: T.b2, end: T.b3,
+      draw: (t) => local((g) => {
+        const q = K.smoothstep(at("fills") - 0.2, at("balloon") + 0.1, t);
+        const bob = 1 + 0.035 * K.bump(t, at("stretch"), 0.4) + 0.035 * K.bump(t, at("balloon"), 0.4);
+        const w = (195 + 115 * q) * bob, h = (195 + 95 * q) * bob;
+        bo(g, 0, 0, w, h, 0.45 + 0.34 * q, t, { mouth: t > at("stretch") ? "wow" : "smile", blink: blinkAt(t, at("As") + 0.3) });
+        const a = K.smoothstep(at("stretch") - 0.15, at("stretch") + 0.15, t), m = 20 * sin(t * 8);
+        for (const ang of [PI, 0, -0.75 * PI, -0.25 * PI]) {
+          const r0 = w + 50, r1 = w + 150 + m;
+          K.arrow(cos(ang) * r0, sin(ang) * r0 * 0.95, cos(ang) * r1, sin(ang) * r1 * 0.95, 24, C.CYAN, a);
+        }
+      }),
+      ui: (t) => K.headline("S-T-R-E-T-C-H!", t, at("stretch") - 0.15, T.b3) },
+
+    // 4 · zoom on the wall: tiny sensors
+    { start: T.b3, end: T.b4,
+      draw: (t) => local((g) => {
+        const q = K.smoothstep(at("feel") - 0.1, at("stretch", 2) + 0.4, t);
+        const sag = 190 - 120 * q, wall = 150 - 45 * q;
+        const yAt = (x) => -40 + sag * (x / 620) ** 2;
+        const line = (off) => { g.beginPath(); for (let i = 0; i <= 40; i++) { const x = -1300 + i * 65; i ? g.lineTo(x, yAt(x) + off) : g.moveTo(x, yAt(x) + off); } };
+        line(0); g.lineTo(1300, 1800); g.lineTo(-1300, 1800); g.closePath(); g.fillStyle = "#FFDD55"; g.fill();
+        line(0); g.strokeStyle = "#B83D66"; g.lineWidth = wall + 18; g.stroke();
+        line(0); g.strokeStyle = "#FF7D9D"; g.lineWidth = wall; g.stroke();
+        const alert = t > at("feel");
+        [-300, 0, 300].forEach((x, i) => {
+          const k = K.pop(t, T.b3 + i * 0.07, 0.35);
+          sensor(g, x * (1 + 0.14 * q), yAt(x), (92 + (alert ? 8 * sin(t * 12 + i) : 0)) * k, t, alert);
+        });
+        const a = K.smoothstep(at("feel"), at("feel") + 0.3, t);
+        K.arrow(-90, -250, -370, -250, 24, C.GOLD, a); K.arrow(90, -250, 370, -250, 24, C.GOLD, a);
+      }),
+      ui: (t) => { K.headline("TINY SENSORS", t, T.b3, T.b4); tag("BLADDER WALL", 0, 270, t, at("walls", 2), T.b4, C.WHITE, 58); } },
+
+    // 5 · message up the nerves
+    { start: T.b4, end: T.b5,
+      draw: (t) => local((g) => {
+        const q = K.clamp((t - at("Zip")) / (at("brain") - at("Zip"))) * 1.0 + Math.max(0, t - at("brain")) * 0.9;
+        const got = t > at("brain") - 0.05;
+        nerve(g, [[60, 130], [330, 20], [-300, -40], [0, -190]], t, q, t > at("Zip"));
+        bo(g, 0, 240, 150, 125, 0.78, t, { mouth: "wow", lookY: -0.9, sensors: 1, faceS: 0.62 });
+        const b = 1 + 0.09 * K.bump(t, at("brain"), 0.4);
+        brain(g, 0, -230, 165 * b, t, { mouth: got ? "wow" : "smile", lookY: got ? 0 : 0.8, blink: blinkAt(t, at("send")) });
+      }),
+      ui: (t) => { K.headline("ZIP!", t, at("Zip"), T.b5, C.CYAN, 110 * K.S);
+        tag("NERVES", -285, 20, t, at("nerves"), T.b5, C.CYAN); tag("BRAIN", 345, -230, t, at("brain"), T.b5); } },
+
+    // 6 · "I need the toilet!"
+    { start: T.b5, end: T.b6,
+      draw: (t) => local((g) => {
+        const k = K.pop(t, at("think") - 0.1, 0.45);
+        brain(g, 0, 165 + 8 * sin(t * 5), 205, t, { mouth: t > at("toilet") ? "grin" : "wow", lookY: -0.9, blink: blinkAt(t, at("think")) });
+        if (k > 0.01) {
+          K.disc(-200, -15, 24 * k, "#FFFFFF"); K.disc(-240, -80, 36 * k, "#FFFFFF");
+          g.save(); g.translate(0, -210); g.scale(k, k);
+          K.cloud(0, 0, 150, "#FFFFFF", 1); K.ellipse(0, 0, 270, 160, "#FFFFFF");
+          toilet(g, 0, 0, 1.25 * (1 + 0.08 * K.bump(t, at("toilet"), 0.4)));
+          g.restore();
+        }
+        K.burst(0, -210, t, at("toilet"), 260 * 1, "#FFD349");
+      }),
+      ui: (t) => K.headline("TOILET TIME!", t, at("toilet") - 0.1, T.b6) },
+
+    // 7 · muscle ring holds the door
+    { start: T.b6, end: T.b7,
+      draw: (t) => local((g) => {
+        const sq = K.smoothstep(at("hold") - 0.15, at("hold") + 0.25, t);
+        bo(g, 0, -60, 250, 230, 0.76, t, { mouth: t > at("hold") ? "grin" : "flat", ring: sq, blink: blinkAt(t, at("until")) });
+        K.arrow(-260, 216, -85 + 8 * sin(t * 7), 216, 24, C.CYAN, sq);
+        K.arrow(260, 216, 85 - 8 * sin(t * 7), 216, 24, C.CYAN, sq);
+        const k = K.pop(t, at("until"), 0.45);
+        if (k > 0.01) { g.save(); g.translate(360, -235); g.scale(k, k); K.disc(0, 0, 100, "#FFFFFF"); toilet(g, -6, 0, 0.8); g.restore(); }
+      }),
+      ui: (t) => { K.headline("HOLD IT!", t, at("hold") - 0.1, T.b7); tag("MUSCLE RING", 0, 318, t, at("muscle"), T.b7, C.CYAN, 58); } },
+
+    // 8 · the bowel does it too
+    { start: T.b7, end: T.b8,
+      draw: (t) => local((g) => {
+        const felt = t > at("stretch", 3);
+        const b = 1 + 0.035 * K.bump(t, at("stretch", 3), 0.45);
+        nerve(g, [[60, 10], [260, -90], [60, -200], [250, -270]], t, (t - at("stretch", 3)) * 1.1, felt);
+        brain(g, 285, -285, 105, t, { mouth: t > at("too") ? "grin" : "smile" });
+        g.save(); g.translate(0, 110); g.scale(b, b);
+        bowel(g, 0, 0, t, felt ? "wow" : "smile");
+        [[0, -108], [142, -62], [262, 120]].forEach(([x, y], i) => sensor(g, x, y, 38 * K.pop(t, at("stretch", 3) + i * 0.15, 0.4), t, felt));
+        g.restore();
+      }),
+      ui: (t) => { K.headline("BOWEL TOO!", t, T.b7 + 0.1, T.b8); tag("BOWEL", -250, 250, t, at("bowel"), T.b8, C.WHITE, 66); } },
+
+    // 9 · stretch receptors
+    { start: T.b8, end: T.end,
+      draw: (t) => local((g) => {
+        const ring = t > at("toilet", 2);
+        K.glow(0, 0, 540, C.CYAN, 0.25);
+        const hop = -26 * K.bump(t, at("alarm"), 0.45);
+        bo(g, 0, 40 + hop, 230, 215, 0.6, t, { mouth: "grin", blink: blinkAt(t, at("them"), at("alarm") + 0.7) });
+        [[-325, -110], [325, -110], [-345, 165], [345, 165]].forEach(([x, y], i) =>
+          sensor(g, x, y + 10 * sin(t * 4 + i), 62 * K.pop(t, at("Scientists") + i * 0.15, 0.4), t, ring && sin(t * 9 + i) > 0));
+        if (ring) for (let i = 0; i < 2; i++) {
+          const q = ((t - at("toilet", 2)) * 0.9 + i * 0.5) % 1;
+          g.strokeStyle = K.withAlpha(C.GOLD, 0.8 * (1 - q)); g.lineWidth = 14;
+          g.beginPath(); g.arc(0, 40, 260 + 190 * q, -0.72 * PI, -0.28 * PI); g.stroke();
+        }
+        K.burst(0, 40, t, at("receptors"), 300, C.CYAN);
+      }),
+      ui: (t) => { K.headline("STRETCH RECEPTORS", t, at("stretch", 4) - 0.1, T.end, C.CYAN, 76 * K.S); tag("TOILET ALARM!", 0, -320, t, at("alarm") - 0.4, T.end, C.GOLD, 70); } },
+  ];
+  K.run(st, SCENES, { background: bodyBg });
+</script></body></html>

@@ -1,0 +1,15 @@
+{
+  "id": "1371-two-people-see-different-colours-in-the",
+  "question": "How can two people see different colours in the same picture?",
+  "gist": "People's eye cells for colour can differ (colour blindness is fairly common), so some colours look alike to them; brains may also interpret colours slightly differently.",
+  "age": "8-10",
+  "category": "body",
+  "hook": {
+    "key": "meet",
+    "how": "Introduce the hero character by name, in the middle of an adventure: \"Meet Salty, a grain of salt on a very long trip.\""
+  },
+  "series": "My Amazing Body",
+  "voice": "en-US-AvaNeural",
+  "rate": "+4%",
+  "voiceDuration": 30.6
+}

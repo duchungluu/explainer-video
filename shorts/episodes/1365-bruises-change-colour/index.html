@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why do bruises change colour? · DaddyButWhy?</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+  import * as K from "/shorts/_kit/kidkit.js";
+  import { WORDS, NARRATION, VOICE, RATE, VOICE_DURATION } from "./words.js";
+  const at = (w, n) => K.wordAt(WORDS, w, n);
+  const st = K.createEpisode({ id: "1365-bruises-change-colour", title: "Why do bruises change colour?", WORDS, NARRATION, VOICE, RATE, VOICE_DURATION,
+    bgm: "bento_warm", events: [
+      [0.05, "whoosh"], [at("change"), "pop"], [at("cleaning"), "chime"],
+      [at("Bonk") - 0.05, "whoosh"], [at("Bonk"), "pop"],
+      [at("Tiny"), "whoosh"], [at("broke"), "pop"],
+      [at("Through"), "whoosh"], [at("red"), "pop"], [at("purple"), "pop"], [at("blue"), "pop"],
+      [at("Here") - 0.4, "riser"], [at("Here"), "whoosh"], [at("gobble"), "pop"],
+      [at("First"), "chime"], [at("yellow"), "pop"], [at("brown"), "pop"],
+      [at("Bit"), "whoosh"], [at("Scientists"), "whoosh"], [at("biliverdin"), "chime"],
+      [at("Bruise", 2), "chime"],
+    ] });
+  const { TAU, clamp, lerp, smoothstep, withAlpha, lerpColor, C } = K;
+  const { sin, cos, PI, max, abs } = Math;
+  const T = { bonk: at("Bonk") - 0.15, tiny: at("Tiny") - 0.1, thru: at("Through") - 0.1, crew: at("Here") - 0.1,
+    green: at("First") - 0.1, bit: at("Bit") - 0.1, sci: at("Scientists") - 0.1, end: at("Bruise", 2) - 0.1, dur: st.meta.duration };
+
+  const SKIN = "#EDB18A", SKIN_D = "#B9744F", DEEP = "#F7B7B0", BLOOD = "#E23B55";
+  const RED = "#D8385A", PURPLE = "#7E3FA8", BLUE = "#4C62B8", GREEN = "#6FA84A", YELLOW = "#E0B52E", BROWN = "#A8743C";
+
+  // Everything is drawn in design units around the hero point (cx, cy): x ±500, y -390..430.
+  const stage = (fn) => { const g = K.g; g.save(); g.translate(K.cx, K.cy); g.scale(K.u * K.S, K.u * K.S); fn(g); g.restore(); };
+  const X = (x) => K.cx + x * K.u * K.S, Y = (y) => K.cy + y * K.u * K.S;
+  const tag = (text, x, y, t, t0, t1, color = C.WHITE, size = 62) => K.label(text, X(x), Y(y), t, t0, t1, { size: size * (K.P ? 1 : 0.85), color });
+  const blinkAt = (t, ...ts) => ts.reduce((a, t0) => a + K.bump(t, t0, 0.2), 0);
+
+  // blend two #hex or rgb() colours (K.lerpColor only reads hex, so its result can't be blended again)
+  const rgb = (c) => c[0] === "#" ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c.match(/[\d.]+/g).slice(0, 3).map(Number);
+  const blend = (a, b, k) => { const x = rgb(a), y = rgb(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], k))).join(",")})`; };
+  // colour sequence helper: keys = [[time, colour], …]
+  const mix = (t, keys) => {
+    let col = keys[0][1];
+    for (let i = 1; i < keys.length; i++) {
+      const k = smoothstep(keys[i][0] - 0.1, keys[i][0] + 0.3, t);
+      if (k > 0) col = k >= 1 ? keys[i][1] : blend(col, keys[i][1], k);
+    }
+    return col;
+  };
+  const fade = (col, a) => col[0] === "#" ? withAlpha(col, a) : `rgba(${col.match(/[\d.]+/g).slice(0, 3).join(",")},${a})`;
+  // soft-edged bruise patch
+  function patch(x, y, rx, ry, color, alpha = 1) {
+    if (alpha <= 0.01 || rx <= 1) return;
+    const g = K.g;
+    g.save(); g.translate(x, y); g.scale(1, ry / rx); g.globalAlpha *= alpha;
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+    gr.addColorStop(0, fade(color, 0.95)); gr.addColorStop(0.62, fade(color, 0.85)); gr.addColorStop(1, fade(color, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.fill();
+    g.restore();
+  }
+  function limb(pts, w, col, edge) {
+    const g = K.g;
+    g.save(); g.lineCap = "round"; g.lineJoin = "round";
+    for (const [c, lw] of [[edge, w + 14], [col, w]]) {
+      g.strokeStyle = c; g.lineWidth = lw; g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    }
+    g.restore();
+  }
+  function head(x, y, r, faceOpts) {
+    const g = K.g;
+    K.disc(x, y - r * 0.12, r * 1.1, "#3B2540");
+    K.disc(x - r * 0.95, y + r * 0.15, r * 0.2, SKIN); K.disc(x + r * 0.95, y + r * 0.15, r * 0.2, SKIN);
+    K.disc(x, y + r * 0.05, r * 0.95, SKIN);
+    g.fillStyle = "#3B2540"; g.beginPath(); g.ellipse(x - r * 0.15, y - r * 0.68, r * 0.82, r * 0.36, -0.18, 0, TAU); g.fill();
+    K.face(x, y + r * 0.12, r / 180, faceOpts);
+  }
+  // sitting/standing kid; knee position = (kx, ky)
+  function kid(x, y, faceOpts, { wave = 0, legX = 0 } = {}) {
+    limb([[x - 55, y + 190], [x - 65, y + 350]], 70, SKIN, SKIN_D);
+    limb([[x + 55, y + 190], [x + 75 + legX, y + 270], [x + 70 + legX, y + 350]], 70, SKIN, SKIN_D);
+    K.ellipse(x - 80, y + 372, 62, 30, "#FFD349"); K.ellipse(x + 85 + legX, y + 372, 62, 30, "#FFD349");
+    K.roundRect(x - 110, y + 140, 220, 100, 40, "#3E58B8", C.INK, 8);
+    limb([[x - 95, y + 30], [x - 180, y + 130]], 52, SKIN, SKIN_D);
+    limb([[x + 95, y + 30], [x + 180, y + 130 - 190 * wave]], 52, SKIN, SKIN_D);
+    K.roundRect(x - 110, y - 10, 220, 180, 70, "#2EC4C9", C.INK, 8);
+    head(x, y - 140, 150, faceOpts);
+  }
+  // helper (cleanup) cell
+  function cell(x, y, R, t, faceOpts, seed = 2) {
+    if (R <= 2) return;
+    K.body(x, y, R, { fill: "#EFE9FF", rim: "#8E72D6", lump: 0.07, seed: seed + t * 1.6 });
+    K.face(x, y + R * 0.05, R / 190, faceOpts);
+  }
+  function drop(x, y, r, col) {
+    if (r <= 1) return;
+    K.disc(x, y, r, col); K.disc(x, y, r * 0.48, "rgba(0,0,0,0.14)"); K.disc(x - r * 0.35, y - r * 0.38, r * 0.2, "rgba(255,255,255,0.6)");
+  }
+  // magnified look under the skin
+  function inside(fn) {
+    const g = K.g;
+    g.save();
+    g.beginPath(); g.roundRect(-490, -370, 980, 780, 70); g.clip();
+    g.fillStyle = DEEP; g.fillRect(-500, -380, 1000, 800);
+    for (let i = 0; i < 22; i++) K.ellipse(-440 + (i * 263) % 900, -120 + (i * 157) % 500, 46, 28, "rgba(255,255,255,0.22)", i);
+    g.fillStyle = SKIN; g.fillRect(-500, -380, 1000, 170);
+    g.fillStyle = "#F6C6A2"; g.beginPath(); g.moveTo(-500, -380);
+    for (let i = 0; i <= 20; i++) g.lineTo(-500 + i * 50, -320 + (i % 2) * 14);
+    g.lineTo(500, -380); g.closePath(); g.fill();
+    g.strokeStyle = SKIN_D; g.lineWidth = 9; g.beginPath();
+    for (let i = 0; i <= 20; i++) g.lineTo(-500 + i * 50, -210 + sin(i * 1.3) * 10);
+    g.stroke();
+    fn(g);
+    g.restore();
+    g.strokeStyle = C.WHITE; g.lineWidth = 16; g.beginPath(); g.roundRect(-490, -370, 980, 780, 70); g.stroke();
+  }
+  // round close-up of skin with the bruise on it
+  function closeUp(x, y, R, col, alpha = 1) {
+    K.disc(x, y, R + 16, C.WHITE); K.disc(x, y, R, SKIN);
+    patch(x, y, R * 0.74, R * 0.62, col, alpha);
+    patch(x - R * 0.22, y + R * 0.14, R * 0.36, R * 0.32, col, alpha * 0.8);
+  }
+
+  const SCENES = [
+    { start: 0, end: T.bonk, draw: (t) => stage(() => {
+        const col = mix(t, [[0, RED], [0.8, PURPLE], [at("change"), GREEN], [at("colors"), YELLOW], [at("Your"), PURPLE]]);
+        const clean = smoothstep(at("Your"), at("Your") + 0.3, t);
+        const wob = 1 + 0.06 * K.bump(t, at("change"), 0.4) + 0.06 * K.bump(t, at("colors"), 0.4);
+        closeUp(0, -90, 260 * wob, col);
+        // the hero: a helper cell peeking in
+        const k = K.pop(t, at("Your"), 0.5);
+        cell(-250, 270, 130 * (t < at("Your") ? 1 : 1 + 0.12 * k), t, { mouth: t < at("Your") ? "wow" : "grin", look: 0.6, lookY: -0.6, blink: blinkAt(t, 1.5) }, 3);
+        if (clean > 0) for (let i = 0; i < 6; i++) K.sparkle(cos(i * 1.05 + t) * 320, -90 + sin(i * 1.05 + t) * 290, 34 * clean, "#FFF6C8");
+        K.g.save(); K.g.font = `900 190px ${K.FONT}`; K.g.textAlign = "center"; K.g.lineWidth = 30; K.g.strokeStyle = C.INK; K.g.fillStyle = C.GOLD;
+        const q = K.pop(t, 0.1, 0.5) * (1 - smoothstep(at("Your") - 0.2, at("Your"), t));
+        if (q > 0.01) { K.g.translate(300, 250); K.g.rotate(0.12 * sin(t * 4)); K.g.scale(q, q); K.g.strokeText("?", 0, 60); K.g.fillText("?", 0, 60); }
+        K.g.restore();
+      }), ui: (t) => { K.headline("QUICK GUESS!", t, 0.05, at("Your")); K.headline("CLEANING UP!", t, at("cleaning"), T.bonk, C.CYAN); } },
+
+    { start: T.bonk, end: T.tiny, draw: (t) => stage((g) => {
+        const hit = at("Bonk");
+        const x = lerp(-230, -50, smoothstep(T.bonk, hit, t)) - 26 * K.bump(t, hit, 0.4);
+        K.ellipse(0, 385, 500, 50, "rgba(10,6,40,0.35)");
+        // soft toy block
+        K.roundRect(76, 190, 210, 195, 36, "#FF8FA3", C.INK, 9);
+        K.sparkle(181, 288, 58, C.LEMON);
+        kid(x, 0, { mouth: t < hit ? "smile" : t < at("knee") + 0.3 ? "wow" : "flat", blink: blinkAt(t, hit + 1.2), lookY: t > at("knee") ? 0.8 : 0 }, { legX: 10 * smoothstep(T.bonk, hit, t) });
+        K.burst(72, 270, t, hit, 70);
+        if (t > at("knee")) {
+          const p = 1 + 0.12 * sin((t - at("knee")) * 9);
+          g.strokeStyle = C.CORAL; g.lineWidth = 12; g.beginPath(); g.arc(x + 82, 270, 66 * p, 0, TAU); g.stroke();
+          patch(x + 82, 270, 36, 32, RED, smoothstep(at("knee"), at("knee") + 0.4, t));
+        }
+      }), ui: (t) => { K.headline("BONK!", t, at("Bonk"), T.tiny); tag("knee", 260, 110, t, at("knee"), T.tiny); } },
+
+    { start: T.tiny, end: T.thru, draw: (t) => stage((g) => inside(() => {
+        const br = at("broke"), gap = 70 * K.pop(t, br, 0.35);
+        const tube = (x0, x1) => limb([[x0, 40 + sin(x0 / 150) * 30], [(x0 + x1) / 2, 40 + sin((x0 + x1) / 300) * 30], [x1, 40 + sin(x1 / 150) * 30]], 112, "#F0677D", "#A8243F");
+        if (t < br) tube(-560, 560); else { tube(-560, -gap); tube(gap, 560); }
+        for (let i = 0; i < 9; i++) {
+          const px = ((i * 130 + t * 80) % 1170) - 585;
+          if (t < br || abs(px) > gap + 50) drop(px, 40 + sin(px / 150) * 30, 30, BLOOD);
+        }
+        for (let i = 0; i < 12; i++) {
+          const q = K.pop(t, br + i * 0.14, 0.7);
+          if (q > 0) drop(cos(i * 2.4) * (50 + i * 19) * q, 40 + (i % 3 === 0 ? -1 : 1) * (50 + (i * 37) % 170) * q, 32 * clamp(q), BLOOD);
+        }
+        K.burst(0, 40, t, br, 80);
+      })), ui: (t) => { K.headline("UNDER THE SKIN", t, T.tiny, T.thru);
+        tag("skin", -340, -280, t, at("skin"), T.thru); tag("tiny tube", -250, 180, t, at("tubes"), at("blood")); tag("blood", 250, 320, t, at("blood"), T.thru); } },
+
+    { start: T.thru, end: T.crew, draw: (t) => stage((g) => {
+        const col = mix(t, [[0, RED], [at("purple"), PURPLE], [at("blue"), BLUE]]);
+        const b = K.bump(t, at("red"), 0.35) + K.bump(t, at("purple"), 0.35) + K.bump(t, at("blue"), 0.35);
+        closeUp(0, -40, 290 * (1 + 0.05 * b), col, smoothstep(T.thru, at("red"), t) * 0.3 + 0.7);
+        cell(330, 300, 100, t, { mouth: "wow", look: -0.7, lookY: -0.7, blink: blinkAt(t, at("purple") - 0.4) });
+        [[RED, "red"], [PURPLE, "purple"], [BLUE, "blue"]].forEach(([c, w], i) => {
+          const q = K.pop(t, at(w), 0.4);
+          if (q > 0) { K.disc(-300 + i * 210, 330, 58 * q, C.WHITE); K.disc(-300 + i * 210, 330, 46 * q, c); }
+        });
+      }), ui: (t) => { K.headline(t < at("purple") ? "RED..." : t < at("blue") ? "PURPLE..." : "BLUE!", t, at("red"), T.crew, C.WHITE); } },
+
+    { start: T.crew, end: T.green, draw: (t) => stage((g) => inside(() => {
+        const gob = at("gobble"), brk = at("break");
+        const homes = [[-270, 30], [40, -50], [270, 110], [-90, 210]];
+        for (let i = 0; i < 16; i++) {
+          const [hx, hy] = homes[i % 4];
+          const a = i * 2.4, sx = hx + cos(a) * 180, sy = hy + 30 + sin(a) * 130;
+          const q = smoothstep(gob + (i % 8) * 0.14, gob + (i % 8) * 0.14 + 0.6, t);
+          if (q < 0.97) drop(lerp(sx, hx, q), lerp(sy, hy, q), 34 * (1 - 0.6 * q), BLOOD);
+        }
+        homes.forEach(([hx, hy], i) => {
+          const k = smoothstep(T.crew + i * 0.15, T.crew + 0.8 + i * 0.15, t);
+          const x = lerp(i % 2 ? 700 : -700, hx, k), y = hy + 10 * sin(t * 5 + i);
+          const chomp = t > gob && sin(t * 11 + i * 2) > 0;
+          cell(x, y, i === 1 ? 150 : 108, t, { mouth: t < gob ? "smile" : chomp ? "wow" : "grin", blink: blinkAt(t, T.crew + 1 + i * 0.3) }, i + 2);
+          const q = K.pop(t, brk + i * 0.15, 0.5);
+          if (q > 0) for (let j = 0; j < 3; j++) { const a = j * 2.1 + i + t; drop(x + cos(a) * 165 * q, y + sin(a) * 150 * q, 24 * clamp(q), [GREEN, YELLOW, BROWN][j]); }
+        });
+      })), ui: (t) => { K.headline("CLEANUP CREW!", t, at("cleanup") - 0.2, T.green, C.CYAN); tag("helper cells", 0, 370, t, at("helper"), at("break")); } },
+
+    { start: T.green, end: T.bit, draw: (t) => stage((g) => {
+        const col = mix(t, [[0, BLUE], [at("green"), GREEN], [at("yellow"), YELLOW], [at("brown"), BROWN]]);
+        const b = K.bump(t, at("green"), 0.35) + K.bump(t, at("yellow"), 0.35) + K.bump(t, at("brown"), 0.35);
+        closeUp(0, -60, 280 * (1 + 0.05 * b), col);
+        cell(-290, 270, 120, t, { mouth: "grin", look: 0.6, lookY: -0.6, blink: blinkAt(t, at("yellow")) });
+        [[GREEN, "green"], [YELLOW, "yellow"], [BROWN, "brown"]].forEach(([c, w], i) => {
+          const q = K.pop(t, at(w), 0.4);
+          if (q > 0) { K.disc(-40 + i * 180, 320, 58 * q, C.WHITE); K.disc(-40 + i * 180, 320, 46 * q, c); }
+        });
+        for (const w of ["green", "yellow", "brown"]) K.burst(0, -60, t, at(w), 270);
+      }), ui: (t) => { K.headline(t < at("yellow") ? "GREEN!" : t < at("brown") ? "YELLOW!" : "BROWN!", t, at("green"), T.bit, C.WHITE); } },
+
+    { start: T.bit, end: T.sci, draw: (t) => stage((g) => {
+        const q = clamp((t - T.bit) / (T.sci - T.bit));
+        closeUp(0, -90, 260, lerpColor(BROWN, YELLOW, q), 1 - 0.95 * smoothstep(0.05, 0.85, q));
+        for (let i = 0; i < 4; i++) {
+          const k = (t - T.bit) * 0.42 + i * 0.27;
+          const p = k % 1.1;
+          const x = lerp(-60, 640, p), y = 250 + 45 * sin(p * 6 + i) - abs(sin(t * 7 + i)) * 24;
+          drop(x + 5, y - 122, 36, i % 2 ? BROWN : YELLOW);
+          cell(x, y, 86, t, { mouth: "grin", look: 0.8 }, i + 2);
+        }
+        K.arrow(-60, 390, 360, 390, 26, C.CYAN, 0.9);
+      }), ui: (t) => { K.headline("BYE BYE, BRUISE!", t, at("carry"), T.sci); } },
+
+    { start: T.sci, end: T.end, draw: (t) => stage((g) => {
+        const k = K.pop(t, at("green", 2), 0.5);
+        K.glow(0, -60, 450, GREEN, 0.55);
+        K.body(0, -60, 230 * (0.6 + 0.4 * k) * (1 + 0.05 * K.bump(t, at("biliverdin"), 0.5)), { fill: "#7FCB52", rim: "#3F7F2E", lump: 0.04, seed: t });
+        K.face(0, -40, 1.25, { mouth: t < at("biliverdin") ? "smile" : "grin", blink: blinkAt(t, at("stuff")) });
+        cell(-320, 220, 95, t, { mouth: "smile", look: 0.7, lookY: -0.6 });
+        K.burst(0, -60, t, at("biliverdin"), 260);
+      }), ui: (t) => { K.headline("SCIENCE WORD!", t, T.sci, T.end, C.CYAN); tag("biliverdin", 0, 265, t, at("biliverdin") - 0.05, T.end, C.LEMON, 96); tag("bill-ih-VER-din", 0, 370, t, at("biliverdin") + 0.2, T.end, C.WHITE, 58); } },
+
+    { start: T.end, end: T.dur, draw: (t) => stage((g) => {
+        K.ellipse(-90, 385, 420, 50, "rgba(10,6,40,0.35)");
+        kid(-130, 0, { mouth: "grin", blink: blinkAt(t, T.end + 1) }, { wave: 0.75 + 0.2 * sin(t * 9) });
+        const y = 250 - abs(sin((t - T.end) * 5)) * 45;
+        cell(290, y, 130, t, { mouth: "grin", blink: blinkAt(t, T.end + 0.8) });
+        K.burst(-130, -140, t, at("cleanup", 2), 230);
+        [RED, PURPLE, BLUE, GREEN, YELLOW, BROWN].forEach((c, i) => {
+          const q = K.pop(t, T.end + i * 0.18, 0.4);
+          if (q > 0) { const x = -325 + i * 130; K.disc(x, -370, 46 * q, C.WHITE); K.disc(x, -370, 37 * q, c); }
+        });
+      }), ui: (t) => { K.headline("COLORS = CLEANUP!", t, T.end, T.dur); } },
+  ];
+  K.run(st, SCENES);
+</script></body></html>
